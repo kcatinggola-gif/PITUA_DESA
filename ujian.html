@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ujian CAT Peserta - PITUA DESA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+
+  <!-- HEADER -->
+  <header class="glass-card border-b border-slate-800/80 sticky top-0 z-40 py-3.5 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="https://lh3.googleusercontent.com/d/1OU7O18OXATPPY38RdcBxEE2Gkgr6BcJN" alt="Logo PITUA DESA"
+          class="w-10 h-10 object-contain rounded-xl border border-indigo-500/40 bg-slate-900 p-1">
+        <div>
+          <h1 class="text-sm sm:text-lg font-extrabold text-white">Ujian CAT Calon Perangkat Desa</h1>
+          <p class="text-[11px] text-indigo-400 font-medium">PITUA DESA &bull; Computer Assisted Test</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <div id="timerBadge" class="hidden bg-rose-950/80 border border-rose-500/50 text-rose-300 px-3 py-1.5 rounded-xl text-xs font-extrabold font-mono">
+          ⏱️ <span id="timerText">60:00</span>
+        </div>
+        <a href="./index.html" id="linkGerbang"
+          class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 transition">
+          ← Gerbang Utama
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto w-full px-4 py-6 flex-grow">
+
+    <!-- TAHAP 1: LOGIN PESERTA & PILIH JENIS TES -->
+    <section id="loginPesertaSection" class="glass-card p-6 sm:p-8 rounded-2xl max-w-2xl mx-auto space-y-5">
+      <div class="border-b border-slate-800 pb-4">
+        <h2 class="text-lg sm:text-xl font-extrabold text-white">Masuk Ruang Ujian CAT</h2>
+        <p class="text-xs text-slate-400 mt-1">Masukkan PIN/Token atau NIK Anda, lalu pilih paket tes yang diujikan.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">PIN / Token Peserta</label>
+          <input type="password" id="inputPinPeserta" autocomplete="off"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500"
+            placeholder="Contoh: UJIAN01">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">NIK Peserta (16 Digit)</label>
+          <input type="text" id="inputNikPeserta" maxlength="16"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white font-mono focus:outline-none focus:border-indigo-500"
+            placeholder="Masukkan NIK...">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Nama Lengkap</label>
+          <input type="text" id="inputNamaPeserta"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500"
+            placeholder="Nama sesuai KTP...">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Formasi Jabatan</label>
+          <input type="text" id="inputJabatanPeserta"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500"
+            placeholder="Contoh: Sekretaris Desa / Kaur / Kadus">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Pilih Paket Materi Ujian</label>
+        <select id="selectKategoriTes"
+          class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm font-bold text-indigo-300 focus:outline-none focus:border-indigo-500">
+          <option value="umum">Tes Pengetahuan Umum (Bobot 20%)</option>
+          <option value="admin">Tes Pengetahuan Administrasi Desa (Bobot 35%)</option>
+        </select>
+      </div>
+
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 text-xs text-slate-300 space-y-1">
+        <p class="font-bold text-amber-400">Ketentuan Ujian CAT:</p>
+        <p>&bull; Setiap jawaban benar bernilai <b>2 poin</b> (maksimal 50 soal = 100 poin murni).</p>
+        <p>&bull; Jawaban tersimpan otomatis di browser selama sesi berlangsung; klik <b>Kumpulkan Jawaban</b> setelah selesai.</p>
+      </div>
+
+      <button type="button" id="btnMulaiUjian" onclick="mulaiUjian()"
+        class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-lg shadow-indigo-600/30 transition">
+        Mulai Ujian Sekarang
+      </button>
+    </section>
+
+    <!-- TAHAP 2: LEMBAR SOAL CAT -->
+    <section id="examSection" class="hidden space-y-5">
+      <!-- INFO PESERTA & PROGRESS -->
+      <div class="glass-card p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-xs text-slate-400">Peserta: <b id="lblPesertaNama" class="text-white">-</b> (<span id="lblPesertaNik" class="font-mono text-indigo-300">-</span>)</p>
+          <p class="text-xs text-indigo-400 font-semibold mt-0.5">Paket: <span id="lblPaketUjian">-</span> &bull; Jabatan: <span id="lblPesertaJabatan">-</span></p>
+        </div>
+        <div class="flex items-center gap-3 text-xs">
+          <span class="bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-xl font-semibold">
+            Terjawab: <b id="lblTerjawab" class="text-emerald-400">0</b> / <b id="lblTotalSoal">0</b>
+          </span>
+          <button type="button" onclick="konfirmasiKumpulkan(false)"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl transition">
+            Kumpulkan Jawaban
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- KARTU SOAL -->
+        <div class="lg:col-span-8 glass-card p-5 sm:p-7 rounded-2xl space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-400">
+              Soal Nomor <span id="nomorSoalAktif">1</span>
+            </span>
+            <button type="button" onclick="toggleRaguRagu()" id="btnRagu"
+              class="text-xs font-bold px-3 py-1.5 rounded-lg border border-amber-500/40 bg-amber-950/30 text-amber-300 hover:bg-amber-900/50 transition">
+              ☆ Tandai Ragu-Ragu
+            </button>
+          </div>
+
+          <div id="teksSoal" class="text-sm sm:text-base font-semibold text-white leading-relaxed">
+            Memuat soal...
+          </div>
+
+          <div id="opsiContainer" class="space-y-2.5"></div>
+
+          <div class="flex items-center justify-between pt-4 border-t border-slate-800 gap-3">
+            <button type="button" onclick="pindahSoal(-1)" id="btnPrev"
+              class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition disabled:opacity-40">
+              ← Sebelumnya
+            </button>
+            <button type="button" onclick="pindahSoal(1)" id="btnNext"
+              class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition">
+              Berikutnya →
+            </button>
+          </div>
+        </div>
+
+        <!-- NAVIGASI NOMOR SOAL -->
+        <div class="lg:col-span-4 glass-card p-5 rounded-2xl space-y-4 h-fit">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Navigasi Nomor Soal</h3>
+          <div id="navNomorGrid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2"></div>
+          <div class="pt-3 border-t border-slate-800 text-[11px] text-slate-400 space-y-1.5">
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> Sudah Dijawab</div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span> Ragu-Ragu</div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-slate-800 border border-slate-600 inline-block"></span> Belum Dijawab</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAHAP 3: RINGKASAN HASIL UJIAN -->
+    <section id="resultSection" class="hidden glass-card p-6 sm:p-8 rounded-2xl max-w-2xl mx-auto text-center space-y-5">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 text-2xl mx-auto">
+        ✅
+      </div>
+      <div>
+        <h2 class="text-xl font-extrabold text-white">Jawaban Ujian Telah Dikirim</h2>
+        <p id="statusKirimServer" class="text-xs text-slate-400 mt-1">Menyinkronkan rekap nilai ke server Desa...</p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 bg-slate-900/90 border border-slate-800 p-4 rounded-2xl">
+        <div>
+          <span class="text-[11px] text-slate-400 block">Benar</span>
+          <span id="resBenar" class="text-xl font-extrabold text-emerald-400">0</span>
+        </div>
+        <div>
+          <span class="text-[11px] text-slate-400 block">Salah</span>
+          <span id="resSalah" class="text-xl font-extrabold text-rose-400">0</span>
+        </div>
+        <div>
+          <span class="text-[11px] text-slate-400 block">Skor Murni</span>
+          <span id="resSkor" class="text-xl font-extrabold text-indigo-400">0</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+        <a href="./public.html"
+          class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-3 rounded-xl text-xs transition">
+          Lihat Live Score Publik
+        </a>
+        <a href="./index.html"
+          class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-5 py-3 rounded-xl text-xs border border-slate-700 transition">
+          Kembali ke Gerbang Utama
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="glass-card border-t border-slate-800 py-3.5 text-center text-xs text-slate-500 mt-10">
+    Sistem Ujian CAT PITUA DESA &copy; 2026
+  </footer>
+
+  <script>
+    // GANTI DENGAN URL WEB APP 'Master_Database_PITUA_Desa' & URL WEB APP BANK SOAL KECAMATAN (OPSIONAL)
+    const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwHs8W3AmIuiqyhn_a0vR1VnhUfrAxbuN2UGLAsOdqzaB1RR_6ZlweSR11A4n9KI1zX/exec";
+    const KECAMATAN_SOAL_URL = "";
+
+    const SOAL_CADANGAN = {
+      umum: [
+        { q: "Landasan hukum penyelenggaraan pemerintahan desa terbaru di Indonesia adalah...", opts: ["UU Nomor 6 Tahun 2014 beserta perubahannya (UU Nomor 3 Tahun 2024)", "UU Nomor 23 Tahun 2014 tentang Pemerintahan Daerah", "PP Nomor 43 Tahun 2014 tentang Peraturan Pelaksanaan", "Permendagri Nomor 111 Tahun 2014 tentang Pedoman Teknis"], ans: 0 },
+        { q: "Lembaga yang melaksanakan fungsi pemerintahan yang menyelenggarakan urusan pemerintahan dan kepentingan masyarakat setempat adalah...", opts: ["Badan Permusyawaratan Desa", "Pemerintah Desa", "Lembaga Kemasyarakatan Desa", "Tim Penggerak PKK"], ans: 1 },
+        { q: "Fungsi utama Badan Permusyawaratan Desa (BPD) meliputi berikut ini, kecuali...", opts: ["Membahas dan menyepakati Raperdes bersama Kepala Desa", "Menampung dan menyalurkan aspirasi masyarakat desa", "Melakukan pengawasan kinerja Kepala Desa", "Menetapkan APBDes secara sepihak tanpa Kepala Desa"], ans: 3 },
+        { q: "Asas penyelenggaraan pemerintahan desa yang mengutamakan kepentingan umum di atas kepentingan pribadi dan golongan disebut...", opts: ["Asas kepastian hukum", "Asas tertib penyelenggaraan pemerintahan", "Asas kepentingan umum", "Asas keterbukaan"], ans: 2 },
+        { q: "Musyawarah perencanaan pembangunan tahunan di tingkat desa yang melibatkan pemerintah desa, BPD, dan unsur masyarakat disebut...", opts: ["Musdes Pertanggungjawaban", "Musrenbang Desa", "Musyawarah Khusus", "Rapat Koordinasi Dusun"], ans: 1 }
+      ],
+      admin: [
+        { q: "Dokumen rencana pembangunan desa untuk jangka waktu 6 tahun atau sesuai ketentuan peraturan perundang-undangan disebut...", opts: ["RKPDes", "RPJMDes", "APBDes", "LKPJ"], ans: 1 },
+        { q: "Dokumen penjabaran RPJMDes yang memuat rencana pendapatan, belanja, dan pembiayaan desa selama 1 tahun anggaran adalah...", opts: ["RKPDes", "APBDes", "SIPADES", "BKU"], ans: 1 },
+        { q: "Buku yang digunakan untuk mencatat seluruh penerimaan dan pengeluaran uang desa secara kronologis disebut...", opts: ["Buku Kas Umum (BKU)", "Buku Inventaris Desa", "Buku Rencana Kerja", "Buku Mutasi Penduduk"], ans: 0 },
+        { q: "Pengelolaan keuangan desa yang dilakukan melalui rekening kas desa pada bank yang ditunjuk bertujuan untuk...", opts: ["Mempermudah pencairan tunai harian", "Menjamin transparansi, akuntabilitas, dan keamanan dana desa", "Menggantikan peran bendahara desa", "Menghindari pelaporan pertanggungjawaban"], ans: 1 },
+        { q: "Laporan penyelenggaraan pemerintahan desa setiap akhir tahun anggaran disampaikan oleh Kepala Desa kepada...", opts: ["Bupati/Wali Kota melalui Camat", "Pendamping Desa Kecamatan", "Ketua RT/RW setempat", "Seluruh kepala dusun"], ans: 0 }
+      ]
+    };
+
+    let state = {
+      pin: "",
+      nik: "",
+      nama: "",
+      jabatan: "",
+      kategori: "umum",
+      soalList: [],
+      idxAktif: 0,
+      jawaban: {},
+      ragu: {},
+      sisaDetik: 60 * 60,
+      timerId: null,
+      sudahKirim: false
+    };
+
+    async function callPost(url, payload) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem("PITUA_SESI") || "null");
+        if (saved && saved.peran === "PESERTA") {
+          state.pin = saved.pin || "";
+          if (saved.pin) document.getElementById("inputPinPeserta").value = saved.pin;
+          if (saved.nik) document.getElementById("inputNikPeserta").value = saved.nik;
+          if (saved.nama) document.getElementById("inputNamaPeserta").value = saved.nama;
+          if (saved.jabatan) document.getElementById("inputJabatanPeserta").value = saved.jabatan;
+        }
+      } catch (e) {}
+    });
+
+    async function ambilSoal(kategori) {
+      if (KECAMATAN_SOAL_URL) {
+        try {
+          const r = await fetch(`${KECAMATAN_SOAL_URL}?action=getSoalUjian&kategori=${encodeURIComponent(kategori)}&_t=${Date.now()}`, { cache: "no-store" });
+          const j = await r.json();
+          if (j && j.success && Array.isArray(j.soal) && j.soal.length > 0) return j.soal;
+        } catch (e) {}
+      }
+
+      if (DESA_WEBAPP_URL.indexOf("TEMPEL_") !== 0) {
+        try {
+          const r = await fetch(`${DESA_WEBAPP_URL}?action=getSoalUjian&kategori=${encodeURIComponent(kategori)}&_t=${Date.now()}`, { cache: "no-store" });
+          const j = await r.json();
+          if (j && j.success && Array.isArray(j.soal) && j.soal.length > 0) return j.soal;
+        } catch (e) {}
+      }
+
+      return SOAL_CADANGAN[kategori] || SOAL_CADANGAN.umum;
+    }
+
+    async function mulaiUjian() {
+      const pin = document.getElementById("inputPinPeserta").value.trim();
+      const nik = document.getElementById("inputNikPeserta").value.trim();
+      const nama = document.getElementById("inputNamaPeserta").value.trim();
+      const jabatan = document.getElementById("inputJabatanPeserta").value.trim() || "Calon Perangkat Desa";
+      const kategori = document.getElementById("selectKategoriTes").value;
+
+      if (!nik || !nama) {
+        alert("Harap isi NIK dan Nama Lengkap peserta terlebih dahulu.");
+        return;
+      }
+
+      const btn = document.getElementById("btnMulaiUjian");
+      btn.disabled = true;
+      btn.innerText = "Menyiapkan Soal...";
+
+      try {
+        if (pin && DESA_WEBAPP_URL.indexOf("TEMPEL_") !== 0) {
+          const cek = await callPost(DESA_WEBAPP_URL, { action: "loginPin", pin: pin });
+          if (cek && cek.success === false) {
+            alert(cek.message || "PIN/Token peserta tidak valid.");
+            return;
+          }
+        }
+
+        const soal = await ambilSoal(kategori);
+        state.pin = pin;
+        state.nik = nik;
+        state.nama = nama;
+        state.jabatan = jabatan;
+        state.kategori = kategori;
+        state.soalList = soal;
+        state.idxAktif = 0;
+        state.jawaban = {};
+        state.ragu = {};
+        state.sisaDetik = 60 * 60;
+        state.sudahKirim = false;
+
+        document.getElementById("lblPesertaNama").innerText = nama;
+        document.getElementById("lblPesertaNik").innerText = nik;
+        document.getElementById("lblPesertaJabatan").innerText = jabatan;
+        document.getElementById("lblPaketUjian").innerText = kategori === "umum" ? "Tes Pengetahuan Umum (20%)" : "Tes Administrasi Desa (35%)";
+        document.getElementById("lblTotalSoal").innerText = soal.length;
+
+        document.getElementById("loginPesertaSection").classList.add("hidden");
+        document.getElementById("examSection").classList.remove("hidden");
+        document.getElementById("timerBadge").classList.remove("hidden");
+
+        renderNavigasi();
+        renderSoalAktif();
+        mulaiTimer();
+      } catch (err) {
+        alert("Gagal memulai ujian: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Mulai Ujian Sekarang";
+      }
+    }
+
+    function mulaiTimer() {
+      if (state.timerId) clearInterval(state.timerId);
+      updateTimerText();
+      state.timerId = setInterval(() => {
+        state.sisaDetik--;
+        updateTimerText();
+        if (state.sisaDetik <= 0) {
+          clearInterval(state.timerId);
+          konfirmasiKumpulkan(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerText() {
+      const menit = Math.max(0, Math.floor(state.sisaDetik / 60));
+      const detik = Math.max(0, state.sisaDetik % 60);
+      document.getElementById("timerText").innerText =
+        `${String(menit).padStart(2, "0")}:${String(detik).padStart(2, "0")}`;
+    }
+
+    function renderNavigasi() {
+      const grid = document.getElementById("navNomorGrid");
+      let html = "";
+      state.soalList.forEach((_, idx) => {
+        const isCurrent = idx === state.idxAktif;
+        const isRagu = !!state.ragu[idx];
+        const isAnswered = state.jawaban[idx] !== undefined;
+
+        let cls = "bg-slate-800 text-slate-300 border border-slate-700 hover:border-indigo-400";
+        if (isRagu) cls = "bg-amber-500 text-slate-950 font-extrabold";
+        else if (isAnswered) cls = "bg-emerald-600 text-white font-bold";
+
+        if (isCurrent) cls += " ring-2 ring-indigo-400";
+
+        html += `<button type="button" onclick="loncatSoal(${idx})" class="h-9 rounded-lg text-xs transition ${cls}">${idx + 1}</button>`;
+      });
+      grid.innerHTML = html;
+
+      const terjawab = Object.keys(state.jawaban).length;
+      document.getElementById("lblTerjawab").innerText = terjawab;
+    }
+
+    function renderSoalAktif() {
+      const item = state.soalList[state.idxAktif];
+      if (!item) return;
+
+      document.getElementById("nomorSoalAktif").innerText = state.idxAktif + 1;
+      document.getElementById("teksSoal").innerText = item.q;
+
+      const btnRagu = document.getElementById("btnRagu");
+      if (state.ragu[state.idxAktif]) {
+        btnRagu.className = "text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 transition";
+        btnRagu.innerText = "★ Ditandai Ragu-Ragu";
+      } else {
+        btnRagu.className = "text-xs font-bold px-3 py-1.5 rounded-lg border border-amber-500/40 bg-amber-950/30 text-amber-300 hover:bg-amber-900/50 transition";
+        btnRagu.innerText = "☆ Tandai Ragu-Ragu";
+      }
+
+      const huruf = ["A", "B", "C", "D", "E"];
+      let opsiHtml = "";
+      (item.opts || []).forEach((opt, oIdx) => {
+        const dipilih = state.jawaban[state.idxAktif] === oIdx;
+        const activeCls = dipilih
+          ? "border-indigo-500 bg-indigo-950/60 text-white"
+          : "border-slate-800 bg-slate-900/70 text-slate-200 hover:border-slate-600";
+
+        opsiHtml += `
+          <button type="button" onclick="pilihOpsi(${oIdx})"
+            class="w-full text-left p-3.5 rounded-xl border ${activeCls} transition flex items-start gap-3">
+            <span class="w-6 h-6 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-extrabold text-indigo-300 shrink-0">
+              ${huruf[oIdx] || (oIdx + 1)}
+            </span>
+            <span class="text-xs sm:text-sm leading-snug">${opt}</span>
+          </button>
+        `;
+      });
+      document.getElementById("opsiContainer").innerHTML = opsiHtml;
+
+      document.getElementById("btnPrev").disabled = state.idxAktif === 0;
+      document.getElementById("btnNext").innerText = state.idxAktif === state.soalList.length - 1 ? "Selesai & Tinjau" : "Berikutnya →";
+    }
+
+    function pilihOpsi(oIdx) {
+      state.jawaban[state.idxAktif] = oIdx;
+      renderNavigasi();
+      renderSoalAktif();
+    }
+
+    function toggleRaguRagu() {
+      state.ragu[state.idxAktif] = !state.ragu[state.idxAktif];
+      renderNavigasi();
+      renderSoalAktif();
+    }
+
+    function pindahSoal(delta) {
+      const nextIdx = state.idxAktif + delta;
+      if (nextIdx < 0) return;
+      if (nextIdx >= state.soalList.length) {
+        konfirmasiKumpulkan(false);
+        return;
+      }
+      state.idxAktif = nextIdx;
+      renderNavigasi();
+      renderSoalAktif();
+    }
+
+    function loncatSoal(idx) {
+      state.idxAktif = idx;
+      renderNavigasi();
+      renderSoalAktif();
+    }
+
+    async function konfirmasiKumpulkan(otomatis) {
+      if (state.sudahKirim) return;
+      const terjawab = Object.keys(state.jawaban).length;
+      const total = state.soalList.length;
+
+      if (!otomatis) {
+        const pesan = terjawab < total
+          ? `Masih ada ${total - terjawab} soal belum dijawab. Yakin kumpulkan jawaban sekarang?`
+          : "Yakin ingin mengumpulkan dan mengakhiri ujian ini?";
+        if (!confirm(pesan)) return;
+      }
+
+      state.sudahKirim = true;
+      if (state.timerId) clearInterval(state.timerId);
+
+      let benar = 0;
+      state.soalList.forEach((item, idx) => {
+        if (state.jawaban[idx] !== undefined && state.jawaban[idx] === item.ans) {
+          benar++;
+        }
+      });
+      const salah = Math.max(0, total - benar);
+      const skorMurni = Math.min(100, benar * 2);
+
+      document.getElementById("examSection").classList.add("hidden");
+      document.getElementById("timerBadge").classList.add("hidden");
+      document.getElementById("resultSection").classList.remove("hidden");
+
+      document.getElementById("resBenar").innerText = benar;
+      document.getElementById("resSalah").innerText = salah;
+      document.getElementById("resSkor").innerText = skorMurni;
+
+      if (DESA_WEBAPP_URL.indexOf("TEMPEL_") === 0) {
+        document.getElementById("statusKirimServer").innerText = "Mode pratinjau lokal: isi DESA_WEBAPP_URL untuk mengirim skor ke sheet Desa.";
+        return;
+      }
+
+      try {
+        const res = await callPost(DESA_WEBAPP_URL, {
+          action: "simpanNilaiUjian",
+          pin: state.pin,
+          nik: state.nik,
+          nama: state.nama,
+          jabatan: state.jabatan,
+          kategori: state.kategori,
+          benar: benar,
+          salah: salah,
+          skorMurni: skorMurni
+        });
+        if (res && res.success) {
+          document.getElementById("statusKirimServer").innerText = res.message || "Nilai berhasil tercatat di rekapitulasi Desa.";
+        } else {
+          document.getElementById("statusKirimServer").innerText = (res && res.message) || "Nilai dihitung di perangkat; periksa koneksi Web App Desa.";
+        }
+      } catch (err) {
+        document.getElementById("statusKirimServer").innerText = "Gagal sinkronisasi ke server: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
