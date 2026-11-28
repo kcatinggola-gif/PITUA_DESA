@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Penilaian Wawancara - PITUA DESA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+    @media print {
+      body { background: white !important; color: black !important; }
+      .no-print { display: none !important; }
+      .print-area { display: block !important; width: 100%; background: white; color: black; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-2 sm:p-8 flex flex-col justify-between pb-24">
+
+  <div class="max-w-4xl mx-auto w-full space-y-4 sm:space-y-6">
+    <!-- HEADER -->
+    <header class="glass-card p-4 sm:p-6 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-4 border-l-4 border-indigo-500 no-print">
+      <div>
+        <h1 id="headerTitle" class="text-base sm:text-xl font-extrabold text-white">Panel Penilaian Wawancara</h1>
+        <p class="text-xs text-indigo-400 font-medium mt-0.5">Program Inovasi Tes Ujian Aparatur Desa (PITUA DESA)</p>
+      </div>
+      <div class="flex items-center gap-3 flex-wrap justify-end">
+        <div id="userInfoBadge" class="hidden text-xs bg-slate-900 border border-slate-700 px-3 py-2 rounded-xl text-slate-300">
+          Pewawancara: <span id="lblNamaJuri" class="font-bold text-white"></span> (<span id="lblUnsurJuri" class="text-indigo-400 font-bold"></span>) | <span id="lblSlotJuri" class="text-emerald-400 font-bold"></span>
+        </div>
+        <a href="./index.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-3 py-2 rounded-xl border border-slate-700 transition no-print">
+          ← Gerbang Utama
+        </a>
+        <button type="button" onclick="keluarPanel()" id="btnKeluar" class="hidden bg-rose-600/80 hover:bg-rose-600 text-white font-bold text-xs px-3 py-2 rounded-xl transition">
+          Selesai / Keluar
+        </button>
+      </div>
+    </header>
+
+    <!-- RUNNING TEXT NEON KUNING -->
+    <div class="bg-slate-900 border-y border-amber-400/30 py-2 overflow-hidden shadow-inner no-print">
+      <marquee scrollamount="6" class="text-amber-300 font-bold text-sm tracking-wide" style="text-shadow: 0 0 10px #fde047, 0 0 20px #eab308;">
+        ⚡ Ujian Seleksi Perangkat Desa &nbsp;&bull;&nbsp; Pengembangan Aplikasi PITUA DESA (Program Inovasi Tes Ujian Aparatur Desa) &nbsp;&bull;&nbsp; Created by @Wahyudin Pulumoduyo, S.Kom Kasi Pemerintahan Kecamatan Atinggola &nbsp;&bull;&nbsp; Copyright 2026 ⚡
+      </marquee>
+    </div>
+
+    <!-- TAHAP 1: LOGIN PEWAWANCARA -->
+    <div id="loginSection" class="glass-card p-5 sm:p-8 rounded-2xl space-y-5 max-w-xl mx-auto no-print mt-4">
+      <div class="text-center space-y-1 border-b border-slate-800 pb-4">
+        <h2 class="text-lg font-extrabold text-white">Login Pewawancara</h2>
+        <p class="text-xs text-slate-400">Masukkan PIN/Token Penguji, data diri Anda, dan pilih slot</p>
+      </div>
+
+      <form autocomplete="off" onsubmit="event.preventDefault(); masukPanel();" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">PIN / Token Penguji</label>
+          <input type="password" id="inputPinPenguji" autocomplete="off"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500 font-semibold"
+            placeholder="Masukkan PIN Penguji...">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Nama Pewawancara</label>
+          <input type="search" id="inputNama" autocomplete="off"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500 font-semibold"
+            placeholder="Masukkan Nama Lengkap...">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Unsur / Instansi</label>
+          <input type="search" id="inputUnsur" autocomplete="off"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500 font-semibold"
+            placeholder="Contoh: Dinas PMD / Tokoh Masyarakat...">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-2">Pilih Slot Pewawancara Anda (Wajib Tetap)</label>
+          <select id="selectSlotLogin" onchange="setupLoginSlotChecker()"
+            class="w-full bg-slate-900 border border-slate-700 text-indigo-400 font-bold text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500">
+            <option value="1">Pewawancara Slot 1</option>
+            <option value="2">Pewawancara Slot 2</option>
+            <option value="3">Pewawancara Slot 3</option>
+          </select>
+          <p id="loginSlotWarning" class="text-[11px] text-slate-400 mt-1.5 font-medium">Memeriksa ketersediaan slot...</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-2">Pilih Perangkat Anda Saat Ini</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="btnHp" onclick="setDevice('mobile')"
+              class="flex items-center justify-center p-3 rounded-xl border border-indigo-500 bg-indigo-950/40 cursor-pointer text-xs font-bold text-white transition shadow-sm">
+              📱 HP / Mobile
+            </button>
+            <button type="button" id="btnLaptop" onclick="setDevice('desktop')"
+              class="flex items-center justify-center p-3 rounded-xl border border-slate-700 bg-slate-900 cursor-pointer text-xs font-bold text-slate-400 transition">
+              💻 Laptop / PC
+            </button>
+          </div>
+        </div>
+
+        <button type="button" onclick="masukPanel()" id="btnLogin"
+          class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold py-3.5 rounded-xl text-sm transition shadow-lg shadow-indigo-600/20">
+          Masuk Panel Wawancara
+        </button>
+      </form>
+    </div>
+
+    <!-- TAHAP 2: FORM PENILAIAN WAWANCARA -->
+    <div id="formSection" class="hidden glass-card p-4 sm:p-8 rounded-2xl space-y-6 no-print">
+      <div class="border-b border-slate-800 pb-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+        <div>
+          <h2 class="text-base sm:text-xl font-bold text-white">Form Penilaian Wawancara</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Skor penilaian rentang 65 - 100.</p>
+        </div>
+        <div class="text-right bg-slate-900 border border-slate-800 px-4 py-2 rounded-xl">
+          <span class="text-[10px] text-slate-400 uppercase block">Nilai Rata-Rata Anda</span>
+          <span id="liveAverage" class="text-2xl font-extrabold text-indigo-400">0.00</span>
+        </div>
+      </div>
+
+      <form id="formWawancara" onsubmit="event.preventDefault(); handleSimpanWawancara();" class="space-y-5" autocomplete="off">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="block text-xs font-semibold text-slate-400 uppercase">Pilih Peserta Ujian</label>
+              <button type="button" onclick="bukaKunciWawancaraDialog()" class="text-[10px] text-amber-400 hover:underline font-bold">🔓 Buka Kunci Slot Peserta</button>
+            </div>
+            <select id="selectPeserta" required onchange="isiNik()"
+              class="w-full bg-slate-900 border border-slate-700 text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500 font-semibold">
+              <option value="">-- Pilih Peserta --</option>
+            </select>
+            <p id="infoSlotStatus" class="text-xs text-slate-400 mt-1.5 font-medium"></p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">NIK Peserta</label>
+            <input type="text" id="inputNik" readonly
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-300 text-sm font-semibold outline-none"
+              placeholder="Otomatis terisi...">
+          </div>
+        </div>
+
+        <!-- KONTEN PERTANYAAN, JAWABAN & PAPAN SKOR DINAMIS -->
+        <div class="space-y-4">
+          <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
+            <h3 class="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">
+              💬 Daftar Pertanyaan, Jawaban & Skor Nilai (65 - 100)
+            </h3>
+            <button type="button" onclick="tambahPertanyaanBlock()"
+              class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-3 py-2 rounded-xl transition">
+              ➕ Tambah Pertanyaan
+            </button>
+          </div>
+
+          <div id="questionsContainer" class="space-y-4"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Catatan Tambahan (Opsional)</label>
+          <input type="text" id="catatan" placeholder="Catatan opsional..." autocomplete="off"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500">
+        </div>
+
+        <!-- UNGGAH BUKTI DUKUNG FOTO / DOKUMEN -->
+        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-3">
+          <label class="block text-xs sm:text-sm font-semibold text-indigo-400 uppercase">📸 Unggah Foto Selfie Bersama Peserta / Dokumen Pendukung</label>
+          <div class="flex flex-col sm:flex-row items-center gap-3">
+            <input type="file" id="inputFotoGaleri" accept="image/*,.pdf" onchange="validateFileSize(this)"
+              class="w-full text-xs sm:text-sm text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer">
+            <button type="button" onclick="prosesUnggahFotoGaleri()"
+              class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-indigo-400 font-bold text-xs sm:text-sm px-5 py-3 rounded-xl border border-slate-700 transition">
+              Kirim Bukti Dukung
+            </button>
+          </div>
+          <p class="text-[11px] text-indigo-300 mt-1">⚠️ Ketentuan: Unggah foto kegiatan wawancara atau berkas pendukung (Maksimal ukuran file: 20 MB).</p>
+          <p id="statusUploadFoto" class="text-xs text-slate-400"></p>
+        </div>
+
+        <button type="submit" id="btnSimpan"
+          class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-extrabold py-4 rounded-xl text-base shadow-lg shadow-indigo-600/30 transition transform active:scale-95">
+          Simpan Nilai Wawancara
+        </button>
+      </form>
+    </div>
+
+    <!-- CONTAINER CETAK HASIL / LEMBAR PENILAIAN WAWANCARA -->
+    <div id="printSection" class="hidden bg-white text-slate-900 p-8 rounded-2xl shadow-2xl max-w-2xl mx-auto space-y-6 print-area">
+      <div class="text-center border-b-2 border-slate-900 pb-4 space-y-1">
+        <h3 class="text-sm font-bold uppercase">PANITIA SELEKSI CALON PERANGKAT DESA</h3>
+        <h2 class="text-lg font-extrabold uppercase">LEMBAR HASIL PENILAIAN WAWANCARA</h2>
+        <p class="text-xs text-slate-600">Slot Pewawancara: <span id="printSlotJuri">-</span> &bull; Tahun 2026</p>
+      </div>
+
+      <div class="grid grid-cols-2 text-xs gap-2 bg-slate-100 p-3 rounded-lg border border-slate-300">
+        <div><b>Nama Peserta:</b> <span id="printNama">-</span></div>
+        <div><b>NIK:</b> <span id="printNik">-</span></div>
+        <div><b>Jabatan:</b> <span id="printJabatan">-</span></div>
+        <div><b>Pewawancara:</b> <span id="printPenguji">-</span></div>
+        <div class="col-span-2"><b>Tanggal Ujian:</b> <span id="printTgl">-</span></div>
+      </div>
+
+      <table class="w-full text-xs border-collapse border border-slate-400">
+        <thead>
+          <tr class="bg-slate-200 text-slate-900">
+            <th class="border border-slate-400 p-2 text-center w-10">No</th>
+            <th class="border border-slate-400 p-2 text-left">Pertanyaan & Jawaban Peserta</th>
+            <th class="border border-slate-400 p-2 text-center w-24">Skor (65-100)</th>
+          </tr>
+        </thead>
+        <tbody id="printTabelBody"></tbody>
+        <tfoot>
+          <tr class="bg-slate-100 font-bold">
+            <td colspan="2" class="border border-slate-400 p-2 text-right">NILAI RATA-RATA AKHIR:</td>
+            <td class="border border-slate-400 p-2 text-center text-indigo-700 text-sm" id="printGrandTotal">0.00</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="text-xs space-y-1 border border-slate-300 p-3 rounded-lg bg-slate-50">
+        <p><b>Catatan Tambahan:</b> <span id="printCatatan">-</span></p>
+      </div>
+
+      <div class="flex justify-between pt-8 text-xs">
+        <div class="text-center">
+          <p>Mengetahui,</p>
+          <p class="font-bold">Panitia Seleksi</p>
+          <br><br><br>
+          <p class="border-b border-slate-900 w-36 mx-auto"></p>
+        </div>
+        <div class="text-center">
+          <p>Atinggola, 2026</p>
+          <p class="font-bold">Pewawancara Slot <span id="printSignSlot">1</span></p>
+          <br><br><br>
+          <p class="border-b border-slate-900 w-36 mx-auto font-bold" id="printSignNama">-</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 pt-4 no-print">
+        <button type="button" onclick="window.print()"
+          class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition">
+          🖨️ Cetak / Print Lembar Ini
+        </button>
+        <button type="button" onclick="lanjutNilaiBerikutnya()"
+          class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs transition">
+          ➕ Nilai Peserta Berikutnya
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // GANTI DENGAN URL WEB APP 'Master_Database_PITUA_Desa'
+    const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwHs8W3AmIuiqyhn_a0vR1VnhUfrAxbuN2UGLAsOdqzaB1RR_6ZlweSR11A4n9KI1zX/exec";
+
+    let globalPin = "";
+    let globalNama = "";
+    let globalUnsur = "";
+    let globalSlot = "";
+    let selectedDevice = 'mobile';
+    let daftarSemuaPeserta = [];
+    let pesertaSudahDinilai = new Set();
+    let questionCount = 0;
+
+    async function callDesaApi(payload) {
+      const res = await fetch(DESA_WEBAPP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    window.addEventListener('beforeunload', function (e) {
+      if (!document.getElementById('formSection').classList.contains('hidden')) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    history.pushState(null, null, location.href);
+    window.addEventListener('popstate', function () {
+      if (!document.getElementById('formSection').classList.contains('hidden')) {
+        let konfirmasi = confirm("⚠️ Perhatian! Anda menekan tombol kembali (back). Apakah Anda yakin ingin keluar?");
+        if (konfirmasi) {
+          history.back();
+        } else {
+          history.pushState(null, null, location.href);
+        }
+      }
+    });
+
+    function setDevice(type) {
+      selectedDevice = type;
+      const btnHp = document.getElementById('btnHp');
+      const btnLaptop = document.getElementById('btnLaptop');
+      if (type === 'mobile') {
+        btnHp.className = "flex items-center justify-center p-3 rounded-xl border border-indigo-500 bg-indigo-950/40 cursor-pointer text-xs font-bold text-white transition shadow-sm";
+        btnLaptop.className = "flex items-center justify-center p-3 rounded-xl border border-slate-700 bg-slate-900 cursor-pointer text-xs font-bold text-slate-400 transition";
+      } else {
+        btnLaptop.className = "flex items-center justify-center p-3 rounded-xl border border-indigo-500 bg-indigo-950/40 cursor-pointer text-xs font-bold text-white transition shadow-sm";
+        btnHp.className = "flex items-center justify-center p-3 rounded-xl border border-slate-700 bg-slate-900 cursor-pointer text-xs font-bold text-slate-400 transition";
+      }
+    }
+
+    window.onload = function () {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem("PITUA_SESI") || "null");
+        if (saved && saved.peran === "PENGUJI") {
+          globalPin = saved.pin || "";
+          if (saved.nama) document.getElementById('inputNama').value = saved.nama;
+          if (saved.unsur || saved.jabatan) document.getElementById('inputUnsur').value = saved.unsur || saved.jabatan;
+        }
+      } catch (e) {}
+      setupLoginSlotChecker();
+    };
+
+    async function setupLoginSlotChecker() {
+      const loginSection = document.getElementById('loginSection');
+      if (!loginSection || loginSection.classList.contains('hidden')) return;
+
+      const slotPilihan = document.getElementById('selectSlotLogin').value;
+      const warningEl = document.getElementById('loginSlotWarning');
+      warningEl.innerHTML = `⏳ Memeriksa status Slot Pewawancara ${slotPilihan}...`;
+
+      if (!globalPin || DESA_WEBAPP_URL.indexOf("TEMPEL_") === 0) {
+        warningEl.innerHTML = `✅ Slot Pewawancara ${slotPilihan} siap dipilih.`;
+        return;
+      }
+
+      try {
+        const res = await callDesaApi({ action: "getDataPenguji", pin: globalPin });
+        const slots = res && res.slotWawancara ? res.slotWawancara : null;
+        if (!slots) {
+          warningEl.innerHTML = `✅ Slot Pewawancara ${slotPilihan} siap digunakan.`;
+          return;
+        }
+        const occupant = slots['slot' + slotPilihan];
+        if (occupant) {
+          warningEl.innerHTML = `⚠️ <span class="text-rose-400 font-bold">Slot Pewawancara ${slotPilihan} sudah digunakan oleh: ${occupant}</span>. Pilih slot lain.`;
+        } else {
+          warningEl.innerHTML = `✅ Slot Pewawancara ${slotPilihan} tersedia dan kosong.`;
+        }
+      } catch (e) {
+        warningEl.innerHTML = `✅ Slot Pewawancara ${slotPilihan} siap digunakan.`;
+      }
+    }
+
+    async function masukPanel() {
+      const pinInput = document.getElementById('inputPinPenguji').value.trim() || globalPin;
+      const nama = document.getElementById('inputNama').value.trim();
+      const unsur = document.getElementById('inputUnsur').value.trim();
+      const slot = document.getElementById('selectSlotLogin').value;
+
+      if (!pinInput) {
+        alert("Harap masukkan PIN / Token Penguji terlebih dahulu!");
+        return;
+      }
+      if (!nama || !unsur) {
+        alert("Harap masukkan Nama Lengkap dan Unsur/Instansi pewawancara terlebih dahulu!");
+        return;
+      }
+
+      const btn = document.getElementById('btnLogin');
+      btn.disabled = true;
+      btn.innerText = "Memeriksa...";
+
+      try {
+        const loginRes = await callDesaApi({ action: "loginPin", pin: pinInput });
+        if (!loginRes || !loginRes.success || loginRes.peran !== "PENGUJI") {
+          alert(loginRes && loginRes.message ? loginRes.message : "PIN tidak valid untuk peran PENGUJI.");
+          return;
+        }
+
+        const slotRes = await callDesaApi({
+          action: "pilihSlotWawancara",
+          pin: pinInput,
+          slotNum: slot
+        });
+        if (!slotRes || slotRes.success === false) {
+          alert(slotRes ? slotRes.message : "Gagal memilih slot pewawancara.");
+          return;
+        }
+
+        globalPin = pinInput;
+        globalNama = nama;
+        globalUnsur = unsur;
+        globalSlot = slot;
+
+        sessionStorage.setItem("PITUA_SESI", JSON.stringify({
+          pin: globalPin,
+          peran: "PENGUJI",
+          nama: globalNama,
+          unsur: globalUnsur,
+          jabatan: globalUnsur
+        }));
+
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('formSection').classList.remove('hidden');
+        document.getElementById('userInfoBadge').classList.remove('hidden');
+        document.getElementById('btnKeluar').classList.remove('hidden');
+        document.getElementById('lblNamaJuri').innerText = nama;
+        document.getElementById('lblUnsurJuri').innerText = unsur;
+        document.getElementById('lblSlotJuri').innerText = "Slot Pewawancara " + slot;
+
+        document.getElementById('questionsContainer').innerHTML = '';
+        questionCount = 0;
+        tambahPertanyaanBlock();
+        tambahPertanyaanBlock();
+        await loadPeserta();
+      } catch (err) {
+        alert("Gagal terhubung ke server Desa: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Masuk Panel Wawancara";
+      }
+    }
+
+    function tambahPertanyaanBlock() {
+      questionCount++;
+      const container = document.getElementById('questionsContainer');
+      const cardId = `qblock-${questionCount}`;
+
+      const html = `
+        <div id="${cardId}" class="bg-slate-900/95 border border-slate-800 p-4 rounded-xl space-y-3 shadow-lg">
+          <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+            <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Pertanyaan ke-${questionCount}</span>
+            ${questionCount > 1 ? `<button type="button" onclick="hapusPertanyaanBlock('${cardId}')" class="text-[10px] text-rose-400 hover:underline font-bold">🗑️ Hapus Pertanyaan</button>` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2 space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Pertanyaan Wawancara</label>
+                <textarea rows="2" class="q-input w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm font-semibold text-white focus:outline-none focus:border-indigo-500 shadow-inner" placeholder="Tuliskan pertanyaan yang diajukan..."></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Jawaban Peserta</label>
+                <textarea rows="2" class="a-input w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm font-semibold text-white focus:outline-none focus:border-indigo-500 shadow-inner" placeholder="Tuliskan ringkasan jawaban peserta..."></textarea>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-center justify-center bg-slate-950 p-3 rounded-xl border border-indigo-900/50 space-y-1">
+              <label class="text-[11px] font-extrabold text-indigo-400 uppercase text-center">Papan Skor (65-100)</label>
+              <input type="number" min="65" max="100" placeholder="65-100" onblur="validateScoreInput(this)" oninput="calculateAverage()"
+                class="score-input w-28 bg-slate-900 border-2 border-indigo-500 text-center text-amber-400 font-black text-2xl rounded-xl py-2 px-2 focus:outline-none focus:border-indigo-400 shadow-inner">
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.insertAdjacentHTML('beforeend', html);
+      calculateAverage();
+    }
+
+    function hapusPertanyaanBlock(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.remove();
+        calculateAverage();
+      }
+    }
+
+    function validateScoreInput(input) {
+      let val = parseFloat(input.value);
+      if (!isNaN(val)) {
+        if (val < 65) {
+          alert("Peringatan! Nilai wawancara minimum adalah 65.");
+          input.value = "";
+          calculateAverage();
+          input.focus();
+        } else if (val > 100) {
+          alert("Peringatan! Nilai maksimum adalah 100.");
+          input.value = 100;
+          calculateAverage();
+        }
+      }
+    }
+
+    function calculateAverage() {
+      const inputs = document.querySelectorAll('.score-input');
+      let total = 0;
+      let activeCount = 0;
+      inputs.forEach(input => {
+        let val = parseFloat(input.value);
+        if (!isNaN(val) && val >= 65) {
+          total += val;
+          activeCount++;
+        }
+      });
+      let avg = activeCount > 0 ? (total / activeCount) : 0;
+      document.getElementById('liveAverage').innerText = avg.toFixed(2);
+    }
+
+    async function loadPeserta() {
+      const select = document.getElementById('selectPeserta');
+      select.innerHTML = '<option value="">-- Memuat peserta... --</option>';
+      try {
+        const res = await callDesaApi({ action: "getDataPenguji", pin: globalPin });
+        const list = res && Array.isArray(res.peserta) ? res.peserta : [];
+        select.innerHTML = '<option value="">-- Pilih Peserta --</option>';
+        if (list.length === 0) {
+          select.innerHTML = '<option value="">-- Belum ada data peserta --</option>';
+          return;
+        }
+        daftarSemuaPeserta = list;
+        list.forEach(p => {
+          let jabatanText = p.jabatan ? ` [${p.jabatan}]` : '';
+          select.innerHTML += `<option value="${p.nik}">${p.nama}${jabatanText}</option>`;
+        });
+      } catch (err) {
+        select.innerHTML = '<option value="">-- Gagal memuat peserta --</option>';
+        alert("Gagal memuat daftar peserta: " + err.message);
+      }
+    }
+
+    async function isiNik() {
+      const nik = document.getElementById('selectPeserta').value;
+      document.getElementById('inputNik').value = nik;
+
+      if (!nik) {
+        document.getElementById('infoSlotStatus').innerText = "";
+        return;
+      }
+
+      if (pesertaSudahDinilai.has(nik)) {
+        let pesertaObj = daftarSemuaPeserta.find(p => p.nik === nik);
+        let namaPeserta = pesertaObj ? pesertaObj.nama : "Peserta tersebut";
+        alert(`⛔ Peringatan! Peserta atas nama "${namaPeserta}" sudah Anda nilai sebelumnya.\n\nJika ingin menilai ulang, silakan klik tombol "🔓 Buka Kunci Slot Peserta".`);
+        document.getElementById('selectPeserta').value = "";
+        document.getElementById('inputNik').value = "";
+        document.getElementById('infoSlotStatus').innerText = "";
+        return;
+      }
+
+      try {
+        const res = await callDesaApi({ action: "getStatusJuriWawancara", pin: globalPin, nik: nik });
+        if (res) {
+          let statusText = `Sesi Anda: Slot Pewawancara ${globalSlot} | Status Peserta Ini -> `;
+          statusText += "Pewawancara 1(" + (res.j1 ? "Terisi" : "Kosong") + ") | ";
+          statusText += "Pewawancara 2(" + (res.j2 ? "Terisi" : "Kosong") + ") | ";
+          statusText += "Pewawancara 3(" + (res.j3 ? "Terisi" : "Kosong") + ")";
+          document.getElementById('infoSlotStatus').className = "text-xs text-emerald-400 mt-1 font-medium";
+          document.getElementById('infoSlotStatus').innerText = statusText;
+        }
+      } catch (e) {}
+    }
+
+    function bukaKunciWawancaraDialog() {
+      let nikInput = prompt("Masukkan NIK atau Nama peserta yang ingin dibuka kuncinya agar dapat dinilai kembali:");
+      if (nikInput) {
+        nikInput = nikInput.trim().toLowerCase();
+        let found = false;
+        pesertaSudahDinilai.forEach(nik => {
+          let pesertaObj = daftarSemuaPeserta.find(p => p.nik === nik);
+          if (nik.toLowerCase().includes(nikInput) || (pesertaObj && pesertaObj.nama.toLowerCase().includes(nikInput))) {
+            pesertaSudahDinilai.delete(nik);
+            found = true;
+          }
+        });
+
+        if (found) {
+          alert("🔓 Berhasil! Status kunci peserta telah dihapus dari memori sesi ini. Silakan pilih kembali peserta dari dropdown.");
+        } else {
+          alert("⚠️ Peserta dengan data tersebut tidak ditemukan dalam daftar terkunci sesi ini.");
+        }
+      }
+    }
+
+    async function handleSimpanWawancara() {
+      const nik = document.getElementById('inputNik').value;
+      if (!nik) {
+        alert("Silakan pilih peserta terlebih dahulu!");
+        return;
+      }
+
+      if (pesertaSudahDinilai.has(nik)) {
+        alert("⛔ Anda sudah menilai peserta ini sebelumnya. Pengiriman dibatalkan.");
+        document.getElementById('selectPeserta').value = "";
+        document.getElementById('inputNik').value = "";
+        return;
+      }
+
+      const qInputs = document.querySelectorAll('.q-input');
+      const aInputs = document.querySelectorAll('.a-input');
+      const scoreInputs = document.querySelectorAll('.score-input');
+
+      let details = [];
+      let scores = [];
+      let emptyScoreCount = 0;
+
+      for (let i = 0; i < scoreInputs.length; i++) {
+        let qText = qInputs[i] ? qInputs[i].value.trim() : "";
+        let aText = aInputs[i] ? aInputs[i].value.trim() : "";
+        let valStr = scoreInputs[i].value.trim();
+        let val = parseFloat(valStr);
+
+        if (valStr === "" || isNaN(val) || val < 65 || val > 100) {
+          emptyScoreCount++;
+        } else {
+          scores.push(val);
+          details.push({
+            pertanyaan: qText || `Pertanyaan ke-${i + 1}`,
+            jawaban: aText || "-",
+            nilai: val
+          });
+        }
+      }
+
+      if (emptyScoreCount > 0) {
+        alert(`Peringatan! Masih ada ${emptyScoreCount} kolom skor nilai yang belum diisi dengan benar (Rentang 65 - 100).`);
+        return;
+      }
+
+      const rataRata = parseFloat(document.getElementById('liveAverage').innerText);
+      const cat = document.getElementById('catatan').value.trim();
+      const select = document.getElementById('selectPeserta');
+      const selectedOptionText = select.options[select.selectedIndex].text;
+      const nama = selectedOptionText.split(' [')[0];
+      let pesertaObj = daftarSemuaPeserta.find(p => p.nik === nik);
+      let jabatanPeserta = pesertaObj ? (pesertaObj.jabatan || "Aparatur Desa") : "Aparatur Desa";
+
+      const btnSimpan = document.getElementById('btnSimpan');
+      btnSimpan.disabled = true;
+      btnSimpan.innerText = "Menyimpan Nilai...";
+
+      const dataPayload = {
+        nik: nik,
+        slotNum: globalSlot,
+        scores: scores,
+        details: details,
+        catatan: cat,
+        rataRata: rataRata,
+        namaJuri: globalNama,
+        unsurJuri: globalUnsur
+      };
+
+      try {
+        const res = await callDesaApi({
+          action: "simpanWawancara",
+          pin: globalPin,
+          data: dataPayload
+        });
+        if (!res || res.success === false) {
+          alert("Gagal menyimpan: " + (res && res.message ? res.message : "Respon tidak valid."));
+          return;
+        }
+        pesertaSudahDinilai.add(nik);
+        tampilkanLembarCetakWawancara(nama, nik, jabatanPeserta, details, rataRata, cat);
+      } catch (err) {
+        alert("Gagal menyimpan: " + err.message);
+      } finally {
+        btnSimpan.disabled = false;
+        btnSimpan.innerText = "Simpan Nilai Wawancara";
+      }
+    }
+
+    function tampilkanLembarCetakWawancara(nama, nik, jabatan, details, rataRata, catatan) {
+      document.getElementById('formSection').classList.add('hidden');
+      document.getElementById('printSection').classList.remove('hidden');
+
+      document.getElementById('printNama').innerText = nama;
+      document.getElementById('printNik').innerText = nik;
+      document.getElementById('printJabatan').innerText = jabatan;
+      document.getElementById('printPenguji').innerText = globalNama + " (" + globalUnsur + ")";
+      document.getElementById('printSlotJuri').innerText = "Slot Pewawancara " + globalSlot;
+      document.getElementById('printSignSlot').innerText = globalSlot;
+      document.getElementById('printSignNama').innerText = globalNama;
+      document.getElementById('printTgl').innerText = new Date().toLocaleDateString('id-ID');
+      document.getElementById('printGrandTotal').innerText = rataRata.toFixed(2) + " / 100";
+      document.getElementById('printCatatan').innerText = catatan || "Tidak ada catatan khusus.";
+
+      let tbody = '';
+      details.forEach((item, idx) => {
+        tbody += `<tr>
+          <td class="border border-slate-400 p-2 text-center font-bold">${idx + 1}</td>
+          <td class="border border-slate-400 p-2">
+            <p class="font-semibold text-slate-900">Q: ${item.pertanyaan}</p>
+            <p class="text-slate-600 italic mt-0.5">A: ${item.jawaban}</p>
+          </td>
+          <td class="border border-slate-400 p-2 text-center font-black text-slate-900">${item.nilai}</td>
+        </tr>`;
+      });
+
+      document.getElementById('printTabelBody').innerHTML = tbody;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function lanjutNilaiBerikutnya() {
+      document.getElementById('printSection').classList.add('hidden');
+      document.getElementById('formSection').classList.remove('hidden');
+      document.getElementById('selectPeserta').value = '';
+      document.getElementById('inputNik').value = '';
+      document.getElementById('infoSlotStatus').innerText = '';
+      document.getElementById('catatan').value = '';
+      document.getElementById('questionsContainer').innerHTML = '';
+      questionCount = 0;
+      tambahPertanyaanBlock();
+      tambahPertanyaanBlock();
+      calculateAverage();
+    }
+
+    function validateFileSize(input) {
+      if (input.files.length > 0) {
+        const fileSizeMB = input.files[0].size / (1024 * 1024);
+        if (fileSizeMB > 20) {
+          alert(`⚠️ Ukuran file terlalu besar (${fileSizeMB.toFixed(1)} MB).\n\nMaksimal ukuran file yang diizinkan adalah 20 MB.`);
+          input.value = "";
+        }
+      }
+    }
+
+    function prosesUnggahFotoGaleri() {
+      const fileInput = document.getElementById('inputFotoGaleri');
+      const statusEl = document.getElementById('statusUploadFoto');
+      if (fileInput.files.length === 0) {
+        alert("Silakan pilih file foto atau dokumen terlebih dahulu!");
+        return;
+      }
+
+      const file = fileInput.files[0];
+      statusEl.innerText = "⏳ Sedang mengunggah bukti dukung...";
+
+      const reader = new FileReader();
+      reader.onload = async function (e) {
+        const base64Data = e.target.result.split(',')[1];
+        try {
+          const res = await callDesaApi({
+            action: "uploadFotoWawancara",
+            pin: globalPin,
+            fileData: {
+              bytes: base64Data,
+              mimeType: file.type,
+              name: file.name
+            },
+            slotNum: globalSlot
+          });
+          if (res && res.success === false) {
+            statusEl.innerHTML = `❌ <span class="text-rose-400 font-bold">${res.message}</span>`;
+            return;
+          }
+          statusEl.innerHTML = `✅ <span class="text-emerald-400 font-bold">Bukti dukung berhasil diunggah!</span>`;
+          alert("File bukti dukung berhasil disimpan ke sistem.");
+        } catch (err) {
+          statusEl.innerHTML = `❌ <span class="text-rose-400 font-bold">Gagal unggah: ${err.message}</span>`;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function keluarPanel() {
+      let pesertaBelumSelesai = [];
+      daftarSemuaPeserta.forEach(p => {
+        if (!pesertaSudahDinilai.has(p.nik)) {
+          pesertaBelumSelesai.push(p.nama + " (" + (p.jabatan || "-") + ")");
+        }
+      });
+
+      if (pesertaBelumSelesai.length > 0) {
+        alert(`⚠️ Peringatan! Anda belum dapat keluar karena masih ada ${pesertaBelumSelesai.length} peserta yang belum Anda nilai:\n\n- ${pesertaBelumSelesai.join("\n- ")}\n\nHarap selesaikan penilaian seluruh peserta terlebih dahulu.`);
+        return;
+      }
+
+      if (confirm("Semua peserta telah selesai dinilai. Apakah Anda yakin ingin keluar dari panel pewawancara?")) {
+        sessionStorage.removeItem("PITUA_SESI");
+        location.reload();
+      }
+    }
+  </script>
+</body>
+</html>
