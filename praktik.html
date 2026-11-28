@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Penilaian Ujian Praktik Komputer - PITUA DESA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+    @media print {
+      body { background: white !important; color: black !important; }
+      .no-print { display: none !important; }
+      .print-area { display: block !important; width: 100%; background: white; color: black; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between pb-24">
+
+  <header class="bg-indigo-950 text-white shadow-md py-4 px-6 border-b border-indigo-800/50 no-print">
+    <div class="max-w-4xl mx-auto flex justify-between items-center gap-2 flex-wrap">
+      <h1 class="text-base sm:text-xl font-extrabold tracking-wide">Form Penilaian Ujian Praktik Komputer</h1>
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <span id="headerInfo" class="hidden text-xs bg-indigo-900 px-3 py-1.5 rounded-xl border border-indigo-700 text-indigo-300 font-bold"></span>
+        <a href="./index.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-3 py-2 rounded-xl border border-slate-700 transition">
+          ← Gerbang Utama
+        </a>
+        <button type="button" onclick="keluarPanel()" id="btnKeluar" class="hidden bg-rose-600/80 hover:bg-rose-600 text-white font-bold text-xs px-3 py-2 rounded-xl transition">
+          Selesai / Keluar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- RUNNING TEXT NEON KUNING -->
+  <div class="bg-slate-900 border-y border-amber-400/30 py-2 overflow-hidden shadow-inner no-print">
+    <marquee scrollamount="6" class="text-amber-300 font-bold text-sm tracking-wide" style="text-shadow: 0 0 10px #fde047, 0 0 20px #eab308;">
+      ⚡ Ujian Seleksi Perangkat Desa &nbsp;&bull;&nbsp; Pengembangan Aplikasi PITUA DESA (Program Inovasi Tes Ujian Aparatur Desa) &nbsp;&bull;&nbsp; Created by @Wahyudin Pulumoduyo, S.Kom Kasi Pemerintahan Kecamatan Atinggola &nbsp;&bull;&nbsp; Copyright 2026 ⚡
+    </marquee>
+  </div>
+
+  <main class="max-w-4xl mx-auto px-4 py-6 w-full flex-grow">
+
+    <!-- LOGIN PENGUJI PRAKTIK -->
+    <div id="loginSection" class="max-w-md mx-auto glass-card rounded-2xl p-6 sm:p-8 space-y-5 mt-6 no-print">
+      <div class="text-center mb-4">
+        <h2 class="text-xl sm:text-2xl font-bold text-white">Login Penguji Praktik</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">Masukkan PIN/Token Penguji dan data diri Anda untuk memulai penilaian.</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLoginPraktik(event)" class="space-y-4" autocomplete="off">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">PIN / Token Penguji</label>
+          <input type="password" id="pinPengujiInput" autocomplete="off"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            placeholder="Masukkan PIN Penguji...">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Nama Penguji</label>
+          <input type="text" id="namaPengujiInput" required autocomplete="off"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            placeholder="Masukkan Nama Lengkap...">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Unsur / Instansi</label>
+          <input type="text" id="unsurInput" required autocomplete="off"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            placeholder="Contoh: Dinas Kominfo / Ahli IT...">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-2">Pilih Perangkat Anda Saat Ini</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="btnHp" onclick="setDevice('mobile')"
+              class="flex items-center justify-center p-3 rounded-xl border border-indigo-500 bg-indigo-950/40 cursor-pointer text-xs font-bold text-white transition shadow-sm">
+              📱 HP / Mobile
+            </button>
+            <button type="button" id="btnLaptop" onclick="setDevice('desktop')"
+              class="flex items-center justify-center p-3 rounded-xl border border-slate-700 bg-slate-900 cursor-pointer text-xs font-bold text-slate-400 transition">
+              💻 Laptop / PC
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="btnLogin"
+          class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold py-3.5 rounded-xl text-sm transition shadow-lg shadow-indigo-600/30">
+          Masuk Panel Praktik
+        </button>
+      </form>
+    </div>
+
+    <!-- FORM INPUT PENILAIAN PRAKTIK -->
+    <div id="formSection" class="hidden glass-card rounded-2xl p-4 sm:p-8 space-y-6 no-print">
+      <div class="border-b border-slate-800 pb-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+        <div>
+          <h2 class="text-base sm:text-xl font-bold text-white">Form Penilaian Ujian Praktik Komputer</h2>
+          <p id="subJudulJabatan" class="text-xs sm:text-sm text-amber-400 mt-1 font-semibold">Silakan pilih peserta untuk memuat rubrik soal...</p>
+        </div>
+        <div class="text-right bg-slate-900 border border-slate-800 px-4 py-2 rounded-xl">
+          <span class="text-[10px] text-slate-400 uppercase block">Total Nilai Akumulasi</span>
+          <span id="totalAkumulasi" class="text-2xl font-extrabold text-amber-400">0</span>
+        </div>
+      </div>
+
+      <form id="formPraktik" onsubmit="handleSimpanPraktik(event)" class="space-y-5" autocomplete="off">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Pilih Peserta Ujian (Non-Kadus)</label>
+            <select id="selectPeserta" required onchange="pilihPesertaHandler()"
+              class="w-full bg-slate-900 border border-slate-700 text-white text-sm sm:text-base rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500 font-semibold">
+              <option value="">-- Pilih Peserta --</option>
+            </select>
+            <p id="infoStatusPeserta" class="text-xs text-slate-400 mt-1 font-medium"></p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">NIK Peserta & Jabatan</label>
+            <input type="text" id="inputNik" readonly autocomplete="off"
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-400 text-sm outline-none"
+              placeholder="Otomatis terisi...">
+          </div>
+        </div>
+
+        <!-- CONTAINER RUBRIK DETAIL -->
+        <div id="rubrikContainer" class="space-y-6">
+          <div id="card-group-0" class="bg-slate-900/95 border border-slate-800 p-4 rounded-2xl space-y-3">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+              <h3 class="text-xs sm:text-sm font-bold text-amber-400 uppercase">1. Pengelolaan File & Waktu (Maks: 20)</h3>
+              <span id="subTotal1" class="text-sm font-extrabold text-white">0 / 20</span>
+            </div>
+            <div class="space-y-3 text-xs" id="group1"></div>
+          </div>
+
+          <div id="card-group-1" class="bg-slate-900/95 border border-slate-800 p-4 rounded-2xl space-y-3">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+              <h3 id="judulWord" class="text-xs sm:text-sm font-bold text-amber-400 uppercase">2. Praktik Microsoft Word (Maks: 40)</h3>
+              <span id="subTotal2" class="text-sm font-extrabold text-white">0 / 40</span>
+            </div>
+            <div class="space-y-3 text-xs" id="group2"></div>
+          </div>
+
+          <div id="card-group-2" class="bg-slate-900/95 border border-slate-800 p-4 rounded-2xl space-y-3">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+              <h3 id="judulExcel" class="text-xs sm:text-sm font-bold text-amber-400 uppercase">3. Praktik Microsoft Excel (Maks: 40)</h3>
+              <span id="subTotal3" class="text-sm font-extrabold text-white">0 / 40</span>
+            </div>
+            <div class="space-y-3 text-xs" id="group3"></div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">📸 Unggah Foto Selfie Bersama Peserta / 🎥 Video Singkat Penampilan Peserta</label>
+          <input type="file" id="fileUpload" accept="image/*,video/*" onchange="validateFileSize(this)"
+            class="w-full text-xs sm:text-sm text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer">
+          <p class="text-[11px] text-amber-400 mt-1">⚠️ Ketentuan: Unggah foto selfie penguji bersama peserta atau video singkat jalannya ujian (Maksimal ukuran file: 20 MB).</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Keterangan / Catatan Tambahan</label>
+          <textarea id="catatan" rows="2" placeholder="Tuliskan catatan atau keterangan tambahan peserta..." autocomplete="off"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
+        </div>
+
+        <button type="submit" id="btnSimpan"
+          class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-extrabold py-4 rounded-xl text-base shadow-lg shadow-indigo-600/30 transition transform active:scale-95">
+          Simpan Nilai Praktik
+        </button>
+      </form>
+    </div>
+
+    <!-- CONTAINER CETAK HASIL / LEMBAR PENILAIAN PESERTA -->
+    <div id="printSection" class="hidden bg-white text-slate-900 p-8 rounded-2xl shadow-2xl max-w-2xl mx-auto space-y-6 print-area">
+      <div class="text-center border-b-2 border-slate-900 pb-4 space-y-1">
+        <h3 class="text-sm font-bold uppercase">PANITIA SELEKSI CALON PERANGKAT DESA</h3>
+        <h2 class="text-lg font-extrabold uppercase">LEMBAR HASIL PENILAIAN UJIAN PRAKTIK KOMPUTER</h2>
+        <p class="text-xs text-slate-600">Jabatan: <span id="printJabatan">-</span> &bull; Tahun 2026</p>
+      </div>
+
+      <div class="grid grid-cols-2 text-xs gap-2 bg-slate-100 p-3 rounded-lg border border-slate-300">
+        <div><b>Nama Peserta:</b> <span id="printNama">-</span></div>
+        <div><b>NIK:</b> <span id="printNik">-</span></div>
+        <div><b>Penguji:</b> <span id="printPenguji">-</span></div>
+        <div><b>Tanggal:</b> <span id="printTgl">-</span></div>
+      </div>
+
+      <table class="w-full text-xs border-collapse border border-slate-400">
+        <thead>
+          <tr class="bg-slate-200 text-slate-900">
+            <th class="border border-slate-400 p-2 text-left">Komponen Penilaian</th>
+            <th class="border border-slate-400 p-2 text-center w-20">Bobot Max</th>
+            <th class="border border-slate-400 p-2 text-center w-20">Nilai Diperoleh</th>
+          </tr>
+        </thead>
+        <tbody id="printTabelBody"></tbody>
+        <tfoot>
+          <tr class="bg-slate-100 font-bold">
+            <td class="border border-slate-400 p-2 text-right">TOTAL AKUMULASI POIN:</td>
+            <td class="border border-slate-400 p-2 text-center">100</td>
+            <td class="border border-slate-400 p-2 text-center text-indigo-700 text-sm" id="printGrandTotal">0</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="text-xs space-y-1">
+        <p><b>Catatan Penguji:</b> <span id="printCatatan">-</span></p>
+      </div>
+
+      <div class="flex justify-between pt-8 text-xs">
+        <div class="text-center">
+          <p>Mengetahui,</p>
+          <p class="font-bold">Panitia Seleksi</p>
+          <br><br><br>
+          <p class="border-b border-slate-900 w-36 mx-auto"></p>
+        </div>
+        <div class="text-center">
+          <p>Atinggola, 2026</p>
+          <p class="font-bold">Penguji / Juri</p>
+          <br><br><br>
+          <p class="border-b border-slate-900 w-36 mx-auto font-bold" id="printSignNama">-</p>
+        </div>
+      </div>
+
+      <div class="flex gap-3 pt-4 no-print">
+        <button type="button" onclick="window.print()"
+          class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition">
+          🖨️ Cetak / Print Lembar Ini
+        </button>
+        <button type="button" onclick="lanjutNilaiBerikutnya()"
+          class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs transition">
+          ➕ Nilai Peserta Berikutnya
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- TOMBOL NAVIGASI MENGAMBANG DI KIRI & KANAN BAWAH (KHUSUS HP) -->
+  <div id="floatingNav" class="hidden fixed bottom-3 left-3 right-3 z-50 flex justify-between items-center pointer-events-none no-print">
+    <button type="button" onclick="scrollCard(-1)"
+      class="pointer-events-auto bg-slate-900/90 hover:bg-indigo-600 text-indigo-400 font-extrabold p-4 rounded-full border border-indigo-500/50 shadow-2xl backdrop-blur transition transform active:scale-95 flex items-center justify-center w-14 h-14 text-xl">
+      ⬆️
+    </button>
+    <button type="button" onclick="scrollCard(1)"
+      class="pointer-events-auto bg-slate-900/90 hover:bg-indigo-600 text-indigo-400 font-extrabold p-4 rounded-full border border-indigo-500/50 shadow-2xl backdrop-blur transition transform active:scale-95 flex items-center justify-center w-14 h-14 text-xl">
+      ⬇️
+    </button>
+  </div>
+
+  <script>
+    // GANTI DENGAN URL WEB APP 'Master_Database_PITUA_Desa'
+    const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwHs8W3AmIuiqyhn_a0vR1VnhUfrAxbuN2UGLAsOdqzaB1RR_6ZlweSR11A4n9KI1zX/exec";
+
+    let globalPin = "";
+    let activePenguji = "";
+    let selectedDevice = 'mobile';
+    let currentCardIndex = 0;
+    let daftarSemuaPeserta = [];
+    let pesertaSudahDinilai = new Set();
+    let activeRubrik = null;
+
+    const bankRubrik = {
+      sekdes: {
+        namaSoal: "Soal Sekretaris Desa (Draft SK Kepala Desa & Rekapitulasi Kehadiran Aparat)",
+        group1: [
+          { id: 'f1', label: 'Struktur folder utama & sub-folder benar', max: 4 },
+          { id: 'f2', label: 'Format penamaan file Word & Excel benar', max: 4 },
+          { id: 'f3', label: 'Ketepatan waktu 45 menit', max: 4 },
+          { id: 'f4', label: 'Keutuhan file & lokasi penyimpanan benar', max: 4 },
+          { id: 'f5', label: 'Kerapian & ketertiban pengerjaan', max: 4 }
+        ],
+        group2: [
+          { id: 'w1', label: 'Kop & Judul Keputusan (Nomor.tentang,jabatan penetap)', max: 5 },
+          { id: 'w2', label: 'Konsiderans Menimbang & Mengingat tertata benar', max: 6 },
+          { id: 'w3', label: 'Batang Tubuh (Memutuskan & Menatapkan,diktum ke1-4 lengkap )', max: 7 },
+          { id: 'w4', label: 'Lampiran susunan tim dalam tabel (kolom dan isi benar)', max: 7 },
+          { id: 'w5', label: 'Tanda tangan Kepala Desa,tempat/tgl penetapan dan tembusan', max: 4 },
+          { id: 'w6', label: 'Lampiran diletakkan pada halaman baru', max: 3 },
+          { id: 'w7', label: 'Format font, paragraf,margin/spasi konsisten', max: 5 },
+          { id: 'w8', label: 'Penyimpanan .docx di folder benar', max: 3 }
+        ],
+        group3: [
+          { id: 'e1', label: 'Struktur tabel dan ketapatan input data', max: 5 },
+          { id: 'e2', label: 'Formula % kehadiran (format persen)', max: 8 },
+          { id: 'e3', label: 'Formula IF kategori kehadiran', max: 8 },
+          { id: 'e4', label: 'Baris total Hadir,Izin,Sakit,Alpa (SUM)', max: 4 },
+          { id: 'e5', label: 'Rata - rat % kehadiran (AVERAGE)', max: 3 },
+          { id: 'e6', label: 'Jumlah jabatan per kategori (COUNTIF)', max: 5 },
+          { id: 'e7', label: 'Jabatan kehadiran tertinggi dan terendah', max: 3 },
+          { id: 'e8', label: 'Format Tabel dan keterbacaan', max: 2 },
+          { id: 'e9', label: 'Penyimpanan xlsx di folder benar', max: 2 }
+        ]
+      },
+      pemerintahan: {
+        namaSoal: "Soal Kasi Pemerintahan (Undangan & Data Penduduk)",
+        group1: [
+          { id: 'f1', label: 'Struktur folder utama UJIAN_KASI_PEMERINTAHAN & sub-folder benar', max: 4 },
+          { id: 'f2', label: 'Format penamaan file Word & Excel sesuai petunjuk', max: 4 },
+          { id: 'f3', label: 'Ketepatan waktu pengerjaan (maksimal 45 menit)', max: 4 },
+          { id: 'f4', label: 'Keutuhan file, tidak rusak & lokasi penyimpanan benar', max: 4 },
+          { id: 'f5', label: 'Kerapian folder & kemandirian pengerjaan', max: 4 }
+        ],
+        group2: [
+          { id: 'w1', label: 'Kop / identitas surat Pemerintah Desa', max: 5 },
+          { id: 'w2', label: 'Nomor, lampiran dan perihal', max: 3 },
+          { id: 'w3', label: 'Ketepatan isi surat undangan musyawarah', max: 6 },
+          { id: 'w4', label: 'Format paragraf dan alignment', max: 4 },
+          { id: 'w5', label: 'Tabel jadwal kegiatan rapat', max: 6 },
+          { id: 'w6', label: 'Font, ukuran kertas A4, margin & spasi', max: 5 },
+          { id: 'w7', label: 'Tata letak keseluruhan', max: 5 },
+          { id: 'w8', label: 'Bagian tujuan dan penutup', max: 2 },
+          { id: 'w9', label: 'Posisi tanda tangan Kepala Desa', max: 2 },
+          { id: 'w10', label: 'Penyimpanan file .docx di folder 01_SURAT', max: 2 }
+        ],
+        group3: [
+          { id: 'e1', label: 'Struktur tabel Buku Mutasi Penduduk', max: 4 },
+          { id: 'e2', label: 'Ketepatan memasukkan data dusun & jiwa', max: 4 },
+          { id: 'e3', label: 'Perhitungan Penduduk Awal (L+P)', max: 5 },
+          { id: 'e4', label: 'Perhitungan Penambahan (Lahir+Datang)', max: 4 },
+          { id: 'e5', label: 'Perhitungan Pengurangan (Meninggal+Pindah)', max: 4 },
+          { id: 'e6', label: 'Perhitungan Penduduk Akhir (Awal+Tambah-Kurang)', max: 5 },
+          { id: 'e7', label: 'Rekapitulasi total menggunakan formula SUM', max: 5 },
+          { id: 'e8', label: 'Format tabel dan border', max: 3 },
+          { id: 'e9', label: 'Kerapian dan keterbacaan angka', max: 3 },
+          { id: 'e10', label: 'Penyimpanan file .xlsx di folder 02_DATA_PENDUDUK', max: 3 }
+        ]
+      },
+      kesejahteraan: {
+        namaSoal: "Soal Kasi Kesejahteraan (Proposal Kegiatan & Rekap Posyandu)",
+        group1: [
+          { id: 'f1', label: 'Struktur folder utama & sub-folder benar', max: 4 },
+          { id: 'f2', label: 'Format penamaan file Word & Excel benar', max: 4 },
+          { id: 'f3', label: 'Ketepatan waktu 45 menit', max: 4 },
+          { id: 'f4', label: 'Keutuhan file & lokasi penyimpanan benar', max: 4 },
+          { id: 'f5', label: 'Kerapian & ketertiban pengerjaan', max: 4 }
+        ],
+        group2: [
+          { id: 'w1', label: 'Kop Surat & Judul Proposal Kegiatan', max: 5 },
+          { id: 'w2', label: 'Bagian A-E tersusun dengan heading bernomor dan paragraf jelas', max: 7 },
+          { id: 'w3', label: 'Tabel sasaran dan pelaksanaan lengkap dan rapi', max: 5 },
+          { id: 'w4', label: 'Tabel anggaran: Jumlah, total, dan terbilang benar', max: 8 },
+          { id: 'w5', label: 'Tempat, tanggal dan tanda tangan (Kades dan Kasi Kesejahteraan)', max: 3 },
+          { id: 'w6', label: 'Lampiran jadwal kegiatan (Halaman baru, tabel benar)', max: 4 },
+          { id: 'w7', label: 'Format font,paragraf,Margin konsisten', max: 5 },
+          { id: 'w8', label: 'Penyimpanan .docx di folder benar', max: 3 }
+        ],
+        group3: [
+          { id: 'e1', label: 'Struktur Tabel dan ketepatan input data', max: 4 },
+          { id: 'e2', label: 'Formula % penimbangan (format persen)', max: 6 },
+          { id: 'e3', label: 'Formula % Gizi kurang (format persen)', max: 6 },
+          { id: 'e4', label: 'Formula =IF Status Penimbangan', max: 6 },
+          { id: 'e5', label: 'Baris TOTAL (SUM)', max: 4 },
+          { id: 'e6', label: '% penimbangan dan % gizi kurang keseluruhan', max: 3 },
+          { id: 'e7', label: 'Jumlah dusun per status (COUNTIF)', max: 4 },
+          { id: 'e8', label: 'Identifikasi dusun tertinggi/terendah dengan hasil benar', max: 3 },
+          { id: 'e9', label: 'Format tabel dan keterbacaan', max: 2 },
+          { id: 'e10', label: 'Penyimpanan .xlsx di folder benar', max: 2 }
+        ]
+      },
+      umum: {
+        namaSoal: "Soal Kaur Umum & Pelayanan (Surat Dinas/Daftar Hadir & Inventaris Aset)",
+        group1: [
+          { id: 'f1', label: 'Struktur folder utama & sub-folder benar', max: 4 },
+          { id: 'f2', label: 'Format penamaan file Word & Excel benar', max: 4 },
+          { id: 'f3', label: 'Ketepatan waktu 45 menit', max: 4 },
+          { id: 'f4', label: 'Keutuhan file & lokasi penyimpanan benar', max: 4 },
+          { id: 'f5', label: 'Kerapian & ketertiban pengerjaan', max: 4 }
+        ],
+        group2: [
+          { id: 'w1', label: 'Kop surat dan identitas desa', max: 5 },
+          { id: 'w2', label: 'Nomor Surat Keterangan Standar', max: 5 },
+          { id: 'w3', label: 'Pembuka, isi, dan penutup sesuai kaidah surat dinas', max: 6 },
+          { id: 'w4', label: 'Tabel rincian hari/tanggal, waktu, tempat, dan acara', max: 5 },
+          { id: 'w5', label: 'Agenda berpoin dan lampiran daftar hadir', max: 6 },
+          { id: 'w6', label: 'Format font, paragraf, margin, dan spasi konsisten', max: 6 },
+          { id: 'w7', label: 'Tanda tangan Kepala Desa dan tembusan', max: 4 },
+          { id: 'w8', label: 'Penyimpanan .docx di folder benar', max: 3 }
+        ],
+        group3: [
+          { id: 'e1', label: 'Struktur tabel dan ketepatan input data', max: 5 },
+          { id: 'e2', label: 'Formula Nilai Total per barang', max: 8 },
+          { id: 'e3', label: 'Total jumlah unit dan total nilai (SUM)', max: 6 },
+          { id: 'e4', label: 'Rekap jumlah jenis barang per kondisi (COUNTIF)', max: 6 },
+          { id: 'e5', label: 'Total nilai barang kondisi Baik (SUMIF)', max: 4 },
+          { id: 'e6', label: 'Identifikasi barang dengan nilai tertinggi beserta nilainya', max: 4 },
+          { id: 'e7', label: 'Format tabel, angka ribuan, dan keterbacaan', max: 4 },
+          { id: 'e8', label: 'Penyimpanan .xlsx di folder benar', max: 3 }
+        ]
+      },
+      keuangan: {
+        namaSoal: "Soal Kaur Keuangan (SPP dan Kwitansi & Buku Kas Umum / BKU)",
+        group1: [
+          { id: 'f1', label: 'Struktur folder utama & sub-folder benar', max: 4 },
+          { id: 'f2', label: 'Format penamaan file Word & Excel benar', max: 4 },
+          { id: 'f3', label: 'Ketepatan waktu 45 menit', max: 4 },
+          { id: 'f4', label: 'Keutuhan file & lokasi penyimpanan benar', max: 4 },
+          { id: 'f5', label: 'Kerapian & ketertiban pengerjaan', max: 4 }
+        ],
+        group2: [
+          { id: 'w1', label: 'Kop Surat & Identitas Desa', max: 5 },
+          { id: 'w2', label: 'Nomor, Sifat, Lampiran Hal,dan alamat tujuan tertata benar', max: 5 },
+          { id: 'w3', label: 'Paragraf Pembuka, Isi dan Penutup sesuai kaidah surat dinas', max: 5 },
+          { id: 'w4', label: 'Tabel Rician Anggaran lengkap dengan jumlah dan terbilang benar', max: 8 },
+          { id: 'w5', label: 'Tanda tangan sesuai jabatan dan tembusan', max: 4 },
+          { id: 'w6', label: 'Lampiran kwitansi (Halaman Baru, Isian lengkap)', max: 6 },
+          { id: 'w7', label: 'Format font,paragraf,margin spasi konsisten', max: 4 },
+          { id: 'w8', label: 'Penyimpanan .docx di folder benar', max: 3 }
+        ],
+        group3: [
+          { id: 'e1', label: 'Struktur tabel dan ketepatan input data', max: 5 },
+          { id: 'e2', label: 'Formula saldo berjalan pada seluruh baris', max: 10 },
+          { id: 'e3', label: 'Total penerimaan, total pengeluaran dan saldo akhir (SUM)', max: 6 },
+          { id: 'e4', label: 'Rekap pengeluaran per kategori (SUMIF)', max: 8 },
+          { id: 'e5', label: 'Identifikasi kategori pengeluaran terbesar', max: 3 },
+          { id: 'e6', label: 'Persentase pengeluaran terhadap penerimaan', max: 2 },
+          { id: 'e7', label: 'Format tabel, angka ribuan, dan keterbacaan', max: 3 },
+          { id: 'e8', label: 'Penyimpanan .xlsx di folder benar', max: 3 }
+        ]
+      },
+      bpd: {
+        namaSoal: "Soal Staf BPD (Notulen Rapat BPD & Register Aspirasi)",
+        group1: [
+          { id: 'f1', label: 'Struktur folder utama & sub-folder benar', max: 4 },
+          { id: 'f2', label: 'Format penamaan file Word & Excel benar', max: 4 },
+          { id: 'f3', label: 'Ketepatan waktu 45 menit', max: 4 },
+          { id: 'f4', label: 'Keutuhan file & lokasi penyimpanan benar', max: 4 },
+          { id: 'f5', label: 'Kerapian & ketertiban pengerjaan', max: 4 }
+        ],
+        group2: [
+          { id: 'w1', label: 'Kop Resmi Lembaga BPD', max: 5 },
+          { id: 'w2', label: 'Hari, Tanggal, Tempat & Agenda Rapat BPD', max: 3 },
+          { id: 'w3', label: 'Uraian Musyawarah & Hasil Kesepakatan', max: 6 },
+          { id: 'w4', label: 'Indentasi Paragraf Notulen', max: 4 },
+          { id: 'w5', label: 'Tabel Daftar Hadir Musyawarah', max: 6 },
+          { id: 'w6', label: 'Font Arial 12pt, A4 & Margin 4-3-3-3', max: 5 },
+          { id: 'w7', label: 'Kerapian Dokumen Notulen Musyawarah', max: 5 },
+          { id: 'w8', label: 'Kesimpulan Rapat Musyawarah BPD', max: 2 },
+          { id: 'w9', label: 'Posisi Tanda Tangan Notulis Staf & Ketua BPD', max: 2 },
+          { id: 'w10', label: 'Penyimpanan dokumen .docx di folder 01_NOTULEN_BPD', max: 2 }
+        ],
+        group3: [
+          { id: 'e1', label: 'Struktur Tabel Register Aspirasi BPD', max: 4 },
+          { id: 'e2', label: 'Input Data 5 Aspirasi Warga', max: 4 },
+          { id: 'e3', label: 'Formula =COUNTA Total Aspirasi Masuk', max: 5 },
+          { id: 'e4', label: 'Formula =COUNTIF Aspirasi Terakomodir', max: 4 },
+          { id: 'e5', label: 'Formula =COUNTIF Aspirasi Dalam Proses', max: 4 },
+          { id: 'e6', label: 'Penghitungan Persentase Tindak Lanjut', max: 5 },
+          { id: 'e7', label: 'Rekapitulasi Aspirasi per Bidang', max: 5 },
+          { id: 'e8', label: 'Header Bold, Gridlines & Border', max: 3 },
+          { id: 'e9', label: 'Kerapian & Keterbacaan Register Aspirasi BPD', max: 3 },
+          { id: 'e10', label: 'Penyimpanan file .xlsx di folder 02_REGISTER_ASPIRASI', max: 3 }
+        ]
+      }
+    };
+
+    activeRubrik = bankRubrik.pemerintahan;
+
+    async function callDesaApi(payload) {
+      const res = await fetch(DESA_WEBAPP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    function setDevice(type) {
+      selectedDevice = type;
+      const btnHp = document.getElementById('btnHp');
+      const btnLaptop = document.getElementById('btnLaptop');
+      if (type === 'mobile') {
+        btnHp.className = "flex items-center justify-center p-3 rounded-xl border border-indigo-500 bg-indigo-950/40 cursor-pointer text-xs font-bold text-white transition shadow-sm";
+        btnLaptop.className = "flex items-center justify-center p-3 rounded-xl border border-slate-700 bg-slate-900 cursor-pointer text-xs font-bold text-slate-400 transition";
+        if (!document.getElementById('formSection').classList.contains('hidden')) {
+          document.getElementById('floatingNav').classList.remove('hidden');
+        }
+      } else {
+        btnLaptop.className = "flex items-center justify-center p-3 rounded-xl border border-indigo-500 bg-indigo-950/40 cursor-pointer text-xs font-bold text-white transition shadow-sm";
+        btnHp.className = "flex items-center justify-center p-3 rounded-xl border border-slate-700 bg-slate-900 cursor-pointer text-xs font-bold text-slate-400 transition";
+        document.getElementById('floatingNav').classList.add('hidden');
+      }
+      renderRubrikForm();
+    }
+
+    window.onload = function () {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem("PITUA_SESI") || "null");
+        if (saved && saved.peran === "PENGUJI") {
+          globalPin = saved.pin || "";
+          if (saved.nama) document.getElementById('namaPengujiInput').value = saved.nama;
+          if (saved.unsur || saved.jabatan) document.getElementById('unsurInput').value = saved.unsur || saved.jabatan;
+        }
+      } catch (e) {}
+      renderRubrikForm();
+    };
+
+    function renderRubrikForm() {
+      ['group1', 'group2', 'group3'].forEach(groupKey => {
+        const container = document.getElementById(groupKey);
+        let html = '';
+        activeRubrik[groupKey].forEach(item => {
+          if (selectedDevice === 'mobile') {
+            html += `
+              <div class="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                <span class="text-white font-bold text-xs sm:text-sm block leading-snug">${item.label} <b class="text-amber-400">(Max: ${item.max})</b></span>
+                <div class="flex items-center justify-between gap-3 pt-1 border-t border-slate-900">
+                  <span class="text-[11px] text-slate-400 uppercase font-semibold">Masukkan Nilai (0 - ${item.max}):</span>
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" id="${item.id}" autocomplete="off" value="" placeholder="0-${item.max}"
+                    oninput="hitungAkumulasi()" onblur="validateInput(this, ${item.max})"
+                    class="score-input w-28 bg-slate-900 border-2 border-indigo-500 text-center text-white font-extrabold text-xl rounded-xl py-2 px-2 focus:outline-none focus:border-indigo-400 shadow-inner">
+                </div>
+              </div>
+            `;
+          } else {
+            html += `
+              <div class="flex items-center justify-between bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
+                <span class="text-slate-200 font-medium w-[75%] text-xs sm:text-sm">${item.label} <b class="text-amber-400">(Max: ${item.max})</b></span>
+                <input type="text" inputmode="numeric" pattern="[0-9]*" id="${item.id}" autocomplete="off" value="" placeholder="0-${item.max}"
+                  oninput="hitungAkumulasi()" onblur="validateInput(this, ${item.max})"
+                  class="score-input w-20 bg-slate-900 border border-slate-700 text-center text-white font-extrabold text-sm sm:text-base rounded-lg py-1.5 focus:outline-none focus:border-indigo-500">
+              </div>
+            `;
+          }
+        });
+        container.innerHTML = html;
+      });
+    }
+
+    function hitungAkumulasi() {
+      let total1 = 0, total2 = 0, total3 = 0;
+
+      activeRubrik.group1.forEach(item => {
+        let val = parseFloat(document.getElementById(item.id).value) || 0;
+        total1 += val;
+      });
+      activeRubrik.group2.forEach(item => {
+        let val = parseFloat(document.getElementById(item.id).value) || 0;
+        total2 += val;
+      });
+      activeRubrik.group3.forEach(item => {
+        let val = parseFloat(document.getElementById(item.id).value) || 0;
+        total3 += val;
+      });
+
+      document.getElementById('subTotal1').innerText = `${total1} / 20`;
+      document.getElementById('subTotal2').innerText = `${total2} / 40`;
+      document.getElementById('subTotal3').innerText = `${total3} / 40`;
+
+      let grandTotal = total1 + total2 + total3;
+      document.getElementById('totalAkumulasi').innerText = grandTotal;
+    }
+
+    function validateInput(input, maxLimit) {
+      let val = parseFloat(input.value);
+      if (!isNaN(val)) {
+        if (val < 0) {
+          input.value = 0;
+        } else if (val > maxLimit) {
+          alert(`Peringatan! Nilai maksimum untuk aspek ini adalah ${maxLimit}. Nilai dikembalikan ke angka 0.`);
+          input.value = 0;
+        }
+      }
+      hitungAkumulasi();
+    }
+
+    function validateFileSize(input) {
+      if (input.files.length > 0) {
+        const fileSizeMB = input.files[0].size / (1024 * 1024);
+        if (fileSizeMB > 20) {
+          alert(`⚠️ Ukuran file terlalu besar (${fileSizeMB.toFixed(1)} MB).\n\nMaksimal ukuran file yang diizinkan adalah 20 MB. Silakan pilih file lain.`);
+          input.value = "";
+        }
+      }
+    }
+
+    function scrollCard(direction) {
+      const sections = ['card-group-0', 'card-group-1', 'card-group-2'];
+      currentCardIndex += direction;
+      if (currentCardIndex < 0) currentCardIndex = 0;
+      if (currentCardIndex >= sections.length) currentCardIndex = sections.length - 1;
+
+      const targetEl = document.getElementById(sections[currentCardIndex]);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetEl.classList.add('border-indigo-400', 'ring-2', 'ring-indigo-400/50');
+        setTimeout(() => {
+          targetEl.classList.remove('border-indigo-400', 'ring-2', 'ring-indigo-400/50');
+        }, 1000);
+      }
+    }
+
+    async function handleLoginPraktik(e) {
+      e.preventDefault();
+      const pinInput = document.getElementById('pinPengujiInput').value.trim() || globalPin;
+      const nama = document.getElementById('namaPengujiInput').value.trim();
+      const unsur = document.getElementById('unsurInput').value.trim();
+
+      if (!pinInput) {
+        alert("Harap masukkan PIN / Token Penguji terlebih dahulu!");
+        return;
+      }
+
+      const btn = document.getElementById('btnLogin');
+      btn.disabled = true;
+      btn.innerText = "Memeriksa...";
+
+      try {
+        const loginRes = await callDesaApi({ action: "loginPin", pin: pinInput });
+        if (!loginRes || !loginRes.success || loginRes.peran !== "PENGUJI") {
+          alert(loginRes && loginRes.message ? loginRes.message : "PIN tidak valid untuk peran PENGUJI.");
+          return;
+        }
+
+        globalPin = pinInput;
+        activePenguji = nama + " (" + unsur + ")";
+        sessionStorage.setItem("PITUA_SESI", JSON.stringify({
+          pin: globalPin,
+          peran: "PENGUJI",
+          nama: nama,
+          unsur: unsur,
+          jabatan: unsur
+        }));
+
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('formSection').classList.remove('hidden');
+        document.getElementById('headerInfo').innerText = `Penguji: ${activePenguji} ${selectedDevice === 'mobile' ? '(Mode HP)' : '(Mode Laptop)'}`;
+        document.getElementById('headerInfo').classList.remove('hidden');
+        document.getElementById('btnKeluar').classList.remove('hidden');
+        if (selectedDevice === 'mobile') {
+          document.getElementById('floatingNav').classList.remove('hidden');
+        }
+        await loadPeserta();
+      } catch (err) {
+        alert("Gagal terhubung ke server Desa: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Masuk Panel Praktik";
+      }
+    }
+
+    async function loadPeserta() {
+      const select = document.getElementById('selectPeserta');
+      select.innerHTML = '<option value="">-- Memuat peserta... --</option>';
+      try {
+        const res = await callDesaApi({ action: "getDataPenguji", pin: globalPin });
+        const list = res && Array.isArray(res.peserta) ? res.peserta : [];
+        let html = '<option value="">-- Pilih Peserta --</option>';
+        daftarSemuaPeserta = [];
+        list.forEach(p => {
+          let jab = (p.jabatan || "").toLowerCase();
+          if (!jab.includes('kadus') && !jab.includes('kepala dusun') && !jab.includes('dusun')) {
+            daftarSemuaPeserta.push(p);
+            let jabatanText = p.jabatan ? ` [${p.jabatan}]` : '';
+            html += `<option value="${p.nik}">${p.nama}${jabatanText}</option>`;
+          }
+        });
+        select.innerHTML = html;
+      } catch (err) {
+        select.innerHTML = '<option value="">-- Gagal memuat peserta --</option>';
+        alert("Gagal memuat daftar peserta: " + err.message);
+      }
+    }
+
+    function pilihPesertaHandler() {
+      const nik = document.getElementById('selectPeserta').value;
+      const infoEl = document.getElementById('infoStatusPeserta');
+      if (!nik) {
+        infoEl.innerText = "";
+        document.getElementById('inputNik').value = "";
+        return;
+      }
+
+      let pesertaObj = daftarSemuaPeserta.find(p => p.nik === nik);
+
+      if (pesertaSudahDinilai.has(nik)) {
+        let namaPeserta = pesertaObj ? pesertaObj.nama : "Peserta tersebut";
+        alert(`⛔ Peringatan! Peserta atas nama "${namaPeserta}" sudah Anda nilai sebelumnya.\n\nAnda tidak dapat menilai peserta yang sama dua kali. Silakan pilih peserta berikutnya.`);
+        document.getElementById('selectPeserta').value = "";
+        document.getElementById('inputNik').value = "";
+        infoEl.innerText = "";
+        return;
+      }
+
+      let rawJab = (pesertaObj ? pesertaObj.jabatan : "").toLowerCase().trim();
+      const selectEl = document.getElementById('selectPeserta');
+      const dropdownText = selectEl.options[selectEl.selectedIndex].text.toLowerCase();
+      let jab = rawJab + " " + dropdownText;
+
+      document.getElementById('inputNik').value = `${nik} (${pesertaObj ? pesertaObj.jabatan : '-'})`;
+
+      if (jab.includes('sekretaris') || jab.includes('sekertaris') || jab.includes('sekdes') || jab.includes('carik')) {
+        activeRubrik = bankRubrik.sekdes;
+        document.getElementById('subJudulJabatan').innerText = "📍 Rubrik Soal: Sekretaris Desa (Draft PERDES & Agenda Rekap Surat)";
+      } else if (jab.includes('kesejahteraan') || jab.includes('kesra')) {
+        activeRubrik = bankRubrik.kesejahteraan;
+        document.getElementById('subJudulJabatan').innerText = "📍 Rubrik Soal: Kasi Kesejahteraan (Proposal Bansos & Rekap DTKS)";
+      } else if (jab.includes('umum') || jab.includes('pelayanan')) {
+        activeRubrik = bankRubrik.umum;
+        document.getElementById('subJudulJabatan').innerText = "📍 Rubrik Soal: Kaur Umum & Pelayanan (Surat Pengantar & Inventaris Aset)";
+      } else if (jab.includes('keuangan') || jab.includes('bendahara')) {
+        activeRubrik = bankRubrik.keuangan;
+        document.getElementById('subJudulJabatan').innerText = "📍 Rubrik Soal: Kaur Keuangan (LPJ & Buku Kas Umum / BKU)";
+      } else if (jab.includes('bpd') || jab.includes('staf bpd')) {
+        activeRubrik = bankRubrik.bpd;
+        document.getElementById('subJudulJabatan').innerText = "📍 Rubrik Soal: Staf BPD (Notulen Rapat BPD & Register Aspirasi)";
+      } else {
+        activeRubrik = bankRubrik.pemerintahan;
+        document.getElementById('subJudulJabatan').innerText = "📍 Rubrik Soal: Kasi Pemerintahan (Undangan & Data Penduduk)";
+      }
+
+      infoEl.innerText = `✅ Peserta (${pesertaObj ? pesertaObj.jabatan : '-'}) siap dinilai. Rubrik soal dimuat otomatis.`;
+      infoEl.className = "text-xs text-emerald-400 mt-1 font-medium";
+
+      renderRubrikForm();
+      hitungAkumulasi();
+    }
+
+    function keluarPanel() {
+      let pesertaBelumSelesai = [];
+      daftarSemuaPeserta.forEach(p => {
+        if (!pesertaSudahDinilai.has(p.nik)) {
+          pesertaBelumSelesai.push(p.nama + " (" + (p.jabatan || "-") + ")");
+        }
+      });
+
+      if (pesertaBelumSelesai.length > 0) {
+        alert(`⚠️ Peringatan! Anda belum dapat keluar karena masih ada ${pesertaBelumSelesai.length} peserta non-kadus yang belum Anda nilai:\n\n- ${pesertaBelumSelesai.join("\n- ")}\n\nHarap selesaikan penilaian seluruh peserta terlebih dahulu.`);
+        return;
+      }
+
+      if (confirm("Semua peserta telah selesai dinilai. Apakah Anda yakin ingin keluar dari panel penguji?")) {
+        sessionStorage.removeItem("PITUA_SESI");
+        location.reload();
+      }
+    }
+
+    function handleSimpanPraktik(e) {
+      e.preventDefault();
+      const select = document.getElementById('selectPeserta');
+      const nik = select.value;
+      if (!nik) {
+        alert("Silakan pilih peserta terlebih dahulu!");
+        return;
+      }
+
+      let allInputs = document.querySelectorAll('.score-input');
+      let emptyCount = 0;
+      allInputs.forEach(input => {
+        if (input.value.trim() === "") {
+          emptyCount++;
+        }
+      });
+
+      if (emptyCount > 0) {
+        alert(`⚠️ Peringatan! Masih ada ${emptyCount} aspek/sub-aspek penilaian yang belum diisi. Harap lengkapi seluruh aspek sebelum menyimpan.`);
+        return;
+      }
+
+      const selectedOptionText = select.options[select.selectedIndex].text;
+      const nama = selectedOptionText.split(' [')[0];
+      let pesertaObj = daftarSemuaPeserta.find(p => p.nik === nik);
+      let jabatanPeserta = pesertaObj ? pesertaObj.jabatan : "Perangkat Desa";
+
+      const nFile = parseFloat(document.getElementById('subTotal1').innerText) || 0;
+      const nWord = parseFloat(document.getElementById('subTotal2').innerText) || 0;
+      const nExcel = parseFloat(document.getElementById('subTotal3').innerText) || 0;
+      const grandTotal = nFile + nWord + nExcel;
+      const cat = document.getElementById('catatan').value;
+
+      let rincianAspek = {};
+      ['group1', 'group2', 'group3'].forEach(gKey => {
+        activeRubrik[gKey].forEach(item => {
+          rincianAspek[item.label] = parseFloat(document.getElementById(item.id).value) || 0;
+        });
+      });
+
+      const fileInput = document.getElementById('fileUpload');
+      const btnSimpan = document.getElementById('btnSimpan');
+      btnSimpan.disabled = true;
+      btnSimpan.innerText = "Menyimpan & Mengunggah...";
+
+      if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = function (event) {
+          const fileData = {
+            bytes: event.target.result.split(',')[1],
+            name: file.name,
+            mimeType: file.type
+          };
+          kirimDataPraktikKeServer(nik, nama, jabatanPeserta, nFile, nWord, nExcel, rincianAspek, grandTotal, cat, fileData);
+        };
+      } else {
+        kirimDataPraktikKeServer(nik, nama, jabatanPeserta, nFile, nWord, nExcel, rincianAspek, grandTotal, cat, null);
+      }
+    }
+
+    async function kirimDataPraktikKeServer(nik, nama, jabatanPeserta, nFile, nWord, nExcel, rincianAspek, grandTotal, cat, fileData) {
+      const btnSimpan = document.getElementById('btnSimpan');
+      try {
+        const res = await callDesaApi({
+          action: "simpanPraktik",
+          pin: globalPin,
+          nik: nik,
+          nama: nama,
+          nFile: nFile,
+          nWord: nWord,
+          nExcel: nExcel,
+          rincianAspek: rincianAspek,
+          catatan: cat,
+          fileData: fileData
+        });
+        if (res && res.success) {
+          pesertaSudahDinilai.add(nik);
+          alert(`Berhasil menyimpan nilai untuk peserta ${nama} (${jabatanPeserta})!\nTotal Nilai Akumulasi: ${grandTotal} / 100`);
+          tampilkanLembarCetak(nama, nik, jabatanPeserta, nFile, nWord, nExcel, rincianAspek, grandTotal, cat);
+        } else {
+          alert("Gagal: " + (res && res.message ? res.message : "Respon tidak valid."));
+        }
+      } catch (err) {
+        alert("Gagal menyimpan: " + err.message);
+      } finally {
+        btnSimpan.disabled = false;
+        btnSimpan.innerText = "Simpan Nilai Praktik";
+      }
+    }
+
+    function tampilkanLembarCetak(nama, nik, jabatanPeserta, nFile, nWord, nExcel, rincianAspek, grandTotal, cat) {
+      document.getElementById('formSection').classList.add('hidden');
+      document.getElementById('printSection').classList.remove('hidden');
+      document.getElementById('floatingNav').classList.add('hidden');
+
+      document.getElementById('printNama').innerText = nama;
+      document.getElementById('printNik').innerText = nik;
+      document.getElementById('printJabatan').innerText = jabatanPeserta;
+      document.getElementById('printPenguji').innerText = activePenguji;
+      document.getElementById('printSignNama').innerText = activePenguji.split(' (')[0];
+      document.getElementById('printTgl').innerText = new Date().toLocaleDateString('id-ID');
+      document.getElementById('printCatatan').innerText = cat || "-";
+      document.getElementById('printGrandTotal').innerText = grandTotal + " / 100";
+
+      let tbody = '';
+      tbody += `<tr class="bg-slate-50 font-bold"><td colspan="3" class="border border-slate-400 p-1.5">1. Pengelolaan File & Waktu</td></tr>`;
+      activeRubrik.group1.forEach(item => {
+        tbody += `<tr><td class="border border-slate-400 p-1.5 pl-4">${item.label}</td><td class="border border-slate-400 p-1.5 text-center">${item.max}</td><td class="border border-slate-400 p-1.5 text-center font-bold">${rincianAspek[item.label]}</td></tr>`;
+      });
+
+      tbody += `<tr class="bg-slate-50 font-bold"><td colspan="3" class="border border-slate-400 p-1.5">2. Praktik Microsoft Word</td></tr>`;
+      activeRubrik.group2.forEach(item => {
+        tbody += `<tr><td class="border border-slate-400 p-1.5 pl-4">${item.label}</td><td class="border border-slate-400 p-1.5 text-center">${item.max}</td><td class="border border-slate-400 p-1.5 text-center font-bold">${rincianAspek[item.label]}</td></tr>`;
+      });
+
+      tbody += `<tr class="bg-slate-50 font-bold"><td colspan="3" class="border border-slate-400 p-1.5">3. Praktik Microsoft Excel</td></tr>`;
+      activeRubrik.group3.forEach(item => {
+        tbody += `<tr><td class="border border-slate-400 p-1.5 pl-4">${item.label}</td><td class="border border-slate-400 p-1.5 text-center">${item.max}</td><td class="border border-slate-400 p-1.5 text-center font-bold">${rincianAspek[item.label]}</td></tr>`;
+      });
+
+      document.getElementById('printTabelBody').innerHTML = tbody;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function lanjutNilaiBerikutnya() {
+      document.getElementById('printSection').classList.add('hidden');
+      document.getElementById('formSection').classList.remove('hidden');
+      document.getElementById('formPraktik').reset();
+      document.getElementById('inputNik').value = '';
+      document.getElementById('infoStatusPeserta').innerText = '';
+      document.getElementById('subJudulJabatan').innerText = 'Silakan pilih peserta untuk memuat rubrik soal...';
+      hitungAkumulasi();
+      if (selectedDevice === 'mobile') {
+        document.getElementById('floatingNav').classList.remove('hidden');
+      }
+    }
+  </script>
+</body>
+</html>
