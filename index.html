@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ujian Perangkat Desa — PITUA DESA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between select-none" oncontextmenu="return false;">
+
+  <!-- HEADER -->
+  <header class="bg-indigo-700 text-white shadow-md py-3 px-4 sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto flex justify-between items-center gap-2">
+      <div class="flex items-center space-x-3">
+        <h1 id="headerTitle" class="text-sm sm:text-xl font-bold tracking-wide">Ujian Seleksi Perangkat Desa</h1>
+      </div>
+
+      <div id="userInfoHeader" class="hidden text-xs sm:text-sm bg-indigo-800 px-3 py-1.5 rounded-lg border border-indigo-600 flex items-center space-x-2">
+        <div>
+          <span id="displayNama" class="font-semibold"></span>
+          (<span id="displayNik" class="font-mono"></span>) -
+          <span id="displayJabatan" class="italic text-indigo-200"></span>
+        </div>
+        <button type="button" onclick="keluarSesi()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-2.5 py-1 rounded">
+          Keluar Sesi
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- RUNNING TEXT NEON KUNING -->
+  <div class="bg-slate-900 border-y border-amber-400/30 py-2 overflow-hidden shadow-inner">
+    <marquee scrollamount="6" class="text-amber-300 font-bold text-xs sm:text-sm tracking-wide" style="text-shadow: 0 0 10px #fde047, 0 0 20px #eab308;">
+      ⚡ Ujian Seleksi Perangkat Desa &nbsp;&bull;&nbsp; Pengembangan Aplikasi PITUA DESA (Program Inovasi Tes Ujian Aparatur Desa) &nbsp;&bull;&nbsp; Created by @Wahyudin Pulumoduyo, S.Kom Kasi Pemerintahan Kecamatan Atinggola &nbsp;&bull;&nbsp; Copyright 2026 ⚡
+    </marquee>
+  </div>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 py-4 w-full flex-grow">
+
+    <!-- 1. GERBANG LOGIN PIN / TOKEN -->
+    <div id="loginSection" class="max-w-md mx-auto bg-white rounded-2xl shadow-xl p-6 sm:p-8 border border-slate-100 mt-6 relative z-10">
+      <div class="text-center mb-6">
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Login PIN / Token</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">Masukkan PIN/Token sesuai peran Anda (Peserta, Penguji, atau Panitia)</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">PIN / Token Akses</label>
+          <input type="password" id="pinInput" required autocomplete="off"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm"
+            placeholder="Masukkan PIN / Token">
+        </div>
+
+        <!-- PILIHAN PERANGKAT (HP / LAPTOP) -->
+        <div>
+          <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">Pilih Perangkat Anda</label>
+          <div class="grid grid-cols-2 gap-2 relative z-20">
+            <button type="button" id="btnHp" onclick="setDevice('mobile')"
+              class="flex items-center justify-center p-2.5 rounded-xl border border-indigo-600 bg-indigo-50 cursor-pointer text-xs font-semibold text-indigo-900 transition shadow-sm">
+              📱 HP / Mobile
+            </button>
+            <button type="button" id="btnLaptop" onclick="setDevice('desktop')"
+              class="flex items-center justify-center p-2.5 rounded-xl border border-slate-300 bg-slate-50 cursor-pointer text-xs font-semibold text-slate-600 transition">
+              💻 Laptop / PC
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
+          ⚠️ <b>Perhatian:</b> Selama ujian berlangsung, berpindah tab atau meninggalkan jendela akan langsung <b>mengunci halaman ujian</b>. Waktu ujian <b>60 menit</b> tetap berjalan dan nilai diperbarui bertahap per <b>5 soal</b>.
+        </div>
+
+        <button type="submit" id="btnLogin"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl shadow-lg transition text-sm">
+          Masuk
+        </button>
+      </form>
+    </div>
+
+    <!-- 2. HALAMAN UJIAN CAT PESERTA (BLOK PER 5 SOAL + BAR JABATAN & TIMER 60 MENIT STAND-BY) -->
+    <div id="examWrapper" class="hidden space-y-4">
+
+      <!-- BAR STAND-BY SAAT SCROLL (NAMA, JABATAN, BLOK, SKOR, TIMER 60:00) -->
+      <div class="sticky top-14 z-30 bg-white border border-slate-200 border-l-4 border-l-indigo-600 rounded-xl shadow-md px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <div class="font-bold text-slate-900 text-sm sm:text-base" id="stickyNamaNik">-</div>
+          <div class="text-xs sm:text-sm font-semibold text-indigo-700" id="stickyJabatan">Jabatan yang dilamar: -</div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <span id="blokInfoBadge" class="text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full">
+            Blok 1/20 (Soal 1–5)
+          </span>
+          <span id="skorBlokBadge" class="text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full">
+            Skor Terkirim: 0
+          </span>
+          <div class="flex items-center space-x-1.5 text-rose-600 font-extrabold bg-rose-50 px-3 py-1 rounded-full border border-rose-200 text-xs sm:text-sm">
+            <span>⏱</span>
+            <span id="timerDisplay">01:00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="examSection" class="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div class="lg:col-span-3 bg-white rounded-2xl shadow-sm p-4 sm:p-6 border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
+              <span id="soalCounter" class="text-xs sm:text-sm font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Soal ke-1</span>
+              <span id="kategoriBadge" class="text-xs font-medium text-slate-500"></span>
+            </div>
+
+            <div id="pertanyaanText" class="text-base sm:text-lg font-medium text-slate-900 mb-6 leading-relaxed"></div>
+            <div id="opsiContainer" class="space-y-3 mb-6"></div>
+            <div id="blokStatusMsg" class="hidden text-xs sm:text-sm rounded-xl p-3 mb-4"></div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row justify-between items-center gap-2 pt-4 border-t border-slate-100">
+            <button type="button" onclick="navigasiSoal(-1)"
+              class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 font-medium text-slate-700 hover:bg-slate-50 text-xs sm:text-sm">
+              Sebelumnya
+            </button>
+            <button type="button" onclick="toggleRagu()" id="btnRagu"
+              class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 font-medium text-amber-700 hover:bg-amber-100 text-xs sm:text-sm">
+              Ragu-ragu
+            </button>
+            <button type="button" id="btnSimpanBlok" onclick="simpanBlokSekarang(false)"
+              class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 font-semibold text-white hover:bg-emerald-700 text-xs sm:text-sm shadow">
+              Simpan Blok (5 Soal) & Lanjut
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm p-4 sm:p-6 border border-slate-200 h-fit">
+          <h3 class="font-bold text-slate-900 mb-3 text-xs sm:text-sm uppercase tracking-wider">Navigasi Blok & Soal</h3>
+          <div id="gridNavigasi" class="grid grid-cols-5 gap-2 mb-4 max-h-48 sm:max-h-72 overflow-y-auto p-1"></div>
+
+          <div class="space-y-1.5 text-[11px] sm:text-xs text-slate-600 border-t border-slate-100 pt-3 mb-4">
+            <div class="flex items-center space-x-2"><span class="w-3 h-3 bg-indigo-600 rounded-sm shrink-0"></span><span>Sudah Dijawab</span></div>
+            <div class="flex items-center space-x-2"><span class="w-3 h-3 bg-amber-500 rounded-sm shrink-0"></span><span>Ragu-ragu</span></div>
+            <div class="flex items-center space-x-2"><span class="w-3 h-3 bg-slate-200 rounded-sm shrink-0"></span><span>Belum Dijawab</span></div>
+          </div>
+
+          <button type="button" onclick="konfirmasiSelesai()"
+            class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 rounded-xl shadow-md transition text-xs sm:text-sm">
+            Kumpulkan Ujian Sekarang
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. HALAMAN HASIL RINGKAS (TANPA MEMBOCORKAN KUNCI JAWABAN) -->
+    <div id="resultSection" class="hidden max-w-md mx-auto bg-white rounded-2xl shadow-xl p-6 sm:p-8 border border-slate-100 text-center mt-6">
+      <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">✓</div>
+      <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1">Ujian Selesai!</h2>
+      <p id="submitReason" class="text-xs text-rose-600 font-medium mb-4 hidden"></p>
+
+      <div class="bg-slate-50 rounded-xl p-4 my-4 border border-slate-200">
+        <p class="text-xs text-slate-500 uppercase">Nilai Akhir Tertulis</p>
+        <p id="finalScore" class="text-3xl sm:text-4xl font-extrabold text-indigo-600 mt-1">0</p>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600 mb-6">
+        Nilai Umum: <span id="scoreUmum" class="font-semibold">0</span> |
+        Nilai Administrasi: <span id="scoreAdmin" class="font-semibold">0</span>
+      </p>
+
+      <button type="button" onclick="keluarSesi()"
+        class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 rounded-xl text-xs sm:text-sm transition">
+        Keluar Sesi
+      </button>
+    </div>
+
+    <!-- 4. MENU AKSES PERAN PENGUJI & PANITIA DESA -->
+    <div id="roleMenuSection" class="hidden max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-6 sm:p-8 border border-slate-100 mt-6">
+      <h2 id="roleMenuTitle" class="text-xl font-bold text-slate-900 mb-1">Panel Akses</h2>
+      <p id="roleMenuSub" class="text-xs sm:text-sm text-slate-500 mb-6"></p>
+      <div id="roleMenuButtons" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"></div>
+      <button type="button" onclick="keluarSesi()"
+        class="w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-xl text-xs sm:text-sm transition">
+        Keluar Sesi
+      </button>
+    </div>
+
+  </main>
+
+  <!-- OVERLAY KUNCI HALAMAN SAAT BERPINDAH TAB / KELUAR JENDELA -->
+  <div id="lockOverlay" class="hidden fixed inset-0 bg-slate-950/95 text-white z-[999] flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-slate-900 border border-rose-500/50 rounded-2xl p-6 text-center shadow-2xl space-y-4">
+      <div class="w-14 h-14 bg-rose-600/20 text-rose-400 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">🔒</div>
+      <h2 class="text-xl font-bold text-rose-400">Halaman Ujian Dikunci</h2>
+      <p id="lockReasonText" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        Anda terdeteksi berpindah tab atau meninggalkan jendela ujian. Demi keamanan, halaman ujian dikunci dan tidak dapat dibuka kembali pada sesi ini.
+      </p>
+      <p class="text-xs text-slate-400">
+        Timer 60 menit tetap berjalan. Klik tombol di bawah untuk keluar dan mengakhiri sesi di perangkat ini.
+      </p>
+      <button type="button" onclick="keluarSesi()"
+        class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl text-sm transition">
+        Keluar Sesi
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // GANTI DENGAN URL WEB APP 'Master_Database_PITUA_Desa'
+    const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwHs8W3AmIuiqyhn_a0vR1VnhUfrAxbuN2UGLAsOdqzaB1RR_6ZlweSR11A4n9KI1zX/exec";
+
+    const DURASI_DETIK = 60 * 60; // 60 menit dipertahankan
+    const UKURAN_BLOK = 5;       // Progres nilai per 5 soal
+
+    let sesiAktif = null;
+    let soalList = [];
+    let currentIndex = 0;
+    let blokAktif = 0; // 0..19 (20 blok x 5 soal = 100 soal)
+    let userAnswers = {};
+    let userFlags = {};
+    let timerInterval = null;
+    let timeLeft = DURASI_DETIK;
+    let isExamActive = false;
+    let isLocked = false;
+    let isSubmitting = false;
+    let selectedDevice = 'mobile';
+
+    function setDevice(type) {
+      selectedDevice = type;
+      const btnHp = document.getElementById('btnHp');
+      const btnLaptop = document.getElementById('btnLaptop');
+      if (type === 'mobile') {
+        btnHp.className = "flex items-center justify-center p-2.5 rounded-xl border border-indigo-600 bg-indigo-50 cursor-pointer text-xs font-semibold text-indigo-900 transition shadow-sm";
+        btnLaptop.className = "flex items-center justify-center p-2.5 rounded-xl border border-slate-300 bg-slate-50 cursor-pointer text-xs font-semibold text-slate-600 transition";
+        document.getElementById('headerTitle').innerText = "Ujian Perangkat Desa (Mode HP)";
+      } else {
+        btnLaptop.className = "flex items-center justify-center p-2.5 rounded-xl border border-indigo-600 bg-indigo-50 cursor-pointer text-xs font-semibold text-indigo-900 transition shadow-sm";
+        btnHp.className = "flex items-center justify-center p-2.5 rounded-xl border border-slate-300 bg-slate-50 cursor-pointer text-xs font-semibold text-slate-600 transition";
+        document.getElementById('headerTitle').innerText = "Ujian Perangkat Desa (Mode Laptop)";
+      }
+    }
+
+    async function postDesa(payload) {
+      const res = await fetch(DESA_WEBAPP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('pinInput').value.trim();
+      if (!pin) return;
+
+      const btn = document.getElementById('btnLogin');
+      btn.disabled = true;
+      btn.innerText = "Memeriksa...";
+
+      try {
+        const res = await postDesa({ action: "loginPin", pin: pin });
+        if (!res || !res.success) {
+          alert(res ? res.message : "PIN / Token tidak valid.");
+          return;
+        }
+
+        sesiAktif = res;
+        sessionStorage.setItem("PITUA_SESI", JSON.stringify(sesiAktif));
+
+        document.getElementById('displayNama').innerText = sesiAktif.nama || "-";
+        document.getElementById('displayNik').innerText = sesiAktif.nik || "-";
+        document.getElementById('displayJabatan').innerText = sesiAktif.jabatan || sesiAktif.unsur || "-";
+        document.getElementById('userInfoHeader').classList.remove('hidden');
+        document.getElementById('loginSection').classList.add('hidden');
+
+        if (sesiAktif.peran === "PESERTA") {
+          await mulaiUjianPeserta();
+        } else {
+          tampilkanMenuPeran(sesiAktif);
+        }
+      } catch (err) {
+        alert("Gagal terhubung ke server Desa: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Masuk";
+      }
+    }
+
+    async function mulaiUjianPeserta() {
+      document.getElementById('examWrapper').classList.remove('hidden');
+      document.getElementById('stickyNamaNik').innerText = (sesiAktif.nama || "-") + " (" + (sesiAktif.nik || "-") + ")";
+      document.getElementById('stickyJabatan').innerText = "Jabatan yang dilamar: " + (sesiAktif.jabatan || "-");
+
+      const savedTime = Number(sessionStorage.getItem("PITUA_TIME_LEFT"));
+      timeLeft = (savedTime > 0 && savedTime <= DURASI_DETIK) ? savedTime : DURASI_DETIK;
+      startTimer();
+
+      if (sessionStorage.getItem("PITUA_LOCKED") === "1") {
+        isExamActive = true;
+        kunciHalaman("Sesi ujian ini telah dikunci karena terdeteksi berpindah tab/jendela.");
+        return;
+      }
+
+      try {
+        const res = await postDesa({ action: "getSoalUjian", pin: sesiAktif.pin });
+        if (!res || !res.success || !Array.isArray(res.soal) || res.soal.length === 0) {
+          alert(res && res.message ? res.message : "Soal ujian belum tersedia.");
+          return;
+        }
+
+        const data = res.soal.slice(0, 100);
+        // Acak urutan soal (Fisher-Yates)
+        for (let i = data.length - 1; i > 0; i--) {
+          let j = Math.floor(Math.random() * (i + 1));
+          [data[i], data[j]] = [data[j], data[i]];
+        }
+
+        soalList = data;
+        blokAktif = 0;
+        currentIndex = 0;
+        userAnswers = {};
+        userFlags = {};
+        isExamActive = true;
+        isLocked = false;
+
+        initSecurityListeners();
+        renderBlokDanSoal();
+        renderGridNavigasi();
+      } catch (err) {
+        alert("Gagal memuat soal: " + err.message);
+      }
+    }
+
+    function initSecurityListeners() {
+      document.addEventListener('visibilitychange', function () {
+        if (isExamActive && document.hidden) {
+          kunciHalaman("Anda terdeteksi berpindah tab atau meminimalkan browser.");
+        }
+      });
+
+      window.addEventListener('blur', function () {
+        if (isExamActive) {
+          kunciHalaman("Anda terdeteksi keluar dari jendela ujian.");
+        }
+      });
+    }
+
+    function kunciHalaman(alasan) {
+      if (!isExamActive) return;
+      isLocked = true;
+      sessionStorage.setItem("PITUA_LOCKED", "1");
+      document.getElementById('lockReasonText').innerText = alasan;
+      document.getElementById('pertanyaanText').innerText = "";
+      document.getElementById('opsiContainer').innerHTML = "";
+      document.getElementById('lockOverlay').classList.remove('hidden');
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      renderTimerText();
+
+      timerInterval = setInterval(async () => {
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          isExamActive = false;
+          await simpanBlokSekarang(true, "Waktu 60 menit telah habis.");
+          return;
+        }
+        timeLeft--;
+        sessionStorage.setItem("PITUA_TIME_LEFT", String(timeLeft));
+        renderTimerText();
+      }, 1000);
+    }
+
+    function renderTimerText() {
+      let h = Math.floor(Math.max(0, timeLeft) / 3600);
+      let m = Math.floor((Math.max(0, timeLeft) % 3600) / 60);
+      let s = Math.max(0, timeLeft) % 60;
+      document.getElementById('timerDisplay').innerText =
+        String(h).padStart(2, '0') + ":" + String(m).padStart(2, '0') + ":" + String(s).padStart(2, '0');
+    }
+
+    function getRentangBlok() {
+      const totalBlok = Math.max(1, Math.ceil(soalList.length / UKURAN_BLOK));
+      const mulai = blokAktif * UKURAN_BLOK;
+      const akhir = Math.min(mulai + UKURAN_BLOK, soalList.length);
+      return { totalBlok, mulai, akhir };
+    }
+
+    function renderBlokDanSoal() {
+      if (isLocked || soalList.length === 0) return;
+
+      const { totalBlok, mulai, akhir } = getRentangBlok();
+      if (currentIndex < mulai || currentIndex >= akhir) {
+        currentIndex = mulai;
+      }
+
+      document.getElementById('blokInfoBadge').innerText =
+        `Blok ${blokAktif + 1}/${totalBlok} (Soal ${mulai + 1}–${akhir})`;
+
+      const btnSimpan = document.getElementById('btnSimpanBlok');
+      btnSimpan.innerText = (blokAktif >= totalBlok - 1)
+        ? "Simpan Blok Terakhir & Selesai"
+        : "Simpan Blok (5 Soal) & Lanjut";
+
+      const s = soalList[currentIndex];
+      document.getElementById('soalCounter').innerText = `Soal ke-${currentIndex + 1} dari ${soalList.length}`;
+      document.getElementById('kategoriBadge').innerText = s.kategori || "";
+      document.getElementById('pertanyaanText').innerText = s.pertanyaan;
+
+      const container = document.getElementById('opsiContainer');
+      container.innerHTML = '';
+
+      ['A', 'B', 'C', 'D', 'E'].forEach(opt => {
+        if (!s['opsi' + opt]) return;
+        const isChecked = userAnswers[s.id] === opt;
+        const label = document.createElement('label');
+        label.className = `flex items-center p-3 sm:p-4 rounded-xl border cursor-pointer transition text-xs sm:text-sm ${isChecked ? 'border-indigo-600 bg-indigo-50/50 ring-1 ring-indigo-600' : 'border-slate-200 hover:bg-slate-50'}`;
+        label.innerHTML = `
+          <input type="radio" name="pilihanSoal" value="${opt}" ${isChecked ? 'checked' : ''}
+            onchange="pilihJawaban('${s.id}', '${opt}')" class="w-4 h-4 text-indigo-600 shrink-0">
+          <span class="ml-3 font-semibold text-indigo-600 w-6 shrink-0">${opt}.</span>
+          <span class="text-slate-700">${s['opsi' + opt]}</span>
+        `;
+        container.appendChild(label);
+      });
+
+      const btnRagu = document.getElementById('btnRagu');
+      if (userFlags[s.id]) {
+        btnRagu.className = "w-full sm:w-auto px-4 py-2.5 rounded-xl border border-amber-500 bg-amber-500 text-white text-xs sm:text-sm";
+        btnRagu.innerText = "Batalkan Ragu";
+      } else {
+        btnRagu.className = "w-full sm:w-auto px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-700 text-xs sm:text-sm";
+        btnRagu.innerText = "Ragu-ragu";
+      }
+    }
+
+    function pilihJawaban(id, opt) {
+      userAnswers[id] = opt;
+      if (userFlags[id]) userFlags[id] = false;
+      renderBlokDanSoal();
+      renderGridNavigasi();
+    }
+
+    function toggleRagu() {
+      const s = soalList[currentIndex];
+      userFlags[s.id] = !userFlags[s.id];
+      renderBlokDanSoal();
+      renderGridNavigasi();
+    }
+
+    function navigasiSoal(dir) {
+      const { mulai, akhir } = getRentangBlok();
+      const next = currentIndex + dir;
+      if (next >= mulai && next < akhir) {
+        currentIndex = next;
+        renderBlokDanSoal();
+        renderGridNavigasi();
+      }
+    }
+
+    function jumpToSoalInBlok(idx) {
+      const { mulai, akhir } = getRentangBlok();
+      if (idx >= mulai && idx < akhir) {
+        currentIndex = idx;
+        renderBlokDanSoal();
+        renderGridNavigasi();
+      }
+    }
+
+    function renderGridNavigasi() {
+      const grid = document.getElementById('gridNavigasi');
+      grid.innerHTML = '';
+      const { mulai, akhir } = getRentangBlok();
+
+      for (let i = mulai; i < akhir; i++) {
+        const s = soalList[i];
+        let cls = "w-full h-10 rounded-lg font-semibold text-xs sm:text-sm flex items-center justify-center border ";
+        if (userFlags[s.id]) cls += "bg-amber-500 text-white border-amber-600";
+        else if (userAnswers[s.id]) cls += "bg-indigo-600 text-white border-indigo-700";
+        else cls += "bg-slate-100 text-slate-700 border-slate-200";
+        if (currentIndex === i) cls += " ring-4 ring-offset-1 ring-indigo-400";
+
+        const btn = document.createElement('button');
+        btn.type = "button";
+        btn.className = cls;
+        btn.innerText = i + 1;
+        btn.onclick = () => jumpToSoalInBlok(i);
+        grid.appendChild(btn);
+      }
+    }
+
+    function konfirmasiSelesai() {
+      const { mulai, akhir } = getRentangBlok();
+      let belum = 0;
+      for (let i = mulai; i < akhir; i++) {
+        if (!userAnswers[soalList[i].id]) belum++;
+      }
+      const pesan = belum > 0
+        ? `Masih ada ${belum} soal pada blok ini yang belum dijawab. Yakin menyimpan & mengumpulkan ujian?`
+        : "Yakin ingin menyimpan blok dan menyelesaikan ujian?";
+      if (confirm(pesan)) {
+        simpanBlokSekarang(true, "Ujian diselesaikan oleh peserta.");
+      }
+    }
+
+    async function simpanBlokSekarang(paksaFinal, alasan = "") {
+      if (isSubmitting || !sesiAktif) return;
+      isSubmitting = true;
+
+      const btn = document.getElementById('btnSimpanBlok');
+      btn.disabled = true;
+
+      const { totalBlok, mulai, akhir } = getRentangBlok();
+      const isFinal = paksaFinal || (blokAktif >= totalBlok - 1);
+
+      const jawabanBlok = {};
+      for (let i = mulai; i < akhir; i++) {
+        const idS = soalList[i].id;
+        if (userAnswers[idS]) jawabanBlok[idS] = userAnswers[idS];
+      }
+
+      try {
+        const res = await postDesa({
+          action: "submitBlokSoal",
+          pin: sesiAktif.pin,
+          blokKe: blokAktif + 1,
+          userAnswers: jawabanBlok,
+          isFinal: isFinal
+        });
+
+        if (!res || !res.success) {
+          tampilkanStatusBlok(res && res.message ? res.message : "Gagal menyimpan blok soal.", true);
+          return;
+        }
+
+        if (typeof res.totalSementara !== "undefined") {
+          document.getElementById('skorBlokBadge').innerText = "Skor Terkirim: " + res.totalSementara;
+        }
+
+        if (isFinal) {
+          isExamActive = false;
+          clearInterval(timerInterval);
+          document.getElementById('examWrapper').classList.add('hidden');
+          if (alasan) {
+            const el = document.getElementById('submitReason');
+            el.innerText = alasan;
+            el.classList.remove('hidden');
+          }
+          document.getElementById('finalScore').innerText = res.totalSementara ?? 0;
+          document.getElementById('scoreUmum').innerText = res.nilaiUmum ?? 0;
+          document.getElementById('scoreAdmin').innerText = res.nilaiAdmin ?? 0;
+          document.getElementById('resultSection').classList.remove('hidden');
+          return;
+        }
+
+        blokAktif++;
+        currentIndex = blokAktif * UKURAN_BLOK;
+        tampilkanStatusBlok(`Blok ${blokAktif} berhasil dikirim & nilai diperbarui. Lanjut ke Blok ${blokAktif + 1}.`, false);
+        renderBlokDanSoal();
+        renderGridNavigasi();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        tampilkanStatusBlok("Gagal mengirim blok: " + err.message, true);
+      } finally {
+        btn.disabled = false;
+        isSubmitting = false;
+      }
+    }
+
+    function tampilkanStatusBlok(teks, isErr) {
+      const el = document.getElementById('blokStatusMsg');
+      el.innerText = teks;
+      el.className = isErr
+        ? "text-xs sm:text-sm rounded-xl p-3 mb-4 bg-rose-50 text-rose-700 border border-rose-200"
+        : "text-xs sm:text-sm rounded-xl p-3 mb-4 bg-emerald-50 text-emerald-700 border border-emerald-200";
+      el.classList.remove('hidden');
+    }
+
+    function tampilkanMenuPeran(sesi) {
+      document.getElementById('roleMenuSection').classList.remove('hidden');
+      document.getElementById('roleMenuTitle').innerText = `Panel ${sesi.peran} — ${sesi.nama}`;
+      document.getElementById('roleMenuSub').innerText = `Unsur / Jabatan: ${sesi.jabatan || sesi.unsur || "-"}`;
+
+      const box = document.getElementById('roleMenuButtons');
+      if (sesi.peran === "PENGUJI") {
+        box.innerHTML = `
+          <a href="./wawancara.html" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-xl text-center text-xs sm:text-sm">Penilaian Wawancara</a>
+          <a href="./praktik.html" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-xl text-center text-xs sm:text-sm">Penilaian Praktik</a>
+          <a href="./panelkadus.html" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-xl text-center text-xs sm:text-sm">Tes Lokal / Kadus</a>
+        `;
+      } else if (sesi.peran === "PANITIA") {
+        box.innerHTML = `
+          <a href="./admin.html" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-xl text-center text-xs sm:text-sm">Panel Admin & Rekap</a>
+          <a href="./public.html" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-xl text-center text-xs sm:text-sm">Live Scoring Luar Ruangan</a>
+        `;
+      }
+    }
+
+    function keluarSesi() {
+      isExamActive = false;
+      isLocked = false;
+      if (timerInterval) clearInterval(timerInterval);
+      sessionStorage.removeItem("PITUA_SESI");
+      sessionStorage.removeItem("PITUA_LOCKED");
+      sessionStorage.removeItem("PITUA_TIME_LEFT");
+
+      sesiAktif = null;
+      soalList = [];
+      userAnswers = {};
+      userFlags = {};
+
+      document.getElementById('lockOverlay').classList.add('hidden');
+      document.getElementById('examWrapper').classList.add('hidden');
+      document.getElementById('resultSection').classList.add('hidden');
+      document.getElementById('roleMenuSection').classList.add('hidden');
+      document.getElementById('userInfoHeader').classList.add('hidden');
+      document.getElementById('pinInput').value = "";
+      document.getElementById('loginSection').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
