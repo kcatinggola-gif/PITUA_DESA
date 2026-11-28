@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Penilaian Khusus Tes Lokal / Kadus - PITUA DESA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+    @media print {
+      body { background: white !important; color: black !important; }
+      .no-print { display: none !important; }
+      .print-area { display: block !important; width: 100%; background: white; color: black; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-2 sm:p-8 flex flex-col justify-between pb-24">
+
+  <div class="max-w-4xl mx-auto w-full space-y-4 sm:space-y-6">
+    <!-- HEADER -->
+    <header class="glass-card p-4 sm:p-6 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-4 border-l-4 border-amber-500 no-print">
+      <div>
+        <h1 id="headerTitle" class="text-base sm:text-xl font-extrabold text-white">Panel Penguji Tes Lokal / Pidato Kadus</h1>
+        <p class="text-xs text-amber-400 font-medium mt-0.5">Program Inovasi Tes Ujian Aparatur Desa (PITUA DESA)</p>
+      </div>
+      <div class="flex items-center gap-3 flex-wrap justify-end">
+        <div id="userInfoBadge" class="hidden text-xs bg-slate-900 border border-slate-700 px-3 py-2 rounded-xl text-slate-300">
+          Penguji: <span id="lblNamaJuri" class="font-bold text-white"></span> (<span id="lblUnsurJuri" class="text-amber-400 font-bold"></span>) | <span id="lblSlotJuri" class="text-emerald-400 font-bold"></span>
+        </div>
+        <a href="./index.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-3 py-2 rounded-xl border border-slate-700 transition">
+          ← Gerbang Utama
+        </a>
+        <button type="button" onclick="keluarPanel()" id="btnKeluar" class="hidden bg-rose-600/80 hover:bg-rose-600 text-white font-bold text-xs px-3 py-2 rounded-xl transition">
+          Selesai / Keluar
+        </button>
+      </div>
+    </header>
+
+    <!-- TAHAP 1: LOGIN, PILIH SLOT & PILIH PERANGKAT -->
+    <div id="loginSection" class="glass-card p-5 sm:p-8 rounded-2xl space-y-5 no-print">
+      <h2 class="text-base sm:text-lg font-bold text-white border-b border-slate-800 pb-3">Login Penguji, Pilih Slot & Perangkat</h2>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">PIN / Token Penguji</label>
+        <input type="password" id="inputPinPenguji" autocomplete="off"
+          class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
+          placeholder="Masukkan PIN Penguji...">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Nama Lengkap Penguji</label>
+          <input type="text" id="inputNama"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
+            placeholder="Masukkan nama dan gelar...">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Unsur / Asal Instansi</label>
+          <input type="text" id="inputUnsur"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
+            placeholder="Misal: Tokoh Masyarakat / Kecamatan...">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-400 uppercase mb-2">Pilih Slot Penguji Anda (Wajib Tetap)</label>
+        <select id="selectSlotLogin" onchange="setupLoginSlotChecker()"
+          class="w-full bg-slate-900 border border-slate-700 text-amber-400 font-bold text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500">
+          <option value="1">Slot Juri 1</option>
+          <option value="2">Slot Juri 2</option>
+          <option value="3">Slot Juri 3</option>
+        </select>
+        <p id="loginSlotWarning" class="text-[11px] text-slate-400 mt-1.5 font-medium">Memeriksa ketersediaan slot...</p>
+      </div>
+
+      <!-- PEMILIHAN PERANGKAT (HP / LAPTOP) -->
+      <div>
+        <label class="block text-xs font-semibold text-slate-400 uppercase mb-2">Pilih Perangkat Anda Saat Ini</label>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" id="btnHp" onclick="setDevice('mobile')"
+            class="flex items-center justify-center p-3 rounded-xl border border-amber-500 bg-amber-950/40 cursor-pointer text-xs font-bold text-white transition shadow-sm">
+            📱 HP / Mobile
+          </button>
+          <button type="button" id="btnLaptop" onclick="setDevice('desktop')"
+            class="flex items-center justify-center p-3 rounded-xl border border-slate-700 bg-slate-900 cursor-pointer text-xs font-bold text-slate-400 transition">
+            💻 Laptop / PC
+          </button>
+        </div>
+      </div>
+
+      <button type="button" id="btnMasukPanel" onclick="masukPanel()"
+        class="w-full bg-amber-600 hover:bg-amber-500 text-slate-950 font-extrabold py-3.5 rounded-xl text-sm transition shadow-lg shadow-amber-600/20">
+        Mulai Sesi Penilaian
+      </button>
+    </div>
+
+    <!-- TAHAP 2: FORM PENILAIAN -->
+    <div id="scoringSection" class="hidden glass-card p-3 sm:p-8 rounded-2xl space-y-5 no-print">
+      <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div class="w-full sm:w-2/3">
+          <div class="flex justify-between items-center mb-1">
+            <label class="block text-xs font-semibold text-amber-400 uppercase">Pilih Kandidat Peserta</label>
+            <button type="button" onclick="bukaKunciKadusDialog()" class="text-[10px] text-amber-400 hover:underline font-bold">🔓 Buka Kunci Slot Peserta</button>
+          </div>
+          <select id="selectPeserta" onchange="pilihPesertaHandler()"
+            class="bg-slate-950 border border-slate-700 text-white text-sm sm:text-base rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 w-full font-semibold">
+            <option value="">-- Pilih Peserta Kadus --</option>
+          </select>
+          <p id="infoSlotStatus" class="text-xs text-slate-400 mt-1.5 font-medium"></p>
+        </div>
+        <div class="text-right w-full sm:w-1/3 border-t sm:border-t-0 sm:border-l border-slate-800 pt-3 sm:pt-0 sm:pl-4">
+          <span class="text-xs text-slate-400 uppercase block">Nilai Rata-Rata Anda</span>
+          <span id="liveAverage" class="text-3xl font-extrabold text-amber-400">0.00</span>
+        </div>
+      </div>
+
+      <!-- TABEL 15 INDIKATOR -->
+      <div class="space-y-3">
+        <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
+          <h3 class="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">
+            📝 Lembar Penilaian (Standard: 60 - 100)
+          </h3>
+          <span class="text-[11px] text-amber-400 font-semibold">15 Aspek Penilaian</span>
+        </div>
+
+        <div id="indicatorsContainer" class="space-y-4"></div>
+      </div>
+
+      <!-- FITUR UNGGAH FOTO SELFIE / VIDEO SINGKAT PIDATO (MAKS 20 MB) -->
+      <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-3">
+        <label class="block text-xs sm:text-sm font-semibold text-amber-400 uppercase">📸 Unggah Foto Selfie Bersama Peserta / 🎥 Video Singkat Pidato Peserta</label>
+        <div class="flex flex-col sm:flex-row items-center gap-3">
+          <input type="file" id="inputFotoGaleri" accept="image/*,video/*" onchange="validateFileSize(this)"
+            class="w-full text-xs text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-600 file:text-slate-950 hover:file:bg-amber-500 cursor-pointer">
+          <button type="button" onclick="prosesUnggahFotoGaleri()"
+            class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold text-xs sm:text-sm px-5 py-3 rounded-xl border border-slate-700 transition">
+            Kirim Bukti Dukung
+          </button>
+        </div>
+        <p class="text-[11px] text-amber-400 mt-1">⚠️ Ketentuan: Unggah foto selfie penguji bersama peserta atau video singkat jalannya ujian (Maksimal ukuran file: 20 MB).</p>
+        <p id="statusUploadFoto" class="text-xs text-slate-400"></p>
+      </div>
+
+      <button type="button" id="btnSubmitNilai" onclick="submitNilai()"
+        class="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-slate-950 font-extrabold py-4 rounded-xl text-base shadow-lg shadow-amber-600/30 transition transform active:scale-95">
+        Kirim Penilaian Kandidat Ini
+      </button>
+    </div>
+
+    <!-- CONTAINER CETAK HASIL / LEMBAR PENILAIAN PIDATO KADUS -->
+    <div id="printSection" class="hidden bg-white text-slate-900 p-8 rounded-2xl shadow-2xl max-w-2xl mx-auto space-y-6 print-area">
+      <div class="text-center border-b-2 border-slate-900 pb-4 space-y-1">
+        <h3 class="text-sm font-bold uppercase">PANITIA SELEKSI CALON PERANGKAT DESA</h3>
+        <h2 class="text-lg font-extrabold uppercase">LEMBAR HASIL PENILAIAN TES PIDATO / LOKAL KADUS</h2>
+        <p class="text-xs text-slate-600">Slot Penguji: <span id="printSlotJuri">-</span> &bull; Tahun 2026</p>
+      </div>
+
+      <div class="grid grid-cols-2 text-xs gap-2 bg-slate-100 p-3 rounded-lg border border-slate-300">
+        <div><b>Nama Peserta:</b> <span id="printNama">-</span></div>
+        <div><b>NIK:</b> <span id="printNik">-</span></div>
+        <div><b>Jabatan:</b> <span id="printJabatan">-</span></div>
+        <div><b>Penguji / Juri:</b> <span id="printPenguji">-</span></div>
+        <div class="col-span-2"><b>Tanggal:</b> <span id="printTgl">-</span></div>
+      </div>
+
+      <table class="w-full text-xs border-collapse border border-slate-400">
+        <thead>
+          <tr class="bg-slate-200 text-slate-900">
+            <th class="border border-slate-400 p-2 text-left">Indikator Penilaian Pidato (15 Aspek)</th>
+            <th class="border border-slate-400 p-2 text-center w-20">Bobot Max</th>
+            <th class="border border-slate-400 p-2 text-center w-20">Nilai Diperoleh</th>
+          </tr>
+        </thead>
+        <tbody id="printTabelBody"></tbody>
+        <tfoot>
+          <tr class="bg-slate-100 font-bold">
+            <td class="border border-slate-400 p-2 text-right">NILAI RATA-RATA (AVERAGE):</td>
+            <td class="border border-slate-400 p-2 text-center">100</td>
+            <td class="border border-slate-400 p-2 text-center text-amber-700 text-sm" id="printGrandTotal">0.00</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="flex justify-between pt-8 text-xs">
+        <div class="text-center">
+          <p>Mengetahui,</p>
+          <p class="font-bold">Panitia Seleksi</p>
+          <br><br><br>
+          <p class="border-b border-slate-900 w-36 mx-auto"></p>
+        </div>
+        <div class="text-center">
+          <p>Atinggola, 2026</p>
+          <p class="font-bold">Juri / Penguji Slot <span id="printSignSlot">1</span></p>
+          <br><br><br>
+          <p class="border-b border-slate-900 w-36 mx-auto font-bold" id="printSignNama">-</p>
+        </div>
+      </div>
+
+      <div class="flex gap-3 pt-4 no-print">
+        <button type="button" onclick="window.print()"
+          class="flex-1 bg-amber-600 hover:bg-amber-700 text-slate-950 font-bold py-2.5 rounded-xl text-xs transition">
+          🖨️ Cetak / Print Lembar Ini
+        </button>
+        <button type="button" onclick="lanjutNilaiBerikutnya()"
+          class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs transition">
+          ➕ Nilai Peserta Berikutnya
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOMBOL NAVIGASI MENGAMBANG DI KIRI & KANAN BAWAH (KHUSUS HP) -->
+  <div id="floatingNav" class="hidden fixed bottom-3 left-3 right-3 z-50 flex justify-between items-center pointer-events-none no-print">
+    <button type="button" onclick="scrollCard(-1)"
+      class="pointer-events-auto bg-slate-900/90 hover:bg-amber-600 text-amber-400 hover:text-slate-950 font-extrabold p-4 rounded-full border border-amber-500/50 shadow-2xl backdrop-blur transition transform active:scale-95 flex items-center justify-center w-14 h-14 text-xl">
+      ⬆️
+    </button>
+    <button type="button" onclick="scrollCard(1)"
+      class="pointer-events-auto bg-slate-900/90 hover:bg-amber-600 text-amber-400 hover:text-slate-950 font-extrabold p-4 rounded-full border border-amber-500/50 shadow-2xl backdrop-blur transition transform active:scale-95 flex items-center justify-center w-14 h-14 text-xl">
+      ⬇️
+    </button>
+  </div>
+
+  <script>
+    // GANTI DENGAN URL WEB APP 'Master_Database_PITUA_Desa'
+    const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwHs8W3AmIuiqyhn_a0vR1VnhUfrAxbuN2UGLAsOdqzaB1RR_6ZlweSR11A4n9KI1zX/exec";
+
+    let globalPin = '';
+    let globalNama = '';
+    let globalUnsur = '';
+    let globalSlot = '';
+    let selectedDevice = 'mobile';
+    let daftarSemuaPeserta = [];
+    let pesertaSudahDinilai = new Set();
+    let currentCardIndex = 0;
+
+    async function callDesaApi(payload) {
+      const res = await fetch(DESA_WEBAPP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    window.addEventListener('beforeunload', function (e) {
+      if (!document.getElementById('scoringSection').classList.contains('hidden')) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    history.pushState(null, null, location.href);
+    window.addEventListener('popstate', function () {
+      if (!document.getElementById('scoringSection').classList.contains('hidden')) {
+        let konfirmasi = confirm("⚠️ Perhatian! Anda menekan tombol kembali (back) pada perangkat. Apakah Anda yakin ingin keluar dari lembar penilaian?");
+        if (konfirmasi) {
+          history.back();
+        } else {
+          history.pushState(null, null, location.href);
+        }
+      }
+    });
+
+    const indicatorsList = [
+      "1. Penampilan & Kerapian (Attire & Grooming)",
+      "2. Sikap Tubuh & Gestur (Body Language)",
+      "3. Kepercayaan Diri & Penguasaan Panggung",
+      "4. Kejelasan Vokal & Artikulasi (Voice & Enunciation)",
+      "5. Pilihan Bahasa & Tata Kata (Diction)",
+      "6. Sistematika & Struktur Penyampaian Pidato",
+      "7. Kualitas & Kedalaman Materi / Tupoksi Kadus",
+      "8. Ketajaman Analisis Masalah di Akar Rumput",
+      "9. Solusi & Program Kerja Nyata di Dusun",
+      "10. Pemahaman Argumen Kebijakan & Regulasi Desa",
+      "11. Wawasan Kewilayahan & Demografi Dusun",
+      "12. Jiwa Kepemimpinan & Keteladanan (Leadership)",
+      "13. Kemampuan Mediasi & Resolusi Konflik Warga",
+      "14. Komunikasi Sosial & Pendekatan Masyarakat",
+      "15. Komitmen Pengabdian & Loyalitas Pemerintahan Desa"
+    ];
+
+    function setDevice(type) {
+      selectedDevice = type;
+      const btnHp = document.getElementById('btnHp');
+      const btnLaptop = document.getElementById('btnLaptop');
+      if (type === 'mobile') {
+        btnHp.className = "flex items-center justify-center p-3 rounded-xl border border-amber-500 bg-amber-950/40 cursor-pointer text-xs font-bold text-white transition shadow-sm";
+        btnLaptop.className = "flex items-center justify-center p-3 rounded-xl border border-slate-700 bg-slate-900 cursor-pointer text-xs font-bold text-slate-400 transition";
+        if (!document.getElementById('scoringSection').classList.contains('hidden')) {
+          document.getElementById('floatingNav').classList.remove('hidden');
+        }
+      } else {
+        btnLaptop.className = "flex items-center justify-center p-3 rounded-xl border border-amber-500 bg-amber-950/40 cursor-pointer text-xs font-bold text-white transition shadow-sm";
+        btnHp.className = "flex items-center justify-center p-3 rounded-xl border border-slate-700 bg-slate-900 cursor-pointer text-xs font-bold text-slate-400 transition";
+        document.getElementById('floatingNav').classList.add('hidden');
+      }
+      renderIndicators();
+    }
+
+    window.onload = function () {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem("PITUA_SESI") || "null");
+        if (saved && saved.peran === "PENGUJI") {
+          globalPin = saved.pin || "";
+          if (saved.nama) document.getElementById('inputNama').value = saved.nama;
+          if (saved.unsur || saved.jabatan) document.getElementById('inputUnsur').value = saved.unsur || saved.jabatan;
+        }
+      } catch (e) {}
+      renderIndicators();
+      setupLoginSlotChecker();
+    };
+
+    function renderIndicators() {
+      const container = document.getElementById('indicatorsContainer');
+      let html = '';
+      indicatorsList.forEach((ind, index) => {
+        if (selectedDevice === 'mobile') {
+          html += `
+            <div id="card-ind-${index}" class="bg-slate-900/95 border-2 border-slate-800 p-4 sm:p-5 rounded-2xl space-y-3 shadow-xl">
+              <div class="text-sm sm:text-base font-extrabold text-amber-300 leading-snug">
+                ${ind}
+              </div>
+              <div class="pt-2 border-t border-slate-800/80 flex flex-col items-center space-y-2">
+                <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider w-full text-left">Masukkan Nilai (60 - 100):</label>
+                <input type="number" min="60" max="100" placeholder="60-100" onblur="validateInput(this)" oninput="calculateAverage()"
+                  class="score-input w-40 bg-slate-950 border-2 border-amber-500 text-center text-white font-black text-2xl rounded-xl py-3 px-3 focus:outline-none focus:border-amber-400 shadow-inner">
+              </div>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="flex items-center justify-between bg-slate-900/60 border border-slate-800/80 p-3.5 rounded-xl hover:border-slate-700 transition">
+              <span class="text-xs sm:text-sm font-medium text-slate-200 w-[70%]" id="card-ind-${index}">${ind}</span>
+              <div class="flex items-center space-x-2">
+                <input type="number" min="60" max="100" placeholder="60 - 100" onblur="validateInput(this)" oninput="calculateAverage()"
+                  class="score-input w-24 bg-slate-950 border border-slate-700 text-center text-white font-bold text-sm rounded-lg py-1.5 focus:outline-none focus:border-amber-500">
+              </div>
+            </div>
+          `;
+        }
+      });
+      container.innerHTML = html;
+    }
+
+    function scrollCard(direction) {
+      currentCardIndex += direction;
+      if (currentCardIndex < 0) currentCardIndex = 0;
+      if (currentCardIndex >= indicatorsList.length) currentCardIndex = indicatorsList.length - 1;
+
+      const targetCard = document.getElementById(`card-ind-${currentCardIndex}`);
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetCard.classList.add('border-amber-400', 'ring-2', 'ring-amber-400/50');
+        setTimeout(() => {
+          targetCard.classList.remove('border-amber-400', 'ring-2', 'ring-amber-400/50');
+        }, 1000);
+      }
+    }
+
+    function validateInput(input) {
+      let val = parseFloat(input.value);
+      if (!isNaN(val)) {
+        if (val < 60) {
+          alert("Peringatan! Nilai minimum yang diizinkan adalah 60.");
+          input.value = "";
+          calculateAverage();
+          input.focus();
+        } else if (val > 100) {
+          alert("Peringatan! Nilai maksimum adalah 100.");
+          input.value = 100;
+          calculateAverage();
+        }
+      }
+    }
+
+    function validateFileSize(input) {
+      if (input.files.length > 0) {
+        const fileSizeMB = input.files[0].size / (1024 * 1024);
+        if (fileSizeMB > 20) {
+          alert(`⚠️ Ukuran file terlalu besar (${fileSizeMB.toFixed(1)} MB).\n\nMaksimal ukuran file yang diizinkan adalah 20 MB. Silakan pilih file foto/video lain.`);
+          input.value = "";
+        }
+      }
+    }
+
+    async function setupLoginSlotChecker() {
+      const loginSection = document.getElementById('loginSection');
+      if (!loginSection || loginSection.classList.contains('hidden')) return;
+
+      const slotPilihan = document.getElementById('selectSlotLogin').value;
+      const warningEl = document.getElementById('loginSlotWarning');
+      warningEl.innerHTML = `⏳ Memeriksa status Slot Juri ${slotPilihan}...`;
+
+      if (!globalPin || DESA_WEBAPP_URL.indexOf("TEMPEL_") === 0) {
+        warningEl.innerHTML = `✅ Slot Juri ${slotPilihan} siap dipilih.`;
+        return;
+      }
+
+      try {
+        const res = await callDesaApi({ action: "getDataPenguji", pin: globalPin });
+        const slots = res && res.slotKadus ? res.slotKadus : null;
+        if (!slots) {
+          warningEl.innerHTML = `✅ Slot Juri ${slotPilihan} siap digunakan.`;
+          return;
+        }
+        const occupant = slots['slot' + slotPilihan];
+        if (occupant) {
+          warningEl.innerHTML = `⚠️ <span class="text-rose-400 font-bold">Slot Juri ${slotPilihan} sudah digunakan oleh: ${occupant}</span>. Pilih slot lain yang masih tersedia.`;
+        } else {
+          warningEl.innerHTML = `✅ Slot Juri ${slotPilihan} tersedia dan kosong.`;
+        }
+      } catch (err) {
+        warningEl.innerHTML = `⚠️ Error koneksi slot: ${err.message}`;
+      }
+    }
+
+    async function masukPanel() {
+      const pinInput = document.getElementById('inputPinPenguji').value.trim() || globalPin;
+      const nama = document.getElementById('inputNama').value.trim();
+      const unsur = document.getElementById('inputUnsur').value.trim();
+      const slot = document.getElementById('selectSlotLogin').value;
+
+      if (!pinInput) {
+        alert("Harap masukkan PIN / Token Penguji terlebih dahulu!");
+        return;
+      }
+      if (!nama || !unsur) {
+        alert("Harap masukkan Nama Lengkap dan Unsur/Instansi penguji terlebih dahulu!");
+        return;
+      }
+
+      const btn = document.getElementById('btnMasukPanel');
+      btn.
