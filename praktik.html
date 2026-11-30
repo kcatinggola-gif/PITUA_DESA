@@ -119,9 +119,9 @@
             <p id="infoStatusPeserta" class="text-xs text-slate-400 mt-1 font-medium"></p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">NIK Peserta & Jabatan</label>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">NIK Peserta & Jabatan Dilamar</label>
             <input type="text" id="inputNik" readonly autocomplete="off"
-              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-400 text-sm outline-none"
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-300 text-sm outline-none"
               placeholder="Otomatis terisi...">
           </div>
         </div>
@@ -251,7 +251,7 @@
   </div>
 
   <script>
-    // GANTI DENGAN URL WEB APP 'Master_Database_PITUA_Desa'
+    // GANTI DENGAN URL WEB APP 'Master_Database_PITUA_Desa' ANDA
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
 
     let globalPin = "";
@@ -273,25 +273,25 @@
           { id: 'f5', label: 'Kerapian & ketertiban pengerjaan', max: 4 }
         ],
         group2: [
-          { id: 'w1', label: 'Kop & Judul Keputusan (Nomor.tentang,jabatan penetap)', max: 5 },
+          { id: 'w1', label: 'Kop & Judul Keputusan (Nomor, tentang, jabatan penetap)', max: 5 },
           { id: 'w2', label: 'Konsiderans Menimbang & Mengingat tertata benar', max: 6 },
-          { id: 'w3', label: 'Batang Tubuh (Memutuskan & Menatapkan,diktum ke1-4 lengkap )', max: 7 },
+          { id: 'w3', label: 'Batang Tubuh (Memutuskan & Menetapkan, diktum ke-1 s/d ke-4 lengkap)', max: 7 },
           { id: 'w4', label: 'Lampiran susunan tim dalam tabel (kolom dan isi benar)', max: 7 },
-          { id: 'w5', label: 'Tanda tangan Kepala Desa,tempat/tgl penetapan dan tembusan', max: 4 },
+          { id: 'w5', label: 'Tanda tangan Kepala Desa, tempat/tgl penetapan dan tembusan', max: 4 },
           { id: 'w6', label: 'Lampiran diletakkan pada halaman baru', max: 3 },
-          { id: 'w7', label: 'Format font, paragraf,margin/spasi konsisten', max: 5 },
+          { id: 'w7', label: 'Format font, paragraf, margin/spasi konsisten', max: 5 },
           { id: 'w8', label: 'Penyimpanan .docx di folder benar', max: 3 }
         ],
         group3: [
-          { id: 'e1', label: 'Struktur tabel dan ketapatan input data', max: 5 },
+          { id: 'e1', label: 'Struktur tabel dan ketepatan input data', max: 5 },
           { id: 'e2', label: 'Formula % kehadiran (format persen)', max: 8 },
           { id: 'e3', label: 'Formula IF kategori kehadiran', max: 8 },
-          { id: 'e4', label: 'Baris total Hadir,Izin,Sakit,Alpa (SUM)', max: 4 },
-          { id: 'e5', label: 'Rata - rat % kehadiran (AVERAGE)', max: 3 },
+          { id: 'e4', label: 'Baris total Hadir, Izin, Sakit, Alpa (SUM)', max: 4 },
+          { id: 'e5', label: 'Rata-rata % kehadiran (AVERAGE)', max: 3 },
           { id: 'e6', label: 'Jumlah jabatan per kategori (COUNTIF)', max: 5 },
           { id: 'e7', label: 'Jabatan kehadiran tertinggi dan terendah', max: 3 },
           { id: 'e8', label: 'Format Tabel dan keterbacaan', max: 2 },
-          { id: 'e9', label: 'Penyimpanan xlsx di folder benar', max: 2 }
+          { id: 'e9', label: 'Penyimpanan .xlsx di folder benar', max: 2 }
         ]
       },
       pemerintahan: {
@@ -344,7 +344,7 @@
           { id: 'w4', label: 'Tabel anggaran: Jumlah, total, dan terbilang benar', max: 8 },
           { id: 'w5', label: 'Tempat, tanggal dan tanda tangan (Kades dan Kasi Kesejahteraan)', max: 3 },
           { id: 'w6', label: 'Lampiran jadwal kegiatan (Halaman baru, tabel benar)', max: 4 },
-          { id: 'w7', label: 'Format font,paragraf,Margin konsisten', max: 5 },
+          { id: 'w7', label: 'Format font, paragraf, margin konsisten', max: 5 },
           { id: 'w8', label: 'Penyimpanan .docx di folder benar', max: 3 }
         ],
         group3: [
@@ -401,12 +401,12 @@
         ],
         group2: [
           { id: 'w1', label: 'Kop Surat & Identitas Desa', max: 5 },
-          { id: 'w2', label: 'Nomor, Sifat, Lampiran Hal,dan alamat tujuan tertata benar', max: 5 },
+          { id: 'w2', label: 'Nomor, Sifat, Lampiran Hal, dan alamat tujuan tertata benar', max: 5 },
           { id: 'w3', label: 'Paragraf Pembuka, Isi dan Penutup sesuai kaidah surat dinas', max: 5 },
-          { id: 'w4', label: 'Tabel Rician Anggaran lengkap dengan jumlah dan terbilang benar', max: 8 },
+          { id: 'w4', label: 'Tabel Rincian Anggaran lengkap dengan jumlah dan terbilang benar', max: 8 },
           { id: 'w5', label: 'Tanda tangan sesuai jabatan dan tembusan', max: 4 },
           { id: 'w6', label: 'Lampiran kwitansi (Halaman Baru, Isian lengkap)', max: 6 },
-          { id: 'w7', label: 'Format font,paragraf,margin spasi konsisten', max: 4 },
+          { id: 'w7', label: 'Format font, paragraf, margin spasi konsisten', max: 4 },
           { id: 'w8', label: 'Penyimpanan .docx di folder benar', max: 3 }
         ],
         group3: [
@@ -488,7 +488,7 @@
     window.onload = function () {
       try {
         const saved = JSON.parse(sessionStorage.getItem("PITUA_SESI") || "null");
-        if (saved && saved.peran === "PENGUJI") {
+        if (saved && String(saved.peran || "").toUpperCase() === "PENGUJI") {
           globalPin = saved.pin || "";
           if (saved.nama) document.getElementById('namaPengujiInput').value = saved.nama;
           if (saved.unsur || saved.jabatan) document.getElementById('unsurInput').value = saved.unsur || saved.jabatan;
@@ -609,7 +609,7 @@
 
       try {
         const loginRes = await callDesaApi({ action: "loginPin", pin: pinInput });
-        if (!loginRes || !loginRes.success || loginRes.peran !== "PENGUJI") {
+        if (!loginRes || !loginRes.success || String(loginRes.peran || "").toUpperCase() !== "PENGUJI") {
           alert(loginRes && loginRes.message ? loginRes.message : "PIN tidak valid untuk peran PENGUJI.");
           return;
         }
@@ -643,6 +643,7 @@
 
     async function loadPeserta() {
       const select = document.getElementById('selectPeserta');
+      const currentSelected = select.value;
       select.innerHTML = '<option value="">-- Memuat peserta... --</option>';
       try {
         const res = await callDesaApi({ action: "getDataPenguji", pin: globalPin });
@@ -650,18 +651,60 @@
         let html = '<option value="">-- Pilih Peserta --</option>';
         daftarSemuaPeserta = [];
         list.forEach(p => {
-          let jab = (p.jabatan || "").toLowerCase();
+          let jab = String(p.jabatan || "").toLowerCase();
           if (!jab.includes('kadus') && !jab.includes('kepala dusun') && !jab.includes('dusun')) {
             daftarSemuaPeserta.push(p);
             let jabatanText = p.jabatan ? ` [${p.jabatan}]` : '';
-            html += `<option value="${p.nik}">${p.nama}${jabatanText}</option>`;
+            const statusSudah = pesertaSudahDinilai.has(String(p.nik)) ? ' ✓' : '';
+            html += `<option value="${p.nik}">${p.nama}${jabatanText}${statusSudah}</option>`;
           }
         });
         select.innerHTML = html;
+        if (currentSelected && daftarSemuaPeserta.some(item => String(item.nik) === String(currentSelected))) {
+          select.value = currentSelected;
+        }
       } catch (err) {
         select.innerHTML = '<option value="">-- Gagal memuat peserta --</option>';
         alert("Gagal memuat daftar peserta: " + err.message);
       }
+    }
+
+    function pilihRubrikDariJabatan(jabatanText) {
+      const jab = String(jabatanText || "").toLowerCase();
+      if (jab.includes('sekretaris') || jab.includes('sekertaris') || jab.includes('sekdes') || jab.includes('carik')) {
+        return {
+          rubrik: bankRubrik.sekdes,
+          label: "📍 Rubrik Soal: Sekretaris Desa (Draft SK Kepala Desa & Rekapitulasi Kehadiran Aparat)"
+        };
+      }
+      if (jab.includes('kesejahteraan') || jab.includes('kesra')) {
+        return {
+          rubrik: bankRubrik.kesejahteraan,
+          label: "📍 Rubrik Soal: Kasi Kesejahteraan (Proposal Kegiatan & Rekap Posyandu)"
+        };
+      }
+      if (jab.includes('umum') || jab.includes('pelayanan') || jab.includes('tata usaha') || jab.includes('tu')) {
+        return {
+          rubrik: bankRubrik.umum,
+          label: "📍 Rubrik Soal: Kaur Umum & Pelayanan (Surat Dinas/Daftar Hadir & Inventaris Aset)"
+        };
+      }
+      if (jab.includes('keuangan') || jab.includes('bendahara')) {
+        return {
+          rubrik: bankRubrik.keuangan,
+          label: "📍 Rubrik Soal: Kaur Keuangan (SPP dan Kwitansi & Buku Kas Umum / BKU)"
+        };
+      }
+      if (jab.includes('bpd') || jab.includes('staf bpd')) {
+        return {
+          rubrik: bankRubrik.bpd,
+          label: "📍 Rubrik Soal: Staf BPD (Notulen Rapat BPD & Register Aspirasi)"
+        };
+      }
+      return {
+        rubrik: bankRubrik.pemerintahan,
+        label: "📍 Rubrik Soal: Kasi Pemerintahan (Undangan & Data Penduduk)"
+      };
     }
 
     function pilihPesertaHandler() {
@@ -673,10 +716,10 @@
         return;
       }
 
-      let pesertaObj = daftarSemuaPeserta.find(p => p.nik === nik);
+      const pesertaObj = daftarSemuaPeserta.find(p => String(p.nik) === String(nik));
 
-      if (pesertaSudahDinilai.has(nik)) {
-        let namaPeserta = pesertaObj ? pesertaObj.nama : "Peserta tersebut";
+      if (pesertaSudahDinilai.has(String(nik))) {
+        const namaPeserta = pesertaObj ? pesertaObj.nama : "Peserta tersebut";
         alert(`⛔ Peringatan! Peserta atas nama "${namaPeserta}" sudah Anda nilai sebelumnya.\n\nAnda tidak dapat menilai peserta yang sama dua kali. Silakan pilih peserta berikutnya.`);
         document.getElementById('selectPeserta').value = "";
         document.getElementById('inputNik').value = "";
@@ -684,34 +727,18 @@
         return;
       }
 
-      let rawJab = (pesertaObj ? pesertaObj.jabatan : "").toLowerCase().trim();
       const selectEl = document.getElementById('selectPeserta');
-      const dropdownText = selectEl.options[selectEl.selectedIndex].text.toLowerCase();
-      let jab = rawJab + " " + dropdownText;
+      const dropdownText = selectEl.options[selectEl.selectedIndex] ? selectEl.options[selectEl.selectedIndex].text : "";
+      const rawJab = pesertaObj && pesertaObj.jabatan ? pesertaObj.jabatan : "-";
+      const jabGabungan = `${rawJab} ${dropdownText}`;
 
-      document.getElementById('inputNik').value = `${nik} (${pesertaObj ? pesertaObj.jabatan : '-'})`;
+      document.getElementById('inputNik').value = `${nik} (${rawJab})`;
 
-      if (jab.includes('sekretaris') || jab.includes('sekertaris') || jab.includes('sekdes') || jab.includes('carik')) {
-        activeRubrik = bankRubrik.sekdes;
-        document.getElementById('subJudulJabatan').innerText = "📍 Rubrik Soal: Sekretaris Desa (Draft PERDES & Agenda Rekap Surat)";
-      } else if (jab.includes('kesejahteraan') || jab.includes('kesra')) {
-        activeRubrik = bankRubrik.kesejahteraan;
-        document.getElementById('subJudulJabatan').innerText = "📍 Rubrik Soal: Kasi Kesejahteraan (Proposal Bansos & Rekap DTKS)";
-      } else if (jab.includes('umum') || jab.includes('pelayanan')) {
-        activeRubrik = bankRubrik.umum;
-        document.getElementById('subJudulJabatan').innerText = "📍 Rubrik Soal: Kaur Umum & Pelayanan (Surat Pengantar & Inventaris Aset)";
-      } else if (jab.includes('keuangan') || jab.includes('bendahara')) {
-        activeRubrik = bankRubrik.keuangan;
-        document.getElementById('subJudulJabatan').innerText = "📍 Rubrik Soal: Kaur Keuangan (LPJ & Buku Kas Umum / BKU)";
-      } else if (jab.includes('bpd') || jab.includes('staf bpd')) {
-        activeRubrik = bankRubrik.bpd;
-        document.getElementById('subJudulJabatan').innerText = "📍 Rubrik Soal: Staf BPD (Notulen Rapat BPD & Register Aspirasi)";
-      } else {
-        activeRubrik = bankRubrik.pemerintahan;
-        document.getElementById('subJudulJabatan').innerText = "📍 Rubrik Soal: Kasi Pemerintahan (Undangan & Data Penduduk)";
-      }
+      const hasilRubrik = pilihRubrikDariJabatan(jabGabungan);
+      activeRubrik = hasilRubrik.rubrik;
+      document.getElementById('subJudulJabatan').innerText = hasilRubrik.label;
 
-      infoEl.innerText = `✅ Peserta (${pesertaObj ? pesertaObj.jabatan : '-'}) siap dinilai. Rubrik soal dimuat otomatis.`;
+      infoEl.innerText = `✅ Peserta (${rawJab}) siap dinilai. Rubrik soal dimuat otomatis.`;
       infoEl.className = "text-xs text-emerald-400 mt-1 font-medium";
 
       renderRubrikForm();
@@ -719,9 +746,9 @@
     }
 
     function keluarPanel() {
-      let pesertaBelumSelesai = [];
+      const pesertaBelumSelesai = [];
       daftarSemuaPeserta.forEach(p => {
-        if (!pesertaSudahDinilai.has(p.nik)) {
+        if (!pesertaSudahDinilai.has(String(p.nik))) {
           pesertaBelumSelesai.push(p.nama + " (" + (p.jabatan || "-") + ")");
         }
       });
@@ -746,7 +773,7 @@
         return;
       }
 
-      let allInputs = document.querySelectorAll('.score-input');
+      const allInputs = document.querySelectorAll('.score-input');
       let emptyCount = 0;
       allInputs.forEach(input => {
         if (input.value.trim() === "") {
@@ -760,9 +787,9 @@
       }
 
       const selectedOptionText = select.options[select.selectedIndex].text;
-      const nama = selectedOptionText.split(' [')[0];
-      let pesertaObj = daftarSemuaPeserta.find(p => p.nik === nik);
-      let jabatanPeserta = pesertaObj ? pesertaObj.jabatan : "Perangkat Desa";
+      const nama = selectedOptionText.split(' [')[0].replace(/\s*✓$/, '').trim();
+      const pesertaObj = daftarSemuaPeserta.find(p => String(p.nik) === String(nik));
+      const jabatanPeserta = pesertaObj && pesertaObj.jabatan ? pesertaObj.jabatan : "Perangkat Desa";
 
       const nFile = parseFloat(document.getElementById('subTotal1').innerText) || 0;
       const nWord = parseFloat(document.getElementById('subTotal2').innerText) || 0;
@@ -770,7 +797,7 @@
       const grandTotal = nFile + nWord + nExcel;
       const cat = document.getElementById('catatan').value;
 
-      let rincianAspek = {};
+      const rincianAspek = {};
       ['group1', 'group2', 'group3'].forEach(gKey => {
         activeRubrik[gKey].forEach(item => {
           rincianAspek[item.label] = parseFloat(document.getElementById(item.id).value) || 0;
@@ -801,21 +828,30 @@
 
     async function kirimDataPraktikKeServer(nik, nama, jabatanPeserta, nFile, nWord, nExcel, rincianAspek, grandTotal, cat, fileData) {
       const btnSimpan = document.getElementById('btnSimpan');
+      const parts = activePenguji.split(' (');
+      const namaPengujiMurni = parts[0] || activePenguji;
+      const unsurPengujiMurni = parts[1] ? parts[1].replace(/\)$/, '') : "";
+
       try {
         const res = await callDesaApi({
           action: "simpanPraktik",
           pin: globalPin,
           nik: nik,
           nama: nama,
+          jabatan: jabatanPeserta,
+          namaJuri: namaPengujiMurni,
+          unsurJuri: unsurPengujiMurni,
           nFile: nFile,
           nWord: nWord,
           nExcel: nExcel,
+          praktik: grandTotal,
+          rataRata: grandTotal,
           rincianAspek: rincianAspek,
           catatan: cat,
           fileData: fileData
         });
         if (res && res.success) {
-          pesertaSudahDinilai.add(nik);
+          pesertaSudahDinilai.add(String(nik));
           alert(`Berhasil menyimpan nilai untuk peserta ${nama} (${jabatanPeserta})!\nTotal Nilai Akumulasi: ${grandTotal} / 100`);
           tampilkanLembarCetak(nama, nik, jabatanPeserta, nFile, nWord, nExcel, rincianAspek, grandTotal, cat);
         } else {
@@ -870,6 +906,7 @@
       document.getElementById('inputNik').value = '';
       document.getElementById('infoStatusPeserta').innerText = '';
       document.getElementById('subJudulJabatan').innerText = 'Silakan pilih peserta untuk memuat rubrik soal...';
+      loadPeserta();
       hitungAkumulasi();
       if (selectedDevice === 'mobile') {
         document.getElementById('floatingNav').classList.remove('hidden');
