@@ -1,0 +1,10 @@
+{
+  "name": "PITUA DESA — Ujian CAT",
+  "short_name": "PITUA DESA",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#0f172a",
+  "theme_color": "#312e81",
+  "orientation": "any"
+}
