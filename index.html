@@ -3,11 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#312e81" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <title>Ujian Perangkat Desa — PITUA DESA</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; }
+    :fullscreen, :-webkit-full-screen {
+      background-color: #f8fafc;
+      width: 100vw;
+      height: 100vh;
+      overflow-y: auto;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between select-none" oncontextmenu="return false;">
@@ -25,7 +35,7 @@
           (<span id="displayNik" class="font-mono"></span>) -
           <span id="displayJabatan" class="italic text-indigo-200"></span>
         </div>
-        <button type="button" onclick="keluarSesi()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-2.5 py-1 rounded">
+        <button type="button" id="btnKeluarHeader" onclick="keluarSesi()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-2.5 py-1 rounded">
           Keluar Sesi
         </button>
       </div>
@@ -33,7 +43,7 @@
   </header>
 
   <!-- RUNNING TEXT NEON KUNING -->
-  <div class="bg-slate-900 border-y border-amber-400/30 py-2 overflow-hidden shadow-inner">
+  <div id="runningTextBar" class="bg-slate-900 border-y border-amber-400/30 py-2 overflow-hidden shadow-inner">
     <marquee scrollamount="6" class="text-amber-300 font-bold text-xs sm:text-sm tracking-wide" style="text-shadow: 0 0 10px #fde047, 0 0 20px #eab308;">
       ⚡ Ujian Seleksi Perangkat Desa &nbsp;&bull;&nbsp; Pengembangan Aplikasi PITUA DESA (Program Inovasi Tes Ujian Aparatur Desa) &nbsp;&bull;&nbsp; Created by @Wahyudin Pulumoduyo, S.Kom Kasi Pemerintahan Kecamatan Atinggola &nbsp;&bull;&nbsp; Copyright 2026 ⚡
     </marquee>
@@ -72,12 +82,12 @@
         </div>
 
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
-          ⚠️ <b>Perhatian:</b> Selama ujian berlangsung, berpindah tab atau meninggalkan jendela akan langsung <b>mengunci halaman ujian</b>. Waktu ujian <b>60 menit</b> tetap berjalan dan nilai diperbarui bertahap per <b>5 soal</b>.
+          ⚠️ <b>Perhatian:</b> Saat ujian dimulai, halaman masuk ke mode layar penuh. Berpindah tab, keluar layar penuh, atau meninggalkan jendela akan langsung <b>mengunci halaman ujian</b>. Waktu ujian <b>60 menit</b> tetap berjalan dan nilai diperbarui bertahap per <b>5 soal</b>.
         </div>
 
         <button type="submit" id="btnLogin"
           class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl shadow-lg transition text-sm">
-          Masuk
+          Masuk & Mulai Mode Ujian
         </button>
       </form>
     </div>
@@ -99,6 +109,10 @@
           <span id="skorBlokBadge" class="text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full">
             Skor Terkirim: 0
           </span>
+          <button type="button" id="btnFullscreenUlang" onclick="masukFullscreen()"
+            class="text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1 rounded-full transition">
+            ⛶ Layar Penuh
+          </button>
           <div class="flex items-center space-x-1.5 text-rose-600 font-extrabold bg-rose-50 px-3 py-1 rounded-full border border-rose-200 text-xs sm:text-sm">
             <span>⏱</span>
             <span id="timerDisplay">01:00:00</span>
@@ -187,7 +201,7 @@
 
   </main>
 
-  <!-- OVERLAY KUNCI HALAMAN SAAT BERPINDAH TAB / KELUAR JENDELA -->
+  <!-- OVERLAY KUNCI HALAMAN SAAT BERPINDAH TAB / KELUAR JENDELA / KELUAR FULLSCREEN -->
   <div id="lockOverlay" class="hidden fixed inset-0 bg-slate-950/95 text-white z-[999] flex items-center justify-center p-4">
     <div class="max-w-md w-full bg-slate-900 border border-rose-500/50 rounded-2xl p-6 text-center shadow-2xl space-y-4">
       <div class="w-14 h-14 bg-rose-600/20 text-rose-400 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">🔒</div>
@@ -196,7 +210,7 @@
         Anda terdeteksi berpindah tab atau meninggalkan jendela ujian. Demi keamanan, halaman ujian dikunci dan tidak dapat dibuka kembali pada sesi ini.
       </p>
       <p class="text-xs text-slate-400">
-        Timer 60 menit tetap berjalan. Klik tombol di bawah untuk keluar dan mengakhiri sesi di perangkat ini.
+        Timer 60 menit tetap berjalan. Hubungi pengawas/panitia bila perlu tindak lanjut pada sesi ini.
       </p>
       <button type="button" onclick="keluarSesi()"
         class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl text-sm transition">
@@ -206,7 +220,6 @@
   </div>
 
   <script>
-    // GANTI DENGAN URL WEB APP 'Master_Database_PITUA_Desa'
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
 
     const DURASI_DETIK = 60 * 60; // 60 menit dipertahankan
@@ -224,6 +237,7 @@
     let isLocked = false;
     let isSubmitting = false;
     let selectedDevice = 'mobile';
+    let securityBound = false;
 
     function setDevice(type) {
       selectedDevice = type;
@@ -238,6 +252,34 @@
         btnHp.className = "flex items-center justify-center p-2.5 rounded-xl border border-slate-300 bg-slate-50 cursor-pointer text-xs font-semibold text-slate-600 transition";
         document.getElementById('headerTitle').innerText = "Ujian Perangkat Desa (Mode Laptop)";
       }
+    }
+
+    async function masukFullscreen() {
+      try {
+        const el = document.documentElement;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          if (el.requestFullscreen) {
+            await el.requestFullscreen();
+          } else if (el.webkitRequestFullscreen) {
+            await el.webkitRequestFullscreen();
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function keluarFullscreen() {
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+          await document.webkitExitFullscreen();
+        }
+      } catch (e) {}
+    }
+
+    function setModeUjianAktif(aktif) {
+      document.getElementById('btnKeluarHeader').classList.toggle('hidden', aktif);
+      document.getElementById('runningTextBar').classList.toggle('hidden', aktif);
     }
 
     async function postDesa(payload) {
@@ -275,6 +317,7 @@
         document.getElementById('loginSection').classList.add('hidden');
 
         if (sesiAktif.peran === "PESERTA") {
+          await masukFullscreen();
           await mulaiUjianPeserta();
         } else {
           tampilkanMenuPeran(sesiAktif);
@@ -283,7 +326,7 @@
         alert("Gagal terhubung ke server Desa: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.innerText = "Masuk";
+        btn.innerText = "Masuk & Mulai Mode Ujian";
       }
     }
 
@@ -291,6 +334,7 @@
       document.getElementById('examWrapper').classList.remove('hidden');
       document.getElementById('stickyNamaNik').innerText = (sesiAktif.nama || "-") + " (" + (sesiAktif.nik || "-") + ")";
       document.getElementById('stickyJabatan').innerText = "Jabatan yang dilamar: " + (sesiAktif.jabatan || "-");
+      setModeUjianAktif(true);
 
       const savedTime = Number(sessionStorage.getItem("PITUA_TIME_LEFT"));
       timeLeft = (savedTime > 0 && savedTime <= DURASI_DETIK) ? savedTime : DURASI_DETIK;
@@ -305,6 +349,7 @@
       try {
         const res = await postDesa({ action: "getSoalUjian", pin: sesiAktif.pin });
         if (!res || !res.success || !Array.isArray(res.soal) || res.soal.length === 0) {
+          setModeUjianAktif(false);
           alert(res && res.message ? res.message : "Soal ujian belum tersedia.");
           return;
         }
@@ -328,26 +373,37 @@
         renderBlokDanSoal();
         renderGridNavigasi();
       } catch (err) {
+        setModeUjianAktif(false);
         alert("Gagal memuat soal: " + err.message);
       }
     }
 
     function initSecurityListeners() {
+      if (securityBound) return;
+      securityBound = true;
+
       document.addEventListener('visibilitychange', function () {
-        if (isExamActive && document.hidden) {
-          kunciHalaman("Anda terdeteksi berpindah tab atau meminimalkan browser.");
+        if (isExamActive && !isSubmitting && document.hidden) {
+          kunciHalaman("Anda terdeteksi berpindah tab, membuka aplikasi lain, atau meminimalkan jendela ujian.");
         }
       });
 
       window.addEventListener('blur', function () {
-        if (isExamActive) {
+        if (isExamActive && !isSubmitting) {
           kunciHalaman("Anda terdeteksi keluar dari jendela ujian.");
+        }
+      });
+
+      document.addEventListener('fullscreenchange', function () {
+        const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        if (isExamActive && !isSubmitting && !isFs) {
+          kunciHalaman("Anda terdeteksi keluar dari mode layar penuh (fullscreen) saat ujian berlangsung.");
         }
       });
     }
 
     function kunciHalaman(alasan) {
-      if (!isExamActive) return;
+      if (!isExamActive || isSubmitting) return;
       isLocked = true;
       sessionStorage.setItem("PITUA_LOCKED", "1");
       document.getElementById('lockReasonText').innerText = alasan;
@@ -542,6 +598,8 @@
         if (isFinal) {
           isExamActive = false;
           clearInterval(timerInterval);
+          setModeUjianAktif(false);
+          await keluarFullscreen();
           document.getElementById('examWrapper').classList.add('hidden');
           if (alasan) {
             const el = document.getElementById('submitReason');
@@ -601,6 +659,7 @@
     function keluarSesi() {
       isExamActive = false;
       isLocked = false;
+      isSubmitting = false;
       if (timerInterval) clearInterval(timerInterval);
       sessionStorage.removeItem("PITUA_SESI");
       sessionStorage.removeItem("PITUA_LOCKED");
@@ -610,6 +669,9 @@
       soalList = [];
       userAnswers = {};
       userFlags = {};
+
+      setModeUjianAktif(false);
+      keluarFullscreen();
 
       document.getElementById('lockOverlay').classList.add('hidden');
       document.getElementById('examWrapper').classList.add('hidden');
