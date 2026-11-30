@@ -82,7 +82,7 @@
         </div>
 
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
-          ⚠️ <b>Perhatian:</b> Saat ujian dimulai, halaman masuk ke mode layar penuh. Berpindah tab, keluar layar penuh, atau meninggalkan jendela akan langsung <b>mengunci halaman ujian</b>. Waktu ujian <b>60 menit</b> tetap berjalan dan nilai diperbarui bertahap per <b>5 soal</b>.
+          ⚠️ <b>Perhatian:</b> Saat ujian dimulai, halaman masuk ke mode layar penuh. Berpindah tab, keluar layar penuh, atau meninggalkan jendela akan langsung <b>mengunci halaman ujian</b>. Waktu ujian <b>60 menit</b> tetap berjalan dan perubahan jawaban diperhitungkan ke server.
         </div>
 
         <button type="submit" id="btnLogin"
@@ -92,10 +92,10 @@
       </form>
     </div>
 
-    <!-- 2. HALAMAN UJIAN CAT PESERTA (BLOK PER 5 SOAL + BAR JABATAN & TIMER 60 MENIT STAND-BY) -->
+    <!-- 2. HALAMAN UJIAN CAT PESERTA -->
     <div id="examWrapper" class="hidden space-y-4">
 
-      <!-- BAR STAND-BY SAAT SCROLL (NAMA, JABATAN, BLOK, SKOR, TIMER 60:00) -->
+      <!-- BAR STAND-BY SAAT SCROLL -->
       <div class="sticky top-14 z-30 bg-white border border-slate-200 border-l-4 border-l-indigo-600 rounded-xl shadow-md px-4 py-3 flex flex-wrap justify-between items-center gap-3">
         <div>
           <div class="font-bold text-slate-900 text-sm sm:text-base" id="stickyNamaNik">-</div>
@@ -103,9 +103,6 @@
         </div>
 
         <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-          <span id="blokInfoBadge" class="text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full">
-            Blok 1/20 (Soal 1–5)
-          </span>
           <span id="skorBlokBadge" class="text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full">
             Skor Terkirim: 0
           </span>
@@ -142,16 +139,16 @@
               class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 font-medium text-amber-700 hover:bg-amber-100 text-xs sm:text-sm">
               Ragu-ragu
             </button>
-            <button type="button" id="btnSimpanBlok" onclick="simpanBlokSekarang(false)"
+            <button type="button" id="btnSelanjutnya" onclick="handleSelanjutnya()"
               class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 font-semibold text-white hover:bg-emerald-700 text-xs sm:text-sm shadow">
-              Simpan Blok (5 Soal) & Lanjut
+              Selanjutnya
             </button>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm p-4 sm:p-6 border border-slate-200 h-fit">
-          <h3 class="font-bold text-slate-900 mb-3 text-xs sm:text-sm uppercase tracking-wider">Navigasi Blok & Soal</h3>
-          <div id="gridNavigasi" class="grid grid-cols-5 gap-2 mb-4 max-h-48 sm:max-h-72 overflow-y-auto p-1"></div>
+          <h3 class="font-bold text-slate-900 mb-3 text-xs sm:text-sm uppercase tracking-wider">Navigasi Soal</h3>
+          <div id="gridNavigasi" class="grid grid-cols-5 gap-2 mb-4 max-h-60 sm:max-h-80 overflow-y-auto p-1"></div>
 
           <div class="space-y-1.5 text-[11px] sm:text-xs text-slate-600 border-t border-slate-100 pt-3 mb-4">
             <div class="flex items-center space-x-2"><span class="w-3 h-3 bg-indigo-600 rounded-sm shrink-0"></span><span>Sudah Dijawab</span></div>
@@ -167,7 +164,7 @@
       </div>
     </div>
 
-    <!-- 3. HALAMAN HASIL RINGKAS (TANPA MEMBOCORKAN KUNCI JAWABAN) -->
+    <!-- 3. HALAMAN HASIL RINGKAS -->
     <div id="resultSection" class="hidden max-w-md mx-auto bg-white rounded-2xl shadow-xl p-6 sm:p-8 border border-slate-100 text-center mt-6">
       <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">✓</div>
       <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1">Ujian Selesai!</h2>
@@ -222,15 +219,16 @@
   <script>
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
 
-    const DURASI_DETIK = 60 * 60; // 60 menit dipertahankan
-    const UKURAN_BLOK = 5;       // Progres nilai per 5 soal
+    const DURASI_DETIK = 60 * 60;
+    const UKURAN_BLOK = 5;
 
     let sesiAktif = null;
     let soalList = [];
     let currentIndex = 0;
-    let blokAktif = 0; // 0..19 (20 blok x 5 soal = 100 soal)
     let userAnswers = {};
     let userFlags = {};
+    let lastSentAnswers = {}; // Menyimpan jawaban terakhir yang sukses dikirim per ID soal
+    let batchCounter = 0;
     let timerInterval = null;
     let timeLeft = DURASI_DETIK;
     let isExamActive = false;
@@ -355,22 +353,22 @@
         }
 
         const data = res.soal.slice(0, 100);
-        // Acak urutan soal (Fisher-Yates)
         for (let i = data.length - 1; i > 0; i--) {
           let j = Math.floor(Math.random() * (i + 1));
           [data[i], data[j]] = [data[j], data[i]];
         }
 
         soalList = data;
-        blokAktif = 0;
         currentIndex = 0;
         userAnswers = {};
         userFlags = {};
+        lastSentAnswers = {};
+        batchCounter = 0;
         isExamActive = true;
         isLocked = false;
 
         initSecurityListeners();
-        renderBlokDanSoal();
+        renderSoal();
         renderGridNavigasi();
       } catch (err) {
         setModeUjianAktif(false);
@@ -420,7 +418,7 @@
         if (timeLeft <= 0) {
           clearInterval(timerInterval);
           isExamActive = false;
-          await simpanBlokSekarang(true, "Waktu 60 menit telah habis.");
+          await kirimJawabanTertunda(true, "Waktu 60 menit telah habis.");
           return;
         }
         timeLeft--;
@@ -437,33 +435,18 @@
         String(h).padStart(2, '0') + ":" + String(m).padStart(2, '0') + ":" + String(s).padStart(2, '0');
     }
 
-    function getRentangBlok() {
-      const totalBlok = Math.max(1, Math.ceil(soalList.length / UKURAN_BLOK));
-      const mulai = blokAktif * UKURAN_BLOK;
-      const akhir = Math.min(mulai + UKURAN_BLOK, soalList.length);
-      return { totalBlok, mulai, akhir };
-    }
-
-    function renderBlokDanSoal() {
+    function renderSoal() {
       if (isLocked || soalList.length === 0) return;
-
-      const { totalBlok, mulai, akhir } = getRentangBlok();
-      if (currentIndex < mulai || currentIndex >= akhir) {
-        currentIndex = mulai;
-      }
-
-      document.getElementById('blokInfoBadge').innerText =
-        `Blok ${blokAktif + 1}/${totalBlok} (Soal ${mulai + 1}–${akhir})`;
-
-      const btnSimpan = document.getElementById('btnSimpanBlok');
-      btnSimpan.innerText = (blokAktif >= totalBlok - 1)
-        ? "Simpan Blok Terakhir & Selesai"
-        : "Simpan Blok (5 Soal) & Lanjut";
 
       const s = soalList[currentIndex];
       document.getElementById('soalCounter').innerText = `Soal ke-${currentIndex + 1} dari ${soalList.length}`;
       document.getElementById('kategoriBadge').innerText = s.kategori || "";
       document.getElementById('pertanyaanText').innerText = s.pertanyaan;
+
+      const btnNext = document.getElementById('btnSelanjutnya');
+      btnNext.innerText = (currentIndex >= soalList.length - 1)
+        ? "Selesai & Kumpulkan"
+        : "Selanjutnya";
 
       const container = document.getElementById('opsiContainer');
       container.innerHTML = '';
@@ -495,32 +478,30 @@
     function pilihJawaban(id, opt) {
       userAnswers[id] = opt;
       if (userFlags[id]) userFlags[id] = false;
-      renderBlokDanSoal();
+      renderSoal();
       renderGridNavigasi();
     }
 
     function toggleRagu() {
       const s = soalList[currentIndex];
       userFlags[s.id] = !userFlags[s.id];
-      renderBlokDanSoal();
+      renderSoal();
       renderGridNavigasi();
     }
 
     function navigasiSoal(dir) {
-      const { mulai, akhir } = getRentangBlok();
       const next = currentIndex + dir;
-      if (next >= mulai && next < akhir) {
+      if (next >= 0 && next < soalList.length) {
         currentIndex = next;
-        renderBlokDanSoal();
+        renderSoal();
         renderGridNavigasi();
       }
     }
 
-    function jumpToSoalInBlok(idx) {
-      const { mulai, akhir } = getRentangBlok();
-      if (idx >= mulai && idx < akhir) {
+    function jumpToSoal(idx) {
+      if (idx >= 0 && idx < soalList.length) {
         currentIndex = idx;
-        renderBlokDanSoal();
+        renderSoal();
         renderGridNavigasi();
       }
     }
@@ -528,11 +509,10 @@
     function renderGridNavigasi() {
       const grid = document.getElementById('gridNavigasi');
       grid.innerHTML = '';
-      const { mulai, akhir } = getRentangBlok();
 
-      for (let i = mulai; i < akhir; i++) {
+      for (let i = 0; i < soalList.length; i++) {
         const s = soalList[i];
-        let cls = "w-full h-10 rounded-lg font-semibold text-xs sm:text-sm flex items-center justify-center border ";
+        let cls = "w-full h-9 rounded-lg font-semibold text-xs flex items-center justify-center border ";
         if (userFlags[s.id]) cls += "bg-amber-500 text-white border-amber-600";
         else if (userAnswers[s.id]) cls += "bg-indigo-600 text-white border-indigo-700";
         else cls += "bg-slate-100 text-slate-700 border-slate-200";
@@ -542,57 +522,101 @@
         btn.type = "button";
         btn.className = cls;
         btn.innerText = i + 1;
-        btn.onclick = () => jumpToSoalInBlok(i);
+        btn.onclick = () => jumpToSoal(i);
         grid.appendChild(btn);
       }
     }
 
-    function konfirmasiSelesai() {
-      const { mulai, akhir } = getRentangBlok();
-      let belum = 0;
-      for (let i = mulai; i < akhir; i++) {
-        if (!userAnswers[soalList[i].id]) belum++;
+    // Mengambil jawaban baru atau jawaban yang berubah sejak pengiriman terakhir
+    function getPerubahanBelumTerkirim() {
+      const paket = {};
+      const entries = [];
+      soalList.forEach(s => {
+        const ans = userAnswers[s.id];
+        if (ans && lastSentAnswers[s.id] !== ans) {
+          paket[s.id] = ans;
+          entries.push({ id: s.id, ans: ans });
+        }
+      });
+      return { paket, entries };
+    }
+
+    async function handleSelanjutnya() {
+      if (isSubmitting || !sesiAktif) return;
+
+      const { paket, entries } = getPerubahanBelumTerkirim();
+      const diSoalTerakhir = currentIndex >= soalList.length - 1;
+
+      if (entries.length >= UKURAN_BLOK || (diSoalTerakhir && entries.length > 0)) {
+        await kirimPaketKeServer(paket, entries, diSoalTerakhir, diSoalTerakhir ? "Ujian telah selesai dikerjakan." : "");
+        if (!diSoalTerakhir) {
+          currentIndex++;
+          renderSoal();
+          renderGridNavigasi();
+        }
+        return;
       }
+
+      if (diSoalTerakhir) {
+        await kirimJawabanTertunda(true, "Ujian telah selesai dikerjakan.");
+        return;
+      }
+
+      currentIndex++;
+      renderSoal();
+      renderGridNavigasi();
+    }
+
+    function konfirmasiSelesai() {
+      let belum = 0;
+      soalList.forEach(s => {
+        if (!userAnswers[s.id]) belum++;
+      });
       const pesan = belum > 0
-        ? `Masih ada ${belum} soal pada blok ini yang belum dijawab. Yakin menyimpan & mengumpulkan ujian?`
-        : "Yakin ingin menyimpan blok dan menyelesaikan ujian?";
+        ? `Masih ada ${belum} soal yang belum dijawab. Yakin mengumpulkan ujian sekarang?`
+        : "Yakin ingin mengumpulkan ujian sekarang?";
       if (confirm(pesan)) {
-        simpanBlokSekarang(true, "Ujian diselesaikan oleh peserta.");
+        kirimJawabanTertunda(true, "Ujian diselesaikan oleh peserta.");
       }
     }
 
-    async function simpanBlokSekarang(paksaFinal, alasan = "") {
+    async function kirimJawabanTertunda(isFinal, alasan = "") {
       if (isSubmitting || !sesiAktif) return;
+      const { paket, entries } = getPerubahanBelumTerkirim();
+      await kirimPaketKeServer(paket, entries, isFinal, alasan);
+    }
+
+    async function kirimPaketKeServer(paket, entries, isFinal, alasan = "") {
       isSubmitting = true;
-
-      const btn = document.getElementById('btnSimpanBlok');
-      btn.disabled = true;
-
-      const { totalBlok, mulai, akhir } = getRentangBlok();
-      const isFinal = paksaFinal || (blokAktif >= totalBlok - 1);
-
-      const jawabanBlok = {};
-      for (let i = mulai; i < akhir; i++) {
-        const idS = soalList[i].id;
-        if (userAnswers[idS]) jawabanBlok[idS] = userAnswers[idS];
-      }
+      const btnNext = document.getElementById('btnSelanjutnya');
+      btnNext.disabled = true;
 
       try {
+        batchCounter++;
         const res = await postDesa({
           action: "submitBlokSoal",
           pin: sesiAktif.pin,
-          blokKe: blokAktif + 1,
-          userAnswers: jawabanBlok,
+          blokKe: batchCounter,
+          userAnswers: paket,
+          allAnswers: userAnswers,
           isFinal: isFinal
         });
 
         if (!res || !res.success) {
-          tampilkanStatusBlok(res && res.message ? res.message : "Gagal menyimpan blok soal.", true);
+          tampilkanStatusBlok(res && res.message ? res.message : "Gagal mengirim jawaban ke server.", true);
           return;
         }
 
+        entries.forEach(item => {
+          lastSentAnswers[item.id] = item.ans;
+        });
+
         if (typeof res.totalSementara !== "undefined") {
           document.getElementById('skorBlokBadge').innerText = "Skor Terkirim: " + res.totalSementara;
+        }
+
+        if (entries.length > 0 && !isFinal) {
+          tampilkanStatusBlok(`${entries.length} jawaban/perubahan berhasil dikirim & nilai diperbarui.`, false);
         }
 
         if (isFinal) {
@@ -610,19 +634,11 @@
           document.getElementById('scoreUmum').innerText = res.nilaiUmum ?? 0;
           document.getElementById('scoreAdmin').innerText = res.nilaiAdmin ?? 0;
           document.getElementById('resultSection').classList.remove('hidden');
-          return;
         }
-
-        blokAktif++;
-        currentIndex = blokAktif * UKURAN_BLOK;
-        tampilkanStatusBlok(`Blok ${blokAktif} berhasil dikirim & nilai diperbarui. Lanjut ke Blok ${blokAktif + 1}.`, false);
-        renderBlokDanSoal();
-        renderGridNavigasi();
-        window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (err) {
-        tampilkanStatusBlok("Gagal mengirim blok: " + err.message, true);
+        tampilkanStatusBlok("Gagal mengirim jawaban: " + err.message, true);
       } finally {
-        btn.disabled = false;
+        btnNext.disabled = false;
         isSubmitting = false;
       }
     }
@@ -669,6 +685,8 @@
       soalList = [];
       userAnswers = {};
       userFlags = {};
+      lastSentAnswers = {};
+      batchCounter = 0;
 
       setModeUjianAktif(false);
       keluarFullscreen();
