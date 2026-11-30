@@ -106,7 +106,7 @@
       <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4">
         <div class="w-full sm:w-2/3">
           <div class="flex justify-between items-center mb-1">
-            <label class="block text-xs font-semibold text-amber-400 uppercase">Pilih Kandidat Peserta</label>
+            <label class="block text-xs font-semibold text-amber-400 uppercase">Pilih Kandidat Peserta (Kadus)</label>
             <button type="button" onclick="bukaKunciKadusDialog()" class="text-[10px] text-amber-400 hover:underline font-bold">🔓 Buka Kunci Slot Peserta</button>
           </div>
           <select id="selectPeserta" onchange="pilihPesertaHandler()"
@@ -139,7 +139,7 @@
         <div class="flex flex-col sm:flex-row items-center gap-3">
           <input type="file" id="inputFotoGaleri" accept="image/*,video/*" onchange="validateFileSize(this)"
             class="w-full text-xs text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-600 file:text-slate-950 hover:file:bg-amber-500 cursor-pointer">
-          <button type="button" onclick="prosesUnggahFotoGaleri()"
+          <button type="button" id="btnUploadBukti" onclick="prosesUnggahFotoGaleri()"
             class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold text-xs sm:text-sm px-5 py-3 rounded-xl border border-slate-700 transition">
             Kirim Bukti Dukung
           </button>
@@ -239,7 +239,27 @@
     let selectedDevice = 'mobile';
     let daftarSemuaPeserta = [];
     let pesertaSudahDinilai = new Set();
+    let pesertaTerkunciSlot = new Set();
     let currentCardIndex = 0;
+    let buktiUrlTerunggah = '';
+
+    const indicatorsList = [
+      "1. Penampilan & Kerapian (Attire & Grooming)",
+      "2. Sikap Tubuh & Gestur (Body Language)",
+      "3. Kepercayaan Diri & Penguasaan Panggung",
+      "4. Kejelasan Vokal & Artikulasi (Voice & Enunciation)",
+      "5. Pilihan Bahasa & Tata Kata (Diction)",
+      "6. Sistematika & Struktur Penyampaian Pidato",
+      "7. Kualitas & Kedalaman Materi / Tupoksi Kadus",
+      "8. Ketajaman Analisis Masalah di Akar Rumput",
+      "9. Solusi & Program Kerja Nyata di Dusun",
+      "10. Pemahaman Argumen Kebijakan & Regulasi Desa",
+      "11. Wawasan Kewilayahan & Demografi Dusun",
+      "12. Jiwa Kepemimpinan & Keteladanan (Leadership)",
+      "13. Kemampuan Mediasi & Resolusi Konflik Warga",
+      "14. Komunikasi Sosial & Pendekatan Masyarakat",
+      "15. Komitmen Pengabdian & Loyalitas Pemerintahan Desa"
+    ];
 
     async function callDesaApi(payload) {
       const res = await fetch(DESA_WEBAPP_URL, {
@@ -260,7 +280,7 @@
     history.pushState(null, null, location.href);
     window.addEventListener('popstate', function () {
       if (!document.getElementById('scoringSection').classList.contains('hidden')) {
-        let konfirmasi = confirm("⚠️ Perhatian! Anda menekan tombol kembali (back) pada perangkat. Apakah Anda yakin ingin keluar dari lembar penilaian?");
+        const konfirmasi = confirm("⚠️ Perhatian! Anda menekan tombol kembali (back) pada perangkat. Apakah Anda yakin ingin keluar dari lembar penilaian?");
         if (konfirmasi) {
           history.back();
         } else {
@@ -268,24 +288,6 @@
         }
       }
     });
-
-    const indicatorsList = [
-      "1. Penampilan & Kerapian (Attire & Grooming)",
-      "2. Sikap Tubuh & Gestur (Body Language)",
-      "3. Kepercayaan Diri & Penguasaan Panggung",
-      "4. Kejelasan Vokal & Artikulasi (Voice & Enunciation)",
-      "5. Pilihan Bahasa & Tata Kata (Diction)",
-      "6. Sistematika & Struktur Penyampaian Pidato",
-      "7. Kualitas & Kedalaman Materi / Tupoksi Kadus",
-      "8. Ketajaman Analisis Masalah di Akar Rumput",
-      "9. Solusi & Program Kerja Nyata di Dusun",
-      "10. Pemahaman Argumen Kebijakan & Regulasi Desa",
-      "11. Wawasan Kewilayahan & Demografi Dusun",
-      "12. Jiwa Kepemimpinan & Keteladanan (Leadership)",
-      "13. Kemampuan Mediasi & Resolusi Konflik Warga",
-      "14. Komunikasi Sosial & Pendekatan Masyarakat",
-      "15. Komitmen Pengabdian & Loyalitas Pemerintahan Desa"
-    ];
 
     function setDevice(type) {
       selectedDevice = type;
@@ -308,8 +310,9 @@
     window.onload = function () {
       try {
         const saved = JSON.parse(sessionStorage.getItem("PITUA_SESI") || "null");
-        if (saved && saved.peran === "PENGUJI") {
+        if (saved && String(saved.peran || "").toUpperCase() === "PENGUJI") {
           globalPin = saved.pin || "";
+          if (saved.pin) document.getElementById('inputPinPenguji').value = saved.pin;
           if (saved.nama) document.getElementById('inputNama').value = saved.nama;
           if (saved.unsur || saved.jabatan) document.getElementById('inputUnsur').value = saved.unsur || saved.jabatan;
         }
@@ -366,7 +369,7 @@
     }
 
     function validateInput(input) {
-      let val = parseFloat(input.value);
+      const val = parseFloat(input.value);
       if (!isNaN(val)) {
         if (val < 60) {
           alert("Peringatan! Nilai minimum yang diizinkan adalah 60.");
@@ -379,6 +382,22 @@
           calculateAverage();
         }
       }
+    }
+
+    function calculateAverage() {
+      const inputs = document.querySelectorAll('.score-input');
+      let sum = 0;
+      let count = 0;
+      inputs.forEach(inp => {
+        const val = parseFloat(inp.value);
+        if (!isNaN(val)) {
+          sum += val;
+          count++;
+        }
+      });
+      const avg = count > 0 ? (sum / count).toFixed(2) : "0.00";
+      document.getElementById('liveAverage').innerText = avg;
+      return parseFloat(avg);
     }
 
     function validateFileSize(input) {
@@ -395,17 +414,18 @@
       const loginSection = document.getElementById('loginSection');
       if (!loginSection || loginSection.classList.contains('hidden')) return;
 
+      const pinCurrent = document.getElementById('inputPinPenguji').value.trim() || globalPin;
       const slotPilihan = document.getElementById('selectSlotLogin').value;
       const warningEl = document.getElementById('loginSlotWarning');
       warningEl.innerHTML = `⏳ Memeriksa status Slot Juri ${slotPilihan}...`;
 
-      if (!globalPin || DESA_WEBAPP_URL.indexOf("TEMPEL_") === 0) {
+      if (!pinCurrent || DESA_WEBAPP_URL.indexOf("TEMPEL_") === 0) {
         warningEl.innerHTML = `✅ Slot Juri ${slotPilihan} siap dipilih.`;
         return;
       }
 
       try {
-        const res = await callDesaApi({ action: "getDataPenguji", pin: globalPin });
+        const res = await callDesaApi({ action: "getDataPenguji", pin: pinCurrent });
         const slots = res && res.slotKadus ? res.slotKadus : null;
         if (!slots) {
           warningEl.innerHTML = `✅ Slot Juri ${slotPilihan} siap digunakan.`;
@@ -438,4 +458,332 @@
       }
 
       const btn = document.getElementById('btnMasukPanel');
-      btn.
+      btn.disabled = true;
+      btn.innerText = "Memeriksa Slot...";
+
+      try {
+        const loginRes = await callDesaApi({ action: "loginPin", pin: pinInput });
+        if (!loginRes || !loginRes.success || String(loginRes.peran || "").toUpperCase() !== "PENGUJI") {
+          alert(loginRes && loginRes.message ? loginRes.message : "PIN tidak valid untuk peran PENGUJI.");
+          return;
+        }
+
+        const slotRes = await callDesaApi({
+          action: "pilihSlotJuri",
+          pin: pinInput,
+          slotNum: slot,
+          nama: nama,
+          unsur: unsur
+        });
+        if (!slotRes || !slotRes.success) {
+          alert(slotRes && slotRes.message ? slotRes.message : "Slot juri tidak dapat digunakan.");
+          return;
+        }
+
+        globalPin = pinInput;
+        globalNama = nama;
+        globalUnsur = unsur;
+        globalSlot = slot;
+
+        sessionStorage.setItem("PITUA_SESI", JSON.stringify({
+          pin: globalPin,
+          peran: "PENGUJI",
+          nama: globalNama,
+          unsur: globalUnsur,
+          jabatan: globalUnsur
+        }));
+
+        document.getElementById('lblNamaJuri').innerText = globalNama;
+        document.getElementById('lblUnsurJuri').innerText = globalUnsur;
+        document.getElementById('lblSlotJuri').innerText = `Slot Juri ${globalSlot}`;
+        document.getElementById('userInfoBadge').classList.remove('hidden');
+        document.getElementById('btnKeluar').classList.remove('hidden');
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('scoringSection').classList.remove('hidden');
+
+        if (selectedDevice === 'mobile') {
+          document.getElementById('floatingNav').classList.remove('hidden');
+        }
+
+        await loadPesertaKadus();
+      } catch (err) {
+        alert("Gagal masuk ke panel Kadus: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Mulai Sesi Penilaian";
+      }
+    }
+
+    function isJabatanKadus_(jabatanText) {
+      const jab = String(jabatanText || "").toLowerCase();
+      return jab.includes('kadus') || jab.includes('kepala dusun') || jab.includes('dusun');
+    }
+
+    async function loadPesertaKadus() {
+      const select = document.getElementById('selectPeserta');
+      const currentVal = select.value;
+      select.innerHTML = '<option value="">-- Memuat kandidat Kadus... --</option>';
+
+      try {
+        const res = await callDesaApi({ action: "getDataPenguji", pin: globalPin });
+        const list = res && Array.isArray(res.peserta) ? res.peserta : [];
+        let html = '<option value="">-- Pilih Peserta Kadus --</option>';
+        daftarSemuaPeserta = [];
+
+        list.forEach(p => {
+          if (isJabatanKadus_(p.jabatan)) {
+            daftarSemuaPeserta.push(p);
+            const tanda = pesertaSudahDinilai.has(String(p.nik)) ? " ✓" : "";
+            html += `<option value="${p.nik}">${p.nama} [${p.jabatan}]${tanda}</option>`;
+          }
+        });
+
+        select.innerHTML = html;
+        if (currentVal && daftarSemuaPeserta.some(p => String(p.nik) === String(currentVal))) {
+          select.value = currentVal;
+        }
+      } catch (err) {
+        select.innerHTML = '<option value="">-- Gagal memuat kandidat Kadus --</option>';
+        alert("Gagal memuat data peserta Kadus: " + err.message);
+      }
+    }
+
+    async function pilihPesertaHandler() {
+      const nik = document.getElementById('selectPeserta').value;
+      const infoEl = document.getElementById('infoSlotStatus');
+      buktiUrlTerunggah = '';
+      document.getElementById('statusUploadFoto').innerText = '';
+
+      if (!nik) {
+        infoEl.innerText = "";
+        return;
+      }
+
+      const pesertaObj = daftarSemuaPeserta.find(p => String(p.nik) === String(nik));
+      if (pesertaSudahDinilai.has(String(nik)) || pesertaTerkunciSlot.has(String(nik))) {
+        alert(`⛔ Peserta "${pesertaObj ? pesertaObj.nama : nik}" sudah dinilai pada slot Anda. Gunakan "Buka Kunci Slot Peserta" jika ingin mengubah.`);
+        document.getElementById('selectPeserta').value = "";
+        infoEl.innerText = "";
+        return;
+      }
+
+      try {
+        const st = await callDesaApi({ action: "getStatusJuriPeserta", nik: nik });
+        const slotKey = "j" + globalSlot;
+        if (st && st[slotKey]) {
+          pesertaTerkunciSlot.add(String(nik));
+          alert(`⛔ Slot Juri ${globalSlot} untuk peserta "${pesertaObj ? pesertaObj.nama : nik}" sudah tercatat di database.`);
+          document.getElementById('selectPeserta').value = "";
+          infoEl.innerText = "";
+          return;
+        }
+
+        const ringkasSlot = [
+          `Slot 1: ${st && st.j1 ? "Sudah" : "Belum"}`,
+          `Slot 2: ${st && st.j2 ? "Sudah" : "Belum"}`,
+          `Slot 3: ${st && st.j3 ? "Sudah" : "Belum"}`
+        ].join(" | ");
+        infoEl.innerText = `✅ Kandidat: ${pesertaObj ? pesertaObj.nama : nik} (${ringkasSlot})`;
+        infoEl.className = "text-xs text-emerald-400 mt-1.5 font-medium";
+      } catch (err) {
+        infoEl.innerText = "⚠️ Gagal memeriksa status slot peserta.";
+        infoEl.className = "text-xs text-amber-400 mt-1.5 font-medium";
+      }
+    }
+
+    function bukaKunciKadusDialog() {
+      const nik = document.getElementById('selectPeserta').value;
+      if (!nik) {
+        alert("Pilih peserta terlebih dahulu untuk membuka kunci slot.");
+        return;
+      }
+      pesertaTerkunciSlot.delete(String(nik));
+      pesertaSudahDinilai.delete(String(nik));
+      alert("Kunci lokal slot peserta dibuka. Anda dapat menginput ulang nilai untuk peserta ini.");
+    }
+
+    async function prosesUnggahFotoGaleri() {
+      const fileInput = document.getElementById('inputFotoGaleri');
+      const statusEl = document.getElementById('statusUploadFoto');
+      const btn = document.getElementById('btnUploadBukti');
+
+      if (!fileInput.files || fileInput.files.length === 0) {
+        alert("Silakan pilih file foto atau video terlebih dahulu.");
+        return;
+      }
+
+      const file = fileInput.files[0];
+      if (file.size > 20 * 1024 * 1024) {
+        alert("Ukuran file melebihi batas maksimal 20 MB.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = "Mengunggah...";
+      statusEl.innerText = "⏳ Sedang mengunggah bukti dukung ke Google Drive...";
+
+      try {
+        const base64Bytes = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+          reader.onerror = () => reject(new Error("Gagal membaca file."));
+          reader.readAsDataURL(file);
+        });
+
+        const res = await callDesaApi({
+          action: "uploadFotoKadus",
+          pin: globalPin,
+          slotNum: globalSlot,
+          namaJuri: globalNama,
+          fileData: {
+            name: file.name,
+            mimeType: file.type || "application/octet-stream",
+            bytes: base64Bytes
+          }
+        });
+
+        if (res && res.success) {
+          buktiUrlTerunggah = res.fileUrl || "";
+          statusEl.innerText = `✅ Bukti berhasil diunggah: ${file.name}`;
+          statusEl.className = "text-xs text-emerald-400";
+        } else {
+          statusEl.innerText = `⚠️ Gagal unggah: ${res && res.message ? res.message : "Respon tidak valid"}`;
+          statusEl.className = "text-xs text-rose-400";
+        }
+      } catch (err) {
+        statusEl.innerText = `⚠️ Error unggah: ${err.message}`;
+        statusEl.className = "text-xs text-rose-400";
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Kirim Bukti Dukung";
+      }
+    }
+
+    async function submitNilai() {
+      const nik = document.getElementById('selectPeserta').value;
+      if (!nik) {
+        alert("Silakan pilih kandidat peserta Kadus terlebih dahulu!");
+        return;
+      }
+
+      const inputs = document.querySelectorAll('.score-input');
+      const scores = [];
+      for (let i = 0; i < inputs.length; i++) {
+        const raw = inputs[i].value.trim();
+        const num = parseFloat(raw);
+        if (raw === "" || isNaN(num) || num < 60 || num > 100) {
+          alert(`⚠️ Aspek ke-${i + 1} belum valid. Pastikan seluruh 15 aspek terisi nilai antara 60 sampai 100.`);
+          inputs[i].focus();
+          return;
+        }
+        scores.push(num);
+      }
+
+      const avg = calculateAverage();
+      const pesertaObj = daftarSemuaPeserta.find(p => String(p.nik) === String(nik));
+      const namaPeserta = pesertaObj ? pesertaObj.nama : nik;
+      const jabatanPeserta = pesertaObj ? pesertaObj.jabatan : "Kepala Dusun";
+
+      const btn = document.getElementById('btnSubmitNilai');
+      btn.disabled = true;
+      btn.innerText = "Menyimpan Nilai...";
+
+      try {
+        const res = await callDesaApi({
+          action: "simpanNilaiKadus",
+          pin: globalPin,
+          data: {
+            nik: nik,
+            slotNum: globalSlot,
+            namaJuri: globalNama,
+            unsurJuri: globalUnsur,
+            rataRata: avg,
+            scores: scores,
+            buktiUrl: buktiUrlTerunggah
+          }
+        });
+
+        if (res && res.success) {
+          pesertaSudahDinilai.add(String(nik));
+          pesertaTerkunciSlot.add(String(nik));
+          alert(`✅ Penilaian untuk ${namaPeserta} berhasil disimpan!\nRata-rata Anda: ${avg.toFixed(2)}`);
+          tampilkanLembarCetak(namaPeserta, nik, jabatanPeserta, scores, avg);
+        } else {
+          alert("Gagal menyimpan nilai: " + (res && res.message ? res.message : "Respon tidak valid."));
+        }
+      } catch (err) {
+        alert("Gagal menyimpan nilai: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Kirim Penilaian Kandidat Ini";
+      }
+    }
+
+    function tampilkanLembarCetak(nama, nik, jabatan, scores, avg) {
+      document.getElementById('scoringSection').classList.add('hidden');
+      document.getElementById('printSection').classList.remove('hidden');
+      document.getElementById('floatingNav').classList.add('hidden');
+
+      document.getElementById('printSlotJuri').innerText = `Slot Juri ${globalSlot}`;
+      document.getElementById('printNama').innerText = nama;
+      document.getElementById('printNik').innerText = nik;
+      document.getElementById('printJabatan').innerText = jabatan;
+      document.getElementById('printPenguji').innerText = `${globalNama} (${globalUnsur})`;
+      document.getElementById('printSignSlot').innerText = globalSlot;
+      document.getElementById('printSignNama').innerText = globalNama;
+      document.getElementById('printTgl').innerText = new Date().toLocaleDateString('id-ID');
+      document.getElementById('printGrandTotal').innerText = avg.toFixed(2);
+
+      let tbody = '';
+      indicatorsList.forEach((label, idx) => {
+        tbody += `
+          <tr>
+            <td class="border border-slate-400 p-1.5">${label}</td>
+            <td class="border border-slate-400 p-1.5 text-center">100</td>
+            <td class="border border-slate-400 p-1.5 text-center font-bold">${scores[idx]}</td>
+          </tr>
+        `;
+      });
+      document.getElementById('printTabelBody').innerHTML = tbody;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function lanjutNilaiBerikutnya() {
+      document.getElementById('printSection').classList.add('hidden');
+      document.getElementById('scoringSection').classList.remove('hidden');
+      document.getElementById('selectPeserta').value = "";
+      document.getElementById('infoSlotStatus').innerText = "";
+      document.getElementById('inputFotoGaleri').value = "";
+      document.getElementById('statusUploadFoto').innerText = "";
+      buktiUrlTerunggah = '';
+      currentCardIndex = 0;
+
+      document.querySelectorAll('.score-input').forEach(inp => {
+        inp.value = "";
+      });
+      calculateAverage();
+      loadPesertaKadus();
+
+      if (selectedDevice === 'mobile') {
+        document.getElementById('floatingNav').classList.remove('hidden');
+      }
+    }
+
+    function keluarPanel() {
+      const belumDinilai = daftarSemuaPeserta
+        .filter(p => !pesertaSudahDinilai.has(String(p.nik)))
+        .map(p => `${p.nama} [${p.jabatan}]`);
+
+      if (belumDinilai.length > 0) {
+        const lanjut = confirm(
+          `⚠️ Masih ada ${belumDinilai.length} kandidat Kadus yang belum Anda nilai:\n- ${belumDinilai.join("\n- ")}\n\nApakah Anda tetap ingin keluar dari panel?`
+        );
+        if (!lanjut) return;
+      }
+
+      sessionStorage.removeItem("PITUA_SESI");
+      location.reload();
+    }
+  </script>
+</body>
+</html>
