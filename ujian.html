@@ -94,7 +94,7 @@
       <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 text-xs text-slate-300 space-y-1">
         <p class="font-bold text-amber-400">Ketentuan Ujian CAT:</p>
         <p>&bull; Setiap jawaban benar bernilai <b>2 poin</b> (maksimal 50 soal = 100 poin murni).</p>
-        <p>&bull; Jawaban tersimpan otomatis di browser selama sesi berlangsung; klik <b>Kumpulkan Jawaban</b> setelah selesai.</p>
+        <p>&bull; Jawaban tersimpan otomatis di perangkat selama sesi berlangsung; klik <b>Kumpulkan Jawaban</b> setelah selesai.</p>
       </div>
 
       <button type="button" id="btnMulaiUjian" onclick="mulaiUjian()"
@@ -124,10 +124,10 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <!-- KARTU SOAL -->
-        <div class="lg:col-span-8 glass-card p-5 sm:p-7 rounded-2xl space-y-5">
+        <div id="kartuSoalBox" class="lg:col-span-8 glass-card p-5 sm:p-7 rounded-2xl space-y-5">
           <div class="flex items-center justify-between border-b border-slate-800 pb-3">
             <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-400">
-              Soal Nomor <span id="nomorSoalAktif">1</span>
+              Soal Nomor <span id="nomorSoalAktif">1</span> dari <span id="totalSoalHeader">0</span>
             </span>
             <button type="button" onclick="toggleRaguRagu()" id="btnRagu"
               class="text-xs font-bold px-3 py-1.5 rounded-lg border border-amber-500/40 bg-amber-950/30 text-amber-300 hover:bg-amber-900/50 transition">
@@ -143,11 +143,11 @@
 
           <div class="flex items-center justify-between pt-4 border-t border-slate-800 gap-3">
             <button type="button" onclick="pindahSoal(-1)" id="btnPrev"
-              class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition disabled:opacity-40">
+              class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold px-4 py-3 rounded-xl text-xs transition disabled:opacity-40 touch-manipulation">
               ← Sebelumnya
             </button>
             <button type="button" onclick="pindahSoal(1)" id="btnNext"
-              class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition">
+              class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold px-5 py-3 rounded-xl text-xs transition touch-manipulation">
               Berikutnya →
             </button>
           </div>
@@ -210,7 +210,7 @@
   </footer>
 
   <script>
-    // GANTI DENGAN URL WEB APP 'Master_Database_PITUA_Desa' & URL WEB APP BANK SOAL KECAMATAN (OPSIONAL)
+    // URL WEB APP 'Master_Database_PITUA_Desa'
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
     const KECAMATAN_SOAL_URL = "";
 
@@ -243,7 +243,8 @@
       ragu: {},
       sisaDetik: 60 * 60,
       timerId: null,
-      sudahKirim: false
+      sudahKirim: false,
+      sedangPindah: false
     };
 
     async function callPost(url, payload) {
@@ -258,7 +259,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       try {
         const saved = JSON.parse(sessionStorage.getItem("PITUA_SESI") || "null");
-        if (saved && saved.peran === "PESERTA") {
+        if (saved && String(saved.peran || "").toUpperCase() === "PESERTA") {
           state.pin = saved.pin || "";
           if (saved.pin) document.getElementById("inputPinPeserta").value = saved.pin;
           if (saved.nik) document.getElementById("inputNikPeserta").value = saved.nik;
@@ -268,12 +269,68 @@
       } catch (e) {}
     });
 
+    function normalisasiDaftarSoal(rawList, kategoriTarget) {
+      if (!Array.isArray(rawList)) return [];
+      const target = String(kategoriTarget || "umum").toLowerCase();
+
+      const mapped = rawList
+        .filter(item => item && typeof item === "object")
+        .map((item, idx) => {
+          const katItem = String(item.kategori || item.jenis || "").toLowerCase();
+          const teks = String(item.q || item.pertanyaan || item.soal || "").trim();
+
+          let opts = [];
+          if (Array.isArray(item.opts) && item.opts.length > 0) {
+            opts = item.opts.map(v => String(v != null ? v : "").trim());
+          } else if (Array.isArray(item.opsi) && item.opsi.length > 0) {
+            opts = item.opsi.map(v => String(v != null ? v : "").trim());
+          } else if (Array.isArray(item.pilihan) && item.pilihan.length > 0) {
+            opts = item.pilihan.map(v => String(v != null ? v : "").trim());
+          } else {
+            opts = [
+              item.opsiA || item.Opsi_A || item.a || "",
+              item.opsiB || item.Opsi_B || item.b || "",
+              item.opsiC || item.Opsi_C || item.c || "",
+              item.opsiD || item.Opsi_D || item.d || "",
+              item.opsiE || item.Opsi_E || item.e || ""
+            ].map(v => String(v || "").trim()).filter(Boolean);
+          }
+
+          let ans = item.ans != null ? item.ans : (item.kunciIndex != null ? item.kunciIndex : item.kunci);
+          if (typeof ans === "string") {
+            const hurufMap = { A: 0, B: 1, C: 2, D: 3, E: 4 };
+            const up = ans.trim().toUpperCase();
+            ans = hurufMap[up] !== undefined ? hurufMap[up] : Number(ans);
+          }
+
+          return {
+            id: item.id || item.no || (idx + 1),
+            kategori: katItem,
+            q: teks,
+            opts: opts,
+            ans: typeof ans === "number" && !isNaN(ans) ? ans : null
+          };
+        })
+        .filter(item => item.q.length > 0 && item.opts.length >= 2);
+
+      const sesuaiKategori = mapped.filter(item => {
+        if (!item.kategori) return true;
+        if (target === "admin") return item.kategori.includes("admin");
+        return item.kategori.includes("umum");
+      });
+
+      return sesuaiKategori.length > 0 ? sesuaiKategori : mapped;
+    }
+
     async function ambilSoal(kategori) {
       if (KECAMATAN_SOAL_URL) {
         try {
           const r = await fetch(`${KECAMATAN_SOAL_URL}?action=getSoalUjian&kategori=${encodeURIComponent(kategori)}&_t=${Date.now()}`, { cache: "no-store" });
           const j = await r.json();
-          if (j && j.success && Array.isArray(j.soal) && j.soal.length > 0) return j.soal;
+          if (j && j.success && Array.isArray(j.soal) && j.soal.length > 0) {
+            const norm = normalisasiDaftarSoal(j.soal, kategori);
+            if (norm.length > 0) return norm;
+          }
         } catch (e) {}
       }
 
@@ -281,11 +338,46 @@
         try {
           const r = await fetch(`${DESA_WEBAPP_URL}?action=getSoalUjian&kategori=${encodeURIComponent(kategori)}&_t=${Date.now()}`, { cache: "no-store" });
           const j = await r.json();
-          if (j && j.success && Array.isArray(j.soal) && j.soal.length > 0) return j.soal;
+          if (j && j.success && Array.isArray(j.soal) && j.soal.length > 0) {
+            const norm = normalisasiDaftarSoal(j.soal, kategori);
+            if (norm.length > 0) return norm;
+          }
         } catch (e) {}
       }
 
-      return SOAL_CADANGAN[kategori] || SOAL_CADANGAN.umum;
+      return normalisasiDaftarSoal(SOAL_CADANGAN[kategori] || SOAL_CADANGAN.umum, kategori);
+    }
+
+    function simpanCacheLokal() {
+      try {
+        if (!state.nik) return;
+        const key = `PITUA_CAT_${state.nik}_${state.kategori}`;
+        localStorage.setItem(key, JSON.stringify({
+          idxAktif: state.idxAktif,
+          jawaban: state.jawaban,
+          ragu: state.ragu,
+          sisaDetik: state.sisaDetik
+        }));
+      } catch (e) {}
+    }
+
+    function muatCacheLokal(nik, kategori, totalSoal) {
+      try {
+        const key = `PITUA_CAT_${nik}_${kategori}`;
+        const raw = localStorage.getItem(key);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && typeof saved === "object") {
+          if (saved.jawaban && typeof saved.jawaban === "object") state.jawaban = saved.jawaban;
+          if (saved.ragu && typeof saved.ragu === "object") state.ragu = saved.ragu;
+          if (typeof saved.idxAktif === "number" && saved.idxAktif >= 0 && saved.idxAktif < totalSoal) {
+            state.idxAktif = saved.idxAktif;
+          }
+          if (typeof saved.sisaDetik === "number" && saved.sisaDetik > 30) {
+            state.sisaDetik = saved.sisaDetik;
+          }
+        }
+      } catch (e) {}
     }
 
     async function mulaiUjian() {
@@ -314,6 +406,11 @@
         }
 
         const soal = await ambilSoal(kategori);
+        if (!soal || soal.length === 0) {
+          alert("Soal ujian belum tersedia.");
+          return;
+        }
+
         state.pin = pin;
         state.nik = nik;
         state.nama = nama;
@@ -325,12 +422,16 @@
         state.ragu = {};
         state.sisaDetik = 60 * 60;
         state.sudahKirim = false;
+        state.sedangPindah = false;
+
+        muatCacheLokal(nik, kategori, soal.length);
 
         document.getElementById("lblPesertaNama").innerText = nama;
         document.getElementById("lblPesertaNik").innerText = nik;
         document.getElementById("lblPesertaJabatan").innerText = jabatan;
         document.getElementById("lblPaketUjian").innerText = kategori === "umum" ? "Tes Pengetahuan Umum (20%)" : "Tes Administrasi Desa (35%)";
         document.getElementById("lblTotalSoal").innerText = soal.length;
+        document.getElementById("totalSoalHeader").innerText = soal.length;
 
         document.getElementById("loginPesertaSection").classList.add("hidden");
         document.getElementById("examSection").classList.remove("hidden");
@@ -353,6 +454,7 @@
       state.timerId = setInterval(() => {
         state.sisaDetik--;
         updateTimerText();
+        if (state.sisaDetik % 10 === 0) simpanCacheLokal();
         if (state.sisaDetik <= 0) {
           clearInterval(state.timerId);
           konfirmasiKumpulkan(true);
@@ -390,11 +492,17 @@
     }
 
     function renderSoalAktif() {
+      const total = state.soalList.length;
+      if (total === 0) return;
+      if (state.idxAktif < 0) state.idxAktif = 0;
+      if (state.idxAktif >= total) state.idxAktif = total - 1;
+
       const item = state.soalList[state.idxAktif];
       if (!item) return;
 
       document.getElementById("nomorSoalAktif").innerText = state.idxAktif + 1;
-      document.getElementById("teksSoal").innerText = item.q;
+      document.getElementById("totalSoalHeader").innerText = total;
+      document.getElementById("teksSoal").innerText = item.q || "(Teks soal tidak tersedia)";
 
       const btnRagu = document.getElementById("btnRagu");
       if (state.ragu[state.idxAktif]) {
@@ -425,36 +533,54 @@
       });
       document.getElementById("opsiContainer").innerHTML = opsiHtml;
 
-      document.getElementById("btnPrev").disabled = state.idxAktif === 0;
-      document.getElementById("btnNext").innerText = state.idxAktif === state.soalList.length - 1 ? "Selesai & Tinjau" : "Berikutnya →";
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      btnPrev.disabled = state.idxAktif === 0;
+      btnNext.disabled = false;
+      btnNext.innerText = state.idxAktif >= total - 1 ? "Selesai & Tinjau" : "Berikutnya →";
     }
 
     function pilihOpsi(oIdx) {
       state.jawaban[state.idxAktif] = oIdx;
+      simpanCacheLokal();
       renderNavigasi();
       renderSoalAktif();
     }
 
     function toggleRaguRagu() {
       state.ragu[state.idxAktif] = !state.ragu[state.idxAktif];
+      simpanCacheLokal();
       renderNavigasi();
       renderSoalAktif();
     }
 
     function pindahSoal(delta) {
-      const nextIdx = state.idxAktif + delta;
-      if (nextIdx < 0) return;
-      if (nextIdx >= state.soalList.length) {
-        konfirmasiKumpulkan(false);
-        return;
+      if (state.sedangPindah) return;
+      state.sedangPindah = true;
+      try {
+        const nextIdx = Number(state.idxAktif) + Number(delta);
+        if (nextIdx < 0) return;
+        if (nextIdx >= state.soalList.length) {
+          konfirmasiKumpulkan(false);
+          return;
+        }
+        state.idxAktif = nextIdx;
+        simpanCacheLokal();
+        renderNavigasi();
+        renderSoalAktif();
+
+        const box = document.getElementById("kartuSoalBox");
+        if (box) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } finally {
+        state.sedangPindah = false;
       }
-      state.idxAktif = nextIdx;
-      renderNavigasi();
-      renderSoalAktif();
     }
 
     function loncatSoal(idx) {
-      state.idxAktif = idx;
+      const targetIdx = Number(idx);
+      if (isNaN(targetIdx) || targetIdx < 0 || targetIdx >= state.soalList.length) return;
+      state.idxAktif = targetIdx;
+      simpanCacheLokal();
       renderNavigasi();
       renderSoalAktif();
     }
@@ -474,12 +600,21 @@
       state.sudahKirim = true;
       if (state.timerId) clearInterval(state.timerId);
 
+      try {
+        localStorage.removeItem(`PITUA_CAT_${state.nik}_${state.kategori}`);
+      } catch (e) {}
+
       let benar = 0;
-      state.soalList.forEach((item, idx) => {
-        if (state.jawaban[idx] !== undefined && state.jawaban[idx] === item.ans) {
-          benar++;
-        }
-      });
+      const adaKunciLokal = state.soalList.some(item => item.ans !== null && item.ans !== undefined);
+
+      if (adaKunciLokal) {
+        state.soalList.forEach((item, idx) => {
+          if (state.jawaban[idx] !== undefined && state.jawaban[idx] === item.ans) {
+            benar++;
+          }
+        });
+      }
+
       const salah = Math.max(0, total - benar);
       const skorMurni = Math.min(100, benar * 2);
 
@@ -497,17 +632,43 @@
       }
 
       try {
-        const res = await callPost(DESA_WEBAPP_URL, {
-          action: "simpanNilaiUjian",
-          pin: state.pin,
-          nik: state.nik,
-          nama: state.nama,
-          jabatan: state.jabatan,
-          kategori: state.kategori,
-          benar: benar,
-          salah: salah,
-          skorMurni: skorMurni
-        });
+        let res;
+        if (!adaKunciLokal && state.pin) {
+          const huruf = ["A", "B", "C", "D", "E"];
+          const answerMap = {};
+          state.soalList.forEach((item, idx) => {
+            if (state.jawaban[idx] !== undefined) {
+              answerMap[String(item.id)] = huruf[state.jawaban[idx]] || state.jawaban[idx];
+            }
+          });
+          res = await callPost(DESA_WEBAPP_URL, {
+            action: "submitBlokSoal",
+            pin: state.pin,
+            blokKe: 1,
+            userAnswers: answerMap,
+            allAnswers: answerMap
+          });
+          if (res && res.success) {
+            const nilaiPaket = state.kategori === "admin" ? Number(res.nilaiAdmin || 0) : Number(res.nilaiUmum || 0);
+            const benarServer = Math.round(nilaiPaket / 2);
+            document.getElementById("resBenar").innerText = benarServer;
+            document.getElementById("resSalah").innerText = Math.max(0, total - benarServer);
+            document.getElementById("resSkor").innerText = nilaiPaket;
+          }
+        } else {
+          res = await callPost(DESA_WEBAPP_URL, {
+            action: "simpanNilaiUjian",
+            pin: state.pin,
+            nik: state.nik,
+            nama: state.nama,
+            jabatan: state.jabatan,
+            kategori: state.kategori,
+            benar: benar,
+            salah: salah,
+            skorMurni: skorMurni
+          });
+        }
+
         if (res && res.success) {
           document.getElementById("statusKirimServer").innerText = res.message || "Nilai berhasil tercatat di rekapitulasi Desa.";
         } else {
