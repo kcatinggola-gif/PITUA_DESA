@@ -254,7 +254,7 @@
               class="w-10 h-10 sm:w-11 sm:h-11 object-cover rounded-xl border border-indigo-500/40 bg-slate-800 shadow">
           </div>
           <div>
-            <h1 class="text-sm sm:text-lg lg:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-indigo-200 to-indigo-400 bg-clip-text text-transparent">
+            <h1 id="judulUtamaPublik" class="text-sm sm:text-lg lg:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-indigo-200 to-indigo-400 bg-clip-text text-transparent">
               Live Score PITUA DESA
             </h1>
             <p id="subKopInstansi" class="text-[10px] sm:text-xs text-emerald-400 font-semibold uppercase tracking-wide">
@@ -353,7 +353,7 @@
 
     </main>
 
-    <footer class="glass-card border-t border-slate-800 py-3.5 px-4 text-center text-[11px] text-slate-500 mt-6 relative z-10">
+    <footer id="footerPublik" class="glass-card border-t border-slate-800 py-3.5 px-4 text-center text-[11px] text-slate-500 mt-6 relative z-10">
       Live Score Publik PITUA DESA &copy; 2026
     </footer>
 
@@ -388,19 +388,20 @@
       return sumber.slice(0, 7) + "***";
     }
 
-    function formatJudulSeleksiDesa(json) {
+    function ambilNamaDesaBersih(json) {
       const kop = (json && json.kop) || {};
-      const namaDesa = String(
+      const raw = String(
         kop.namaDesa || kop.nama_desa || kop.desa || (json && (json.namaDesa || json.desa)) || ""
       ).trim();
 
-      if (!namaDesa || /^pemerintah desa$/i.test(namaDesa)) {
-        return "UJIAN SELEKSI PERANGKAT DESA";
-      }
-      const bersih = namaDesa.replace(/^pemerintah\s+desa\s+/i, "").replace(/^desa\s+/i, "").trim();
-      return bersih
-        ? `UJIAN SELEKSI PERANGKAT DESA ${bersih.toUpperCase()}`
-        : `UJIAN SELEKSI PERANGKAT DESA ${namaDesa.toUpperCase()}`;
+      if (!raw || /^pemerintah desa$/i.test(raw)) return "";
+      return raw.replace(/^pemerintah\s+desa\s+/i, "").replace(/^desa\s+/i, "").trim();
+    }
+
+    function formatJudulSeleksiDesa(json) {
+      const bersih = ambilNamaDesaBersih(json);
+      if (!bersih) return "UJIAN SELEKSI PERANGKAT DESA";
+      return `UJIAN SELEKSI PERANGKAT DESA ${bersih.toUpperCase()}`;
     }
 
     async function loadPublicData() {
@@ -412,7 +413,14 @@
         const json = await resp.json();
         if (!json || !json.success) return;
 
+        const bersihDesa = ambilNamaDesaBersih(json);
+        document.getElementById('judulUtamaPublik').innerText = bersihDesa
+          ? `Live Score PITUA DESA ${bersihDesa.toUpperCase()}`
+          : "Live Score PITUA DESA";
         document.getElementById('subKopInstansi').innerText = formatJudulSeleksiDesa(json);
+        document.getElementById('footerPublik').innerText = bersihDesa
+          ? `Live Score Publik PITUA DESA ${bersihDesa.toUpperCase()} © 2026`
+          : "Live Score Publik PITUA DESA © 2026";
 
         if (json.kop) {
           if (json.kop.logoUrl) document.getElementById('logoDaerahPublik').src = json.kop.logoUrl;
@@ -500,7 +508,6 @@
         return;
       }
 
-      // Kelompokkan peserta berdasarkan jabatan yang dilamar
       const grupJabatan = new Map();
       dataList.forEach(item => {
         const jabLabel = String(item.jabatan || "Tanpa Jabatan").trim() || "Tanpa Jabatan";
