@@ -48,7 +48,7 @@
       position: relative;
       width: 100%;
       min-height: 280px;
-      max-height: 460px;
+      max-height: 540px;
       background: radial-gradient(circle at center, #1e293b 0%, #05070a 100%);
       border-radius: 14px;
       overflow-y: auto;
@@ -57,8 +57,33 @@
       padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 14px;
       box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.9);
+    }
+
+    .jabatan-group-box {
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .jabatan-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(49, 46, 129, 0.45);
+      border-left: 3px solid #fbbf24;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #fde68a;
     }
 
     @keyframes moveTrackDashes {
@@ -69,11 +94,11 @@
     .race-lane {
       position: relative;
       width: 100%;
-      height: 48px;
-      min-height: 48px;
-      background: rgba(15, 23, 42, 0.75);
+      height: 46px;
+      min-height: 46px;
+      background: rgba(15, 23, 42, 0.8);
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       background-image: linear-gradient(
         90deg,
         rgba(255, 255, 255, 0.35) 0px, rgba(255, 255, 255, 0.35) 100px,
@@ -134,7 +159,7 @@
     }
 
     .car-body {
-      font-size: 28px;
+      font-size: 26px;
       transform: scaleX(-1);
       filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85)) contrast(1.3);
     }
@@ -322,8 +347,6 @@
         </div>
 
         <div class="race-track-container" id="raceTrackMoto">
-          <div class="finish-line-inner"></div>
-          <div class="finish-flag-label">FINISH</div>
           <div class="text-center py-16 text-slate-500 text-xs">Memuat sirkuit publik...</div>
         </div>
       </div>
@@ -467,51 +490,80 @@
 
     function updateRaceTrackMoto(dataList) {
       const track = document.getElementById('raceTrackMoto');
-      let html = `<div class="finish-line-inner"></div><div class="finish-flag-label">FINISH</div>`;
 
       if (!dataList || dataList.length === 0) {
-        track.innerHTML = html + `<div class="text-center py-16 text-slate-500 text-xs">Belum ada data nilai tersedia.</div>`;
+        track.innerHTML = `
+          <div class="finish-line-inner"></div>
+          <div class="finish-flag-label">FINISH</div>
+          <div class="text-center py-16 text-slate-500 text-xs">Belum ada data nilai tersedia.</div>
+        `;
         return;
       }
 
-      const total = dataList.length;
-      const laneH = Math.max(44, Math.min(58, Math.floor(340 / total)));
-      const carSz = Math.max(22, Math.min(30, laneH - 14));
-
-      const topPerJabatan = {};
+      // Kelompokkan peserta berdasarkan jabatan yang dilamar
+      const grupJabatan = new Map();
       dataList.forEach(item => {
-        const k = (item.jabatan || "Umum").trim().toLowerCase();
-        if (!topPerJabatan[k] || Number(item.nilaiAkhir || 0) > Number(topPerJabatan[k].nilaiAkhir || 0)) {
-          topPerJabatan[k] = item;
+        const jabLabel = String(item.jabatan || "Tanpa Jabatan").trim() || "Tanpa Jabatan";
+        const key = jabLabel.toLowerCase();
+        if (!grupJabatan.has(key)) {
+          grupJabatan.set(key, { label: jabLabel, items: [] });
         }
+        grupJabatan.get(key).items.push(item);
       });
 
-      dataList.forEach((item, index) => {
-        const score = Math.min(Math.max(Number(item.nilaiAkhir || 0), 0), 100);
-        const left = score * 0.68;
-        const color = neonColors[index % neonColors.length];
-        const filter = colorFilters[index % colorFilters.length];
-        const k = (item.jabatan || "Umum").trim().toLowerCase();
-        const isWin = (topPerJabatan[k] && topPerJabatan[k].nik === item.nik && Number(item.nilaiAkhir || 0) > 0);
-        const flag = isWin ? `<span class="winner-flag-behind" style="font-size: ${Math.max(16, carSz * 0.7)}px;">🏁</span>` : '';
+      let html = '';
+      let globalIdx = 0;
+
+      grupJabatan.forEach(group => {
+        const urutanJabatan = [...group.items].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
+        const topItem = urutanJabatan[0];
+        const laneH = Math.max(42, Math.min(52, Math.floor(240 / Math.max(1, urutanJabatan.length))));
+        const carSz = Math.max(20, Math.min(26, laneH - 14));
 
         html += `
-          <div class="race-lane" style="height: ${laneH}px; min-height: ${laneH}px;">
-            <div class="race-car" style="left: ${left}%;">
-              <span class="racing-exhaust-smoke">💨</span>
-              <div class="car-icon-wrapper">
-                ${flag}
-                <span class="headlight-beam-white"></span>
-                <span class="driver-avatar">🪖</span>
-                <span class="car-body" style="font-size: ${carSz}px; filter: ${filter};">🏍️</span>
-                <span class="spinning-wheels">⚙️</span>
+          <div class="jabatan-group-box">
+            <div class="jabatan-group-header">
+              <span>🏍️ Jabatan: ${group.label}</span>
+              <span class="text-[10px] text-indigo-300 font-semibold">${urutanJabatan.length} Peserta</span>
+            </div>
+            <div class="relative flex flex-col gap-2">
+              <div class="finish-line-inner"></div>
+              <div class="finish-flag-label">FINISH</div>
+        `;
+
+        urutanJabatan.forEach((item, idxInGroup) => {
+          const score = Math.min(Math.max(Number(item.nilaiAkhir || 0), 0), 100);
+          const left = score * 0.66;
+          const color = neonColors[(globalIdx + idxInGroup) % neonColors.length];
+          const filter = colorFilters[(globalIdx + idxInGroup) % colorFilters.length];
+          const isWin = (topItem && String(topItem.nik) === String(item.nik) && Number(item.nilaiAkhir || 0) > 0);
+          const flag = isWin ? `<span class="winner-flag-behind" style="font-size: ${Math.max(15, carSz * 0.7)}px;">🏁</span>` : '';
+
+          html += `
+            <div class="race-lane" style="height: ${laneH}px; min-height: ${laneH}px;">
+              <div class="race-car" style="left: ${left}%;">
+                <span class="racing-exhaust-smoke">💨</span>
+                <div class="car-icon-wrapper">
+                  ${flag}
+                  <span class="headlight-beam-white"></span>
+                  <span class="driver-avatar">🪖</span>
+                  <span class="car-body" style="font-size: ${carSz}px; filter: ${filter};">🏍️</span>
+                  <span class="spinning-wheels">⚙️</span>
+                </div>
+              </div>
+              <div class="lane-scoreboard">
+                <span class="lane-name">${item.nama} ${isWin ? '👑' : ''}</span>
+                <span class="lane-score" style="background: ${color};">${item.nilaiAkhir}</span>
               </div>
             </div>
-            <div class="lane-scoreboard">
-              <span class="lane-name">${item.nama} ${isWin ? '👑' : ''}</span>
-              <span class="lane-score" style="background: ${color};">${item.nilaiAkhir}</span>
+          `;
+        });
+
+        html += `
             </div>
-          </div>`;
+          </div>
+        `;
+        globalIdx += urutanJabatan.length;
       });
 
       track.innerHTML = html;
