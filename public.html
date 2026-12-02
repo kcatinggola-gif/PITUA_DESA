@@ -26,19 +26,21 @@
     }
     .police-light { animation: policeStrobe 1s infinite alternate; }
 
-    @keyframes autoScroll {
-      0% { transform: translateY(0); }
+    /* RUNNING TEXT NILAI DARI BAWAH KE ATAS */
+    @keyframes autoScrollUp {
+      0% { transform: translateY(0%); }
       100% { transform: translateY(-50%); }
     }
     .live-scoring-container {
-      max-height: 360px;
+      height: 290px;
       overflow: hidden;
       position: relative;
     }
     .live-scoring-track {
       display: flex;
       flex-direction: column;
-      animation: autoScroll 22s linear infinite;
+      will-change: transform;
+      animation: autoScrollUp 18s linear infinite;
     }
     .live-scoring-track:hover {
       animation-play-state: paused;
@@ -258,7 +260,7 @@
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 w-full flex-grow space-y-5 relative z-10">
 
-      <!-- 1. TABEL LIVE SCORE DI POSISI ATAS -->
+      <!-- 1. TABEL LIVE SCORE DENGAN RUNNING TEXT BAWAH KE ATAS -->
       <div class="glass-card rounded-2xl overflow-hidden shadow-xl">
         <div class="p-3.5 sm:p-4 bg-indigo-950/40 border-b border-slate-800 flex justify-between items-center">
           <h3 class="font-bold text-white text-xs sm:text-sm flex items-center gap-2">
@@ -284,9 +286,12 @@
         <div class="live-scoring-container">
           <div class="live-scoring-track" id="liveScoringTrack">
             <table class="w-full text-left border-collapse text-xs">
-              <tbody id="tabelBody" class="divide-y divide-slate-800/60">
+              <tbody id="tabelBodyA" class="divide-y divide-slate-800/60">
                 <tr><td colspan="6" class="text-center py-8 text-slate-500 text-xs">Memuat data live score...</td></tr>
               </tbody>
+            </table>
+            <table class="w-full text-left border-collapse text-xs">
+              <tbody id="tabelBodyB" class="divide-y divide-slate-800/60"></tbody>
             </table>
           </div>
         </div>
@@ -362,12 +367,13 @@
         }
 
         cachedData = Array.isArray(json.data) ? json.data : [];
-        const tbody = document.getElementById('tabelBody');
+        const tbodyA = document.getElementById('tabelBodyA');
+        const tbodyB = document.getElementById('tabelBodyB');
         const trackAnim = document.getElementById('liveScoringTrack');
-        tbody.innerHTML = '';
 
         if (cachedData.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-500 text-xs">Belum ada data nilai tersedia.</td></tr>`;
+          tbodyA.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-500 text-xs">Belum ada data nilai tersedia.</td></tr>`;
+          tbodyB.innerHTML = '';
           trackAnim.style.animation = 'none';
           document.getElementById('lblStatusLive').innerText = '0 Peserta';
           updateRaceTrackMoto([]);
@@ -417,13 +423,13 @@
             </tr>`;
         });
 
-        tbody.innerHTML = rowsHTML;
-        if (sortedForTable.length > 4) {
-          tbody.innerHTML = rowsHTML + rowsHTML;
-          trackAnim.style.animation = 'autoScroll 22s linear infinite';
-        } else {
-          trackAnim.style.animation = 'none';
-        }
+        tbodyA.innerHTML = rowsHTML;
+        tbodyB.innerHTML = rowsHTML;
+
+        const durasiDetik = Math.max(12, sortedForTable.length * 3);
+        trackAnim.style.animation = 'none';
+        void trackAnim.offsetHeight;
+        trackAnim.style.animation = `autoScrollUp ${durasiDetik}s linear infinite`;
 
         updateRaceTrackMoto(cachedData);
       } catch (e) {}
