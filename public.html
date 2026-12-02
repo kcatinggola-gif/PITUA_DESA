@@ -32,7 +32,7 @@
       100% { transform: translateY(-50%); }
     }
     .live-scoring-container {
-      height: 290px;
+      height: 300px;
       overflow: hidden;
       position: relative;
     }
@@ -236,7 +236,9 @@
             <h1 class="text-sm sm:text-lg lg:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-indigo-200 to-indigo-400 bg-clip-text text-transparent">
               Live Score PITUA DESA
             </h1>
-            <p id="subKopInstansi" class="text-[10px] sm:text-xs text-emerald-400 font-medium">Real-Time Perolehan Nilai Peserta Seleksi</p>
+            <p id="subKopInstansi" class="text-[10px] sm:text-xs text-emerald-400 font-semibold uppercase tracking-wide">
+              UJIAN SELEKSI PERANGKAT DESA
+            </p>
           </div>
         </div>
 
@@ -260,6 +262,19 @@
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 w-full flex-grow space-y-5 relative z-10">
 
+      <!-- KETERANGAN KOMPONEN & PIM -->
+      <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+        <div class="font-semibold text-amber-300">
+          PIM = Kepemimpinan (Khusus Tes Kadus)
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Umum: <b class="text-indigo-400">20%</b></span>
+          <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Administrasi: <b class="text-indigo-400">35%</b></span>
+          <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Praktik / PIM: <b class="text-amber-400">30%</b></span>
+          <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Wawancara: <b class="text-emerald-400">15%</b></span>
+        </div>
+      </div>
+
       <!-- 1. TABEL LIVE SCORE DENGAN RUNNING TEXT BAWAH KE ATAS -->
       <div class="glass-card rounded-2xl overflow-hidden shadow-xl">
         <div class="p-3.5 sm:p-4 bg-indigo-950/40 border-b border-slate-800 flex justify-between items-center">
@@ -273,12 +288,24 @@
         <table class="w-full text-left border-collapse text-xs">
           <thead>
             <tr class="bg-slate-900 text-slate-400 uppercase tracking-wider border-b border-slate-800">
-              <th class="py-2.5 px-3 sm:px-4 font-semibold w-[42%]">Kandidat</th>
-              <th class="py-2.5 px-2 text-center font-semibold w-[9%]">Umum</th>
-              <th class="py-2.5 px-2 text-center font-semibold w-[9%]">Admin</th>
-              <th class="py-2.5 px-2 text-center font-semibold w-[14%]">Praktik</th>
-              <th class="py-2.5 px-2 text-center font-semibold w-[12%]">Waw</th>
-              <th class="py-2.5 px-3 sm:px-4 text-center font-bold text-indigo-400 w-[14%]">Total</th>
+              <th class="py-2.5 px-3 sm:px-4 font-semibold w-[34%] sm:w-[30%]">Peserta</th>
+              <th class="py-2.5 px-2 text-center font-semibold w-[11%] sm:w-[10%]">Umum</th>
+              <th class="py-2.5 px-2 text-center font-semibold w-[12%] sm:w-[13%]">
+                <span class="sm:hidden">Admin</span>
+                <span class="hidden sm:inline">Administrasi</span>
+              </th>
+              <th class="py-2.5 px-2 text-center font-semibold w-[16%] sm:w-[20%]">
+                <span class="sm:hidden">Praktik / PIM</span>
+                <span class="hidden sm:inline">Praktik / PIM (Kepemimpinan Kadus)</span>
+              </th>
+              <th class="py-2.5 px-2 text-center font-semibold w-[12%] sm:w-[13%]">
+                <span class="sm:hidden">Waw</span>
+                <span class="hidden sm:inline">Wawancara</span>
+              </th>
+              <th class="py-2.5 px-3 sm:px-4 text-center font-bold text-indigo-400 w-[15%] sm:w-[14%]">
+                <span class="sm:hidden">Total</span>
+                <span class="hidden sm:inline">Nilai Akhir</span>
+              </th>
             </tr>
           </thead>
         </table>
@@ -340,12 +367,28 @@
       }
     }
 
-    function maskNik(nik) {
+    function formatNikDepan7(nik) {
       if (!nik || nik === "-") return "***";
-      const str = String(nik).trim();
-      if (str.length <= 4) return "***";
-      const lastDigits = str.slice(-4);
-      return "***" + lastDigits;
+      const digitsOnly = String(nik).replace(/\D+/g, "");
+      const sumber = digitsOnly || String(nik).trim();
+      if (!sumber) return "***";
+      if (sumber.length <= 7) return sumber + "***";
+      return sumber.slice(0, 7) + "***";
+    }
+
+    function formatJudulSeleksiDesa(json) {
+      const kop = (json && json.kop) || {};
+      const namaDesa = String(
+        kop.namaDesa || kop.nama_desa || kop.desa || (json && (json.namaDesa || json.desa)) || ""
+      ).trim();
+
+      if (!namaDesa || /^pemerintah desa$/i.test(namaDesa)) {
+        return "UJIAN SELEKSI PERANGKAT DESA";
+      }
+      const bersih = namaDesa.replace(/^pemerintah\s+desa\s+/i, "").replace(/^desa\s+/i, "").trim();
+      return bersih
+        ? `UJIAN SELEKSI PERANGKAT DESA ${bersih.toUpperCase()}`
+        : `UJIAN SELEKSI PERANGKAT DESA ${namaDesa.toUpperCase()}`;
     }
 
     async function loadPublicData() {
@@ -357,13 +400,11 @@
         const json = await resp.json();
         if (!json || !json.success) return;
 
+        document.getElementById('subKopInstansi').innerText = formatJudulSeleksiDesa(json);
+
         if (json.kop) {
           if (json.kop.logoUrl) document.getElementById('logoDaerahPublik').src = json.kop.logoUrl;
           if (json.kop.logoPituaUrl) document.getElementById('logoPituaPublik').src = json.kop.logoPituaUrl;
-          if (json.kop.desa || json.kop.kecamatan) {
-            document.getElementById('subKopInstansi').innerText =
-              `${json.kop.desa || "PEMERINTAH DESA"} • ${json.kop.kecamatan || "KECAMATAN ATINGGOLA"}`;
-          }
         }
 
         cachedData = Array.isArray(json.data) ? json.data : [];
@@ -405,21 +446,21 @@
               </tr>`;
           }
 
-          const maskedNik = maskNik(item.nik);
+          const nikTampil = formatNikDepan7(item.nik);
 
           rowsHTML += `
             <tr class="hover:bg-slate-800/40 transition">
-              <td class="py-3 px-3 sm:px-4 w-[42%]">
-                <div class="font-bold text-white text-xs sm:text-sm truncate max-w-[160px] sm:max-w-none">${item.nama}</div>
+              <td class="py-3 px-3 sm:px-4 w-[34%] sm:w-[30%]">
+                <div class="font-bold text-white text-xs sm:text-sm truncate max-w-[140px] sm:max-w-none">${item.nama}</div>
                 <div class="flex items-center space-x-1.5 mt-0.5">
-                  <span class="text-[9px] sm:text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded font-mono border border-slate-700">NIK: ${maskedNik}</span>
+                  <span class="text-[9px] sm:text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded font-mono border border-slate-700">NIK: ${nikTampil}</span>
                 </div>
               </td>
-              <td class="py-3 px-2 text-center text-slate-300 w-[9%] text-xs">${item.umum}</td>
-              <td class="py-3 px-2 text-center text-slate-300 w-[9%] text-xs">${item.admin}</td>
-              <td class="py-3 px-2 text-center text-slate-300 w-[14%] text-xs">${item.praktik}</td>
-              <td class="py-3 px-2 text-center text-slate-300 w-[12%] text-xs">${item.wawancara}</td>
-              <td class="py-3 px-3 sm:px-4 text-center font-extrabold text-indigo-400 text-xs sm:text-sm bg-indigo-950/40 w-[14%]">${item.nilaiAkhir}</td>
+              <td class="py-3 px-2 text-center text-slate-300 w-[11%] sm:w-[10%] text-xs">${item.umum}</td>
+              <td class="py-3 px-2 text-center text-slate-300 w-[12%] sm:w-[13%] text-xs">${item.admin}</td>
+              <td class="py-3 px-2 text-center text-slate-300 w-[16%] sm:w-[20%] text-xs">${item.praktik}</td>
+              <td class="py-3 px-2 text-center text-slate-300 w-[12%] sm:w-[13%] text-xs">${item.wawancara}</td>
+              <td class="py-3 px-3 sm:px-4 text-center font-extrabold text-indigo-400 text-xs sm:text-sm bg-indigo-950/40 w-[15%] sm:w-[14%]">${item.nilaiAkhir}</td>
             </tr>`;
         });
 
