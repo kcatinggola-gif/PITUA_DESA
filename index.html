@@ -1,250 +1,770 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="mobile-web-app-capable" content="yes">
-  <title>PITUA DESA - Gerbang Utama Seleksi Perangkat Desa</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#312e81" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>PITUA DESA — Seleksi Perangkat Desa</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg-base: #060b19;
+      --bg-overlay: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.16), transparent 42%),
+                    radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.2), transparent 45%);
+      --header-bg: rgba(2, 6, 23, 0.92);
+      --header-border: rgba(99, 102, 241, 0.35);
+      --header-text: #ffffff;
+      --panel-bg: rgba(15, 23, 42, 0.88);
+      --panel-border: rgba(148, 163, 184, 0.2);
+      --panel-text: #f1f5f9;
+      --panel-muted: #cbd5e1;
+      --login-bg: #ffffff;
+      --login-border: #e2e8f0;
+      --login-text: #0f172a;
+      --login-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-text: #ffffff;
+      --badge-bg: rgba(16, 185, 129, 0.15);
+      --badge-text: #6ee7b7;
+      --font-display: 'Inter', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --text-glow: none;
+    }
+
+    body[data-theme="midnight-command"] {
+      --bg-base: #060b19;
+      --bg-overlay: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.16), transparent 42%),
+                    radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.22), transparent 45%);
+      --header-bg: rgba(2, 6, 23, 0.92);
+      --header-border: rgba(99, 102, 241, 0.35);
+      --header-text: #ffffff;
+      --panel-bg: rgba(15, 23, 42, 0.88);
+      --panel-border: rgba(148, 163, 184, 0.22);
+      --panel-text: #f8fafc;
+      --panel-muted: #cbd5e1;
+      --login-bg: #ffffff;
+      --login-border: #cbd5e1;
+      --login-text: #0f172a;
+      --login-muted: #475569;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-text: #ffffff;
+      --badge-bg: rgba(16, 185, 129, 0.16);
+      --badge-text: #6ee7b7;
+      --font-display: 'Inter', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --text-glow: none;
+    }
+
+    body[data-theme="solaris-obsidian"] {
+      --bg-base: #ea580c;
+      --bg-overlay: linear-gradient(135deg, rgba(254, 240, 138, 0.92) 0%, rgba(251, 146, 60, 0.88) 52%, rgba(234, 88, 12, 0.94) 100%);
+      --header-bg: rgba(24, 14, 7, 0.92);
+      --header-border: rgba(251, 191, 36, 0.45);
+      --header-text: #fef08a;
+      --panel-bg: rgba(15, 15, 18, 0.9);
+      --panel-border: rgba(251, 191, 36, 0.35);
+      --panel-text: #fffbeb;
+      --panel-muted: #fde68a;
+      --login-bg: #09090b;
+      --login-border: #f59e0b;
+      --login-text: #fef3c7;
+      --login-muted: #fcd34d;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-text: #09090b;
+      --badge-bg: rgba(245, 158, 11, 0.2);
+      --badge-text: #fde047;
+      --font-display: 'Space Grotesk', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --text-glow: 0 2px 14px rgba(251, 191, 36, 0.28);
+    }
+
+    body[data-theme="crimson-heritage"] {
+      --bg-base: #991b1b;
+      --bg-overlay: linear-gradient(180deg, rgba(220, 38, 38, 0.95) 0%, rgba(185, 28, 28, 0.92) 48%, rgba(255, 255, 255, 0.96) 52%, rgba(248, 250, 252, 0.98) 100%);
+      --header-bg: rgba(127, 29, 29, 0.95);
+      --header-border: rgba(254, 202, 202, 0.4);
+      --header-text: #ffffff;
+      --panel-bg: rgba(127, 29, 29, 0.88);
+      --panel-border: rgba(255, 255, 255, 0.35);
+      --panel-text: #ffffff;
+      --panel-muted: #fee2e2;
+      --login-bg: #ffffff;
+      --login-border: #dc2626;
+      --login-text: #7f1d1d;
+      --login-muted: #475569;
+      --accent: #dc2626;
+      --accent-hover: #b91c1c;
+      --accent-text: #ffffff;
+      --badge-bg: rgba(255, 255, 255, 0.18);
+      --badge-text: #ffffff;
+      --font-display: 'Cinzel', serif;
+      --font-body: 'Inter', sans-serif;
+      --text-glow: 0 1px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    body[data-theme="emerald-cascade"] {
+      --bg-base: #0f766e;
+      --bg-overlay: linear-gradient(135deg, rgba(13, 148, 136, 0.92) 0%, rgba(20, 184, 166, 0.85) 55%, rgba(254, 243, 199, 0.92) 100%);
+      --header-bg: rgba(17, 94, 89, 0.94);
+      --header-border: rgba(153, 246, 228, 0.4);
+      --header-text: #fefce8;
+      --panel-bg: rgba(19, 78, 74, 0.88);
+      --panel-border: rgba(254, 243, 199, 0.35);
+      --panel-text: #fefce8;
+      --panel-muted: #ccfbf1;
+      --login-bg: #fffbeb;
+      --login-border: #14b8a6;
+      --login-text: #134e4a;
+      --login-muted: #0f766e;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-text: #ffffff;
+      --badge-bg: rgba(254, 243, 199, 0.22);
+      --badge-text: #fef08a;
+      --font-display: 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --text-glow: none;
+    }
+
+    body[data-theme="mocha-chrome-neon"] {
+      --bg-base: #29180e;
+      --bg-overlay: radial-gradient(circle at 20% 20%, rgba(120, 68, 33, 0.7), transparent 48%),
+                    radial-gradient(circle at 80% 75%, rgba(34, 211, 238, 0.16), transparent 45%),
+                    linear-gradient(145deg, #29180e 0%, #3e2723 55%, #1e293b 100%);
+      --header-bg: rgba(28, 15, 9, 0.94);
+      --header-border: rgba(226, 232, 240, 0.4);
+      --header-text: #e2e8f0;
+      --panel-bg: rgba(38, 22, 14, 0.9);
+      --panel-border: rgba(203, 213, 225, 0.35);
+      --panel-text: #f8fafc;
+      --panel-muted: #cbd5e1;
+      --login-bg: #18100c;
+      --login-border: #67e8f9;
+      --login-text: #f1f5f9;
+      --login-muted: #94a3b8;
+      --accent: #06b6d4;
+      --accent-hover: #0891b2;
+      --accent-text: #090d16;
+      --badge-bg: rgba(103, 232, 249, 0.15);
+      --badge-text: #67e8f9;
+      --font-display: 'Orbitron', sans-serif;
+      --font-body: 'Space Grotesk', sans-serif;
+      --text-glow: 0 0 12px rgba(103, 232, 249, 0.45);
+    }
+
     body {
-      font-family: 'Inter', sans-serif;
-      transition: background 0.3s ease, color 0.3s ease;
+      font-family: var(--font-body);
+      background-color: var(--bg-base);
+      background-image: var(--bg-overlay);
+      transition: background 0.45s ease, color 0.35s ease;
+      overflow-x: hidden;
     }
 
-    body.theme-midnight {
-      background: radial-gradient(circle at top, #1e293b 0%, #020617 70%);
-      color: #f8fafc;
-    }
-    body.theme-solaris {
-      background: radial-gradient(circle at top, #1e1b4b 0%, #090d16 70%);
-      color: #eef2ff;
-    }
-    body.theme-crimson {
-      background: radial-gradient(circle at top, #3b0d18 0%, #0d0508 70%);
-      color: #fff1f2;
-    }
-    body.theme-emerald {
-      background: radial-gradient(circle at top, #062e24 0%, #02120e 70%);
-      color: #ecfdf5;
-    }
-    body.theme-mocha {
-      background: radial-gradient(circle at top, #2e1d12 0%, #120b07 70%);
-      color: #fff7ed;
+    .font-display-theme {
+      font-family: var(--font-display);
+      text-shadow: var(--text-glow);
     }
 
-    .glass-panel {
-      background: rgba(15, 23, 42, 0.88);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    .living-scene {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
     }
-    body.theme-crimson .glass-panel {
-      background: rgba(34, 10, 16, 0.88);
-      border-color: rgba(251, 113, 133, 0.18);
+
+    .cloud-drift {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(18px);
+      opacity: 0.22;
+      animation: driftCloud linear infinite;
     }
-    body.theme-emerald .glass-panel {
-      background: rgba(6, 36, 28, 0.88);
-      border-color: rgba(52, 211, 153, 0.18);
+
+    @keyframes driftCloud {
+      0% { transform: translateX(-25vw) translateY(0px); }
+      50% { transform: translateX(50vw) translateY(-10px); }
+      100% { transform: translateX(125vw) translateY(0px); }
     }
-    body.theme-mocha .glass-panel {
-      background: rgba(33, 20, 12, 0.9);
-      border-color: rgba(251, 191, 36, 0.22);
+
+    .waterfall-curtain {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    body[data-theme="emerald-cascade"] .waterfall-curtain {
+      opacity: 0.55;
+    }
+
+    .waterfall-stream {
+      position: absolute;
+      inset: -100% 0 0 0;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.08) 0px,
+        rgba(204, 251, 241, 0.34) 10px,
+        rgba(255, 255, 255, 0.14) 22px,
+        rgba(94, 234, 212, 0.22) 36px
+      );
+      animation: waterfallFall 1.35s linear infinite;
+    }
+
+    @keyframes waterfallFall {
+      0% { transform: translateY(0%); }
+      100% { transform: translateY(50%); }
+    }
+
+    .water-wave-layer {
+      position: absolute;
+      left: -20%;
+      right: -20%;
+      bottom: -30px;
+      height: 155px;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.14) 0px,
+        rgba(255, 255, 255, 0.32) 60px,
+        rgba(255, 255, 255, 0.08) 120px
+      );
+      border-top: 2px solid rgba(255, 255, 255, 0.42);
+      border-radius: 45% 55% 0 0 / 28px 28px 0 0;
+      animation: waveMove 6s ease-in-out infinite alternate;
+    }
+
+    body[data-theme="emerald-cascade"] .water-wave-layer {
+      opacity: 0.85;
+    }
+
+    @keyframes waveMove {
+      0% { transform: translateX(-5%) translateY(4px) scaleY(0.95); }
+      100% { transform: translateX(5%) translateY(-6px) scaleY(1.06); }
+    }
+
+    .flying-bird {
+      position: absolute;
+      font-size: 16px;
+      opacity: 0.55;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+      animation: birdFly linear infinite;
+    }
+
+    @keyframes birdFly {
+      0% { transform: translateX(-12vw) translateY(0px) scale(0.95); }
+      25% { transform: translateX(22vw) translateY(-14px) scale(1); }
+      50% { transform: translateX(55vw) translateY(6px) scale(1.03); }
+      75% { transform: translateX(85vw) translateY(-10px) scale(0.98); }
+      100% { transform: translateX(115vw) translateY(2px) scale(0.95); }
+    }
+
+    .theme-panel-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      color: var(--panel-text);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .theme-login-card {
+      background: var(--login-bg);
+      border: 2px solid var(--login-border);
+      color: var(--login-text);
+    }
+
+    .theme-accent-btn {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+    .theme-accent-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    :fullscreen, :-webkit-full-screen {
+      background-color: #f8fafc;
+      width: 100vw;
+      height: 100vh;
+      overflow-y: auto;
     }
   </style>
 </head>
-<body class="theme-midnight min-h-screen flex flex-col justify-between p-3 sm:p-6">
+<body data-theme="midnight-command" class="text-slate-800 min-h-screen flex flex-col justify-between select-none" oncontextmenu="return false;">
 
-  <div class="max-w-5xl mx-auto w-full space-y-5">
-    <!-- HEADER UTAMA -->
-    <header class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-l-4 border-amber-400">
-      <div class="flex items-center gap-3.5">
-        <img id="logoKop"
-          src="https://lh3.googleusercontent.com/d/1CmHQ0AYoSwC3cuyiV97AMyu1KFvEeQM9"
-          alt="Logo Daerah"
-          class="w-12 h-12 rounded-xl object-contain bg-white/10 p-1.5 border border-white/15 shrink-0"
-          onerror="this.style.display='none'">
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/30">
+  <!-- ANIMASI HIDUP: AWAN, AIR TERJUN & AIR MENGALIR, BURUNG TERBANG -->
+  <div class="living-scene" aria-hidden="true">
+    <div class="cloud-drift w-72 h-24 bg-white top-14" style="animation-duration: 38s; animation-delay: -6s;"></div>
+    <div class="cloud-drift w-96 h-28 bg-amber-100 top-36" style="animation-duration: 52s; animation-delay: -22s;"></div>
+    <div class="cloud-drift w-80 h-24 bg-cyan-100 top-64" style="animation-duration: 45s; animation-delay: -14s;"></div>
+
+    <div class="waterfall-curtain left-6 w-24 sm:w-36 rounded-b-3xl">
+      <div class="waterfall-stream"></div>
+    </div>
+    <div class="waterfall-curtain right-8 w-28 sm:w-44 rounded-b-3xl">
+      <div class="waterfall-stream" style="animation-duration: 1.05s;"></div>
+    </div>
+
+    <div class="flying-bird top-20 text-white" style="animation-duration: 24s; animation-delay: -2s;">🕊️</div>
+    <div class="flying-bird top-32 text-amber-200 text-sm" style="animation-duration: 29s; animation-delay: -11s;">🦅</div>
+    <div class="flying-bird top-48 text-cyan-100 text-xs" style="animation-duration: 33s; animation-delay: -18s;">🕊️</div>
+
+    <div class="water-wave-layer"></div>
+  </div>
+
+  <!-- HEADER PORTAL UJIAN -->
+  <header id="mainHeader" style="background: var(--header-bg); border-color: var(--header-border); color: var(--header-text);"
+    class="border-b shadow-lg py-3 px-4 sticky top-0 z-50 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto flex justify-between items-center gap-2">
+      <div class="flex items-center space-x-3 min-w-0">
+        <img id="logoPituaIndex" src="https://lh3.googleusercontent.com/d/1wBp85YVpOQVe3Y9lSS27Up7I0TY-D8Ci" alt="Logo PITUA DESA"
+          class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover border border-white/25 bg-slate-900 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="hidden sm:inline-block text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40">
               DIGITAL TEST ENGINE
             </span>
-            <span id="badgeNamaDesa" class="text-[11px] font-bold text-slate-300"></span>
+            <h1 id="headerTitle" class="font-display-theme text-sm sm:text-lg font-extrabold tracking-wide truncate">
+              Ujian Seleksi Perangkat Desa
+            </h1>
           </div>
-          <h1 class="text-lg sm:text-2xl font-black text-white tracking-tight mt-0.5">
-            Ujian Seleksi Perangkat Desa
-          </h1>
-          <p class="text-xs text-slate-300">
-            PITUA DESA &bull; Sistem Seleksi Aparatur Desa Terpadu
+          <p class="text-[10px] opacity-80 font-medium truncate hidden sm:block">
+            PITUA DESA • Sistem Seleksi Aparatur Desa Terpadu
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
-        <button type="button" onclick="toggleFullScreenMode()" id="btnFullscreen"
-          class="bg-slate-800/90 hover:bg-slate-700 text-cyan-300 font-bold text-xs px-3 py-2 rounded-xl border border-slate-700 transition">
-          ⛶ Full Screen
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btnHeaderFullscreen" onclick="toggleHeaderFullscreen()"
+          class="bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg shadow transition flex items-center gap-1.5"
+          title="Aktifkan / Keluar Layar Penuh">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l-5 5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+          </svg>
+          <span id="lblHeaderFullscreen" class="hidden sm:inline">Full Screen</span>
         </button>
 
-        <a href="./public.html"
-          class="bg-slate-800/90 hover:bg-slate-700 text-emerald-300 font-bold text-xs px-3 py-2 rounded-xl border border-slate-700 transition">
-          📊 Live Score
-        </a>
-
-        <span id="badgePeranHeader" class="hidden text-xs font-extrabold uppercase px-3 py-2 rounded-xl bg-indigo-600/30 text-indigo-200 border border-indigo-400/40"></span>
-
-        <button type="button" onclick="keluarSesiUtama()" id="btnKeluarHeader"
-          class="hidden bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl transition shadow">
-          Keluar Sesi
-        </button>
+        <div id="userInfoHeader" class="hidden text-xs sm:text-sm bg-slate-900/85 text-white px-3 py-1.5 rounded-lg border border-white/20 flex items-center space-x-2">
+          <span id="headerRoleBadge" class="font-semibold"></span>
+          <button type="button" id="btnKeluarHeader" onclick="keluarSesi()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-2.5 py-1 rounded">
+            Keluar Sesi
+          </button>
+        </div>
       </div>
-    </header>
-
-    <!-- RUNNING TEXT -->
-    <div class="bg-slate-900/90 border-y border-amber-400/30 py-2 rounded-xl overflow-hidden shadow-inner">
-      <marquee scrollamount="5" class="text-amber-300 font-bold text-xs sm:text-sm tracking-wide">
-        ⚡ Ujian Seleksi Perangkat Desa &nbsp;&bull;&nbsp; Pengembangan Aplikasi PITUA DESA (Program Inovasi Tes Ujian Aparatur Desa) &nbsp;&bull;&nbsp; Created by @Wahyudin Pulumoduyo, S.Kom Kasi Pemerintahan Kecamatan Atinggola &nbsp;&bull;&nbsp; Copyright 2026 ⚡
-      </marquee>
     </div>
+  </header>
 
-    <!-- PILIH TAMPILAN (5 MODE) -->
-    <section class="glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-      <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
-        🎨 PILIH TAMPILAN (5 MODE):
-      </div>
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 w-full md:w-auto">
-        <button type="button" data-theme="midnight" onclick="setThemeMode('midnight')"
-          class="theme-btn px-3 py-2 rounded-xl text-xs font-bold border transition text-center">
-          1. Midnight Command
-        </button>
-        <button type="button" data-theme="solaris" onclick="setThemeMode('solaris')"
-          class="theme-btn px-3 py-2 rounded-xl text-xs font-bold border transition text-center">
-          2. Solaris Obsidian
-        </button>
-        <button type="button" data-theme="crimson" onclick="setThemeMode('crimson')"
-          class="theme-btn px-3 py-2 rounded-xl text-xs font-bold border transition text-center">
-          3. Crimson Heritage
-        </button>
-        <button type="button" data-theme="emerald" onclick="setThemeMode('emerald')"
-          class="theme-btn px-3 py-2 rounded-xl text-xs font-bold border transition text-center">
-          4. Emerald Cascade
-        </button>
-        <button type="button" data-theme="mocha" onclick="setThemeMode('mocha')"
-          class="theme-btn col-span-2 sm:col-span-1 px-3 py-2 rounded-xl text-xs font-bold border transition text-center">
-          5. Mocha Chrome Neon
-        </button>
-      </div>
-    </section>
-
-    <!-- KARTU LOGIN (JIKA BELUM LOGIN) -->
-    <section id="loginCard" class="glass-panel rounded-2xl p-6 sm:p-8 max-w-xl mx-auto w-full space-y-5">
-      <div class="text-center space-y-1 border-b border-white/10 pb-4">
-        <h2 class="text-xl font-extrabold text-white">Login Akses Seleksi</h2>
-        <p class="text-xs text-slate-300">
-          Masukkan PIN / Token sesuai peran Anda (Peserta, Pewawancara, Penguji, atau Panitia)
-        </p>
-      </div>
-
-      <form onsubmit="event.preventDefault(); prosesLoginUtama();" class="space-y-4" autocomplete="off">
-        <div>
-          <label for="inputPinUtama" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-            PIN / Token Akses
-          </label>
-          <input type="text" id="inputPinUtama" required autocomplete="off"
-            placeholder="Masukkan PIN / Token Anda..."
-            class="w-full bg-slate-950/80 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-3 text-sm font-bold text-white outline-none transition">
-        </div>
-
-        <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-400 bg-rose-950/50 border border-rose-500/40 rounded-xl px-3.5 py-2.5"></p>
-
-        <button type="submit" id="btnMasukUtama"
-          class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-3.5 rounded-xl text-sm transition shadow-lg shadow-amber-400/20">
-          Masuk Sistem PITUA DESA
-        </button>
-      </form>
-    </section>
-
-    <!-- KARTU DASHBOARD SETELAH LOGIN -->
-    <section id="dashboardCard" class="hidden glass-panel rounded-2xl p-6 sm:p-8 max-w-2xl mx-auto w-full space-y-6">
-      <div class="flex items-start gap-4 border-b border-white/10 pb-5">
-        <img id="logoPitua"
-          src="https://lh3.googleusercontent.com/d/1OU7O18OXATPPY38RdcBxEE2Gkgr6BcJN"
-          alt="Logo PITUA DESA"
-          class="w-14 h-14 rounded-2xl object-contain bg-white/10 p-2 border border-white/15 shrink-0"
-          onerror="this.style.display='none'">
-        <div class="space-y-1">
-          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-            AKSES PETUGAS / PENGGUNA TERVERIFIKASI
-          </span>
-          <h2 id="judulPanelSesi" class="text-xl sm:text-2xl font-black text-white">
-            Panel Pengguna
-          </h2>
-          <p id="subInfoSesi" class="text-xs sm:text-sm text-slate-300 font-medium"></p>
-        </div>
-      </div>
-
-      <div id="menuContainer" class="space-y-3"></div>
-
-      <button type="button" onclick="keluarSesiUtama()"
-        class="w-full bg-rose-600 hover:bg-rose-500 text-white font-extrabold py-3.5 rounded-xl text-sm transition shadow">
-        Keluar Sesi
-      </button>
-    </section>
+  <!-- RUNNING TEXT NEON KUNING -->
+  <div id="runningTextBar" class="bg-slate-950/95 border-y border-amber-400/30 py-2 overflow-hidden shadow-inner relative z-20">
+    <marquee scrollamount="6" class="text-amber-300 font-bold text-xs sm:text-sm tracking-wide" style="text-shadow: 0 0 10px #fde047, 0 0 20px #eab308;">
+      ⚡ Ujian Seleksi Perangkat Desa &nbsp;&bull;&nbsp; Pengembangan Aplikasi PITUA DESA (Program Inovasi Tes Ujian Aparatur Desa) &nbsp;&bull;&nbsp; Created by @Wahyudin Pulumoduyo, S.Kom Kasi Pemerintahan Kecamatan Atinggola &nbsp;&bull;&nbsp; Copyright 2026 ⚡
+    </marquee>
   </div>
 
-  <!-- FOOTER -->
-  <footer class="max-w-5xl mx-auto w-full text-center text-[11px] text-slate-400 pt-8 pb-2">
-    PITUA DESA &bull; Kecamatan Atinggola, Kabupaten Gorontalo Utara &bull; 2026
-  </footer>
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 py-6 w-full flex-grow flex flex-col justify-center relative z-10">
+
+    <!-- BAR PILIHAN 5 TAMPILAN (TAMPIL DI HALAMAN LOGIN & MENU PERAN) -->
+    <div id="themeBarWrapper" class="w-full max-w-5xl mx-auto mb-4">
+      <div class="theme-panel-card rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2 shadow-xl">
+        <span class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+          🎨 Pilih Tampilan (5 Mode):
+        </span>
+        <div class="flex flex-wrap gap-1.5 sm:gap-2" id="themeSwitcherGroup">
+          <button type="button" data-theme-btn="midnight-command" onclick="applyTheme('midnight-command')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">
+            1. Midnight Command
+          </button>
+          <button type="button" data-theme-btn="solaris-obsidian" onclick="applyTheme('solaris-obsidian')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">
+            2. Solaris Obsidian
+          </button>
+          <button type="button" data-theme-btn="crimson-heritage" onclick="applyTheme('crimson-heritage')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">
+            3. Crimson Heritage
+          </button>
+          <button type="button" data-theme-btn="emerald-cascade" onclick="applyTheme('emerald-cascade')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">
+            4. Emerald Cascade
+          </button>
+          <button type="button" data-theme-btn="mocha-chrome-neon" onclick="applyTheme('mocha-chrome-neon')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">
+            5. Mocha Chrome Neon
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. GERBANG LOGIN PIN / TOKEN -->
+    <div id="loginSection" class="w-full max-w-5xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <div class="lg:col-span-7 theme-panel-card rounded-2xl p-6 sm:p-8 shadow-2xl flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div style="background: var(--badge-bg); color: var(--badge-text);"
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-current/30 text-[11px] font-bold uppercase tracking-wider">
+              <span class="w-2 h-2 rounded-full bg-current animate-pulse"></span>
+              Portal Resmi Seleksi Berbasis Digital
+            </div>
+
+            <div>
+              <h2 class="font-display-theme text-2xl sm:text-3xl font-black tracking-tight leading-tight">
+                Seleksi Digital <span class="underline decoration-amber-400/70 underline-offset-4">PITUA DESA</span>
+              </h2>
+              <p style="color: var(--panel-muted);" class="text-xs sm:text-sm mt-2 leading-relaxed">
+                Sistem seleksi tertulis calon perangkat desa terintegrasi yang menilai kompetensi secara transparan, terukur, dan real-time.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <div class="bg-black/25 border border-white/15 rounded-xl p-3.5">
+                <div style="color: var(--panel-muted);" class="text-[11px] font-semibold">Pengetahuan Umum</div>
+                <div class="font-display-theme text-lg font-extrabold mt-0.5">50 Soal</div>
+                <div style="color: var(--panel-muted);" class="text-[11px]">Maksimal 100 Poin</div>
+              </div>
+              <div class="bg-black/25 border border-white/15 rounded-xl p-3.5">
+                <div style="color: var(--panel-muted);" class="text-[11px] font-semibold">Administrasi Desa</div>
+                <div class="font-display-theme text-lg font-extrabold mt-0.5">50 Soal</div>
+                <div style="color: var(--panel-muted);" class="text-[11px]">Maksimal 100 Poin</div>
+              </div>
+              <div class="bg-black/25 border border-white/15 rounded-xl p-3.5">
+                <div style="color: var(--panel-muted);" class="text-[11px] font-semibold">Durasi &amp; Penilaian</div>
+                <div class="font-display-theme text-lg font-extrabold mt-0.5">60 Menit</div>
+                <div style="color: var(--panel-muted);" class="text-[11px]">Benar +2 • Salah 0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-black/30 border border-amber-400/35 rounded-xl p-3.5 text-xs leading-relaxed">
+            ⚠️ <b>Perhatian:</b> Ujian Tes Tertulis (Pengetahuan Umum) 50 nomor dan Administrasi Desa 50 nomor, jumlah 100 soal dengan total 200 poin (masing-masing kategori 100 poin). Setiap jawaban benar mendapat poin = "2" dan salah = "0". Masukkan kode token yang diberikan oleh panitia—selamat mengerjakan.
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 theme-login-card rounded-2xl shadow-2xl p-6 sm:p-8 flex flex-col justify-center">
+          <div class="flex items-center gap-4 border-b border-current/15 pb-4 mb-5">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl p-2 bg-white shadow-md border border-slate-200 flex items-center justify-center shrink-0">
+              <img id="logoDaerahLogin" src="https://lh3.googleusercontent.com/d/1pGAgAcVtNuNAGD24HzgeOPKYK0Dsj_aX" alt="Logo Daerah"
+                class="w-full h-full object-contain">
+            </div>
+            <div class="min-w-0">
+              <span class="font-display-theme text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider opacity-80 block">
+                Otentikasi Peserta &amp; Petugas
+              </span>
+              <h3 class="font-display-theme text-xl sm:text-2xl font-extrabold mt-0.5 leading-tight">
+                Login PIN / Token
+              </h3>
+              <p style="color: var(--login-muted);" class="text-xs mt-1">
+                Masukkan PIN/Token sesuai peran Anda
+              </p>
+            </div>
+          </div>
+
+          <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs sm:text-sm font-semibold mb-1.5">PIN / Token Akses</label>
+              <input type="password" id="pinInput" required autocomplete="off"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-medium tracking-wider"
+                placeholder="Masukkan PIN / Token">
+            </div>
+
+            <div>
+              <label class="block text-xs sm:text-sm font-semibold mb-1.5">Pilih Perangkat Anda</label>
+              <div class="grid grid-cols-2 gap-2.5 relative z-20">
+                <button type="button" id="btnHp" onclick="setDevice('mobile')"
+                  class="flex items-center justify-center p-2.5 rounded-xl border border-indigo-600 bg-indigo-50 cursor-pointer text-xs font-bold text-indigo-900 transition shadow-sm">
+                  📱 HP / Mobile
+                </button>
+                <button type="button" id="btnLaptop" onclick="setDevice('desktop')"
+                  class="flex items-center justify-center p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 cursor-pointer text-xs font-semibold transition">
+                  💻 Laptop / PC
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" id="btnLogin"
+              class="theme-accent-btn w-full font-extrabold py-3.5 rounded-xl shadow-lg transition text-sm">
+              Masuk &amp; Mulai Ujian
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. HALAMAN UJIAN CAT PESERTA -->
+    <div id="examWrapper" class="hidden space-y-4">
+      <div class="sticky top-14 z-30 bg-white border border-slate-200 border-l-4 border-l-indigo-600 rounded-xl shadow-md px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <div class="font-bold text-slate-900 text-sm sm:text-base" id="stickyNamaNik">-</div>
+          <div class="text-xs sm:text-sm font-semibold text-indigo-700" id="stickyJabatan">Jabatan yang dilamar: -</div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <span id="skorBlokBadge" class="text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full">
+            Skor Terkirim: 0
+          </span>
+          <button type="button" id="btnFullscreenUlang" onclick="masukFullscreen()"
+            class="text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1 rounded-full transition">
+            ⛶ Layar Penuh
+          </button>
+          <div class="flex items-center space-x-1.5 text-rose-600 font-extrabold bg-rose-50 px-3 py-1 rounded-full border border-rose-200 text-xs sm:text-sm">
+            <span>⏱</span>
+            <span id="timerDisplay">01:00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="examSection" class="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div class="lg:col-span-3 bg-white rounded-2xl shadow-sm p-4 sm:p-6 border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center gap-2 flex-wrap border-b border-slate-100 pb-3 mb-4">
+              <span id="soalCounter" class="text-xs sm:text-sm font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Soal ke-1</span>
+              <span id="kategoriBadge" class="text-xs font-bold text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">Jenis Soal: Umum</span>
+            </div>
+
+            <div id="pertanyaanText" class="text-base sm:text-lg font-medium text-slate-900 mb-6 leading-relaxed"></div>
+            <div id="opsiContainer" class="space-y-3 mb-6"></div>
+            <div id="blokStatusMsg" class="hidden text-xs sm:text-sm rounded-xl p-3 mb-4"></div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row justify-between items-center gap-2 pt-4 border-t border-slate-100">
+            <button type="button" onclick="navigasiSoal(-1)"
+              class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 font-medium text-slate-700 hover:bg-slate-50 text-xs sm:text-sm">
+              Sebelumnya
+            </button>
+            <button type="button" onclick="toggleRagu()" id="btnRagu"
+              class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 font-medium text-amber-700 hover:bg-amber-100 text-xs sm:text-sm">
+              Ragu-ragu
+            </button>
+            <button type="button" id="btnSelanjutnya" onclick="handleSelanjutnya()"
+              class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 font-semibold text-white hover:bg-emerald-700 text-xs sm:text-sm shadow">
+              Selanjutnya
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm p-4 sm:p-6 border border-slate-200 h-fit">
+          <h3 class="font-bold text-slate-900 mb-3 text-xs sm:text-sm uppercase tracking-wider">Navigasi Soal</h3>
+          <div id="gridNavigasi" class="grid grid-cols-5 gap-2 mb-4 max-h-60 sm:max-h-80 overflow-y-auto p-1"></div>
+
+          <div class="space-y-1.5 text-[11px] sm:text-xs text-slate-600 border-t border-slate-100 pt-3 mb-4">
+            <div class="flex items-center space-x-2"><span class="w-3 h-3 bg-indigo-600 rounded-sm shrink-0"></span><span>Sudah Dijawab</span></div>
+            <div class="flex items-center space-x-2"><span class="w-3 h-3 bg-amber-500 rounded-sm shrink-0"></span><span>Ragu-ragu</span></div>
+            <div class="flex items-center space-x-2"><span class="w-3 h-3 bg-slate-200 rounded-sm shrink-0"></span><span>Belum Dijawab</span></div>
+          </div>
+
+          <button type="button" onclick="konfirmasiSelesai()"
+            class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 rounded-xl shadow-md transition text-xs sm:text-sm">
+            Kumpulkan Ujian Sekarang
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. HALAMAN HASIL RINGKAS -->
+    <div id="resultSection" class="hidden max-w-md mx-auto theme-panel-card rounded-2xl shadow-2xl p-6 sm:p-8 text-center mt-6">
+      <div class="w-16 h-16 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">✓</div>
+      <h2 class="font-display-theme text-xl sm:text-2xl font-bold mb-1">Ujian Selesai!</h2>
+      <p id="submitReason" class="text-xs text-rose-300 font-medium mb-4 hidden"></p>
+
+      <div class="bg-black/30 rounded-xl p-4 my-4 border border-white/15">
+        <p style="color: var(--panel-muted);" class="text-xs uppercase">Nilai Akhir Tertulis</p>
+        <p id="finalScore" class="font-display-theme text-3xl sm:text-4xl font-extrabold text-amber-300 mt-1">0</p>
+      </div>
+      <p style="color: var(--panel-muted);" class="text-xs sm:text-sm mb-6">
+        Nilai Umum: <span id="scoreUmum" class="font-semibold text-white">0</span> |
+        Nilai Administrasi: <span id="scoreAdmin" class="font-semibold text-white">0</span>
+      </p>
+
+      <button type="button" onclick="keluarSesi()"
+        class="theme-accent-btn w-full font-bold py-3 rounded-xl text-xs sm:text-sm transition shadow-lg">
+        Keluar Sesi
+      </button>
+    </div>
+
+    <!-- 4. MENU AKSES PERAN PENGUJI, PEWAWANCARA & PANITIA DESA -->
+    <div id="roleMenuSection" class="hidden max-w-2xl w-full mx-auto theme-panel-card rounded-2xl shadow-2xl p-6 sm:p-8">
+      <div class="flex items-center gap-4 border-b border-white/15 pb-4 mb-5">
+        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl p-2 bg-white shadow border border-slate-200 flex items-center justify-center shrink-0">
+          <img id="logoDaerahRole" src="https://lh3.googleusercontent.com/d/1pGAgAcVtNuNAGD24HzgeOPKYK0Dsj_aX" alt="Logo Daerah"
+            class="w-full h-full object-contain">
+        </div>
+        <div class="min-w-0">
+          <span style="background: var(--badge-bg); color: var(--badge-text);"
+            class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border border-current/30 mb-1">
+            Akses Petugas Terverifikasi
+          </span>
+          <h2 id="roleMenuTitle" class="font-display-theme text-lg sm:text-2xl font-extrabold truncate">Panel Akses</h2>
+          <p id="roleMenuSub" style="color: var(--panel-muted);" class="text-xs sm:text-sm mt-0.5"></p>
+        </div>
+      </div>
+
+      <div id="roleMenuButtons" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"></div>
+
+      <button type="button" onclick="keluarSesi()"
+        class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm transition shadow">
+        Keluar Sesi
+      </button>
+    </div>
+
+  </main>
+
+  <!-- OVERLAY KUNCI HALAMAN SAAT BERPINDAH TAB / KELUAR JENDELA / KELUAR FULLSCREEN -->
+  <div id="lockOverlay" class="hidden fixed inset-0 bg-slate-950/95 text-white z-[999] flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-slate-900 border border-rose-500/50 rounded-2xl p-6 text-center shadow-2xl space-y-4">
+      <div class="w-14 h-14 bg-rose-600/20 text-rose-400 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">🔒</div>
+      <h2 class="text-xl font-bold text-rose-400">Halaman Ujian Dikunci</h2>
+      <p id="lockReasonText" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        Anda terdeteksi berpindah tab atau meninggalkan jendela ujian. Demi keamanan, halaman ujian dikunci dan tidak dapat dibuka kembali pada sesi ini.
+      </p>
+      <p class="text-xs text-slate-400">
+        Timer 60 menit tetap berjalan. Hubungi pengawas/panitia bila perlu tindak lanjut pada sesi ini.
+      </p>
+      <button type="button" onclick="keluarSesi()"
+        class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl text-sm transition">
+        Keluar Sesi
+      </button>
+    </div>
+  </div>
 
   <script>
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
-    const STORAGE_KEY_SESI = "PITUA_SESI";
-    const STORAGE_KEY_TEMA = "PITUA_TEMA";
 
-    function normalisasiPeran(raw) {
-      return String(raw || "")
+    const DURASI_DETIK = 60 * 60;
+    const UKURAN_BLOK = 5;
+    const THEME_STORAGE_KEY = "PITUA_LOGIN_THEME";
+
+    let sesiAktif = null;
+    let soalList = [];
+    let currentIndex = 0;
+    let userAnswers = {};
+    let userFlags = {};
+    let lastSentAnswers = {};
+    let batchCounter = 0;
+    let timerInterval = null;
+    let timeLeft = DURASI_DETIK;
+    let isExamActive = false;
+    let isLocked = false;
+    let isSubmitting = false;
+    let selectedDevice = 'mobile';
+    let securityBound = false;
+
+    function normalisasiPeran(rawPeran) {
+      return String(rawPeran || "")
         .replace(/[_-]+/g, " ")
         .replace(/\s+/g, " ")
         .trim()
         .toUpperCase();
     }
 
-    function setThemeMode(mode) {
-      const validModes = ["midnight", "solaris", "crimson", "emerald", "mocha"];
-      const chosen = validModes.includes(mode) ? mode : "midnight";
+    function formatLabelPeran(rawPeran) {
+      const bersih = String(rawPeran || "")
+        .replace(/[_-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (!bersih) return "SESI AKTIF";
+      return bersih.toUpperCase();
+    }
 
-      validModes.forEach(m => document.body.classList.remove("theme-" + m));
-      document.body.classList.add("theme-" + chosen);
-
+    function applyTheme(themeName) {
+      const validThemes = [
+        "midnight-command",
+        "solaris-obsidian",
+        "crimson-heritage",
+        "emerald-cascade",
+        "mocha-chrome-neon"
+      ];
+      const chosen = validThemes.includes(themeName) ? themeName : "midnight-command";
+      document.body.setAttribute("data-theme", chosen);
       try {
-        localStorage.setItem(STORAGE_KEY_TEMA, chosen);
+        localStorage.setItem(THEME_STORAGE_KEY, chosen);
       } catch (e) {}
 
-      document.querySelectorAll(".theme-btn").forEach(btn => {
-        const t = btn.getAttribute("data-theme");
-        const isActive = t === chosen;
-        const spanClass = t === "mocha" ? "col-span-2 sm:col-span-1 " : "";
-        if (isActive) {
-          btn.className = `theme-btn ${spanClass}px-3 py-2 rounded-xl text-xs font-extrabold border border-amber-400 bg-amber-400 text-slate-950 transition text-center shadow`;
-        } else {
-          btn.className = `theme-btn ${spanClass}px-3 py-2 rounded-xl text-xs font-bold border border-white/15 bg-slate-900/70 hover:bg-slate-800 text-slate-200 transition text-center`;
-        }
+      document.querySelectorAll("[data-theme-btn]").forEach(btn => {
+        const active = btn.getAttribute("data-theme-btn") === chosen;
+        btn.className = active
+          ? "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border border-amber-300 bg-amber-400 text-slate-950 shadow transition"
+          : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-white/20 bg-black/25 hover:bg-black/40 transition";
       });
     }
 
-    function toggleFullScreenMode() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else if (document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
+    (function initSavedTheme() {
+      let saved = "midnight-command";
+      try {
+        saved = localStorage.getItem(THEME_STORAGE_KEY) || "midnight-command";
+      } catch (e) {}
+      applyTheme(saved);
+    })();
+
+    function setDevice(type) {
+      selectedDevice = type;
+      const btnHp = document.getElementById('btnHp');
+      const btnLaptop = document.getElementById('btnLaptop');
+      if (type === 'mobile') {
+        btnHp.className = "flex items-center justify-center p-2.5 rounded-xl border border-indigo-600 bg-indigo-50 cursor-pointer text-xs font-bold text-indigo-900 transition shadow-sm";
+        btnLaptop.className = "flex items-center justify-center p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 cursor-pointer text-xs font-semibold transition";
+      } else {
+        btnLaptop.className = "flex items-center justify-center p-2.5 rounded-xl border border-indigo-600 bg-indigo-50 cursor-pointer text-xs font-bold text-indigo-900 transition shadow-sm";
+        btnHp.className = "flex items-center justify-center p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 cursor-pointer text-xs font-semibold transition";
+      }
+      document.getElementById('headerTitle').innerText = "Ujian Seleksi Perangkat Desa";
+    }
+
+    function updateHeaderFullscreenLabel() {
+      const lbl = document.getElementById('lblHeaderFullscreen');
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      if (lbl) lbl.innerText = isFs ? "Keluar Full Screen" : "Full Screen";
+    }
+
+    async function masukFullscreen() {
+      try {
+        const el = document.documentElement;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          if (el.requestFullscreen) {
+            await el.requestFullscreen();
+          } else if (el.webkitRequestFullscreen) {
+            await el.webkitRequestFullscreen();
+          }
+        }
+      } catch (e) {}
+      updateHeaderFullscreenLabel();
+    }
+
+    async function keluarFullscreen() {
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+          await document.webkitExitFullscreen();
+        }
+      } catch (e) {}
+      updateHeaderFullscreenLabel();
+    }
+
+    async function toggleHeaderFullscreen() {
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!isFs) {
+        await masukFullscreen();
+      } else if (!isExamActive || isSubmitting) {
+        await keluarFullscreen();
       }
     }
 
-    async function callDesaApi(payload) {
+    function setModeUjianAktif(aktif) {
+      document.getElementById('btnKeluarHeader').classList.toggle('hidden', aktif);
+      document.getElementById('runningTextBar').classList.remove('hidden');
+      document.getElementById('themeBarWrapper').classList.toggle('hidden', aktif);
+    }
+
+    async function postDesa(payload) {
       const res = await fetch(DESA_WEBAPP_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -253,226 +773,448 @@
       return await res.json();
     }
 
-    async function muatInfoDesa() {
-      try {
-        const res = await fetch(`${DESA_WEBAPP_URL}?action=getLiveScore`);
-        const json = await res.json();
-        const namaDesa = (json && (json.namaDesa || (json.kop && json.kop.namaDesa) || json.desa)) || "";
-        if (namaDesa && !/^pemerintah desa$/i.test(String(namaDesa).trim())) {
-          document.getElementById("badgeNamaDesa").textContent = "• " + String(namaDesa).trim().toUpperCase();
-        }
-        const logoUrl = json && json.kop && json.kop.logoUrl;
-        if (logoUrl) {
-          document.getElementById("logoKop").src = logoUrl;
-        }
-      } catch (e) {}
-    }
+    async function handleLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('pinInput').value.trim();
+      if (!pin) return;
 
-    function renderMenuByRole(sesi) {
-      const peran = normalisasiPeran(sesi.peran || sesi.peranAsli);
-      const container = document.getElementById("menuContainer");
-
-      // 1. PANITIA / ADMIN
-      if (peran.includes("PANITIA") || peran.includes("ADMIN")) {
-        container.innerHTML = `
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <a href="./rekap.html"
-              class="flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3.5 px-4 rounded-xl text-sm transition shadow">
-              📊 Dashboard & Rekap Panitia
-            </a>
-            <a href="./wawancara.html"
-              class="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3.5 px-4 rounded-xl text-sm transition">
-              🎤 Panel Wawancara
-            </a>
-            <a href="./praktik.html"
-              class="flex items-center justify-center gap-2 bg-sky-600 hover:bg-sky-500 text-white font-bold py-3.5 px-4 rounded-xl text-sm transition">
-              💻 Panel Penilaian Praktik
-            </a>
-            <a href="./panelkadus.html"
-              class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 px-4 rounded-xl text-sm transition">
-              📋 Panel Tes Lokal / Kadus
-            </a>
-          </div>
-        `;
-        return;
-      }
-
-      // 2. PEWAWANCARA
-      if (peran.includes("PEWAWANCARA")) {
-        container.innerHTML = `
-          <div class="grid grid-cols-1 gap-3">
-            <a href="./wawancara.html"
-              class="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold py-4 px-5 rounded-xl text-sm sm:text-base transition shadow-lg shadow-indigo-600/25">
-              🎤 Buka Panel Penilaian Wawancara
-            </a>
-          </div>
-        `;
-        return;
-      }
-
-      // 3. PENGUJI / JURI
-      if (peran.includes("PENGUJI") || peran.includes("JURI")) {
-        const isPraktik = peran.includes("PRAKTIK");
-        const isKadus = peran.includes("KADUS") || peran.includes("LOKAL");
-
-        if (isPraktik && !isKadus) {
-          container.innerHTML = `
-            <div class="grid grid-cols-1 gap-3">
-              <a href="./praktik.html"
-                class="flex items-center justify-center gap-2 bg-sky-600 hover:bg-sky-500 text-white font-extrabold py-4 px-5 rounded-xl text-sm sm:text-base transition shadow-lg shadow-sky-600/25">
-                💻 Buka Panel Penilaian Praktik
-              </a>
-            </div>
-          `;
-          return;
-        }
-
-        if (isKadus && !isPraktik) {
-          container.innerHTML = `
-            <div class="grid grid-cols-1 gap-3">
-              <a href="./panelkadus.html"
-                class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-4 px-5 rounded-xl text-sm sm:text-base transition shadow-lg shadow-emerald-600/25">
-                📋 Buka Panel Tes Lokal / Kadus
-              </a>
-            </div>
-          `;
-          return;
-        }
-
-        container.innerHTML = `
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <a href="./praktik.html"
-              class="flex items-center justify-center gap-2 bg-sky-600 hover:bg-sky-500 text-white font-extrabold py-3.5 px-4 rounded-xl text-sm transition">
-              💻 Panel Penilaian Praktik
-            </a>
-            <a href="./panelkadus.html"
-              class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3.5 px-4 rounded-xl text-sm transition">
-              📋 Panel Tes Lokal / Kadus
-            </a>
-          </div>
-        `;
-        return;
-      }
-
-      // 4. PESERTA
-      if (peran.includes("PESERTA")) {
-        container.innerHTML = `
-          <div class="grid grid-cols-1 gap-3">
-            <a href="./ujian.html"
-              class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-4 px-5 rounded-xl text-sm sm:text-base transition shadow-lg shadow-emerald-600/25">
-              📝 Mulai Ujian Seleksi Peserta
-            </a>
-          </div>
-        `;
-        return;
-      }
-
-      // 5. FALLBACK
-      container.innerHTML = `
-        <div class="bg-amber-950/50 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold p-4 rounded-xl text-center">
-          Peran <span class="font-extrabold">${peran || "-"}</span> belum memiliki daftar menu khusus. Hubungi panitia.
-        </div>
-      `;
-    }
-
-    function tampilkanDashboardSesi(sesi) {
-      const peranLabel = normalisasiPeran(sesi.peran || sesi.peranAsli);
-      const nama = String(sesi.nama || sesi.nik || "Pengguna").trim();
-      const unsur = String(sesi.unsur || sesi.jabatan || "").trim();
-
-      document.getElementById("loginCard").classList.add("hidden");
-      document.getElementById("dashboardCard").classList.remove("hidden");
-
-      const badgeHdr = document.getElementById("badgePeranHeader");
-      badgeHdr.textContent = peranLabel;
-      badgeHdr.classList.remove("hidden");
-      document.getElementById("btnKeluarHeader").classList.remove("hidden");
-
-      document.getElementById("judulPanelSesi").textContent = `Panel ${peranLabel} – ${nama}`;
-      document.getElementById("subInfoSesi").textContent = unsur ? `Unsur / Jabatan: ${unsur}` : "";
-
-      renderMenuByRole(sesi);
-    }
-
-    async function prosesLoginUtama() {
-      const pinInput = document.getElementById("inputPinUtama").value.trim();
-      const errEl = document.getElementById("loginErrorMsg");
-      const btn = document.getElementById("btnMasukUtama");
-
-      errEl.classList.add("hidden");
-      errEl.textContent = "";
-
-      if (!pinInput) {
-        errEl.textContent = "PIN / Token wajib diisi.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
+      const btn = document.getElementById('btnLogin');
       btn.disabled = true;
-      btn.textContent = "Memverifikasi PIN...";
+      btn.innerText = "Memeriksa...";
 
       try {
-        const res = await callDesaApi({ action: "loginPin", pin: pinInput });
+        const res = await postDesa({ action: "loginPin", pin: pin });
         if (!res || !res.success) {
-          errEl.textContent = (res && res.message) || "PIN / Token tidak valid.";
-          errEl.classList.remove("hidden");
+          alert(res ? res.message : "PIN / Token tidak valid.");
           return;
         }
 
-        const sesiData = {
-          pin: res.pin || pinInput,
-          peran: normalisasiPeran(res.peran || res.peranAsli),
-          peranAsli: res.peranAsli || res.peran || "",
-          nama: res.nama || "",
-          nik: res.nik || "",
-          unsur: res.unsur || "",
-          jabatan: res.jabatan || res.unsur || ""
+        sesiAktif = {
+          ...res,
+          pin: res.pin || pin
         };
+        sessionStorage.setItem("PITUA_SESI", JSON.stringify(sesiAktif));
 
-        try {
-          sessionStorage.setItem(STORAGE_KEY_SESI, JSON.stringify(sesiData));
-        } catch (e) {}
+        const peranNorm = normalisasiPeran(sesiAktif.peran);
+        document.getElementById('headerRoleBadge').innerText = formatLabelPeran(sesiAktif.peran);
+        document.getElementById('userInfoHeader').classList.remove('hidden');
+        document.getElementById('loginSection').classList.add('hidden');
 
-        tampilkanDashboardSesi(sesiData);
+        if (peranNorm === "PESERTA" || peranNorm.includes("PESERTA")) {
+          await masukFullscreen();
+          await mulaiUjianPeserta();
+        } else {
+          tampilkanMenuPeran(sesiAktif);
+        }
       } catch (err) {
-        errEl.textContent = "Gagal menghubungi server: " + err.message;
-        errEl.classList.remove("hidden");
+        alert("Gagal terhubung ke server Desa: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Masuk Sistem PITUA DESA";
+        btn.innerText = "Masuk & Mulai Ujian";
       }
     }
 
-    function keluarSesiUtama() {
-      try {
-        sessionStorage.removeItem(STORAGE_KEY_SESI);
-      } catch (e) {}
+    async function mulaiUjianPeserta() {
+      document.getElementById('examWrapper').classList.remove('hidden');
+      document.getElementById('stickyNamaNik').innerText = (sesiAktif.nama || "-") + " (" + (sesiAktif.nik || "-") + ")";
+      document.getElementById('stickyJabatan').innerText = "Jabatan yang dilamar: " + (sesiAktif.jabatan || "-");
+      setModeUjianAktif(true);
 
-      document.getElementById("inputPinUtama").value = "";
-      document.getElementById("loginErrorMsg").classList.add("hidden");
-      document.getElementById("dashboardCard").classList.add("hidden");
-      document.getElementById("loginCard").classList.remove("hidden");
-      document.getElementById("badgePeranHeader").classList.add("hidden");
-      document.getElementById("btnKeluarHeader").classList.add("hidden");
-    }
+      const savedTime = Number(sessionStorage.getItem("PITUA_TIME_LEFT"));
+      timeLeft = (savedTime > 0 && savedTime <= DURASI_DETIK) ? savedTime : DURASI_DETIK;
+      startTimer();
 
-    window.addEventListener("DOMContentLoaded", () => {
-      try {
-        const savedTheme = localStorage.getItem(STORAGE_KEY_TEMA);
-        setThemeMode(savedTheme || "midnight");
-      } catch (e) {
-        setThemeMode("midnight");
+      if (sessionStorage.getItem("PITUA_LOCKED") === "1") {
+        isExamActive = true;
+        kunciHalaman("Sesi ujian ini telah dikunci karena terdeteksi berpindah tab/jendela.");
+        return;
       }
 
-      muatInfoDesa();
-
       try {
-        const savedSesi = JSON.parse(sessionStorage.getItem(STORAGE_KEY_SESI) || "null");
-        if (savedSesi && (savedSesi.peran || savedSesi.pin)) {
-          tampilkanDashboardSesi(savedSesi);
+        const res = await postDesa({ action: "getSoalUjian", pin: sesiAktif.pin });
+        if (!res || !res.success || !Array.isArray(res.soal) || res.soal.length === 0) {
+          setModeUjianAktif(false);
+          alert(res && res.message ? res.message : "Soal ujian belum tersedia.");
+          return;
         }
-      } catch (e) {}
-    });
+
+        const data = res.soal.slice(0, 100);
+        for (let i = data.length - 1; i > 0; i--) {
+          let j = Math.floor(Math.random() * (i + 1));
+          [data[i], data[j]] = [data[j], data[i]];
+        }
+
+        soalList = data;
+        currentIndex = 0;
+        userAnswers = {};
+        userFlags = {};
+        lastSentAnswers = {};
+        batchCounter = 0;
+        isExamActive = true;
+        isLocked = false;
+
+        initSecurityListeners();
+        renderSoal();
+        renderGridNavigasi();
+      } catch (err) {
+        setModeUjianAktif(false);
+        alert("Gagal memuat soal: " + err.message);
+      }
+    }
+
+    function initSecurityListeners() {
+      if (securityBound) return;
+      securityBound = true;
+
+      document.addEventListener('visibilitychange', function () {
+        if (isExamActive && !isSubmitting && document.hidden) {
+          kunciHalaman("Anda terdeteksi berpindah tab, membuka aplikasi lain, atau meminimalkan jendela ujian.");
+        }
+      });
+
+      window.addEventListener('blur', function () {
+        if (isExamActive && !isSubmitting) {
+          kunciHalaman("Anda terdeteksi keluar dari jendela ujian.");
+        }
+      });
+
+      document.addEventListener('fullscreenchange', function () {
+        updateHeaderFullscreenLabel();
+        const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        if (isExamActive && !isSubmitting && !isFs) {
+          kunciHalaman("Anda terdeteksi keluar dari mode layar penuh (fullscreen) saat ujian berlangsung.");
+        }
+      });
+
+      document.addEventListener('webkitfullscreenchange', updateHeaderFullscreenLabel);
+    }
+
+    function kunciHalaman(alasan) {
+      if (!isExamActive || isSubmitting) return;
+      isLocked = true;
+      sessionStorage.setItem("PITUA_LOCKED", "1");
+      document.getElementById('lockReasonText').innerText = alasan;
+      document.getElementById('pertanyaanText').innerText = "";
+      document.getElementById('opsiContainer').innerHTML = "";
+      document.getElementById('lockOverlay').classList.remove('hidden');
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      renderTimerText();
+
+      timerInterval = setInterval(async () => {
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          isExamActive = false;
+          await kirimJawabanTertunda(true, "Waktu 60 menit telah habis.");
+          return;
+        }
+        timeLeft--;
+        sessionStorage.setItem("PITUA_TIME_LEFT", String(timeLeft));
+        renderTimerText();
+      }, 1000);
+    }
+
+    function renderTimerText() {
+      let h = Math.floor(Math.max(0, timeLeft) / 3600);
+      let m = Math.floor((Math.max(0, timeLeft) % 3600) / 60);
+      let s = Math.max(0, timeLeft) % 60;
+      document.getElementById('timerDisplay').innerText =
+        String(h).padStart(2, '0') + ":" + String(m).padStart(2, '0') + ":" + String(s).padStart(2, '0');
+    }
+
+    function formatLabelJenisSoal(kategori) {
+      const teks = String(kategori || "").trim();
+      if (/admin/i.test(teks)) return "Administrasi";
+      if (/umum/i.test(teks)) return "Umum";
+      return teks || "Umum";
+    }
+
+    function renderSoal() {
+      if (isLocked || soalList.length === 0) return;
+
+      const s = soalList[currentIndex];
+      const jenisSoal = formatLabelJenisSoal(s.kategori);
+
+      document.getElementById('soalCounter').innerText = `Soal ke-${currentIndex + 1} dari ${soalList.length}`;
+
+      const badge = document.getElementById('kategoriBadge');
+      badge.innerText = `Jenis Soal: ${jenisSoal}`;
+      badge.className = jenisSoal === "Administrasi"
+        ? "text-xs font-bold text-violet-700 bg-violet-50 border border-violet-200 px-3 py-1 rounded-full"
+        : "text-xs font-bold text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full";
+
+      document.getElementById('pertanyaanText').innerText = s.pertanyaan;
+
+      const btnNext = document.getElementById('btnSelanjutnya');
+      btnNext.innerText = (currentIndex >= soalList.length - 1)
+        ? "Selesai & Kumpulkan"
+        : "Selanjutnya";
+
+      const container = document.getElementById('opsiContainer');
+      container.innerHTML = '';
+
+      ['A', 'B', 'C', 'D', 'E'].forEach(opt => {
+        if (!s['opsi' + opt]) return;
+        const isChecked = userAnswers[s.id] === opt;
+        const label = document.createElement('label');
+        label.className = `flex items-center p-3 sm:p-4 rounded-xl border cursor-pointer transition text-xs sm:text-sm ${isChecked ? 'border-indigo-600 bg-indigo-50/50 ring-1 ring-indigo-600' : 'border-slate-200 hover:bg-slate-50'}`;
+        label.innerHTML = `
+          <input type="radio" name="pilihanSoal" value="${opt}" ${isChecked ? 'checked' : ''}
+            onchange="pilihJawaban('${s.id}', '${opt}')" class="w-4 h-4 text-indigo-600 shrink-0">
+          <span class="ml-3 font-semibold text-indigo-600 w-6 shrink-0">${opt}.</span>
+          <span class="text-slate-700">${s['opsi' + opt]}</span>
+        `;
+        container.appendChild(label);
+      });
+
+      const btnRagu = document.getElementById('btnRagu');
+      if (userFlags[s.id]) {
+        btnRagu.className = "w-full sm:w-auto px-4 py-2.5 rounded-xl border border-amber-500 bg-amber-500 text-white text-xs sm:text-sm";
+        btnRagu.innerText = "Batalkan Ragu";
+      } else {
+        btnRagu.className = "w-full sm:w-auto px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-700 text-xs sm:text-sm";
+        btnRagu.innerText = "Ragu-ragu";
+      }
+    }
+
+    function pilihJawaban(id, opt) {
+      userAnswers[id] = opt;
+      if (userFlags[id]) userFlags[id] = false;
+      renderSoal();
+      renderGridNavigasi();
+    }
+
+    function toggleRagu() {
+      const s = soalList[currentIndex];
+      userFlags[s.id] = !userFlags[s.id];
+      renderSoal();
+      renderGridNavigasi();
+    }
+
+    function navigasiSoal(dir) {
+      const next = currentIndex + dir;
+      if (next >= 0 && next < soalList.length) {
+        currentIndex = next;
+        renderSoal();
+        renderGridNavigasi();
+      }
+    }
+
+    function jumpToSoal(idx) {
+      if (idx >= 0 && idx < soalList.length) {
+        currentIndex = idx;
+        renderSoal();
+        renderGridNavigasi();
+      }
+    }
+
+    function renderGridNavigasi() {
+      const grid = document.getElementById('gridNavigasi');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < soalList.length; i++) {
+        const s = soalList[i];
+        let cls = "w-full h-9 rounded-lg font-semibold text-xs flex items-center justify-center border ";
+        if (userFlags[s.id]) cls += "bg-amber-500 text-white border-amber-600";
+        else if (userAnswers[s.id]) cls += "bg-indigo-600 text-white border-indigo-700";
+        else cls += "bg-slate-100 text-slate-700 border-slate-200";
+        if (currentIndex === i) cls += " ring-4 ring-offset-1 ring-indigo-400";
+
+        const btn = document.createElement('button');
+        btn.type = "button";
+        btn.className = cls;
+        btn.innerText = i + 1;
+        btn.onclick = () => jumpToSoal(i);
+        grid.appendChild(btn);
+      }
+    }
+
+    function getPerubahanBelumTerkirim() {
+      const paket = {};
+      const entries = [];
+      soalList.forEach(s => {
+        const ans = userAnswers[s.id];
+        if (ans && lastSentAnswers[s.id] !== ans) {
+          paket[s.id] = ans;
+          entries.push({ id: s.id, ans: ans });
+        }
+      });
+      return { paket, entries };
+    }
+
+    async function handleSelanjutnya() {
+      if (isSubmitting || !sesiAktif) return;
+
+      const { paket, entries } = getPerubahanBelumTerkirim();
+      const diSoalTerakhir = currentIndex >= soalList.length - 1;
+
+      if (entries.length >= UKURAN_BLOK || (diSoalTerakhir && entries.length > 0)) {
+        await kirimPaketKeServer(paket, entries, diSoalTerakhir, diSoalTerakhir ? "Ujian telah selesai dikerjakan." : "");
+        if (!diSoalTerakhir) {
+          currentIndex++;
+          renderSoal();
+          renderGridNavigasi();
+        }
+        return;
+      }
+
+      if (diSoalTerakhir) {
+        await kirimJawabanTertunda(true, "Ujian telah selesai dikerjakan.");
+        return;
+      }
+
+      currentIndex++;
+      renderSoal();
+      renderGridNavigasi();
+    }
+
+    function konfirmasiSelesai() {
+      let belum = 0;
+      soalList.forEach(s => {
+        if (!userAnswers[s.id]) belum++;
+      });
+      const pesan = belum > 0
+        ? `Masih ada ${belum} soal yang belum dijawab. Yakin mengumpulkan ujian sekarang?`
+        : "Yakin ingin mengumpulkan ujian sekarang?";
+      if (confirm(pesan)) {
+        kirimJawabanTertunda(true, "Ujian diselesaikan oleh peserta.");
+      }
+    }
+
+    async function kirimJawabanTertunda(isFinal, alasan = "") {
+      if (isSubmitting || !sesiAktif) return;
+      const { paket, entries } = getPerubahanBelumTerkirim();
+      await kirimPaketKeServer(paket, entries, isFinal, alasan);
+    }
+
+    async function kirimPaketKeServer(paket, entries, isFinal, alasan = "") {
+      isSubmitting = true;
+      const btnNext = document.getElementById('btnSelanjutnya');
+      btnNext.disabled = true;
+
+      try {
+        batchCounter++;
+        const res = await postDesa({
+          action: "submitBlokSoal",
+          pin: sesiAktif.pin,
+          blokKe: batchCounter,
+          userAnswers: paket,
+          allAnswers: userAnswers,
+          isFinal: isFinal
+        });
+
+        if (!res || !res.success) {
+          tampilkanStatusBlok(res && res.message ? res.message : "Gagal mengirim jawaban ke server.", true);
+          return;
+        }
+
+        entries.forEach(item => {
+          lastSentAnswers[item.id] = item.ans;
+        });
+
+        if (typeof res.totalSementara !== "undefined") {
+          document.getElementById('skorBlokBadge').innerText = "Skor Terkirim: " + res.totalSementara;
+        }
+
+        if (entries.length > 0 && !isFinal) {
+          tampilkanStatusBlok(`${entries.length} jawaban/perubahan berhasil dikirim & nilai diperbarui.`, false);
+        }
+
+        if (isFinal) {
+          isExamActive = false;
+          clearInterval(timerInterval);
+          setModeUjianAktif(false);
+          await keluarFullscreen();
+          document.getElementById('examWrapper').classList.add('hidden');
+          if (alasan) {
+            const el = document.getElementById('submitReason');
+            el.innerText = alasan;
+            el.classList.remove('hidden');
+          }
+          document.getElementById('finalScore').innerText = res.totalSementara ?? 0;
+          document.getElementById('scoreUmum').innerText = res.nilaiUmum ?? 0;
+          document.getElementById('scoreAdmin').innerText = res.nilaiAdmin ?? 0;
+          document.getElementById('resultSection').classList.remove('hidden');
+        }
+      } catch (err) {
+        tampilkanStatusBlok("Gagal mengirim jawaban: " + err.message, true);
+      } finally {
+        btnNext.disabled = false;
+        isSubmitting = false;
+      }
+    }
+
+    function tampilkanStatusBlok(teks, isErr) {
+      const el = document.getElementById('blokStatusMsg');
+      el.innerText = teks;
+      el.className = isErr
+        ? "text-xs sm:text-sm rounded-xl p-3 mb-4 bg-rose-50 text-rose-700 border border-rose-200"
+        : "text-xs sm:text-sm rounded-xl p-3 mb-4 bg-emerald-50 text-emerald-700 border border-emerald-200";
+      el.classList.remove('hidden');
+    }
+
+    function tampilkanMenuPeran(sesi) {
+      document.getElementById('roleMenuSection').classList.remove('hidden');
+      const labelPeran = formatLabelPeran(sesi.peran);
+      const peranNorm = normalisasiPeran(sesi.peran);
+
+      document.getElementById('roleMenuTitle').innerText = `Panel ${labelPeran} — ${sesi.nama || "-"}`;
+      document.getElementById('roleMenuSub').innerText = `Unsur / Jabatan: ${sesi.jabatan || sesi.unsur || "-"}`;
+
+      const box = document.getElementById('roleMenuButtons');
+      if (peranNorm.includes("PEWAWANCARA")) {
+        box.innerHTML = `
+          <a href="./wawancara.html" class="col-span-full theme-accent-btn font-bold py-3.5 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Buka Panel Penilaian Wawancara</a>
+        `;
+      } else if (peranNorm.includes("PENGUJI") || peranNorm.includes("JURI")) {
+        box.innerHTML = `
+          <a href="./wawancara.html" class="theme-accent-btn font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Penilaian Wawancara</a>
+          <a href="./praktik.html" class="theme-accent-btn font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Penilaian Praktik</a>
+          <a href="./panelkadus.html" class="theme-accent-btn font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Tes Lokal / Kadus</a>
+        `;
+      } else if (peranNorm.includes("PANITIA") || peranNorm.includes("ADMIN")) {
+        box.innerHTML = `
+          <a href="./admin.html" class="theme-accent-btn font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Panel Admin & Rekap</a>
+          <a href="./public.html" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Live Scoring Luar Ruangan</a>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="col-span-full text-xs sm:text-sm text-amber-200 bg-black/30 border border-amber-400/30 rounded-xl p-3 text-center">
+            Peran <b>${labelPeran}</b> belum memiliki daftar menu khusus. Hubungi panitia.
+          </div>
+        `;
+      }
+    }
+
+    function keluarSesi() {
+      isExamActive = false;
+      isLocked = false;
+      isSubmitting = false;
+      if (timerInterval) clearInterval(timerInterval);
+      sessionStorage.removeItem("PITUA_SESI");
+      sessionStorage.removeItem("PITUA_LOCKED");
+      sessionStorage.removeItem("PITUA_TIME_LEFT");
+
+      sesiAktif = null;
+      soalList = [];
+      userAnswers = {};
+      userFlags = {};
+      lastSentAnswers = {};
+      batchCounter = 0;
+
+      setModeUjianAktif(false);
+      keluarFullscreen();
+
+      document.getElementById('lockOverlay').classList.add('hidden');
+      document.getElementById('examWrapper').classList.add('hidden');
+      document.getElementById('resultSection').classList.add('hidden');
+      document.getElementById('roleMenuSection').classList.add('hidden');
+      document.getElementById('userInfoHeader').classList.add('hidden');
+      document.getElementById('pinInput').value = "";
+      document.getElementById('loginSection').classList.remove('hidden');
+    }
   </script>
 </body>
 </html>
