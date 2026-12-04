@@ -30,7 +30,7 @@
       100% { transform: translateY(-50%); }
     }
     .live-scoring-container {
-      height: 300px;
+      height: 360px;
       overflow: hidden;
       position: relative;
     }
@@ -47,8 +47,8 @@
     .race-track-container {
       position: relative;
       width: 100%;
-      min-height: 280px;
-      max-height: 540px;
+      min-height: 320px;
+      max-height: 580px;
       background: radial-gradient(circle at center, #1e293b 0%, #05070a 100%);
       border-radius: 14px;
       overflow-y: auto;
@@ -264,6 +264,13 @@
         </div>
 
         <div class="flex items-center space-x-2 sm:space-x-3">
+          <button type="button" onclick="toggleCircuitMode()" id="btnCircuitMode"
+            class="bg-amber-500 hover:bg-amber-400 text-slate-950 p-2 sm:px-3 sm:py-2 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5 border border-amber-300/40 font-extrabold"
+            title="Pindah ke Circuit Mode">
+            <span>🏍️</span>
+            <span class="hidden sm:inline" id="lblCircuitMode">Circuit Mode</span>
+          </button>
+
           <button type="button" onclick="toggleFullScreen()"
             class="bg-cyan-600/80 hover:bg-cyan-500 text-white p-2 sm:px-3 sm:py-2 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5 border border-cyan-400/30 font-semibold"
             title="Full Screen">
@@ -283,71 +290,77 @@
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 w-full flex-grow space-y-5 relative z-10">
 
-      <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
-        <div class="font-semibold text-amber-300">
-          PIM = Kepemimpinan (Khusus Tes Kadus)
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Umum: <b class="text-indigo-400">20%</b></span>
-          <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Administrasi: <b class="text-indigo-400">35%</b></span>
-          <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Komputer/PIM: <b class="text-amber-400">30%</b></span>
-          <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Wawancara: <b class="text-emerald-400">15%</b></span>
-        </div>
-      </div>
-
-      <div class="glass-card rounded-2xl overflow-hidden shadow-xl">
-        <div class="p-3.5 sm:p-4 bg-indigo-950/40 border-b border-slate-800 flex justify-between items-center">
-          <h3 class="font-bold text-white text-xs sm:text-sm flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-            Tabel Rekapitulasi (Berbasis Jabatan)
-          </h3>
-          <span id="lblStatusLive" class="text-[11px] text-slate-400">Memuat data...</span>
+      <!-- SEKSI LIVE SCORE (TAMPIL DEFAULT) -->
+      <div id="sectionLiveScore" class="space-y-5">
+        <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+          <div class="font-semibold text-amber-300">
+            PIM = Kepemimpinan (Khusus Tes Kadus)
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Umum: <b class="text-indigo-400">20%</b></span>
+            <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Administrasi: <b class="text-indigo-400">35%</b></span>
+            <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Komputer/PIM: <b class="text-amber-400">30%</b></span>
+            <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Wawancara: <b class="text-emerald-400">15%</b></span>
+          </div>
         </div>
 
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="bg-slate-900 text-slate-400 uppercase tracking-wider border-b border-slate-800">
-              <th class="py-2.5 px-3 sm:px-4 font-semibold w-[34%] sm:w-[32%]">Peserta</th>
-              <th class="py-2.5 px-2 text-center font-semibold w-[11%] sm:w-[10%]">Umum</th>
-              <th class="py-2.5 px-2 text-center font-semibold w-[12%] sm:w-[13%]">
-                <span class="sm:hidden">Admin</span>
-                <span class="hidden sm:inline">Administrasi</span>
-              </th>
-              <th class="py-2.5 px-2 text-center font-semibold w-[16%] sm:w-[18%]">Komputer/PIM</th>
-              <th class="py-2.5 px-2 text-center font-semibold w-[12%] sm:w-[13%]">
-                <span class="sm:hidden">Waw</span>
-                <span class="hidden sm:inline">Wawancara</span>
-              </th>
-              <th class="py-2.5 px-3 sm:px-4 text-center font-bold text-indigo-400 w-[15%] sm:w-[14%]">
-                <span class="sm:hidden">Total</span>
-                <span class="hidden sm:inline">Nilai Akhir</span>
-              </th>
-            </tr>
-          </thead>
-        </table>
+        <div class="glass-card rounded-2xl overflow-hidden shadow-xl">
+          <div class="p-3.5 sm:p-4 bg-indigo-950/40 border-b border-slate-800 flex justify-between items-center">
+            <h3 class="font-bold text-white text-xs sm:text-sm flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+              Tabel Rekapitulasi (Berbasis Jabatan)
+            </h3>
+            <span id="lblStatusLive" class="text-[11px] text-slate-400">Memuat data...</span>
+          </div>
 
-        <div class="live-scoring-container">
-          <div class="live-scoring-track" id="liveScoringTrack">
-            <table class="w-full text-left border-collapse text-xs">
-              <tbody id="tabelBodyA" class="divide-y divide-slate-800/60">
-                <tr><td colspan="6" class="text-center py-8 text-slate-500 text-xs">Memuat data live score...</td></tr>
-              </tbody>
-            </table>
-            <table class="w-full text-left border-collapse text-xs">
-              <tbody id="tabelBodyB" class="divide-y divide-slate-800/60"></tbody>
-            </table>
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-900 text-slate-400 uppercase tracking-wider border-b border-slate-800">
+                <th class="py-2.5 px-3 sm:px-4 font-semibold w-[34%] sm:w-[32%]">Peserta</th>
+                <th class="py-2.5 px-2 text-center font-semibold w-[11%] sm:w-[10%]">Umum</th>
+                <th class="py-2.5 px-2 text-center font-semibold w-[12%] sm:w-[13%]">
+                  <span class="sm:hidden">Admin</span>
+                  <span class="hidden sm:inline">Administrasi</span>
+                </th>
+                <th class="py-2.5 px-2 text-center font-semibold w-[16%] sm:w-[18%]">Komputer/PIM</th>
+                <th class="py-2.5 px-2 text-center font-semibold w-[12%] sm:w-[13%]">
+                  <span class="sm:hidden">Waw</span>
+                  <span class="hidden sm:inline">Wawancara</span>
+                </th>
+                <th class="py-2.5 px-3 sm:px-4 text-center font-bold text-indigo-400 w-[15%] sm:w-[14%]">
+                  <span class="sm:hidden">Total</span>
+                  <span class="hidden sm:inline">Nilai Akhir</span>
+                </th>
+              </tr>
+            </thead>
+          </table>
+
+          <div class="live-scoring-container">
+            <div class="live-scoring-track" id="liveScoringTrack">
+              <table class="w-full text-left border-collapse text-xs">
+                <tbody id="tabelBodyA" class="divide-y divide-slate-800/60">
+                  <tr><td colspan="6" class="text-center py-8 text-slate-500 text-xs">Memuat data live score...</td></tr>
+                </tbody>
+              </table>
+              <table class="w-full text-left border-collapse text-xs">
+                <tbody id="tabelBodyB" class="divide-y divide-slate-800/60"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="glass-card rounded-2xl p-4 sm:p-6 glow-effect shadow-xl">
-        <div class="flex justify-between items-center mb-3.5">
-          <h3 class="font-bold text-white text-xs sm:text-sm tracking-wide">🏍️ Balap MotoGP Calon Perangkat Desa</h3>
-          <span class="text-[10px] sm:text-xs text-indigo-400 bg-indigo-950/60 px-3 py-0.5 rounded-full border border-indigo-500/30 font-semibold">Live Track</span>
-        </div>
+      <!-- SEKSI CIRCUIT MODE (DISEMBUNYIKAN DULU) -->
+      <div id="sectionCircuitMode" class="hidden">
+        <div class="glass-card rounded-2xl p-4 sm:p-6 glow-effect shadow-xl">
+          <div class="flex justify-between items-center mb-3.5">
+            <h3 class="font-bold text-white text-xs sm:text-sm tracking-wide">🏍️ Balap MotoGP Calon Perangkat Desa</h3>
+            <span class="text-[10px] sm:text-xs text-indigo-400 bg-indigo-950/60 px-3 py-0.5 rounded-full border border-indigo-500/30 font-semibold">Circuit Mode</span>
+          </div>
 
-        <div class="race-track-container" id="raceTrackMoto">
-          <div class="text-center py-16 text-slate-500 text-xs">Memuat sirkuit publik...</div>
+          <div class="race-track-container" id="raceTrackMoto">
+            <div class="text-center py-16 text-slate-500 text-xs">Memuat sirkuit publik...</div>
+          </div>
         </div>
       </div>
 
@@ -363,6 +376,7 @@
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
 
     let cachedData = [];
+    let isCircuitView = false;
     const neonColors = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#a855f7', '#06b6d4', '#ec4899', '#f97316'];
     const colorFilters = [
       'hue-rotate(0deg) drop-shadow(0 0 10px #6366f1) saturate(2)',
@@ -370,6 +384,29 @@
       'hue-rotate(45deg) drop-shadow(0 0 10px #f59e0b) saturate(2)',
       'hue-rotate(330deg) drop-shadow(0 0 10px #ef4444) saturate(2)'
     ];
+
+    function toggleCircuitMode() {
+      isCircuitView = !isCircuitView;
+      const secLive = document.getElementById('sectionLiveScore');
+      const secCircuit = document.getElementById('sectionCircuitMode');
+      const btn = document.getElementById('btnCircuitMode');
+      const lbl = document.getElementById('lblCircuitMode');
+
+      if (isCircuitView) {
+        secLive.classList.add('hidden');
+        secCircuit.classList.remove('hidden');
+        btn.className = "bg-indigo-600 hover:bg-indigo-500 text-white p-2 sm:px-3 sm:py-2 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5 border border-indigo-400/40 font-extrabold";
+        btn.title = "Kembali ke Live Score";
+        if (lbl) lbl.innerText = "Live Score";
+        updateRaceTrackMoto(cachedData);
+      } else {
+        secCircuit.classList.add('hidden');
+        secLive.classList.remove('hidden');
+        btn.className = "bg-amber-500 hover:bg-amber-400 text-slate-950 p-2 sm:px-3 sm:py-2 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5 border border-amber-300/40 font-extrabold";
+        btn.title = "Pindah ke Circuit Mode";
+        if (lbl) lbl.innerText = "Circuit Mode";
+      }
+    }
 
     function toggleFullScreen() {
       if (!document.fullscreenElement) {
@@ -437,7 +474,7 @@
           tbodyB.innerHTML = '';
           trackAnim.style.animation = 'none';
           document.getElementById('lblStatusLive').innerText = '0 Peserta';
-          updateRaceTrackMoto([]);
+          if (isCircuitView) updateRaceTrackMoto([]);
           return;
         }
 
@@ -492,7 +529,7 @@
         void trackAnim.offsetHeight;
         trackAnim.style.animation = `autoScrollUp ${durasiDetik}s linear infinite`;
 
-        updateRaceTrackMoto(cachedData);
+        if (isCircuitView) updateRaceTrackMoto(cachedData);
       } catch (e) {}
     }
 
