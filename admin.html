@@ -493,19 +493,56 @@
       ];
 
       const items = list.length > 0 ? list : defaultList;
-      const cols = items.length <= 3 ? items.length : 4;
+      const n = items.length;
+
+      let trackCols = `repeat(${Math.min(n, 4)}, minmax(0, 1fr))`;
+      let spanMap = items.map(() => 1);
+
+      if (n === 1) {
+        trackCols = "minmax(220px, 320px)";
+        spanMap = [1];
+      } else if (n === 2) {
+        trackCols = "repeat(2, minmax(0, 1fr))";
+        spanMap = [1, 1];
+      } else if (n === 3) {
+        trackCols = "repeat(3, minmax(0, 1fr))";
+        spanMap = [1, 1, 1];
+      } else if (n === 4) {
+        trackCols = "repeat(2, minmax(0, 1fr))";
+        spanMap = [1, 1, 1, 1];
+      } else if (n === 5) {
+        trackCols = "repeat(6, minmax(0, 1fr))";
+        spanMap = [2, 2, 2, 3, 3];
+      } else if (n === 6) {
+        trackCols = "repeat(3, minmax(0, 1fr))";
+        spanMap = [1, 1, 1, 1, 1, 1];
+      } else if (n === 7) {
+        trackCols = "repeat(12, minmax(0, 1fr))";
+        spanMap = [3, 3, 3, 3, 4, 4, 4];
+      } else {
+        trackCols = "repeat(12, minmax(0, 1fr))";
+        const fullRows = Math.floor(n / 4);
+        const rem = n % 4;
+        spanMap = items.map((_, idx) => {
+          if (idx < fullRows * 4) return 3;
+          if (rem === 1) return 12;
+          if (rem === 2) return 6;
+          return 4;
+        });
+      }
 
       const cards = items.map((p, idx) => {
         const jabRaw = String(p.jabatan || "Panitia Seleksi").trim();
         const labelJabatan = /^\d+\./.test(jabRaw) ? jabRaw : `${idx + 1}. ${jabRaw}`;
         const namaRaw = String(p.nama || "").trim();
+        const spanVal = spanMap[idx] || 1;
 
         const barisNama = namaRaw
           ? `<p><b><u>${namaRaw.toUpperCase()}</u></b></p>`
           : `<p><u>( .................................... )</u></p>`;
 
         return `
-          <div class="panitia-box">
+          <div class="panitia-box" style="grid-column: span ${spanVal};">
             <p>${labelJabatan}</p>
             <div></div>
             ${barisNama}
@@ -514,8 +551,8 @@
       }).join("");
 
       return `
-        <p style="text-align: center; font-weight: bold; font-size: 10px; margin-bottom: 4px;">TIM PANITIA PENYELENGGARA & PENGUJI SELEKSI:</p>
-        <div class="panitia-grid" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">
+        <p style="text-align: center; font-weight: bold; font-size: 10px; margin-bottom: 6px;">TIM PANITIA PENYELENGGARA & PENGUJI SELEKSI:</p>
+        <div class="panitia-grid" style="display: grid; grid-template-columns: ${trackCols}; gap: 10px 14px; align-items: start;">
           ${cards}
         </div>
       `;
@@ -829,7 +866,7 @@
             th { background-color: #f0f0f0; text-align: center; }
             .text-center { text-align: center; }
             .footer { margin-top: 20px; page-break-inside: avoid; }
-            .panitia-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; text-align: center; font-size: 9px; }
+            .panitia-grid { display: grid; gap: 10px 14px; margin-top: 10px; text-align: center; font-size: 9px; }
             .panitia-box div { height: 35px; }
             .kades-container { text-align: center; margin-top: 20px; width: 250px; margin-left: auto; margin-right: auto; }
             .kades-container div { height: 45px; }
@@ -936,7 +973,7 @@
             th { background-color: #f0f0f0; text-align: center; }
             .text-center { text-align: center; }
             .footer { margin-top: 20px; page-break-inside: avoid; }
-            .panitia-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; text-align: center; font-size: 9px; }
+            .panitia-grid { display: grid; gap: 10px 14px; margin-top: 10px; text-align: center; font-size: 9px; }
             .panitia-box div { height: 35px; }
             .kades-container { text-align: center; margin-top: 20px; width: 250px; margin-left: auto; margin-right: auto; }
             .kades-container div { height: 45px; }
@@ -1027,7 +1064,7 @@
             th { background-color: #f0f0f0; text-align: center; }
             .text-center { text-align: center; }
             .footer { margin-top: 25px; page-break-inside: avoid; }
-            .panitia-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; text-align: center; font-size: 9px; }
+            .panitia-grid { display: grid; gap: 10px 14px; margin-top: 10px; text-align: center; font-size: 9px; }
             .panitia-box div { height: 35px; }
             .kades-container { text-align: center; margin-top: 20px; width: 250px; margin-left: auto; margin-right: auto; }
             .kades-container div { height: 45px; }
