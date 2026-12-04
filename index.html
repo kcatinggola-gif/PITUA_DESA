@@ -25,15 +25,26 @@
   <!-- HEADER -->
   <header class="bg-indigo-700 text-white shadow-md py-3 px-4 sticky top-0 z-50">
     <div class="max-w-6xl mx-auto flex justify-between items-center gap-2">
-      <div class="flex items-center space-x-3">
-        <h1 id="headerTitle" class="text-sm sm:text-xl font-bold tracking-wide">Ujian Seleksi Perangkat Desa</h1>
+      <div class="flex items-center space-x-3 min-w-0">
+        <h1 id="headerTitle" class="text-sm sm:text-xl font-bold tracking-wide truncate">Ujian Seleksi Perangkat Desa</h1>
       </div>
 
-      <div id="userInfoHeader" class="hidden text-xs sm:text-sm bg-indigo-800 px-3 py-1.5 rounded-lg border border-indigo-600 flex items-center space-x-2">
-        <span id="headerRoleBadge" class="font-semibold"></span>
-        <button type="button" id="btnKeluarHeader" onclick="keluarSesi()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-2.5 py-1 rounded">
-          Keluar Sesi
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btnHeaderFullscreen" onclick="toggleHeaderFullscreen()"
+          class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg shadow transition flex items-center gap-1.5"
+          title="Aktifkan / Keluar Layar Penuh">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l-5 5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+          </svg>
+          <span id="lblHeaderFullscreen" class="hidden sm:inline">Full Screen</span>
         </button>
+
+        <div id="userInfoHeader" class="hidden text-xs sm:text-sm bg-indigo-800 px-3 py-1.5 rounded-lg border border-indigo-600 flex items-center space-x-2">
+          <span id="headerRoleBadge" class="font-semibold"></span>
+          <button type="button" id="btnKeluarHeader" onclick="keluarSesi()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-2.5 py-1 rounded">
+            Keluar Sesi
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -247,6 +258,12 @@
       document.getElementById('headerTitle').innerText = "Ujian Seleksi Perangkat Desa";
     }
 
+    function updateHeaderFullscreenLabel() {
+      const lbl = document.getElementById('lblHeaderFullscreen');
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      if (lbl) lbl.innerText = isFs ? "Keluar Full Screen" : "Full Screen";
+    }
+
     async function masukFullscreen() {
       try {
         const el = document.documentElement;
@@ -258,6 +275,7 @@
           }
         }
       } catch (e) {}
+      updateHeaderFullscreenLabel();
     }
 
     async function keluarFullscreen() {
@@ -268,6 +286,16 @@
           await document.webkitExitFullscreen();
         }
       } catch (e) {}
+      updateHeaderFullscreenLabel();
+    }
+
+    async function toggleHeaderFullscreen() {
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!isFs) {
+        await masukFullscreen();
+      } else if (!isExamActive || isSubmitting) {
+        await keluarFullscreen();
+      }
     }
 
     function setModeUjianAktif(aktif) {
@@ -386,11 +414,14 @@
       });
 
       document.addEventListener('fullscreenchange', function () {
+        updateHeaderFullscreenLabel();
         const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
         if (isExamActive && !isSubmitting && !isFs) {
           kunciHalaman("Anda terdeteksi keluar dari mode layar penuh (fullscreen) saat ujian berlangsung.");
         }
       });
+
+      document.addEventListener('webkitfullscreenchange', updateHeaderFullscreenLabel);
     }
 
     function kunciHalaman(alasan) {
