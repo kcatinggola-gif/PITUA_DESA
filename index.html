@@ -666,6 +666,23 @@
     let selectedDevice = 'mobile';
     let securityBound = false;
 
+    function normalisasiPeran(rawPeran) {
+      return String(rawPeran || "")
+        .replace(/[_-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toUpperCase();
+    }
+
+    function formatLabelPeran(rawPeran) {
+      const bersih = String(rawPeran || "")
+        .replace(/[_-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (!bersih) return "SESI AKTIF";
+      return bersih.toUpperCase();
+    }
+
     function applyTheme(themeName) {
       const validThemes = [
         "midnight-command",
@@ -781,14 +798,18 @@
           return;
         }
 
-        sesiAktif = res;
+        sesiAktif = {
+          ...res,
+          pin: res.pin || pin
+        };
         sessionStorage.setItem("PITUA_SESI", JSON.stringify(sesiAktif));
 
-        document.getElementById('headerRoleBadge').innerText = sesiAktif.peran || "SESI AKTIF";
+        const peranNorm = normalisasiPeran(sesiAktif.peran);
+        document.getElementById('headerRoleBadge').innerText = formatLabelPeran(sesiAktif.peran);
         document.getElementById('userInfoHeader').classList.remove('hidden');
         document.getElementById('loginSection').classList.add('hidden');
 
-        if (sesiAktif.peran === "PESERTA") {
+        if (peranNorm === "PESERTA" || peranNorm.includes("PESERTA")) {
           await masukFullscreen();
           await mulaiUjianPeserta();
         } else {
@@ -1145,20 +1166,29 @@
 
     function tampilkanMenuPeran(sesi) {
       document.getElementById('roleMenuSection').classList.remove('hidden');
-      document.getElementById('roleMenuTitle').innerText = `Panel ${sesi.peran} — ${sesi.nama}`;
+      const labelPeran = formatLabelPeran(sesi.peran);
+      const peranNorm = normalisasiPeran(sesi.peran);
+
+      document.getElementById('roleMenuTitle').innerText = `Panel ${labelPeran} — ${sesi.nama || "-"}`;
       document.getElementById('roleMenuSub').innerText = `Unsur / Jabatan: ${sesi.jabatan || sesi.unsur || "-"}`;
 
       const box = document.getElementById('roleMenuButtons');
-      if (sesi.peran === "PENGUJI") {
+      if (peranNorm.includes("PENGUJI")) {
         box.innerHTML = `
           <a href="./wawancara.html" class="theme-accent-btn font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Penilaian Wawancara</a>
           <a href="./praktik.html" class="theme-accent-btn font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Penilaian Praktik</a>
           <a href="./panelkadus.html" class="theme-accent-btn font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Tes Lokal / Kadus</a>
         `;
-      } else if (sesi.peran === "PANITIA") {
+      } else if (peranNorm.includes("PANITIA") || peranNorm.includes("ADMIN")) {
         box.innerHTML = `
           <a href="./admin.html" class="theme-accent-btn font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Panel Admin & Rekap</a>
           <a href="./public.html" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Live Scoring Luar Ruangan</a>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="col-span-full text-xs sm:text-sm text-amber-200 bg-black/30 border border-amber-400/30 rounded-xl p-3 text-center">
+            Peran <b>${labelPeran}</b> belum memiliki daftar menu khusus. Hubungi panitia.
+          </div>
         `;
       }
     }
