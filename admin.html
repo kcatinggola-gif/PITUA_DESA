@@ -424,7 +424,8 @@
       logoUrl: "https://lh3.googleusercontent.com/d/1CmHQ0AYoSwC3cuyiV97AMyu1KFvEeQM9",
       logoPituaUrl: "https://lh3.googleusercontent.com/d/1OU7O18OXATPPY38RdcBxEE2Gkgr6BcJN",
       mengetahuiText: "Mengetahui,",
-      kadesText: "KEPALA DESA"
+      kadesText: "KEPALA DESA",
+      namaKepalaDesa: ""
     };
     let currentModel = 1;
     let panitiaPin = "";
@@ -477,6 +478,25 @@
       }
     }
 
+    function renderTtdKadesHTML(kop) {
+      const namaKades = String(
+        (kop && (kop.namaKepalaDesa || kop.kepalaDesa || kop.namakepaladesa)) || ""
+      ).trim();
+
+      const barisNama = namaKades
+        ? `<p><b><u>${namaKades.toUpperCase()}</u></b></p>`
+        : `<p><u>( ........................................................ )</u></p>`;
+
+      return `
+        <div class="kades-container">
+          <p>${(kop && kop.mengetahuiText) || 'Mengetahui,'}</p>
+          <p><b>${((kop && kop.kadesText) || 'KEPALA DESA').toUpperCase()}</b></p>
+          <div></div>
+          ${barisNama}
+        </div>
+      `;
+    }
+
     function switchChartModel(modelNum) {
       currentModel = modelNum;
       const m1Container = document.getElementById('model1Container');
@@ -520,6 +540,9 @@
 
         if (json.kop) {
           cachedKop = Object.assign({}, cachedKop, json.kop);
+          if (!cachedKop.namaKepalaDesa && json.namaKepalaDesa) {
+            cachedKop.namaKepalaDesa = json.namaKepalaDesa;
+          }
           if (cachedKop.logoUrl) document.getElementById('logoPemdaHeader').src = cachedKop.logoUrl;
           if (cachedKop.logoPituaUrl) document.getElementById('logoPituaHeader').src = cachedKop.logoPituaUrl;
         }
@@ -849,12 +872,7 @@
               <div class="panitia-box"><p>7. Ketua Panitia</p><div></div><p><u>( .................................... )</u></p></div>
             </div>
 
-            <div class="kades-container">
-              <p>${kop.mengetahuiText || 'Mengetahui,'}</p>
-              <p><b>${(kop.kadesText || 'KEPALA DESA').toUpperCase()}</b></p>
-              <div></div>
-              <p><u>( ........................................................ )</u></p>
-            </div>
+            ${renderTtdKadesHTML(kop)}
           </div>
         </body>
         </html>`;
@@ -946,12 +964,7 @@
               <div class="panitia-box"><p>7. Ketua Panitia</p><div></div><p><u>( .................................... )</u></p></div>
             </div>
 
-            <div class="kades-container">
-              <p>${kop.mengetahuiText || 'Mengetahui,'}</p>
-              <p><b>${(kop.kadesText || 'KEPALA DESA').toUpperCase()}</b></p>
-              <div></div>
-              <p><u>( ........................................................ )</u></p>
-            </div>
+            ${renderTtdKadesHTML(kop)}
           </div>
         </body>
         </html>`;
@@ -1052,12 +1065,7 @@
               <div class="panitia-box"><p>7. Ketua Panitia</p><div></div><p><u>( .................................... )</u></p></div>
             </div>
 
-            <div class="kades-container">
-              <p>${kop.mengetahuiText || 'Mengetahui,'}</p>
-              <p><b>${(kop.kadesText || 'KEPALA DESA').toUpperCase()}</b></p>
-              <div></div>
-              <p><u>( ........................................................ )</u></p>
-            </div>
+            ${renderTtdKadesHTML(kop)}
           </div>
         </body>
         </html>`;
