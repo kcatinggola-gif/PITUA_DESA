@@ -1,112 +1,431 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Admin Terpusat — PITUA DESA</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Utama Live Session Ujian Perangkat Desa</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+    .glow-effect {
+      box-shadow: 0 0 30px -5px rgba(99, 102, 241, 0.35);
+    }
+    @keyframes policeStrobe {
+      0% { background-color: #ef4444; box-shadow: 0 0 20px #ef4444, 0 0 40px #ef4444; }
+      50% { background-color: #3b82f6; box-shadow: 0 0 20px #3b82f6, 0 0 40px #3b82f6; }
+      100% { background-color: #ef4444; box-shadow: 0 0 20px #ef4444, 0 0 40px #ef4444; }
+    }
+    .police-light {
+      animation: policeStrobe 1s infinite alternate;
+    }
+
+    /* ANIMASI AUTO-SCROLL LIVE SCORING */
+    @keyframes autoScrollTable {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-50%); }
+    }
+    .live-scoring-container {
+      max-height: 440px;
+      overflow-y: auto;
+      overflow-x: auto;
+      position: relative;
+    }
+    .live-scoring-track {
+      display: flex;
+      flex-direction: column;
+      animation: autoScrollTable 24s linear infinite;
+    }
+    .live-scoring-track:hover,
+    .live-scoring-track.paused {
+      animation-play-state: paused;
+    }
+
+    /* SIRKUIT VISUALISASI */
+    .race-track-container {
+      position: relative;
+      width: 100%;
+      min-height: 380px;
+      max-height: 520px;
+      background: radial-gradient(circle at center, #1e293b 0%, #05070a 100%);
+      border-radius: 16px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      padding: 15px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.9);
+      scroll-behavior: smooth;
+    }
+
+    .race-track-container::-webkit-scrollbar { width: 8px; }
+    .race-track-container::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.9); border-radius: 8px; }
+    .race-track-container::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 8px; }
+
+    @keyframes moveTrackDashes {
+      0% { background-position: 0 0; }
+      100% { background-position: -360px 0; }
+    }
+
+    .race-lane {
+      position: relative;
+      width: 100%;
+      height: 54px;
+      min-height: 54px;
+      background: rgba(15, 23, 42, 0.7);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background-image: linear-gradient(90deg,
+        rgba(255, 255, 255, 0.35) 0px, rgba(255, 255, 255, 0.35) 140px,
+        transparent 140px, transparent 200px,
+        rgba(255, 255, 255, 0.35) 200px, rgba(255, 255, 255, 0.35) 260px,
+        transparent 260px, transparent 360px
+      );
+      background-size: 360px 4px;
+      background-repeat: repeat-x;
+      background-position: bottom 4px center;
+      animation: moveTrackDashes 2.5s linear infinite;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    @keyframes jeepZigzagFast { 0% { transform: translateY(0px) rotate(0deg); } 25% { transform: translateY(-5px) rotate(-3deg); } 75% { transform: translateY(4px) rotate(2deg); } 100% { transform: translateY(0px) rotate(0deg); } }
+    @keyframes jeepZigzagSlow { 0% { transform: translateY(0px) rotate(0deg); } 30% { transform: translateY(6px) rotate(4deg); } 70% { transform: translateY(-5px) rotate(-3deg); } 100% { transform: translateY(0px) rotate(0deg); } }
+    @keyframes jeepNoZigzag { 0% { transform: translateY(0px) rotate(0deg); } 100% { transform: translateY(0px) rotate(0deg); } }
+    @keyframes motoSwayA { 0% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-2deg); } 100% { transform: translateY(0px) rotate(0deg); } }
+    @keyframes motoSwayB { 0% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(3px) rotate(2deg); } 100% { transform: translateY(0px) rotate(0deg); } }
+    @keyframes motoNoSway { 0% { transform: translateY(0px) rotate(0deg); } 100% { transform: translateY(0px) rotate(0deg); } }
+
+    .race-car {
+      position: absolute;
+      left: 0%;
+      transition: left 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .racing-exhaust-smoke {
+      font-size: 11px;
+      margin-right: -4px;
+      animation: smokePuff 0.8s infinite ease-in-out;
+      filter: drop-shadow(0 0 4px rgba(255,255,255,0.6));
+      z-index: 9;
+    }
+    @keyframes smokePuff { 0% { transform: scale(0.6) translateX(0); opacity: 0.3; } 50% { transform: scale(1.2) translateX(-6px); opacity: 0.8; } 100% { transform: scale(1.6) translateX(-12px); opacity: 0; } }
+
+    .car-icon-wrapper { position: relative; display: inline-flex; align-items: center; }
+
+    .winner-flag-behind {
+      position: absolute; right: -10px; bottom: 4px; font-size: 18px; transform: scaleX(-1);
+      animation: flagFrontCorrectWave 0.3s ease-in-out infinite alternate; z-index: 15; transform-origin: bottom left;
+    }
+    @keyframes flagFrontCorrectWave { 0% { transform: scaleX(-1) skewX(8deg) rotate(-4deg); } 100% { transform: scaleX(-1) skewX(-12deg) rotate(8deg); } }
+
+    .car-body { font-size: 32px; transform: scaleX(-1); filter: drop-shadow(0 4px 8px rgba(0,0,0,0.85)) contrast(1.3); background: transparent !important; border: none !important; }
+
+    .headlight-beam-white {
+      position: absolute; right: -32px; bottom: 4px; width: 36px; height: 14px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.2), transparent);
+      clip-path: polygon(0 20%, 100% 0%, 100% 100%, 0 80%); pointer-events: none; z-index: 13; animation: headlightStrobeWhite 0.25s infinite alternate;
+    }
+    @keyframes headlightStrobeWhite { 0% { opacity: 0.6; filter: drop-shadow(0 0 4px #ffffff); } 100% { opacity: 1; filter: drop-shadow(0 0 12px #ffffff); } }
+
+    .headlight-beam-color {
+      position: absolute; right: -32px; bottom: 4px; width: 36px; height: 14px;
+      clip-path: polygon(0 20%, 100% 0%, 100% 100%, 0 80%); pointer-events: none; z-index: 13; animation: headlightStrobeColor 0.25s infinite alternate;
+    }
+    @keyframes headlightStrobeColor { 0% { opacity: 0.5; filter: drop-shadow(0 0 3px currentColor); } 100% { opacity: 1; filter: drop-shadow(0 0 12px currentColor); } }
+
+    .spinning-wheels { position: absolute; bottom: 2px; left: 8px; font-size: 9px; animation: wheelSpin 0.2s linear infinite; }
+    @keyframes wheelSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    .driver-avatar { position: absolute; top: -5px; left: 12px; font-size: 12px; animation: driverBounce 0.4s infinite alternate; z-index: 14; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.9)); }
+    @keyframes driverBounce { 0% { transform: translateY(0); } 100% { transform: translateY(-2px); } }
+
+    .lane-scoreboard {
+      position: absolute; right: 25px; display: flex; align-items: center; z-index: 8;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.2); padding: 4px 10px; border-radius: 8px; box-shadow: 0 0 12px rgba(99, 102, 241, 0.3); cursor: pointer; transition: all 0.3s ease;
+    }
+    .lane-scoreboard:hover { background: rgba(30, 41, 59, 0.95); border-color: rgba(99, 102, 241, 0.9); box-shadow: 0 0 20px rgba(99, 102, 241, 0.7); }
+    .lane-name { display: none; font-size: 11px; font-weight: 700; color: #fbbf24; margin-right: 8px; white-space: nowrap; }
+    .lane-scoreboard:hover .lane-name { display: inline-block; animation: fadeIn 0.2s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateX(5px); } to { opacity: 1; transform: translateX(0); } }
+    .lane-score { font-size: 13px; font-weight: 900; padding: 1px 8px; border-radius: 4px; color: #fff; }
+
+    .finish-line-inner { position: absolute; right: 140px; top: 0; bottom: 0; width: 6px; background: repeating-linear-gradient(0deg, #fff, #fff 12px, #000 12px, #000 24px); z-index: 5; box-shadow: 0 0 15px rgba(255,255,255,0.9); border-radius: 2px; }
+    .finish-flag-label { position: absolute; right: 130px; top: 5px; font-size: 10px; font-weight: 900; color: #fbbf24; text-transform: uppercase; letter-spacing: 1px; z-index: 6; text-shadow: 0 0 5px rgba(0,0,0,0.9); }
+
     @media print {
-      body {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        padding: 0 !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      #lembarModal:not(.hidden) {
-        position: static !important;
-        inset: auto !important;
-        background: #ffffff !important;
-        padding: 0 !important;
-        overflow: visible !important;
-      }
-      #lembarKertas {
-        box-shadow: none !important;
-        border: none !important;
-        max-width: 100% !important;
-        width: 100% !important;
-      }
+      body * { visibility: hidden; }
+      #lembarModal, #lembarModal * { visibility: visible; }
+      #lembarModal { position: absolute; inset: 0; background: #fff !important; padding: 0 !important; }
+      #lembarKertas { box-shadow: none !important; max-width: 100% !important; padding: 12px !important; }
+      .no-print { display: none !important; }
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen p-3 sm:p-6">
-  <div class="max-w-7xl mx-auto space-y-5">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between relative overflow-x-hidden selection:bg-indigo-500 selection:text-white">
 
-    <!-- HEADER -->
-    <header class="bg-slate-900 border border-slate-800 border-l-4 border-l-amber-400 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 no-print">
-      <div>
-        <span class="text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/30">
-          PANEL PANITIA TERPUSAT
-        </span>
-        <h1 class="text-lg sm:text-2xl font-black text-white mt-1">Dashboard Rekap &amp; Lembar Hasil Seleksi</h1>
-        <p id="infoAdminSesi" class="text-xs text-slate-400 mt-0.5">Menunggu verifikasi sesi panitia...</p>
-      </div>
-      <div class="flex items-center gap-2 flex-wrap">
-        <button type="button" onclick="muatRekapLengkap()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition">
-          ↻ Muat Ulang Data
-        </button>
-        <button type="button" onclick="exportCsvRekap()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition">
-          ⬇ Export CSV
-        </button>
-        <a href="./index.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-3.5 py-2 rounded-xl border border-slate-700 transition">
-          ← Gerbang Utama
-        </a>
-      </div>
-    </header>
+  <!-- BACKGROUND ORBS -->
+  <div class="absolute top-0 left-1/4 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="absolute top-1/3 right-1/4 w-96 h-96 bg-violet-600/15 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="absolute bottom-10 left-1/3 w-96 h-96 bg-cyan-600/15 rounded-full blur-3xl pointer-events-none"></div>
 
-    <!-- LOGIN FALLBACK JIKA BELUM ADA SESI PANITIA -->
-    <section id="adminLoginCard" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-md mx-auto space-y-4 no-print">
-      <h2 class="text-base font-extrabold text-white">Verifikasi PIN Panitia / Admin</h2>
-      <form onsubmit="event.preventDefault(); loginAdminManual();" class="space-y-3">
-        <input type="password" id="pinAdminInput" required placeholder="Masukkan PIN Panitia..."
-          class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
-        <button type="submit" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition">
-          Masuk Dashboard Admin
-        </button>
-      </form>
-    </section>
-
-    <!-- REKAP TERPUSAT -->
-    <section id="rekapWrapper" class="space-y-4 no-print">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-        <input type="search" id="cariPeserta" oninput="renderTabelRekap()" placeholder="Cari nama, NIK, atau jabatan peserta..."
-          class="w-full sm:w-80 bg-slate-950 border border-slate-700 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white outline-none" />
-        <div id="statusSinkron" class="text-xs text-slate-400 font-medium">Siap memuat data...</div>
+  <!-- HEADER UTAMA -->
+  <header class="glass-card border-b border-slate-800/80 sticky top-0 z-50 py-4 px-6">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between items-center gap-4">
+      <div class="flex items-center space-x-3 w-full lg:w-auto justify-between lg:justify-start">
+        <div class="flex items-center space-x-3">
+          <div class="relative">
+            <div class="absolute -top-1 -left-1 w-3 h-3 rounded-full police-light border border-white/40 z-10"></div>
+            <img id="logoPituaHeader" src="https://lh3.googleusercontent.com/d/1OU7O18OXATPPY38RdcBxEE2Gkgr6BcJN" alt="Logo PITUA DESA"
+              class="w-12 h-12 object-contain rounded-2xl border border-indigo-500/40 bg-transparent drop-shadow-[0_0_10px_rgba(99,102,241,0.5)]">
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-indigo-200 to-indigo-400 bg-clip-text text-transparent">
+              Dashboard Utama Live Session Ujian Perangkat Desa
+            </h1>
+            <p class="text-xs text-indigo-400/80 font-medium tracking-wide">
+              Pusat Komando & Pemantauan Real-Time PITUA DESA
+            </p>
+          </div>
+        </div>
       </div>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs sm:text-sm text-left border-collapse">
-            <thead class="bg-slate-950 text-slate-300 uppercase text-[11px] border-b border-slate-800">
-              <tr>
-                <th class="p-3">No</th>
-                <th class="p-3">Peserta &amp; NIK</th>
-                <th class="p-3">Jabatan</th>
-                <th class="p-3 text-center">Tes Umum</th>
-                <th class="p-3 text-center">Administrasi</th>
-                <th class="p-3 text-center text-sky-300">Komputer</th>
-                <th class="p-3 text-center text-emerald-300">PIM Kadus</th>
-                <th class="p-3 text-center text-indigo-300">Wawancara</th>
-                <th class="p-3 text-center text-amber-300">Total</th>
-                <th class="p-3 text-center">Lembar Cetak &amp; Review</th>
-              </tr>
-            </thead>
-            <tbody id="tabelRekapBody" class="divide-y divide-slate-800/80">
-              <tr>
-                <td colspan="10" class="p-6 text-center text-slate-400">Memuat data rekap...</td>
-              </tr>
+      <div class="flex items-center space-x-3 w-full lg:w-auto justify-center flex-wrap gap-y-2">
+        <div class="flex items-center space-x-2 shrink-0 flex-wrap gap-y-2">
+          <span class="inline-flex items-center px-2.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 backdrop-blur-md">
+            <span class="w-2 h-2 mr-1.5 bg-emerald-400 rounded-full animate-ping"></span> Live Session
+          </span>
+
+          <a href="./index.html"
+            class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-700 transition">
+            Gerbang Utama
+          </a>
+
+          <button type="button" onclick="loadData()"
+            class="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg shadow-indigo-600/30 transition transform active:scale-95 flex items-center space-x-1.5 border border-indigo-400/30">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            <span>Refresh</span>
+          </button>
+
+          <button type="button" onclick="toggleFullScreen()"
+            class="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg shadow-cyan-600/30 transition transform active:scale-95 flex items-center space-x-1.5 border border-cyan-400/30"
+            title="Aktifkan Layar Penuh">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l-5 5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+            </svg>
+            <span>Full Screen</span>
+          </button>
+
+          <button type="button" onclick="bukaSheetMaster()"
+            class="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg shadow-amber-600/30 transition transform active:scale-95 flex items-center space-x-1.5 border border-amber-400/30"
+            title="Buka Spreadsheet Utama">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+            <span>Kelola Sheet Master</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- LOGO PEMDA BERLATAR TRANSPARAN -->
+      <div class="flex items-center justify-end shrink-0">
+        <div class="p-1 sm:p-2 rounded-2xl flex items-center justify-center">
+          <img id="logoPemdaHeader" src="https://lh3.googleusercontent.com/d/1CmHQ0AYoSwC3cuyiV97AMyu1KFvEeQM9" alt="Logo Pemda Gorontalo Utara"
+            class="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_0_12px_rgba(99,102,241,0.6)] transition hover:scale-105">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- OFFICIAL INFO & RUNNING TEXT -->
+  <div class="sticky top-[81px] z-40 max-w-7xl mx-auto px-4 pt-4 pb-2 w-full">
+    <div class="glass-card flex items-center bg-slate-900/95 border border-amber-400/40 rounded-2xl px-4 py-3 shadow-2xl w-full overflow-hidden backdrop-blur-xl">
+      <span class="bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-extrabold text-xs px-3 py-1.5 rounded-lg uppercase tracking-wider mr-3 shrink-0 shadow">
+        Official Info
+      </span>
+      <div class="overflow-hidden whitespace-nowrap w-full">
+        <marquee scrollamount="6" class="text-yellow-300 font-black text-sm tracking-wide" style="text-shadow: none; filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.9));">
+          Ujian Seleksi Perangkat Desa Berbasis CAT ( Online ) &nbsp;&bull;&nbsp; Pengembangan Aplikasi PITUA DESA (Program Inovasi Tes Ujian Aparatur Desa) &nbsp;&bull;&nbsp; Created by @Wahyudin Pulumoduyo, S.Kom &nbsp;&bull;&nbsp; Copyright 2026
+        </marquee>
+      </div>
+    </div>
+  </div>
+
+  <!-- KONTROL UTAMA -->
+  <main class="max-w-7xl mx-auto px-4 py-4 w-full flex-grow space-y-6 relative z-10">
+
+    <!-- KARTU INFORMASI BOBOT -->
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div onclick="unduhLaporanKategori('umum')"
+        class="glass-card p-5 rounded-2xl flex items-center space-x-4 border-l-4 border-indigo-500 hover:scale-[1.02] cursor-pointer transition shadow-lg shadow-indigo-500/10"
+        title="Klik untuk Cetak/Unduh Rekapitulasi Tes Pengetahuan Umum">
+        <div class="bg-indigo-500/20 text-indigo-400 p-3.5 rounded-xl font-bold">📚</div>
+        <div>
+          <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Tes Umum (50 Soal)</p>
+          <p class="text-lg font-extrabold text-white">Bobot 20% 🖨️</p>
+        </div>
+      </div>
+
+      <div onclick="unduhLaporanKategori('admin')"
+        class="glass-card p-5 rounded-2xl flex items-center space-x-4 border-l-4 border-blue-500 hover:scale-[1.02] cursor-pointer transition shadow-lg shadow-blue-500/10"
+        title="Klik untuk Cetak/Unduh Rekapitulasi Tes Administrasi Desa">
+        <div class="bg-blue-500/20 text-blue-400 p-3.5 rounded-xl font-bold">📋</div>
+        <div>
+          <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Administrasi (50 Soal)</p>
+          <p class="text-lg font-extrabold text-white">Bobot 35% 🖨️</p>
+        </div>
+      </div>
+
+      <div onclick="unduhLaporanKategori('praktik')"
+        class="glass-card p-5 rounded-2xl flex items-center space-x-4 border-l-4 border-emerald-500 hover:scale-[1.02] cursor-pointer transition shadow-lg shadow-emerald-500/10"
+        title="Klik untuk Cetak/Unduh Laporan Ujian Praktik/Lokal">
+        <div class="bg-emerald-500/20 text-emerald-400 p-3.5 rounded-xl font-bold">💻</div>
+        <div>
+          <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Praktik / Tes Lokal</p>
+          <p class="text-lg font-extrabold text-white">Bobot 30% 🖨️</p>
+        </div>
+      </div>
+
+      <div onclick="unduhLaporanKategori('wawancara')"
+        class="glass-card p-5 rounded-2xl flex items-center space-x-4 border-l-4 border-amber-500 hover:scale-[1.02] cursor-pointer transition shadow-lg shadow-amber-500/10"
+        title="Klik untuk Cetak/Unduh Laporan Hasil Wawancara">
+        <div class="bg-amber-500/20 text-amber-400 p-3.5 rounded-xl font-bold">🗣️</div>
+        <div>
+          <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Wawancara</p>
+          <p class="text-lg font-extrabold text-white">Bobot 15% 🖨️</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- KARTU VISUALISASI DENGAN 3 SWITCHER MODEL -->
+    <div class="glass-card rounded-2xl p-6 glow-effect relative overflow-hidden">
+      <div class="flex flex-col lg:flex-row justify-between items-center mb-4 gap-3">
+        <div>
+          <h3 class="font-bold text-white text-lg tracking-wide flex items-center gap-2">
+            <span>📊</span> Visualisasi Perankingan Nilai Peserta
+          </h3>
+          <p class="text-xs text-slate-400">Pilih model tampilan visualisasi grafik sesuai kebutuhan panitia.</p>
+        </div>
+
+        <div class="flex items-center bg-slate-900/90 p-1.5 rounded-xl border border-slate-700/80 shadow-inner flex-wrap gap-1">
+          <button type="button" onclick="switchChartModel(1)" id="btnModel1"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow">Model 1: Grafik Batang</button>
+          <button type="button" onclick="switchChartModel(2)" id="btnModel2"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">Model 2: Sirkuit Jeep 🚙</button>
+          <button type="button" onclick="switchChartModel(3)" id="btnModel3"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">Model 3: Motor Cross 🏍️</button>
+        </div>
+      </div>
+
+      <div id="model1Container" class="relative h-80 w-full"><canvas id="scoreChart"></canvas></div>
+      <div id="model2Container" class="hidden relative w-full">
+        <div class="race-track-container" id="raceTrackJeep">
+          <div class="finish-line-inner"></div><div class="finish-flag-label">FINISH 100</div>
+          <div class="text-center py-20 text-slate-500 text-sm">Memuat sirkuit jeep peserta...</div>
+        </div>
+      </div>
+      <div id="model3Container" class="hidden relative w-full">
+        <div class="race-track-container" id="raceTrackMoto">
+          <div class="finish-line-inner"></div><div class="finish-flag-label">FINISH 100</div>
+          <div class="text-center py-20 text-slate-500 text-sm">Memuat sirkuit motor cross peserta...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABEL REKAP MASTER DENGAN LIVE SCORING BERGERAK OTOMATIS + 4 TOMBOL LEMBAR CETAK -->
+    <div class="glass-card rounded-2xl overflow-hidden">
+      <div class="p-6 border-b border-slate-800/80 flex flex-col sm:flex-row justify-between items-center gap-4 bg-indigo-950/30">
+        <div>
+          <h3 class="font-bold text-white text-lg tracking-wide flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+            Live Scoring Muara Rekapitulasi Nilai Kandidat (CAT System)
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">Papan skor bergerak otomatis secara real-time dari seluruh unit pengujian.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="toggleScrollTabel()" id="btnToggleScroll"
+            class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 border border-slate-600">
+            <span>⏸️ Jeda Scroll</span>
+          </button>
+
+          <button type="button" onclick="konfirmasiArsipDanReset()"
+            class="bg-red-600 hover:bg-red-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-lg shadow-red-600/30 transition flex items-center space-x-1.5 border border-red-400/30"
+            title="Arsip Data Sesi Ini & Bersihkan Dashboard">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path>
+            </svg>
+            <span>Arsip & Reset Sesi</span>
+          </button>
+
+          <button type="button" onclick="downloadLaporanHasil()"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-lg shadow-emerald-600/30 transition flex items-center space-x-1.5 border border-emerald-400/30">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            <span>Laporan Hasil</span>
+          </button>
+
+          <button type="button" onclick="downloadBeritaAcara()"
+            class="bg-amber-600 hover:bg-amber-500 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-bold shadow-lg shadow-amber-600/30 transition flex items-center space-x-1.5 border border-amber-400/30">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            <span>Berita Acara</span>
+          </button>
+        </div>
+      </div>
+
+      <table class="w-full text-left border-collapse table-fixed">
+        <thead>
+          <tr class="bg-slate-900 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
+            <th class="py-3.5 px-4 font-semibold w-[28%]">IDENTITAS KANDIDAT (NAMA, NIK &amp; JABATAN)</th>
+            <th class="py-3.5 px-2 text-center font-semibold w-[9%]">UMUM (20%)</th>
+            <th class="py-3.5 px-2 text-center font-semibold w-[9%]">ADMIN (35%)</th>
+            <th class="py-3.5 px-2 text-center font-semibold w-[10%]" id="headerPraktik">PRAKTIK (30%)</th>
+            <th class="py-3.5 px-2 text-center font-semibold w-[10%]">WAWANCARA (15%)</th>
+            <th class="py-3.5 px-2 text-center font-bold text-indigo-400 w-[10%]">NILAI AKHIR TOTAL</th>
+            <th class="py-3.5 px-3 text-center font-bold text-amber-300 w-[24%]">LEMBAR CETAK &amp; REVIEW</th>
+          </tr>
+        </thead>
+      </table>
+
+      <div class="live-scoring-container">
+        <div class="live-scoring-track" id="liveScoringTrack">
+          <table class="w-full text-left border-collapse table-fixed">
+            <tbody id="tabelBody" class="divide-y divide-slate-800/60 text-sm">
+              <tr><td colspan="7" class="text-center py-10 text-slate-500">Memuat data live scoring...</td></tr>
             </tbody>
           </table>
         </div>
       </div>
-    </section>
-  </div>
+    </div>
 
-  <!-- MODAL LEMBAR HASIL & CETAK / SIMPAN PDF -->
+  </main>
+
+  <footer class="glass-card border-t border-slate-800 py-4 text-center text-xs text-slate-500 mt-10 relative z-10">
+    Dashboard Utama Live Session Ujian Perangkat Desa &copy; 2026 | Secure Command Center PITUA DESA
+  </footer>
+
+  <!-- MODAL LEMBAR HASIL & REVIEW PESERTA -->
   <div id="lembarModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
     <div id="lembarKertas" class="bg-white text-slate-900 max-w-4xl mx-auto rounded-2xl shadow-2xl p-5 sm:p-8 space-y-6">
       <div class="text-center border-b-2 border-slate-900 pb-4 space-y-1">
@@ -114,19 +433,15 @@
         <h2 id="lembarJudul" class="text-lg sm:text-xl font-extrabold uppercase">LEMBAR HASIL PENILAIAN</h2>
         <p id="lembarSubJudul" class="text-xs text-slate-600">PITUA DESA &bull; Tahun 2026</p>
       </div>
-
       <div id="lembarIdentitas" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-slate-100 p-3.5 rounded-xl border border-slate-300"></div>
-
       <div id="lembarKontenUtama" class="space-y-4 text-xs"></div>
-
       <div id="lembarTandaTangan" class="flex justify-between pt-6 text-xs"></div>
-
       <div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-slate-200 no-print">
         <button type="button" onclick="window.print()"
           class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition">
           🖨️ Cetak / Simpan PDF Lembar Ini
         </button>
-        <button type="button" onclick="tutupLembarModal()"
+        <button type="button" onclick="document.getElementById('lembarModal').classList.add('hidden')"
           class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition">
           Tutup
         </button>
@@ -135,11 +450,58 @@
   </div>
 
   <script>
-    const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
-    let adminPin = "";
-    let dataRekap = [];
+    // URL WEB APP 'Master_Database_PITUA_Desa' & URL SPREADSHEET DESA
+    const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwHs8W3AmIuiqyhn_a0vR1VnhUfrAxbuN2UGLAsOdqzaB1RR_6ZlweSR11A4n9KI1zX/exec";
+    const DESA_SPREADSHEET_URL = "TEMPEL_URL_SPREADSHEET_DESA_DI_SINI";
 
-    async function postAdminApi(payload) {
+    let myChart = null;
+    let cachedData = [];
+    let cachedKop = {
+      kabupaten: "PEMERINTAH KABUPATEN GORONTALO UTARA",
+      kecamatan: "KECAMATAN ATINGGOLA",
+      desa: "PEMERINTAH DESA",
+      alamat: "Jl. Trans Sulawesi No. 142, Kode Pos 96253",
+      logoUrl: "https://lh3.googleusercontent.com/d/1CmHQ0AYoSwC3cuyiV97AMyu1KFvEeQM9",
+      logoPituaUrl: "https://lh3.googleusercontent.com/d/1OU7O18OXATPPY38RdcBxEE2Gkgr6BcJN",
+      mengetahuiText: "Mengetahui,",
+      kadesText: "KEPALA DESA"
+    };
+    let currentModel = 1;
+    let panitiaPin = "";
+    let isScrollPaused = false;
+
+    const jeepIcons = ['🚙', '🚙', '🚙', '🚙', '🚙', '🚙', '🚙', '🚙'];
+    const motoIcons = ['🏍️', '🏍️', '🏍️', '🏍️', '🏍️', '🏍️', '🏍️', '🏍️'];
+    const neonColors = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#a855f7', '#06b6d4', '#ec4899', '#f97316'];
+    const colorFilters = [
+      'hue-rotate(0deg) drop-shadow(0 0 12px #6366f1) saturate(2)',
+      'hue-rotate(135deg) drop-shadow(0 0 12px #10b981) saturate(2)',
+      'hue-rotate(45deg) drop-shadow(0 0 12px #f59e0b) saturate(2)',
+      'hue-rotate(330deg) drop-shadow(0 0 12px #ef4444) saturate(2)',
+      'hue-rotate(270deg) drop-shadow(0 0 12px #a855f7) saturate(2)',
+      'hue-rotate(180deg) drop-shadow(0 0 12px #06b6d4) saturate(2)',
+      'hue-rotate(310deg) drop-shadow(0 0 12px #ec4899) saturate(2)',
+      'hue-rotate(20deg) drop-shadow(0 0 12px #f97316) saturate(2)'
+    ];
+
+    function initSesiPanitia() {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem("PITUA_SESI") || "null");
+        if (saved && saved.peran === "PANITIA" && saved.pin) {
+          panitiaPin = saved.pin;
+        }
+      } catch (e) {}
+    }
+
+    function mintaPinPanitiaJikaPerlu() {
+      if (panitiaPin) return panitiaPin;
+      const input = prompt("Masukkan PIN Panitia Desa untuk mengakses fitur ini:");
+      if (!input) return "";
+      panitiaPin = input.trim();
+      return panitiaPin;
+    }
+
+    async function callDesaPost(payload) {
       const res = await fetch(DESA_WEBAPP_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -148,132 +510,194 @@
       return await res.json();
     }
 
-    function angka(val) {
-      const n = parseFloat(val);
-      return isNaN(n) ? 0 : n;
-    }
-
-    function getNilaiKomputer(item) {
-      return item.nilaiKomputer !== undefined ? angka(item.nilaiKomputer) : angka(item.nilaiPraktik);
-    }
-
-    function getDetailKomputer(item) {
-      return item.detailKomputer || item.detailPraktik || {};
-    }
-
-    function hitungTotalGabungan(item) {
-      return (
-        angka(item.nilaiUmum) +
-        angka(item.nilaiAdmin) +
-        getNilaiKomputer(item) +
-        angka(item.nilaiKadus) +
-        angka(item.nilaiWawancara)
-      );
-    }
-
-    async function loginAdminManual() {
-      const pin = document.getElementById("pinAdminInput").value.trim();
-      if (!pin) return;
-      const res = await postAdminApi({ action: "loginPin", pin });
-      if (!res || !res.success) {
-        alert((res && res.message) || "PIN tidak valid.");
-        return;
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => alert("Gagal Layar Penuh: " + err.message));
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
       }
-      adminPin = res.pin || pin;
-      sessionStorage.setItem("PITUA_SESI", JSON.stringify({ ...res, pin: adminPin }));
-      document.getElementById("adminLoginCard").classList.add("hidden");
-      document.getElementById("infoAdminSesi").innerText = `Petugas: ${res.nama || "Admin"} (${res.peran || "PANITIA"})`;
-      await muatRekapLengkap();
     }
 
-    async function muatRekapLengkap() {
-      const statusEl = document.getElementById("statusSinkron");
-      statusEl.innerText = "⏳ Mengambil seluruh data rekap & lembar penguji/pewawancara...";
+    function toggleScrollTabel() {
+      isScrollPaused = !isScrollPaused;
+      const track = document.getElementById("liveScoringTrack");
+      const btn = document.getElementById("btnToggleScroll");
+      if (isScrollPaused) {
+        track.classList.add("paused");
+        btn.innerHTML = "<span>▶️ Lanjut Scroll</span>";
+      } else {
+        track.classList.remove("paused");
+        btn.innerHTML = "<span>⏸️ Jeda Scroll</span>";
+      }
+    }
+
+    function switchChartModel(modelNum) {
+      currentModel = modelNum;
+      const m1Container = document.getElementById('model1Container');
+      const m2Container = document.getElementById('model2Container');
+      const m3Container = document.getElementById('model3Container');
+      const btn1 = document.getElementById('btnModel1');
+      const btn2 = document.getElementById('btnModel2');
+      const btn3 = document.getElementById('btnModel3');
+
+      btn1.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white";
+      btn2.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white";
+      btn3.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white";
+
+      m1Container.classList.add('hidden');
+      m2Container.classList.add('hidden');
+      m3Container.classList.add('hidden');
+
+      if (modelNum === 1) {
+        m1Container.classList.remove('hidden');
+        btn1.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow";
+        if (cachedData.length > 0) updateChart(cachedData.map(i => i.nama), cachedData.map(i => i.nilaiAkhir));
+      } else if (modelNum === 2) {
+        m2Container.classList.remove('hidden');
+        btn2.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-600 text-white shadow";
+        if (cachedData.length > 0) updateRaceTrackJeep(cachedData);
+      } else {
+        m3Container.classList.remove('hidden');
+        btn3.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-amber-600 text-white shadow";
+        if (cachedData.length > 0) updateRaceTrackMoto(cachedData);
+      }
+    }
+
+    async function loadData() {
+      if (DESA_WEBAPP_URL.indexOf("TEMPEL_") === 0) return;
+
       try {
-        let res = await postAdminApi({ action: "getRekapAdminLengkap", pin: adminPin });
-        if (!res || !res.success || !Array.isArray(res.peserta)) {
-          res = await postAdminApi({ action: "getDataRekap", pin: adminPin });
+        const url = DESA_WEBAPP_URL + "?action=getLiveScore&_t=" + Date.now();
+        const resp = await fetch(url, { cache: "no-store" });
+        const json = await resp.json();
+        if (!json || !json.success) return;
+
+        if (json.kop) {
+          cachedKop = Object.assign({}, cachedKop, json.kop);
+          if (cachedKop.logoUrl) document.getElementById('logoPemdaHeader').src = cachedKop.logoUrl;
+          if (cachedKop.logoPituaUrl) document.getElementById('logoPituaHeader').src = cachedKop.logoPituaUrl;
         }
-        if (!res || !res.success || !Array.isArray(res.peserta)) {
-          statusEl.innerText = "⚠️ Data rekap belum tersedia atau endpoint perlu disesuaikan di Apps Script.";
-          renderTabelRekap();
+
+        let liveList = Array.isArray(json.data) ? json.data : [];
+
+        // Gabungkan detail lembar komponen (Wawancara, Komputer, PIM Kadus, Review Soal) dari getRekapAdminLengkap
+        try {
+          const urlDetail = DESA_WEBAPP_URL + "?action=getRekapAdminLengkap&_t=" + Date.now();
+          const respDetail = await fetch(urlDetail, { cache: "no-store" });
+          const jsonDetail = await respDetail.json();
+          const detailRows = Array.isArray(jsonDetail.data) ? jsonDetail.data : (Array.isArray(jsonDetail) ? jsonDetail : []);
+          const detailMap = {};
+          detailRows.forEach(d => {
+            if (d && d.nik !== undefined) detailMap[String(d.nik).trim()] = d;
+          });
+          liveList = liveList.map(item => {
+            const det = detailMap[String(item.nik).trim()] || {};
+            return Object.assign({}, det, item);
+          });
+        } catch (errDetail) {}
+
+        cachedData = liveList;
+        window.dataRekap = cachedData;
+
+        const tbody = document.getElementById('tabelBody');
+        const track = document.getElementById('liveScoringTrack');
+        tbody.innerHTML = '';
+
+        if (cachedData.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="text-center py-10 text-slate-500">Belum ada data rekap peserta yang tersedia.</td></tr>`;
+          track.style.animation = "none";
+          updateChart([], []);
           return;
         }
-        dataRekap = res.peserta;
-        statusEl.innerText = `✅ ${dataRekap.length} peserta termuat (${new Date().toLocaleTimeString("id-ID")})`;
-        renderTabelRekap();
-      } catch (err) {
-        statusEl.innerText = "❌ Gagal memuat rekap: " + err.message;
-      }
-    }
 
-    function renderTabelRekap() {
-      const q = (document.getElementById("cariPeserta").value || "").trim().toLowerCase();
-      const tbody = document.getElementById("tabelRekapBody");
+        let hasKadus = cachedData.some(item =>
+          (item.jabatan || "").trim().toLowerCase().includes("kadus") ||
+          (item.jabatan || "").trim().toLowerCase().includes("kepala dusun")
+        );
+        const headerPraktik = document.getElementById('headerPraktik');
+        if (headerPraktik) {
+          headerPraktik.innerText = hasKadus ? "PRAKTIK / TES LOKAL (30%)" : "PRAKTIK (30%)";
+        }
 
-      const filtered = dataRekap.filter(p => {
-        if (!q) return true;
-        return String(p.nama || "").toLowerCase().includes(q) ||
-          String(p.nik || "").toLowerCase().includes(q) ||
-          String(p.jabatan || "").toLowerCase().includes(q);
-      });
+        let sortedForTable = [...cachedData].sort((a, b) => {
+          let jabA = (a.jabatan || "-").trim().toLowerCase();
+          let jabB = (b.jabatan || "-").trim().toLowerCase();
+          if (jabA < jabB) return -1;
+          if (jabA > jabB) return 1;
+          return b.nilaiAkhir - a.nilaiAkhir;
+        });
 
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" class="p-6 text-center text-slate-400">Tidak ada data peserta yang cocok.</td></tr>`;
-        return;
-      }
+        let rowsHTML = '';
+        let currentJabatan = '';
 
-      tbody.innerHTML = filtered.map((p, idx) => {
-        const key = encodeURIComponent(p.nik || idx);
-        const umum = angka(p.nilaiUmum);
-        const adminNilai = angka(p.nilaiAdmin);
-        const komputer = getNilaiKomputer(p);
-        const kadus = angka(p.nilaiKadus);
-        const wawancara = angka(p.nilaiWawancara);
-        const total = hitungTotalGabungan(p);
+        sortedForTable.forEach(item => {
+          let itemJabatan = (item.jabatan || "-").trim();
+          if (itemJabatan !== currentJabatan) {
+            currentJabatan = itemJabatan;
+            rowsHTML += `
+              <tr class="bg-indigo-900/60 border-y border-indigo-500/30">
+                <td colspan="7" class="py-2.5 px-4 text-xs font-bold uppercase tracking-wider text-amber-300">
+                  📋 Formasi Jabatan: ${currentJabatan}
+                </td>
+              </tr>`;
+          }
 
-        return `
-          <tr class="hover:bg-slate-800/50 transition">
-            <td class="p-3 text-slate-400">${idx + 1}</td>
-            <td class="p-3">
-              <div class="font-bold text-white">${p.nama || "-"}</div>
-              <div class="text-xs text-slate-400">${p.nik || "-"}</div>
-            </td>
-            <td class="p-3 text-slate-300">${p.jabatan || "-"}</td>
-            <td class="p-3 text-center font-bold">${umum}</td>
-            <td class="p-3 text-center font-bold">${adminNilai}</td>
-            <td class="p-3 text-center font-bold text-sky-300">${komputer.toFixed(2)}</td>
-            <td class="p-3 text-center font-bold text-emerald-300">${kadus.toFixed(2)}</td>
-            <td class="p-3 text-center font-bold text-indigo-300">${wawancara.toFixed(2)}</td>
-            <td class="p-3 text-center font-black text-amber-300">${total.toFixed(2)}</td>
-            <td class="p-3">
-              <div class="flex flex-wrap justify-center gap-1.5">
-                <button type="button" onclick="bukaLembarKomponen('${key}', 'WAWANCARA')"
-                  class="bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">
-                  Wawancara
-                </button>
-                <button type="button" onclick="bukaLembarKomponen('${key}', 'KOMPUTER')"
-                  class="bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">
-                  Komputer
-                </button>
-                <button type="button" onclick="bukaLembarKomponen('${key}', 'KADUS')"
-                  class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">
-                  PIM Kadus
-                </button>
-                <button type="button" onclick="bukaLembarKomponen('${key}', 'JAWABAN_UJIAN')"
-                  class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold px-2.5 py-1 rounded-lg">
-                  Review Umum &amp; Admin
-                </button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join("");
+          const encodedNik = encodeURIComponent(String(item.nik || ""));
+          rowsHTML += `
+            <tr class="hover:bg-slate-800/40 transition">
+              <td class="py-4 px-4 w-[28%]">
+                <div class="font-bold text-white text-base leading-snug">${item.nama}</div>
+                <div class="flex items-center space-x-2 mt-1.5 flex-wrap gap-y-1">
+                  <span class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-mono border border-slate-700">NIK: ${item.nik}</span>
+                  <span class="text-xs text-indigo-400 font-medium italic">⚡ ${item.jabatan || '-'}</span>
+                </div>
+              </td>
+              <td class="py-4 px-2 text-center text-slate-200 font-semibold w-[9%]">${item.umum}</td>
+              <td class="py-4 px-2 text-center text-slate-200 font-semibold w-[9%]">${item.admin}</td>
+              <td class="py-4 px-2 text-center text-slate-200 font-semibold w-[10%]">${item.praktik}</td>
+              <td class="py-4 px-2 text-center text-slate-200 font-semibold w-[10%]">${item.wawancara}</td>
+              <td class="py-4 px-2 text-center font-extrabold text-indigo-400 text-base bg-indigo-950/40 w-[10%]">${item.nilaiAkhir}</td>
+              <td class="py-4 px-3 text-center w-[24%]">
+                <div class="flex flex-wrap justify-center gap-1.5">
+                  <button type="button" onclick="bukaLembarKomponen('${encodedNik}', 'WAWANCARA')"
+                    class="bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition shadow">
+                    Wawancara
+                  </button>
+                  <button type="button" onclick="bukaLembarKomponen('${encodedNik}', 'KOMPUTER')"
+                    class="bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition shadow">
+                    Komputer
+                  </button>
+                  <button type="button" onclick="bukaLembarKomponen('${encodedNik}', 'KADUS')"
+                    class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition shadow">
+                    PIM Kadus
+                  </button>
+                  <button type="button" onclick="bukaLembarKomponen('${encodedNik}', 'JAWABAN_UJIAN')"
+                    class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold px-2.5 py-1 rounded-lg transition shadow">
+                    Review Umum &amp; Admin
+                  </button>
+                </div>
+              </td>
+            </tr>`;
+        });
+
+        if (sortedForTable.length > 3) {
+          tbody.innerHTML = rowsHTML + rowsHTML;
+          track.style.animation = "autoScrollTable 24s linear infinite";
+        } else {
+          tbody.innerHTML = rowsHTML;
+          track.style.animation = "none";
+        }
+
+        if (currentModel === 1) updateChart(cachedData.map(i => i.nama), cachedData.map(i => i.nilaiAkhir));
+        else if (currentModel === 2) updateRaceTrackJeep(cachedData);
+        else updateRaceTrackMoto(cachedData);
+      } catch (e) {}
     }
 
     function bukaLembarKomponen(encodedKey, jenis) {
+      const listData = window.dataRekap || cachedData || [];
       const key = decodeURIComponent(encodedKey);
-      const peserta = dataRekap.find(p => String(p.nik) === key) || dataRekap[Number(key)];
+      const peserta = listData.find(p => String(p.nik).trim() === key);
       if (!peserta) return;
 
       const tglCetak = new Date().toLocaleDateString("id-ID");
@@ -282,8 +706,8 @@
       if (jenis === "WAWANCARA") {
         const det = peserta.detailWawancara || {};
         const items = Array.isArray(det.details) ? det.details : [];
-        const rata = det.rataRata !== undefined ? angka(det.rataRata) : angka(peserta.nilaiWawancara);
-        const namaPenguji = det.namaPewawancara || det.namaJuri || "-";
+        const rata = Number(det.rataRata !== undefined ? det.rataRata : (peserta.nilaiWawancara ?? peserta.wawancara ?? 0));
+        const namaPenguji = det.namaPewawancara || det.namaJuri || (peserta.wawancaraDetail && peserta.wawancaraDetail.pewawancara) || "-";
         const unsurPenguji = det.unsurPewawancara || det.unsurJuri || "-";
         const slotLabel = det.slotNum ? `Slot Pewawancara ${det.slotNum}` : "Wawancara";
 
@@ -315,7 +739,7 @@
                   </td>
                   <td class="border border-slate-400 p-2 text-center font-black">${it.nilai ?? "-"}</td>
                 </tr>
-              `).join("") : `<tr><td colspan="3" class="border border-slate-400 p-3 text-center text-slate-500">Rincian pertanyaan belum tersedia di data backend.</td></tr>`}
+              `).join("") : `<tr><td colspan="3" class="border border-slate-400 p-3 text-center text-slate-600">${(peserta.wawancaraDetail && peserta.wawancaraDetail.qa1) || "Rincian pertanyaan belum tersedia di data backend."}</td></tr>`}
             </tbody>
             <tfoot>
               <tr class="bg-slate-100 font-bold">
@@ -337,12 +761,13 @@
 
       if (jenis === "KOMPUTER" || jenis === "KADUS") {
         const isKomputer = jenis === "KOMPUTER";
-        const det = isKomputer ? getDetailKomputer(peserta) : (peserta.detailKadus || {});
+        const det = (isKomputer ? (peserta.detailKomputer || peserta.detailPraktik) : peserta.detailKadus) || {};
         const listSkor = Array.isArray(det.komponen) ? det.komponen : (Array.isArray(det.details) ? det.details : []);
-        const nilaiAngka = det.rataRata !== undefined
-          ? angka(det.rataRata)
-          : (isKomputer ? getNilaiKomputer(peserta) : angka(peserta.nilaiKadus));
-        const namaPenguji = det.namaPenguji || det.namaJuri || "-";
+        const rawNilai = det.rataRata !== undefined
+          ? det.rataRata
+          : (isKomputer ? (peserta.nilaiKomputer ?? peserta.praktik ?? 0) : (peserta.nilaiKadus ?? peserta.praktik ?? 0));
+        const nilaiAngka = Number(rawNilai || 0);
+        const namaPenguji = det.namaPenguji || det.namaJuri || (peserta.praktikDetail && peserta.praktikDetail.penguji) || "-";
         const unsurPenguji = det.unsurPenguji || det.unsurJuri || "-";
         const labelJenis = isKomputer ? "KOMPUTER" : "PIM KADUS";
 
@@ -374,7 +799,7 @@
               `).join("") : `
                 <tr>
                   <td class="border border-slate-400 p-2 text-center font-bold">1</td>
-                  <td class="border border-slate-400 p-2">Nilai ${labelJenis}</td>
+                  <td class="border border-slate-400 p-2">${(peserta.praktikDetail && peserta.praktikDetail.rincian) || `Nilai ${labelJenis}`}</td>
                   <td class="border border-slate-400 p-2 text-center font-black">${nilaiAngka.toFixed(2)}</td>
                 </tr>
               `}
@@ -397,9 +822,8 @@
         return;
       }
 
-      // REVIEW JAWABAN TES UMUM & ADMINISTRASI PER INDIVIDU PESERTA
-      const umum = angka(peserta.nilaiUmum);
-      const adminNilai = angka(peserta.nilaiAdmin);
+      const umum = Number(peserta.nilaiUmum ?? peserta.umum ?? 0);
+      const adminNilai = Number(peserta.nilaiAdmin ?? peserta.admin ?? 0);
       const soalArr = Array.isArray(peserta.reviewSoal) ? peserta.reviewSoal : [];
 
       document.getElementById("lembarJudul").innerText = "LEMBAR REVIEW JAWABAN TES UMUM & ADMINISTRASI";
@@ -411,12 +835,13 @@
         <div><b>Tanggal Cetak:</b> ${tglCetak}</div>
       `;
       document.getElementById("lembarKontenUtama").innerHTML = soalArr.length ? soalArr.map((s, idx) => {
-        const benar = s.benar === true || angka(s.poin) > 0;
+        const poin = Number(s.poin || 0);
+        const benar = s.benar === true || poin > 0;
         return `
           <div class="border border-slate-300 rounded-xl p-3 space-y-1">
             <div class="flex justify-between font-bold">
               <span>No. ${s.nomor || (idx + 1)} (${s.kategori || "Tes Umum"})</span>
-              <span class="${benar ? "text-emerald-700" : "text-rose-700"}">${benar ? "Benar" : "Salah"} • ${angka(s.poin)} Poin</span>
+              <span class="${benar ? "text-emerald-700" : "text-rose-700"}">${benar ? "Benar" : "Salah"} • ${poin} Poin</span>
             </div>
             <p class="font-medium">${s.pertanyaan || "-"}</p>
             <p>Jawaban Peserta: <b>${s.jawabanPeserta || "-"}</b> &bull; Kunci: <b>${s.kunciJawaban || "-"}</b></p>
@@ -426,48 +851,528 @@
       document.getElementById("lembarTandaTangan").innerHTML = "";
     }
 
-    function tutupLembarModal() {
-      document.getElementById("lembarModal").classList.add("hidden");
+    function updateRaceTrackJeep(dataList) {
+      const track = document.getElementById('raceTrackJeep');
+      let html = `<div class="finish-line-inner"></div><div class="finish-flag-label">FINISH 100</div>`;
+      const totalParticipants = dataList.length > 0 ? dataList.length : 1;
+      let dynamicLaneHeight = Math.max(34, Math.floor(340 / totalParticipants));
+      let dynamicCarSize = Math.max(22, Math.min(34, dynamicLaneHeight + 4));
+
+      let topPerJabatan = {};
+      dataList.forEach(item => {
+        let jabKey = (item.jabatan || "Umum").trim().toLowerCase();
+        if (!topPerJabatan[jabKey] || item.nilaiAkhir > topPerJabatan[jabKey].nilaiAkhir) topPerJabatan[jabKey] = item;
+      });
+
+      const movementStyles = ['jeepZigzagFast 1.2s ease-in-out infinite', 'jeepZigzagSlow 1.6s ease-in-out infinite', 'jeepNoZigzag 2.0s ease-in-out infinite'];
+
+      dataList.forEach((item, index) => {
+        let score = Math.min(Math.max(item.nilaiAkhir, 0), 100);
+        let leftPercent = score * 0.58;
+        let baseColor = neonColors[index % neonColors.length];
+        let carFilter = colorFilters[index % colorFilters.length];
+        let carIcon = jeepIcons[index % jeepIcons.length];
+        let randomMotion = movementStyles[index % movementStyles.length];
+
+        let itemJabKey = (item.jabatan || "Umum").trim().toLowerCase();
+        let isWinner = (topPerJabatan[itemJabKey] && topPerJabatan[itemJabKey].nik === item.nik && item.nilaiAkhir > 0);
+        let flagBehindHTML = isWinner ? `<span class="winner-flag-behind" style="font-size: ${Math.max(22, dynamicCarSize * 0.75)}px;">🏁</span>` : '';
+
+        html += `
+          <div class="race-lane" style="height: ${dynamicLaneHeight}px; min-height: ${dynamicLaneHeight}px;">
+            <div class="race-car" style="left: ${leftPercent}%; animation: ${randomMotion};">
+              <span class="racing-exhaust-smoke">💨</span>
+              <div class="car-icon-wrapper">
+                ${flagBehindHTML}
+                <span class="headlight-beam-color" style="background: linear-gradient(90deg, ${baseColor}, rgba(255,255,255,0.2), transparent); color: ${baseColor};"></span>
+                <span class="driver-avatar">👨‍✈️</span>
+                <span class="car-body" style="font-size: ${dynamicCarSize}px; filter: ${carFilter};">${carIcon}</span>
+                <span class="spinning-wheels">⚙️</span>
+              </div>
+            </div>
+            <div class="lane-scoreboard">
+              <span class="lane-name">${item.nama} - ${item.jabatan || '-'} ${isWinner ? '👑' : ''}</span>
+              <span class="lane-score" style="background: ${baseColor}; color: #fff;">${item.nilaiAkhir}</span>
+            </div>
+          </div>`;
+      });
+      track.innerHTML = html;
     }
 
-    function exportCsvRekap() {
-      if (!dataRekap.length) {
-        alert("Belum ada data untuk diexport.");
+    function updateRaceTrackMoto(dataList) {
+      const track = document.getElementById('raceTrackMoto');
+      let html = `<div class="finish-line-inner"></div><div class="finish-flag-label">FINISH 100</div>`;
+      const totalParticipants = dataList.length > 0 ? dataList.length : 1;
+      let dynamicLaneHeight = Math.max(34, Math.floor(340 / totalParticipants));
+      let dynamicCarSize = Math.max(22, Math.min(34, dynamicLaneHeight + 4));
+
+      let topPerJabatan = {};
+      dataList.forEach(item => {
+        let jabKey = (item.jabatan || "Umum").trim().toLowerCase();
+        if (!topPerJabatan[jabKey] || item.nilaiAkhir > topPerJabatan[jabKey].nilaiAkhir) topPerJabatan[jabKey] = item;
+      });
+
+      const motoMovementStyles = ['motoSwayA 1.8s ease-in-out infinite', 'motoSwayB 2.2s ease-in-out infinite', 'motoNoSway 2.5s ease-in-out infinite'];
+
+      dataList.forEach((item, index) => {
+        let score = Math.min(Math.max(item.nilaiAkhir, 0), 100);
+        let leftPercent = score * 0.58;
+        let baseColor = neonColors[index % neonColors.length];
+        let motoFilter = colorFilters[index % colorFilters.length];
+        let motoIcon = motoIcons[index % motoIcons.length];
+        let randomMotion = motoMovementStyles[index % motoMovementStyles.length];
+
+        let itemJabKey = (item.jabatan || "Umum").trim().toLowerCase();
+        let isWinner = (topPerJabatan[itemJabKey] && topPerJabatan[itemJabKey].nik === item.nik && item.nilaiAkhir > 0);
+        let flagBehindHTML = isWinner ? `<span class="winner-flag-behind" style="font-size: ${Math.max(22, dynamicCarSize * 0.75)}px;">🏁</span>` : '';
+
+        html += `
+          <div class="race-lane" style="height: ${dynamicLaneHeight}px; min-height: ${dynamicLaneHeight}px;">
+            <div class="race-car" style="left: ${leftPercent}%; animation: ${randomMotion};">
+              <span class="racing-exhaust-smoke">💨</span>
+              <div class="car-icon-wrapper">
+                ${flagBehindHTML}
+                <span class="headlight-beam-white"></span>
+                <span class="driver-avatar">🪖</span>
+                <span class="car-body" style="font-size: ${dynamicCarSize}px; filter: ${motoFilter};">${motoIcon}</span>
+                <span class="spinning-wheels">⚙️</span>
+              </div>
+            </div>
+            <div class="lane-scoreboard">
+              <span class="lane-name">${item.nama} - ${item.jabatan || '-'} ${isWinner ? '👑' : ''}</span>
+              <span class="lane-score" style="background: ${baseColor}; color: #fff;">${item.nilaiAkhir}</span>
+            </div>
+          </div>`;
+      });
+      track.innerHTML = html;
+    }
+
+    function bukaSheetMaster() {
+      if (DESA_SPREADSHEET_URL && DESA_SPREADSHEET_URL.indexOf("TEMPEL_") !== 0) {
+        window.open(DESA_SPREADSHEET_URL, '_blank');
+      } else {
+        alert("Silakan isi konstanta DESA_SPREADSHEET_URL di dalam kode admin.html terlebih dahulu.");
+      }
+    }
+
+    async function konfirmasiArsipDanReset() {
+      const pin = mintaPinPanitiaJikaPerlu();
+      if (!pin) return;
+
+      if (!confirm("PERINGATAN KETAT!\n\n1. Menyimpan arsip seluruh nilai ujian saat ini ke Google Drive.\n2. Mengosongkan data di sistem utama.\n\nLanjutkan?")) {
         return;
       }
-      const headers = ["Nama", "NIK", "Jabatan", "Tes Umum", "Administrasi", "Komputer", "PIM Kadus", "Wawancara", "Total"];
-      const rows = dataRekap.map(p => [
-        `"${String(p.nama || "").replace(/"/g, '""')}"`,
-        `"${String(p.nik || "").replace(/"/g, '""')}"`,
-        `"${String(p.jabatan || "").replace(/"/g, '""')}"`,
-        angka(p.nilaiUmum),
-        angka(p.nilaiAdmin),
-        getNilaiKomputer(p),
-        angka(p.nilaiKadus),
-        angka(p.nilaiWawancara),
-        hitungTotalGabungan(p).toFixed(2)
-      ].join(","));
-      const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "rekap_nilai_pitua_desa.csv";
-      a.click();
-      URL.revokeObjectURL(url);
+
+      try {
+        const res = await callDesaPost({ action: "arsipReset", pin: pin });
+        if (res && res.success) {
+          alert(res.message);
+          if (res.fileUrl) window.open(res.fileUrl, '_blank');
+          await loadData();
+        } else {
+          alert("Gagal: " + (res && res.message ? res.message : "Akses ditolak."));
+        }
+      } catch (e) {
+        alert("Gagal terhubung ke server: " + e.message);
+      }
     }
 
-    window.addEventListener("DOMContentLoaded", async () => {
-      try {
-        const saved = JSON.parse(sessionStorage.getItem("PITUA_SESI") || "null");
-        if (saved && saved.pin) {
-          adminPin = saved.pin;
-          document.getElementById("infoAdminSesi").innerText = `Petugas: ${saved.nama || "Panitia"} (${saved.peran || "PANITIA"})`;
-          await muatRekapLengkap();
-          return;
-        }
-      } catch (e) {}
-      document.getElementById("adminLoginCard").classList.remove("hidden");
-    });
+    async function unduhLaporanKategori(kategori) {
+      if (!cachedData || cachedData.length === 0) {
+        alert("Belum ada data peserta.");
+        return;
+      }
+
+      let kop = cachedKop;
+      let pesertaList = cachedData;
+
+      const pin = mintaPinPanitiaJikaPerlu();
+      if (pin) {
+        try {
+          const dash = await callDesaPost({ action: "getDashboardPanitia", pin: pin });
+          if (dash && dash.success && dash.laporan) {
+            kop = Object.assign({}, cachedKop, dash.laporan.kop || {});
+            pesertaList = dash.laporan.data || cachedData;
+          }
+        } catch (e) {}
+      }
+
+      let win = window.open('', '_blank');
+      let judulMap = {
+        'umum': 'REKAPITULASI NILAI PESERTA SELEKSI TES UJIAN PENGETAHUAN UMUM',
+        'admin': 'REKAPITULASI NILAI PESERTA SELEKSI TES UJIAN PENGETAHUAN ADMINISTRASI DESA',
+        'praktik': 'REKAPITULASI NILAI PESERTA SELEKSI UJIAN PRAKTIK KOMPUTER / TES LOKAL (30%)',
+        'wawancara': 'REKAPITULASI NILAI PESERTA SELEKSI UJIAN WAWANCARA (15%)'
+      };
+
+      let html = `
+        <html>
+        <head>
+          <title>${judulMap[kategori]}</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 20px; color: #000; font-size: 11px; line-height: 1.3; }
+            .header { text-align: center; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 15px; position: relative; min-height: 75px; }
+            .logo-left { position: absolute; left: 10px; top: 0; width: 70px; height: 70px; object-fit: contain; }
+            .logo-right { position: absolute; right: 10px; top: 0; width: 70px; height: 70px; object-fit: contain; }
+            h2, h3, p { margin: 2px 0; }
+            table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 20px; }
+            th, td { border: 1px solid #333; padding: 5px 6px; text-align: left; font-size: 10px; }
+            th { background-color: #f0f0f0; text-align: center; }
+            .text-center { text-align: center; }
+            .footer { margin-top: 20px; page-break-inside: avoid; }
+            .panitia-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; text-align: center; font-size: 9px; }
+            .panitia-box div { height: 35px; }
+            .kades-container { text-align: center; margin-top: 20px; width: 250px; margin-left: auto; margin-right: auto; }
+            .kades-container div { height: 45px; }
+          </style>
+        </head>
+        <body onload="window.print()">
+          <div class="header">
+            <img src="${kop.logoUrl}" class="logo-left" alt="Logo Pemda">
+            <img src="${kop.logoPituaUrl}" class="logo-right" alt="Logo PITUA">
+            <h3>${(kop.kabupaten || '').toUpperCase()}</h3>
+            <h3>${(kop.kecamatan || '').toUpperCase()}</h3>
+            <h3>${(kop.desa || '').toUpperCase()}</h3>
+            <p style="font-size: 10px; font-style: italic;">${kop.alamat || ''}</p>
+            <h3 style="margin-top: 8px; text-decoration: underline;">${judulMap[kategori]}</h3>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 4%;">No</th>
+                <th style="width: 14%;">NIK</th>
+                <th style="width: 22%;">Nama Peserta</th>
+                <th style="width: 18%;">Jabatan</th>
+                ${(kategori === 'umum' || kategori === 'admin') ? `
+                  <th class="text-center" style="width: 10%;">Tgl Ujian</th>
+                  <th class="text-center" style="width: 7%;">Benar (✔)</th>
+                  <th class="text-center" style="width: 7%;">Salah (❌)</th>
+                  <th class="text-center" style="width: 9%;">Poin (x2)</th>
+                  <th class="text-center" style="width: 9%;">Bobot (${kategori === 'umum' ? '20%' : '35%'})</th>
+                ` : kategori === 'praktik' ? `
+                  <th style="width: 27%;">Rincian Aspek Penilaian</th>
+                  <th class="text-center" style="width: 15%;">Penguji / Juri</th>
+                  <th class="text-center" style="width: 10%;">Nilai (30%)</th>
+                ` : `
+                  <th style="width: 27%;">Catatan & Q&A Wawancara</th>
+                  <th class="text-center" style="width: 15%;">Pewawancara</th>
+                  <th class="text-center" style="width: 10%;">Nilai (15%)</th>
+                `}
+              </tr>
+            </thead>
+            <tbody>`;
+
+      pesertaList.forEach((item, index) => {
+        let skorMurni = kategori === 'umum' ? item.umum : kategori === 'admin' ? item.admin : kategori === 'praktik' ? item.praktik : item.wawancara;
+        let benar = kategori === 'umum' ? (item.benarUmum || 0) : kategori === 'admin' ? (item.benarAdmin || 0) : 0;
+        let salah = kategori === 'umum' ? (item.salahUmum || 0) : kategori === 'admin' ? (item.salahAdmin || 0) : 0;
+        let nilaiBobotKalkulasi = kategori === 'umum' ? (skorMurni * 0.20).toFixed(2) : kategori === 'admin' ? (skorMurni * 0.35).toFixed(2) : kategori === 'praktik' ? (skorMurni * 0.30).toFixed(2) : (skorMurni * 0.15).toFixed(2);
+
+        html += `
+          <tr>
+            <td class="text-center">${index + 1}</td>
+            <td>'${item.nik}</td>
+            <td><b>${item.nama}</b></td>
+            <td>${item.jabatan}</td>
+            ${(kategori === 'umum' || kategori === 'admin') ? `
+              <td class="text-center">${item.tanggalUjian || '-'}</td>
+              <td class="text-center" style="color: green; font-weight: bold;">✔ ${benar} (=${benar * 2})</td>
+              <td class="text-center" style="color: red; font-weight: bold;">❌ ${salah}</td>
+              <td class="text-center font-bold">${skorMurni}</td>
+              <td class="text-center" style="background: #e0e7ff; font-weight: bold;">${nilaiBobotKalkulasi}</td>
+            ` : kategori === 'praktik' ? `
+              <td><small>${item.praktikDetail ? item.praktikDetail.rincian : 'Penilaian Praktik Komputer / Tes Lokal'}</small></td>
+              <td class="text-center"><small>${item.praktikDetail ? item.praktikDetail.penguji : 'Tim Penguji'}</small></td>
+              <td class="text-center font-bold">${skorMurni}</td>
+            ` : `
+              <td><small>${item.wawancaraDetail ? item.wawancaraDetail.qa1 : 'Telah Mengikuti Wawancara'}</small></td>
+              <td class="text-center"><small>${item.wawancaraDetail ? item.wawancaraDetail.pewawancara : 'Tim Pewawancara'}</small></td>
+              <td class="text-center font-bold">${skorMurni}</td>
+            `}
+          </tr>`;
+      });
+
+      html += `
+            </tbody>
+          </table>
+
+          <div class="footer">
+            <p style="text-align: center; font-weight: bold; font-size: 10px; margin-bottom: 4px;">TIM PANITIA PENYELENGGARA & PENGUJI SELEKSI:</p>
+            <div class="panitia-grid">
+              <div class="panitia-box"><p>1. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+              <div class="panitia-box"><p>2. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+              <div class="panitia-box"><p>3. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+              <div class="panitia-box"><p>4. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+              <div class="panitia-box"><p>5. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+              <div class="panitia-box"><p>6. Sekretaris Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+              <div class="panitia-box"><p>7. Ketua Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+            </div>
+
+            <div class="kades-container">
+              <p>${kop.mengetahuiText || 'Mengetahui,'}</p>
+              <p><b>${(kop.kadesText || 'KEPALA DESA').toUpperCase()}</b></p>
+              <div></div>
+              <p><u>( ........................................................ )</u></p>
+            </div>
+          </div>
+        </body>
+        </html>`;
+
+      win.document.write(html);
+      win.document.close();
+    }
+
+    function downloadLaporanHasil() {
+      if (!cachedData || cachedData.length === 0) return alert("Belum ada data untuk diunduh.");
+      const kop = cachedKop;
+      let win = window.open('', '_blank');
+      let html = `
+        <html>
+        <head>
+          <title>Laporan Hasil Seleksi Calon Perangkat Desa</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 25px; color: #000; font-size: 12px; }
+            .header { text-align: center; border-bottom: 3px double #000; padding-bottom: 12px; margin-bottom: 15px; position: relative; min-height: 85px; }
+            .logo-left { position: absolute; left: 10px; top: 0; width: 70px; height: 70px; object-fit: contain; }
+            .logo-right { position: absolute; right: 10px; top: 0; width: 70px; height: 70px; object-fit: contain; }
+            h2, h3, p { margin: 2px 0; }
+            table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 15px; }
+            th, td { border: 1px solid #333; padding: 5px 8px; text-align: left; font-size: 11px; }
+            th { background-color: #f0f0f0; text-align: center; }
+            .text-center { text-align: center; }
+            .footer { margin-top: 20px; page-break-inside: avoid; }
+            .panitia-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; text-align: center; font-size: 9px; }
+            .panitia-box div { height: 35px; }
+            .kades-container { text-align: center; margin-top: 20px; width: 250px; margin-left: auto; margin-right: auto; }
+            .kades-container div { height: 45px; }
+          </style>
+        </head>
+        <body onload="window.print()">
+          <div class="header">
+            <img src="${kop.logoUrl}" class="logo-left" alt="Logo Pemda">
+            <img src="${kop.logoPituaUrl}" class="logo-right" alt="Logo PITUA">
+            <h3>${(kop.kabupaten || '').toUpperCase()}</h3>
+            <h3>${(kop.kecamatan || '').toUpperCase()}</h3>
+            <h3>${(kop.desa || '').toUpperCase()}</h3>
+            <p style="font-size: 11px; font-style: italic;">${kop.alamat || ''}</p>
+            <h2 style="margin-top: 8px;">LAPORAN HASIL PELAKSANAAN SELEKSI CALON PERANGKAT DESA</h2>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 5%;">No</th>
+                <th style="width: 18%;">NIK</th>
+                <th style="width: 25%;">Nama Peserta</th>
+                <th style="width: 22%;">Jabatan</th>
+                <th class="text-center" style="width: 7%;">Umum</th>
+                <th class="text-center" style="width: 7%;">Admin</th>
+                <th class="text-center" style="width: 7%;">Praktik</th>
+                <th class="text-center" style="width: 7%;">Wawancara</th>
+                <th class="text-center" style="width: 7%;">Total</th>
+              </tr>
+            </thead>
+            <tbody>`;
+
+      cachedData.forEach((item, index) => {
+        html += `
+          <tr>
+            <td class="text-center">${index + 1}</td>
+            <td>'${item.nik}</td>
+            <td><b>${item.nama}</b></td>
+            <td>${item.jabatan || '-'}</td>
+            <td class="text-center">${item.umum}</td>
+            <td class="text-center">${item.admin}</td>
+            <td class="text-center">${item.praktik}</td>
+            <td class="text-center">${item.wawancara}</td>
+            <td class="text-center"><b>${item.nilaiAkhir}</b></td>
+          </tr>`;
+      });
+
+      html += `
+            </tbody>
+          </table>
+
+          <div class="footer">
+            <p style="text-align: center; font-weight: bold; font-size: 10px; margin-bottom: 4px;">TIM PANITIA PENYELENGGARA & PENGUJI SELEKSI:</p>
+            <div class="panitia-grid">
+              <div class="panitia-box"><p>1. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+              <div class="panitia-box"><p>2. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+              <div class="panitia-box"><p>3. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+              <div class="panitia-box"><p>4. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+              <div class="panitia-box"><p>5. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+              <div class="panitia-box"><p>6. Sekretaris Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+              <div class="panitia-box"><p>7. Ketua Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+            </div>
+
+            <div class="kades-container">
+              <p>${kop.mengetahuiText || 'Mengetahui,'}</p>
+              <p><b>${(kop.kadesText || 'KEPALA DESA').toUpperCase()}</b></p>
+              <div></div>
+              <p><u>( ........................................................ )</u></p>
+            </div>
+          </div>
+        </body>
+        </html>`;
+      win.document.write(html);
+      win.document.close();
+    }
+
+    function downloadBeritaAcara() {
+      if (!cachedData || cachedData.length === 0) return alert("Belum ada data peserta.");
+      const kop = cachedKop;
+
+      let groupedByJabatan = {};
+      cachedData.forEach(item => {
+        let jabatan = item.jabatan ? item.jabatan.trim() : "Umum / Belum Diatur";
+        if (!groupedByJabatan[jabatan]) groupedByJabatan[jabatan] = [];
+        groupedByJabatan[jabatan].push(item);
+      });
+
+      let win = window.open('', '_blank');
+      let html = `
+        <html>
+        <head>
+          <title>Berita Acara Hasil Seleksi Calon Perangkat Desa</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 25px; color: #000; line-height: 1.4; font-size: 12px; }
+            .header { text-align: center; border-bottom: 3px double #000; padding-bottom: 12px; margin-bottom: 20px; position: relative; min-height: 85px; }
+            .logo-left { position: absolute; left: 10px; top: 0; width: 70px; height: 70px; object-fit: contain; }
+            .logo-right { position: absolute; right: 10px; top: 0; width: 70px; height: 70px; object-fit: contain; }
+            h2, h3, p { margin: 2px 0; }
+            .title { text-align: center; font-weight: bold; text-decoration: underline; margin-bottom: 12px; font-size: 14px; }
+            .section-title { font-weight: bold; margin-top: 15px; margin-bottom: 6px; font-size: 11px; color: #1e3a8a; text-transform: uppercase; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+            th, td { border: 1px solid #333; padding: 5px 8px; text-align: left; font-size: 11px; }
+            th { background-color: #f0f0f0; text-align: center; }
+            .text-center { text-align: center; }
+            .footer { margin-top: 25px; page-break-inside: avoid; }
+            .panitia-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; text-align: center; font-size: 9px; }
+            .panitia-box div { height: 35px; }
+            .kades-container { text-align: center; margin-top: 20px; width: 250px; margin-left: auto; margin-right: auto; }
+            .kades-container div { height: 45px; }
+          </style>
+        </head>
+        <body onload="window.print()">
+          <div class="header">
+            <img src="${kop.logoUrl}" class="logo-left" alt="Logo Pemda">
+            <img src="${kop.logoPituaUrl}" class="logo-right" alt="Logo PITUA">
+            <h3>${(kop.kabupaten || '').toUpperCase()}</h3>
+            <h3>${(kop.kecamatan || '').toUpperCase()}</h3>
+            <h2>${(kop.desa || '').toUpperCase()}</h2>
+            <p style="font-size: 11px; font-style: italic;">${kop.alamat || ''}</p>
+          </div>
+
+          <div class="title" style="margin-top: 15px;">BERITA ACARA HASIL SELEKSI CALON PERANGKAT DESA</div>
+          <p>Pada hari ini <b>${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</b>, bertempat di wilayah <b>${kop.kecamatan || ''}</b>, telah dilaksanakan rekapitulasi hasil penilaian Ujian Seleksi Perangkat Desa berbasis CAT System.</p>
+      `;
+
+      for (let jabatan in groupedByJabatan) {
+        let participants = groupedByJabatan[jabatan].sort((a, b) => b.nilaiAkhir - a.nilaiAkhir);
+        html += `
+          <div class="section-title">Formasi Jabatan: ${jabatan}</div>
+          <table>
+            <thead>
+              <tr>
+                <th class="text-center" style="width: 10%;">Peringkat</th>
+                <th style="width: 25%;">NIK</th>
+                <th style="width: 35%;">Nama Peserta</th>
+                <th class="text-center" style="width: 15%;">Nilai Akhir</th>
+                <th class="text-center" style="width: 15%;">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>`;
+
+        participants.forEach((item, index) => {
+          let status = index === 0 ? "<b>DIREKOMENDASIKAN</b>" : "Peserta Seleksi";
+          html += `
+            <tr>
+              <td class="text-center"><b># ${index + 1}</b></td>
+              <td>'${item.nik}</td>
+              <td><b>${item.nama}</b></td>
+              <td class="text-center"><b>${item.nilaiAkhir}</b></td>
+              <td class="text-center" style="font-size: 10px;">${status}</td>
+            </tr>`;
+        });
+
+        html += `</tbody></table>`;
+      }
+
+      html += `
+          <div class="footer">
+            <p style="text-align: center; font-weight: bold; font-size: 10px; margin-bottom: 4px;">TIM PANITIA PENYELENGGARA & PENGUJI SELEKSI:</p>
+            <div class="panitia-grid">
+              <div class="panitia-box"><p>1. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+              <div class="panitia-box"><p>2. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+              <div class="panitia-box"><p>3. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+              <div class="panitia-box"><p>4. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+              <div class="panitia-box"><p>5. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+              <div class="panitia-box"><p>6. Sekretaris Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+              <div class="panitia-box"><p>7. Ketua Panitia</p><div></div><p><u>( .................................... )</u></p></div>
+            </div>
+
+            <div class="kades-container">
+              <p>${kop.mengetahuiText || 'Mengetahui,'}</p>
+              <p><b>${(kop.kadesText || 'KEPALA DESA').toUpperCase()}</b></p>
+              <div></div>
+              <p><u>( ........................................................ )</u></p>
+            </div>
+          </div>
+        </body>
+        </html>`;
+
+      win.document.write(html);
+      win.document.close();
+    }
+
+    function updateChart(labels, values) {
+      const ctx = document.getElementById('scoreChart').getContext('2d');
+      const datasetsData = values.map((val, i) => {
+        const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+        const baseColor = neonColors[i % neonColors.length];
+        gradient.addColorStop(0, baseColor);
+        gradient.addColorStop(1, 'rgba(15, 23, 42, 0.2)');
+        return { value: val, gradient: gradient, borderColor: baseColor };
+      });
+
+      if (myChart) {
+        myChart.data.labels = labels;
+        myChart.data.datasets[0].data = values;
+        myChart.data.datasets[0].backgroundColor = datasetsData.map(d => d.gradient);
+        myChart.data.datasets[0].borderColor = datasetsData.map(d => d.borderColor);
+        myChart.update();
+      } else {
+        myChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'Nilai Akhir Total',
+              data: values,
+              backgroundColor: datasetsData.map(d => d.gradient),
+              borderColor: datasetsData.map(d => d.borderColor),
+              borderWidth: 2,
+              borderRadius: 10,
+              borderSkipped: false
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255, 255, 255,.05)' }, ticks: { color: '#94a3b8' } },
+              x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { weight: 'bold' } } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    }
+
+    initSesiPanitia();
+    loadData();
+    setInterval(loadData, 10000);
   </script>
 </body>
 </html>
