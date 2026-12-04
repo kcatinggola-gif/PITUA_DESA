@@ -175,71 +175,70 @@
   <div class="absolute bottom-10 left-1/3 w-96 h-96 bg-cyan-600/15 rounded-full blur-3xl pointer-events-none"></div>
 
   <!-- HEADER UTAMA -->
-  <header class="glass-card border-b border-slate-800/80 sticky top-0 z-50 py-4 px-6">
-    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between items-center gap-4">
-      <div class="flex items-center space-x-3 w-full lg:w-auto justify-between lg:justify-start">
-        <div class="flex items-center space-x-3">
-          <div class="relative">
-            <div class="absolute -top-1 -left-1 w-3 h-3 rounded-full police-light border border-white/40 z-10"></div>
-            <img id="logoPituaHeader" src="https://lh3.googleusercontent.com/d/1OU7O18OXATPPY38RdcBxEE2Gkgr6BcJN" alt="Logo PITUA DESA"
-              class="w-12 h-12 object-contain rounded-2xl border border-indigo-500/40 bg-transparent drop-shadow-[0_0_10px_rgba(99,102,241,0.5)]">
-          </div>
-          <div>
-            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-indigo-200 to-indigo-400 bg-clip-text text-transparent">
+  <header class="glass-card border-b border-slate-800/80 sticky top-0 z-50 py-3.5 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-col xl:flex-row justify-between items-center gap-3.5">
+      <!-- KIRI: LOGO PITUA + JUDUL + LIVE SESSION -->
+      <div class="flex items-center space-x-3 w-full xl:w-auto min-w-0">
+        <div class="relative shrink-0">
+          <div class="absolute -top-1 -left-1 w-3 h-3 rounded-full police-light border border-white/40 z-10"></div>
+          <img id="logoPituaHeader" src="https://lh3.googleusercontent.com/d/1OU7O18OXATPPY38RdcBxEE2Gkgr6BcJN" alt="Logo PITUA DESA"
+            class="w-12 h-12 object-contain rounded-2xl border border-indigo-500/40 bg-transparent drop-shadow-[0_0_10px_rgba(99,102,241,0.5)]">
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight bg-gradient-to-r from-white via-indigo-200 to-indigo-400 bg-clip-text text-transparent leading-snug">
               Dashboard Utama Live Session Ujian Perangkat Desa
             </h1>
-            <p class="text-xs text-indigo-400/80 font-medium tracking-wide">
-              Pusat Komando & Pemantauan Real-Time PITUA DESA
-            </p>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 backdrop-blur-md shrink-0">
+              <span class="w-2 h-2 mr-1.5 bg-emerald-400 rounded-full animate-ping"></span> Live Session
+            </span>
           </div>
+          <p class="text-xs text-indigo-400/80 font-medium tracking-wide">
+            Pusat Komando & Pemantauan Real-Time PITUA DESA
+          </p>
         </div>
       </div>
 
-      <div class="flex items-center space-x-3 w-full lg:w-auto justify-center flex-wrap gap-y-2">
-        <div class="flex items-center space-x-2 shrink-0 flex-wrap gap-y-2">
-          <span class="inline-flex items-center px-2.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 backdrop-blur-md">
-            <span class="w-2 h-2 mr-1.5 bg-emerald-400 rounded-full animate-ping"></span> Live Session
-          </span>
-
+      <!-- KANAN: BARIS TOMBOL AKSI + LOGO DAERAH TERPISAH AMAN -->
+      <div class="flex items-center justify-between xl:justify-end gap-3 w-full xl:w-auto min-w-0">
+        <div class="flex items-center flex-wrap gap-2 flex-1 xl:flex-initial justify-center xl:justify-end">
           <a href="./index.html"
-            class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-700 transition">
+            class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-700 transition whitespace-nowrap">
             Gerbang Utama
           </a>
 
           <button type="button" onclick="loadData()"
-            class="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg shadow-indigo-600/30 transition transform active:scale-95 flex items-center space-x-1.5 border border-indigo-400/30">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            class="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg shadow-indigo-600/30 transition transform active:scale-95 flex items-center space-x-1.5 border border-indigo-400/30 whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
             </svg>
             <span>Refresh</span>
           </button>
 
           <button type="button" onclick="toggleFullScreen()"
-            class="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg shadow-cyan-600/30 transition transform active:scale-95 flex items-center space-x-1.5 border border-cyan-400/30"
+            class="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg shadow-cyan-600/30 transition transform active:scale-95 flex items-center space-x-1.5 border border-cyan-400/30 whitespace-nowrap"
             title="Aktifkan Layar Penuh">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l-5 5m11 5l-5-5m5 5v-4m0 4h-4"></path>
             </svg>
             <span>Full Screen</span>
           </button>
 
           <button type="button" onclick="bukaSheetMaster()"
-            class="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg shadow-amber-600/30 transition transform active:scale-95 flex items-center space-x-1.5 border border-amber-400/30"
+            class="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg shadow-amber-600/30 transition transform active:scale-95 flex items-center space-x-1.5 border border-amber-400/30 whitespace-nowrap"
             title="Buka Spreadsheet Utama">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
             </svg>
             <span>Kelola Sheet Master</span>
           </button>
         </div>
-      </div>
 
-      <!-- LOGO PEMDA BERLATAR TRANSPARAN -->
-      <div class="flex items-center justify-end shrink-0">
-        <div class="p-1 sm:p-2 rounded-2xl flex items-center justify-center">
+        <!-- LOGO PEMDA BERLATAR TRANSPARAN -->
+        <div class="flex items-center justify-center shrink-0 pl-1">
           <img id="logoPemdaHeader" src="https://lh3.googleusercontent.com/d/1CmHQ0AYoSwC3cuyiV97AMyu1KFvEeQM9" alt="Logo Pemda Gorontalo Utara"
-            class="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_0_12px_rgba(99,102,241,0.6)] transition hover:scale-105">
+            class="w-14 h-14 sm:w-16 sm:h-16 object-contain drop-shadow-[0_0_12px_rgba(99,102,241,0.6)] transition hover:scale-105">
         </div>
       </div>
     </div>
@@ -412,7 +411,7 @@
   <script>
     // GANTI DENGAN URL WEB APP 'Master_Database_PITUA_Desa' & URL SPREADSHEET DESA
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
-    const DESA_SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1P-QtaKkFVenETom_8d4c2V2yd2NoplSeSQJiAiQ44TQ/edit?gid=1042418100#gid=1042418100";
+    const DESA_SPREADSHEET_URL = "TEMPEL_URL_SPREADSHEET_DESA_DI_SINI";
 
     let myChart = null;
     let cachedData = [];
