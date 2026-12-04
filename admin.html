@@ -425,7 +425,8 @@
       logoPituaUrl: "https://lh3.googleusercontent.com/d/1OU7O18OXATPPY38RdcBxEE2Gkgr6BcJN",
       mengetahuiText: "Mengetahui,",
       kadesText: "KEPALA DESA",
-      namaKepalaDesa: ""
+      namaKepalaDesa: "",
+      daftarPanitia: []
     };
     let currentModel = 1;
     let panitiaPin = "";
@@ -476,6 +477,48 @@
       } else {
         if (document.exitFullscreen) document.exitFullscreen();
       }
+    }
+
+    function renderTtdPanitiaHTML(kop) {
+      const list = Array.isArray(kop && kop.daftarPanitia) ? kop.daftarPanitia : [];
+
+      const defaultList = [
+        { jabatan: "1. Anggota Panitia", nama: "" },
+        { jabatan: "2. Anggota Panitia", nama: "" },
+        { jabatan: "3. Anggota Panitia", nama: "" },
+        { jabatan: "4. Anggota Panitia", nama: "" },
+        { jabatan: "5. Anggota Panitia", nama: "" },
+        { jabatan: "6. Sekretaris Panitia", nama: "" },
+        { jabatan: "7. Ketua Panitia", nama: "" }
+      ];
+
+      const items = list.length > 0 ? list : defaultList;
+      const cols = items.length <= 3 ? items.length : 4;
+
+      const cards = items.map((p, idx) => {
+        const jabRaw = String(p.jabatan || "Panitia Seleksi").trim();
+        const labelJabatan = /^\d+\./.test(jabRaw) ? jabRaw : `${idx + 1}. ${jabRaw}`;
+        const namaRaw = String(p.nama || "").trim();
+
+        const barisNama = namaRaw
+          ? `<p><b><u>${namaRaw.toUpperCase()}</u></b></p>`
+          : `<p><u>( .................................... )</u></p>`;
+
+        return `
+          <div class="panitia-box">
+            <p>${labelJabatan}</p>
+            <div></div>
+            ${barisNama}
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <p style="text-align: center; font-weight: bold; font-size: 10px; margin-bottom: 4px;">TIM PANITIA PENYELENGGARA & PENGUJI SELEKSI:</p>
+        <div class="panitia-grid" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">
+          ${cards}
+        </div>
+      `;
     }
 
     function renderTtdKadesHTML(kop) {
@@ -542,6 +585,9 @@
           cachedKop = Object.assign({}, cachedKop, json.kop);
           if (!cachedKop.namaKepalaDesa && json.namaKepalaDesa) {
             cachedKop.namaKepalaDesa = json.namaKepalaDesa;
+          }
+          if ((!cachedKop.daftarPanitia || cachedKop.daftarPanitia.length === 0) && Array.isArray(json.daftarPanitia)) {
+            cachedKop.daftarPanitia = json.daftarPanitia;
           }
           if (cachedKop.logoUrl) document.getElementById('logoPemdaHeader').src = cachedKop.logoUrl;
           if (cachedKop.logoPituaUrl) document.getElementById('logoPituaHeader').src = cachedKop.logoPituaUrl;
@@ -861,17 +907,7 @@
           </table>
 
           <div class="footer">
-            <p style="text-align: center; font-weight: bold; font-size: 10px; margin-bottom: 4px;">TIM PANITIA PENYELENGGARA & PENGUJI SELEKSI:</p>
-            <div class="panitia-grid">
-              <div class="panitia-box"><p>1. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>2. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>3. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>4. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>5. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>6. Sekretaris Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>7. Ketua Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-            </div>
-
+            ${renderTtdPanitiaHTML(kop)}
             ${renderTtdKadesHTML(kop)}
           </div>
         </body>
@@ -953,17 +989,7 @@
           </table>
 
           <div class="footer">
-            <p style="text-align: center; font-weight: bold; font-size: 10px; margin-bottom: 4px;">TIM PANITIA PENYELENGGARA & PENGUJI SELEKSI:</p>
-            <div class="panitia-grid">
-              <div class="panitia-box"><p>1. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>2. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>3. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>4. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>5. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>6. Sekretaris Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>7. Ketua Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-            </div>
-
+            ${renderTtdPanitiaHTML(kop)}
             ${renderTtdKadesHTML(kop)}
           </div>
         </body>
@@ -1054,17 +1080,7 @@
 
       html += `
           <div class="footer">
-            <p style="text-align: center; font-weight: bold; font-size: 10px; margin-bottom: 4px;">TIM PANITIA PENYELENGGARA & PENGUJI SELEKSI:</p>
-            <div class="panitia-grid">
-              <div class="panitia-box"><p>1. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>2. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>3. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>4. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>5. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>6. Sekretaris Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>7. Ketua Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-            </div>
-
+            ${renderTtdPanitiaHTML(kop)}
             ${renderTtdKadesHTML(kop)}
           </div>
         </body>
