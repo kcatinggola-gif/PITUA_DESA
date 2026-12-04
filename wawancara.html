@@ -266,6 +266,11 @@
     let pesertaSudahDinilai = new Set();
     let questionCount = 0;
 
+    function isPeranPewawancaraValid(peranStr) {
+      const p = String(peranStr || "").toUpperCase();
+      return p.includes("PENGUJI") || p.includes("JURI") || p.includes("PEWAWANCARA") || p.includes("PANITIA");
+    }
+
     async function callDesaApi(payload) {
       const res = await fetch(DESA_WEBAPP_URL, {
         method: "POST",
@@ -310,7 +315,7 @@
     window.onload = function () {
       try {
         const saved = JSON.parse(sessionStorage.getItem("PITUA_SESI") || "null");
-        if (saved && saved.peran === "PENGUJI") {
+        if (saved && isPeranPewawancaraValid(saved.peran)) {
           globalPin = saved.pin || "";
           if (saved.nama) document.getElementById('inputNama').value = saved.nama;
           if (saved.unsur || saved.jabatan) document.getElementById('inputUnsur').value = saved.unsur || saved.jabatan;
@@ -327,13 +332,14 @@
       const warningEl = document.getElementById('loginSlotWarning');
       warningEl.innerHTML = `⏳ Memeriksa status Slot Pewawancara ${slotPilihan}...`;
 
-      if (!globalPin || DESA_WEBAPP_URL.indexOf("TEMPEL_") === 0) {
+      const pinCek = document.getElementById('inputPinPenguji').value.trim() || globalPin;
+      if (!pinCek || DESA_WEBAPP_URL.indexOf("TEMPEL_") === 0) {
         warningEl.innerHTML = `✅ Slot Pewawancara ${slotPilihan} siap dipilih.`;
         return;
       }
 
       try {
-        const res = await callDesaApi({ action: "getDataPenguji", pin: globalPin });
+        const res = await callDesaApi({ action: "getDataWawancara", pin: pinCek });
         const slots = res && res.slotWawancara ? res.slotWawancara : null;
         if (!slots) {
           warningEl.innerHTML = `✅ Slot Pewawancara ${slotPilihan} siap digunakan.`;
@@ -371,15 +377,19 @@
 
       try {
         const loginRes = await callDesaApi({ action: "loginPin", pin: pinInput });
-        if (!loginRes || !loginRes.success || loginRes.peran !== "PENGUJI") {
-          alert(loginRes && loginRes.message ? loginRes.message : "PIN tidak valid untuk peran PENGUJI.");
+        if (!loginRes || !loginRes.success || !isPeranPewawancaraValid(loginRes.peran)) {
+          alert(loginRes && loginRes.message ? loginRes.message : "PIN tidak valid untuk peran Pewawancara/Penguji.");
           return;
         }
 
         const slotRes = await callDesaApi({
           action: "pilihSlotWawancara",
           pin: pinInput,
-          slotNum: slot
+          slotNum: slot,
+          nama: nama,
+          namaPewawancara: nama,
+          unsur: unsur,
+          unsurPewawancara: unsur
         });
         if (!slotRes || slotRes.success === false) {
           alert(slotRes ? slotRes.message : "Gagal memilih slot pewawancara.");
@@ -393,7 +403,7 @@
 
         sessionStorage.setItem("PITUA_SESI", JSON.stringify({
           pin: globalPin,
-          peran: "PENGUJI",
+          peran: loginRes.peran || "PENGUJI",
           nama: globalNama,
           unsur: globalUnsur,
           jabatan: globalUnsur
@@ -500,7 +510,7 @@
       const select = document.getElementById('selectPeserta');
       select.innerHTML = '<option value="">-- Memuat peserta... --</option>';
       try {
-        const res = await callDesaApi({ action: "getDataPenguji", pin: globalPin });
+        const res = await callDesaApi({ action: "getDataWawancara", pin: globalPin });
         const list = res && Array.isArray(res.peserta) ? res.peserta : [];
         select.innerHTML = '<option value="">-- Pilih Peserta --</option>';
         if (list.length === 0) {
@@ -538,12 +548,15 @@
       }
 
       try {
-        const res = await callDesaApi({ action: "getStatusJuriWawancara", pin: globalPin, nik: nik });
+        const res = await callDesaApi({ action: "getStatusWawancaraPeserta", pin: globalPin, nik: nik });
         if (res) {
+          const s1 = !!(res.w1 || res.j1);
+          const s2 = !!(res.w2 || res.j2);
+          const s3 = !!(res.w3 || res.j3);
           let statusText = `Sesi Anda: Slot Pewawancara ${globalSlot} | Status Peserta Ini -> `;
-          statusText += "Pewawancara 1(" + (res.j1 ? "Terisi" : "Kosong") + ") | ";
-          statusText += "Pewawancara 2(" + (res.j2 ? "Terisi" : "Kosong") + ") | ";
-          statusText += "Pewawancara 3(" + (res.j3 ? "Terisi" : "Kosong") + ")";
+          statusText += "Pewawancara 1(" + (s1 ? "Terisi" : "Kosong") + ") | ";
+          statusText += "Pewawancara 2(" + (s2 ? "Terisi" : "Kosong") + ") | ";
+          statusText += "Pewawancara 3(" + (s3 ? "Terisi" : "Kosong") + ")";
           document.getElementById('infoSlotStatus').className = "text-xs text-emerald-400 mt-1 font-medium";
           document.getElementById('infoSlotStatus').innerText = statusText;
         }
@@ -628,20 +641,28 @@
       btnSimpan.disabled = true;
       btnSimpan.innerText = "Menyimpan Nilai...";
 
+      const ringkasanTanyaJawab = details
+        .map((d, idx) => `Q${idx + 1}: ${d.pertanyaan} -> A: ${d.jawaban} (${d.nilai})`)
+        .join(" | ");
+
+      const catatanGabungan = [cat, ringkasanTanyaJawab].filter(Boolean).join(" || ");
+
       const dataPayload = {
         nik: nik,
         slotNum: globalSlot,
         scores: scores,
         details: details,
-        catatan: cat,
+        catatan: catatanGabungan,
         rataRata: rataRata,
+        namaPewawancara: globalNama,
+        unsurPewawancara: globalUnsur,
         namaJuri: globalNama,
         unsurJuri: globalUnsur
       };
 
       try {
         const res = await callDesaApi({
-          action: "simpanWawancara",
+          action: "simpanNilaiWawancara",
           pin: globalPin,
           data: dataPayload
         });
@@ -730,14 +751,15 @@
         const base64Data = e.target.result.split(',')[1];
         try {
           const res = await callDesaApi({
-            action: "uploadFotoWawancara",
+            action: "uploadFotoKadus",
             pin: globalPin,
             fileData: {
               bytes: base64Data,
               mimeType: file.type,
               name: file.name
             },
-            slotNum: globalSlot
+            slotNum: "WAWANCARA_" + globalSlot,
+            namaJuri: globalNama
           });
           if (res && res.success === false) {
             statusEl.innerHTML = `❌ <span class="text-rose-400 font-bold">${res.message}</span>`;
