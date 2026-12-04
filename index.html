@@ -9,24 +9,258 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <title>CAT PITUA DESA — Seleksi Perangkat Desa</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; }
-    .bkn-grid-bg {
-      background-color: #060b19;
-      background-image:
-        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 40%),
-        radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.18), transparent 45%),
-        linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    :root {
+      --bg-base: #060b19;
+      --bg-overlay: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.16), transparent 42%),
+                    radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.2), transparent 45%);
+      --header-bg: rgba(2, 6, 23, 0.92);
+      --header-border: rgba(99, 102, 241, 0.35);
+      --header-text: #ffffff;
+      --panel-bg: rgba(15, 23, 42, 0.88);
+      --panel-border: rgba(148, 163, 184, 0.2);
+      --panel-text: #f1f5f9;
+      --panel-muted: #cbd5e1;
+      --login-bg: #ffffff;
+      --login-border: #e2e8f0;
+      --login-text: #0f172a;
+      --login-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-text: #ffffff;
+      --badge-bg: rgba(16, 185, 129, 0.15);
+      --badge-text: #6ee7b7;
+      --font-display: 'Inter', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --text-glow: none;
     }
-    .bkn-panel-dark {
-      background: rgba(15, 23, 42, 0.88);
+
+    body[data-theme="theme-bkn"] {
+      --bg-base: #060b19;
+      --bg-overlay: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.16), transparent 42%),
+                    radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.22), transparent 45%);
+      --header-bg: rgba(2, 6, 23, 0.92);
+      --header-border: rgba(99, 102, 241, 0.35);
+      --header-text: #ffffff;
+      --panel-bg: rgba(15, 23, 42, 0.88);
+      --panel-border: rgba(148, 163, 184, 0.22);
+      --panel-text: #f8fafc;
+      --panel-muted: #cbd5e1;
+      --login-bg: #ffffff;
+      --login-border: #cbd5e1;
+      --login-text: #0f172a;
+      --login-muted: #475569;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-text: #ffffff;
+      --badge-bg: rgba(16, 185, 129, 0.16);
+      --badge-text: #6ee7b7;
+      --font-display: 'Inter', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --text-glow: none;
+    }
+
+    body[data-theme="theme-gold-black"] {
+      --bg-base: #ea580c;
+      --bg-overlay: linear-gradient(135deg, rgba(254, 240, 138, 0.92) 0%, rgba(251, 146, 60, 0.88) 52%, rgba(234, 88, 12, 0.94) 100%);
+      --header-bg: rgba(24, 14, 7, 0.92);
+      --header-border: rgba(251, 191, 36, 0.45);
+      --header-text: #fef08a;
+      --panel-bg: rgba(15, 15, 18, 0.9);
+      --panel-border: rgba(251, 191, 36, 0.35);
+      --panel-text: #fffbeb;
+      --panel-muted: #fde68a;
+      --login-bg: #09090b;
+      --login-border: #f59e0b;
+      --login-text: #fef3c7;
+      --login-muted: #fcd34d;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-text: #09090b;
+      --badge-bg: rgba(245, 158, 11, 0.2);
+      --badge-text: #fde047;
+      --font-display: 'Space Grotesk', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --text-glow: 0 2px 14px rgba(251, 191, 36, 0.28);
+    }
+
+    body[data-theme="theme-merah-putih"] {
+      --bg-base: #991b1b;
+      --bg-overlay: linear-gradient(180deg, rgba(220, 38, 38, 0.95) 0%, rgba(185, 28, 28, 0.92) 48%, rgba(255, 255, 255, 0.96) 52%, rgba(248, 250, 252, 0.98) 100%);
+      --header-bg: rgba(127, 29, 29, 0.95);
+      --header-border: rgba(254, 202, 202, 0.4);
+      --header-text: #ffffff;
+      --panel-bg: rgba(127, 29, 29, 0.88);
+      --panel-border: rgba(255, 255, 255, 0.35);
+      --panel-text: #ffffff;
+      --panel-muted: #fee2e2;
+      --login-bg: #ffffff;
+      --login-border: #dc2626;
+      --login-text: #7f1d1d;
+      --login-muted: #475569;
+      --accent: #dc2626;
+      --accent-hover: #b91c1c;
+      --accent-text: #ffffff;
+      --badge-bg: rgba(255, 255, 255, 0.18);
+      --badge-text: #ffffff;
+      --font-display: 'Cinzel', serif;
+      --font-body: 'Inter', sans-serif;
+      --text-glow: 0 1px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    body[data-theme="theme-toska-krem"] {
+      --bg-base: #0f766e;
+      --bg-overlay: linear-gradient(135deg, rgba(13, 148, 136, 0.92) 0%, rgba(20, 184, 166, 0.85) 55%, rgba(254, 243, 199, 0.92) 100%);
+      --header-bg: rgba(17, 94, 89, 0.94);
+      --header-border: rgba(153, 246, 228, 0.4);
+      --header-text: #fefce8;
+      --panel-bg: rgba(19, 78, 74, 0.88);
+      --panel-border: rgba(254, 243, 199, 0.35);
+      --panel-text: #fefce8;
+      --panel-muted: #ccfbf1;
+      --login-bg: #fffbeb;
+      --login-border: #14b8a6;
+      --login-text: #134e4a;
+      --login-muted: #0f766e;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-text: #ffffff;
+      --badge-bg: rgba(254, 243, 199, 0.22);
+      --badge-text: #fef08a;
+      --font-display: 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --text-glow: none;
+    }
+
+    body[data-theme="theme-cokelat-silver-neon"] {
+      --bg-base: #29180e;
+      --bg-overlay: radial-gradient(circle at 20% 20%, rgba(120, 68, 33, 0.7), transparent 48%),
+                    radial-gradient(circle at 80% 75%, rgba(34, 211, 238, 0.16), transparent 45%),
+                    linear-gradient(145deg, #29180e 0%, #3e2723 55%, #1e293b 100%);
+      --header-bg: rgba(28, 15, 9, 0.94);
+      --header-border: rgba(226, 232, 240, 0.4);
+      --header-text: #e2e8f0;
+      --panel-bg: rgba(38, 22, 14, 0.9);
+      --panel-border: rgba(203, 213, 225, 0.35);
+      --panel-text: #f8fafc;
+      --panel-muted: #cbd5e1;
+      --login-bg: #18100c;
+      --login-border: #67e8f9;
+      --login-text: #f1f5f9;
+      --login-muted: #94a3b8;
+      --accent: #06b6d4;
+      --accent-hover: #0891b2;
+      --accent-text: #090d16;
+      --badge-bg: rgba(103, 232, 249, 0.15);
+      --badge-text: #67e8f9;
+      --font-display: 'Orbitron', sans-serif;
+      --font-body: 'Space Grotesk', sans-serif;
+      --text-glow: 0 0 12px rgba(103, 232, 249, 0.45);
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-base);
+      background-image: var(--bg-overlay);
+      transition: background 0.45s ease, color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    .font-display-theme {
+      font-family: var(--font-display);
+      text-shadow: var(--text-glow);
+    }
+
+    /* LAYER GAMBAR HIDUP (AWAN, AIR, BURUNG TERBANG) */
+    .living-scene {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .cloud-drift {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(18px);
+      opacity: 0.22;
+      animation: driftCloud linear infinite;
+    }
+
+    @keyframes driftCloud {
+      0% { transform: translateX(-25vw) translateY(0px); }
+      50% { transform: translateX(50vw) translateY(-10px); }
+      100% { transform: translateX(125vw) translateY(0px); }
+    }
+
+    .water-wave-layer {
+      position: absolute;
+      left: -20%;
+      right: -20%;
+      bottom: -30px;
+      height: 150px;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.12) 0px,
+        rgba(255, 255, 255, 0.24) 60px,
+        rgba(255, 255, 255, 0.05) 120px
+      );
+      border-top: 2px solid rgba(255, 255, 255, 0.28);
+      border-radius: 45% 55% 0 0 / 28px 28px 0 0;
+      animation: waveMove 7s ease-in-out infinite alternate;
+    }
+
+    body[data-theme="theme-toska-krem"] .water-wave-layer {
+      opacity: 0.75;
+    }
+
+    @keyframes waveMove {
+      0% { transform: translateX(-4%) translateY(4px) scaleY(0.95); }
+      100% { transform: translateX(4%) translateY(-6px) scaleY(1.06); }
+    }
+
+    .flying-bird {
+      position: absolute;
+      font-size: 16px;
+      opacity: 0.55;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+      animation: birdFly linear infinite;
+    }
+
+    @keyframes birdFly {
+      0% { transform: translateX(-12vw) translateY(0px) scale(0.95); }
+      25% { transform: translateX(22vw) translateY(-14px) scale(1); }
+      50% { transform: translateX(55vw) translateY(6px) scale(1.03); }
+      75% { transform: translateX(85vw) translateY(-10px) scale(0.98); }
+      100% { transform: translateX(115vw) translateY(2px) scale(0.95); }
+    }
+
+    .theme-panel-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      color: var(--panel-text);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(148, 163, 184, 0.18);
     }
+
+    .theme-login-card {
+      background: var(--login-bg);
+      border: 2px solid var(--login-border);
+      color: var(--login-text);
+    }
+
+    .theme-accent-btn {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+    .theme-accent-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
     :fullscreen, :-webkit-full-screen {
       background-color: #f8fafc;
       width: 100vw;
@@ -35,24 +269,38 @@
     }
   </style>
 </head>
-<body class="bkn-grid-bg text-slate-800 min-h-screen flex flex-col justify-between select-none" oncontextmenu="return false;">
+<body data-theme="theme-bkn" class="text-slate-800 min-h-screen flex flex-col justify-between select-none" oncontextmenu="return false;">
+
+  <!-- ANIMASI HIDUP: AWAN, AIR, DAN BURUNG TERBANG -->
+  <div class="living-scene" aria-hidden="true">
+    <div class="cloud-drift w-72 h-24 bg-white top-14" style="animation-duration: 38s; animation-delay: -6s;"></div>
+    <div class="cloud-drift w-96 h-28 bg-amber-100 top-36" style="animation-duration: 52s; animation-delay: -22s;"></div>
+    <div class="cloud-drift w-80 h-24 bg-cyan-100 top-64" style="animation-duration: 45s; animation-delay: -14s;"></div>
+
+    <div class="flying-bird top-20 text-white" style="animation-duration: 24s; animation-delay: -2s;">🕊️</div>
+    <div class="flying-bird top-32 text-amber-200 text-sm" style="animation-duration: 29s; animation-delay: -11s;">🦅</div>
+    <div class="flying-bird top-48 text-cyan-100 text-xs" style="animation-duration: 33s; animation-delay: -18s;">🕊️</div>
+
+    <div class="water-wave-layer"></div>
+  </div>
 
   <!-- HEADER ALA PORTAL CAT RESMI -->
-  <header class="bg-slate-950/90 border-b border-indigo-500/30 text-white shadow-lg py-3 px-4 sticky top-0 z-50 backdrop-blur-md">
+  <header id="mainHeader" style="background: var(--header-bg); border-color: var(--header-border); color: var(--header-text);"
+    class="border-b shadow-lg py-3 px-4 sticky top-0 z-50 backdrop-blur-md">
     <div class="max-w-6xl mx-auto flex justify-between items-center gap-2">
       <div class="flex items-center space-x-3 min-w-0">
         <img id="logoPituaIndex" src="https://lh3.googleusercontent.com/d/1wBp85YVpOQVe3Y9lSS27Up7I0TY-D8Ci" alt="Logo PITUA DESA"
-          class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover border border-indigo-400/40 bg-slate-900 shrink-0">
+          class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover border border-white/25 bg-slate-900 shrink-0">
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="hidden sm:inline-block text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30">
+            <span class="hidden sm:inline-block text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40">
               CAT SYSTEM
             </span>
-            <h1 id="headerTitle" class="text-sm sm:text-lg font-extrabold tracking-wide text-white truncate">
+            <h1 id="headerTitle" class="font-display-theme text-sm sm:text-lg font-extrabold tracking-wide truncate">
               Ujian Seleksi Perangkat Desa
             </h1>
           </div>
-          <p class="text-[10px] text-sky-300/90 font-medium truncate hidden sm:block">
+          <p class="text-[10px] opacity-80 font-medium truncate hidden sm:block">
             PITUA DESA • Computer Assisted Test Aparatur Desa
           </p>
         </div>
@@ -60,7 +308,7 @@
 
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" id="btnHeaderFullscreen" onclick="toggleHeaderFullscreen()"
-          class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg shadow transition flex items-center gap-1.5"
+          class="bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg shadow transition flex items-center gap-1.5"
           title="Aktifkan / Keluar Layar Penuh">
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l-5 5m11 5l-5-5m5 5v-4m0 4h-4"></path>
@@ -68,11 +316,8 @@
           <span id="lblHeaderFullscreen" class="hidden sm:inline">Full Screen</span>
         </button>
 
-        <img id="logoDaerahIndex" src="https://lh3.googleusercontent.com/d/1pGAgAcVtNuNAGD24HzgeOPKYK0Dsj_aX" alt="Logo Daerah"
-          class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-contain bg-slate-900/90 p-1 border border-slate-700/80 hidden sm:block">
-
-        <div id="userInfoHeader" class="hidden text-xs sm:text-sm bg-indigo-950 px-3 py-1.5 rounded-lg border border-indigo-500/40 flex items-center space-x-2">
-          <span id="headerRoleBadge" class="font-semibold text-indigo-200"></span>
+        <div id="userInfoHeader" class="hidden text-xs sm:text-sm bg-slate-900/80 text-white px-3 py-1.5 rounded-lg border border-white/20 flex items-center space-x-2">
+          <span id="headerRoleBadge" class="font-semibold"></span>
           <button type="button" id="btnKeluarHeader" onclick="keluarSesi()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-2.5 py-1 rounded">
             Keluar Sesi
           </button>
@@ -82,94 +327,139 @@
   </header>
 
   <!-- RUNNING TEXT NEON KUNING -->
-  <div id="runningTextBar" class="bg-slate-950 border-y border-amber-400/30 py-2 overflow-hidden shadow-inner">
+  <div id="runningTextBar" class="bg-slate-950/95 border-y border-amber-400/30 py-2 overflow-hidden shadow-inner relative z-20">
     <marquee scrollamount="6" class="text-amber-300 font-bold text-xs sm:text-sm tracking-wide" style="text-shadow: 0 0 10px #fde047, 0 0 20px #eab308;">
       ⚡ Ujian Seleksi Perangkat Desa &nbsp;&bull;&nbsp; Pengembangan Aplikasi PITUA DESA (Program Inovasi Tes Ujian Aparatur Desa) &nbsp;&bull;&nbsp; Created by @Wahyudin Pulumoduyo, S.Kom Kasi Pemerintahan Kecamatan Atinggola &nbsp;&bull;&nbsp; Copyright 2026 ⚡
     </marquee>
   </div>
 
-  <main class="max-w-6xl mx-auto px-3 sm:px-4 py-6 w-full flex-grow flex flex-col justify-center">
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 py-6 w-full flex-grow flex flex-col justify-center relative z-10">
 
-    <!-- 1. GERBANG LOGIN PIN / TOKEN ALA CAT BKN -->
-    <div id="loginSection" class="w-full max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch relative z-10">
+    <!-- 1. GERBANG LOGIN PIN / TOKEN + 5 PILIHAN TAMPILAN -->
+    <div id="loginSection" class="w-full max-w-5xl mx-auto space-y-4">
 
-      <!-- PANEL INFORMASI SELEKSI (SISI KIRI ALA BKN) -->
-      <div class="lg:col-span-7 bkn-panel-dark text-slate-100 rounded-2xl p-6 sm:p-8 shadow-2xl flex flex-col justify-between space-y-6">
-        <div class="space-y-4">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold uppercase tracking-wider">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            Portal Resmi Ujian Berbasis Komputer
-          </div>
-
-          <div>
-            <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
-              Computer Assisted Test <span class="text-sky-400">PITUA DESA</span>
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
-              Sistem seleksi tertulis calon perangkat desa terintegrasi yang menilai kompetensi secara transparan, terukur, dan real-time.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
-              <div class="text-[11px] text-slate-400 font-semibold">Pengetahuan Umum</div>
-              <div class="text-lg font-extrabold text-sky-400 mt-0.5">50 Soal</div>
-              <div class="text-[11px] text-slate-400">Maksimal 100 Poin</div>
-            </div>
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
-              <div class="text-[11px] text-slate-400 font-semibold">Administrasi Desa</div>
-              <div class="text-lg font-extrabold text-indigo-400 mt-0.5">50 Soal</div>
-              <div class="text-[11px] text-slate-400">Maksimal 100 Poin</div>
-            </div>
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
-              <div class="text-[11px] text-slate-400 font-semibold">Durasi &amp; Penilaian</div>
-              <div class="text-lg font-extrabold text-amber-300 mt-0.5">60 Menit</div>
-              <div class="text-[11px] text-slate-400">Benar +2 • Salah 0</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-amber-400/10 border border-amber-400/30 rounded-xl p-3.5 text-xs text-amber-200 leading-relaxed">
-          ⚠️ <b>Perhatian:</b> Ujian Tes Tertulis (Pengetahuan Umum) 50 nomor dan Administrasi Desa 50 nomor, jumlah 100 soal dengan total 200 poin (masing-masing kategori 100 poin). Setiap jawaban benar mendapat poin = "2" dan salah = "0". Masukkan kode token yang diberikan oleh panitia—selamat mengerjakan.
+      <!-- BAR PILIHAN 5 TAMPILAN -->
+      <div class="theme-panel-card rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2 shadow-xl">
+        <span class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+          🎨 Pilih Tampilan (5 Mode):
+        </span>
+        <div class="flex flex-wrap gap-1.5 sm:gap-2" id="themeSwitcherGroup">
+          <button type="button" data-theme-btn="theme-bkn" onclick="applyTheme('theme-bkn')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">
+            1. CAT BKN
+          </button>
+          <button type="button" data-theme-btn="theme-gold-black" onclick="applyTheme('theme-gold-black')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">
+            2. Kuning-Oranye &amp; Hitam
+          </button>
+          <button type="button" data-theme-btn="theme-merah-putih" onclick="applyTheme('theme-merah-putih')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">
+            3. Merah Putih
+          </button>
+          <button type="button" data-theme-btn="theme-toska-krem" onclick="applyTheme('theme-toska-krem')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">
+            4. Toska &amp; Krem
+          </button>
+          <button type="button" data-theme-btn="theme-cokelat-silver-neon" onclick="applyTheme('theme-cokelat-silver-neon')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">
+            5. Cokelat &amp; Silver Neon
+          </button>
         </div>
       </div>
 
-      <!-- KARTU OTENTIKASI TOKEN (SISI KANAN) -->
-      <div class="lg:col-span-5 bg-white rounded-2xl shadow-2xl p-6 sm:p-8 border border-slate-200 flex flex-col justify-center">
-        <div class="border-b border-slate-100 pb-4 mb-5">
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Otentikasi Peserta &amp; Petugas</span>
-          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Login PIN / Token</h3>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">Masukkan PIN/Token sesuai peran Anda (Peserta, Penguji, atau Panitia)</p>
-        </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
 
-        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">PIN / Token Akses</label>
-            <input type="password" id="pinInput" required autocomplete="off"
-              class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm font-medium tracking-wider"
-              placeholder="Masukkan PIN / Token">
-          </div>
+        <!-- PANEL INFORMASI SELEKSI (SISI KIRI) -->
+        <div class="lg:col-span-7 theme-panel-card rounded-2xl p-6 sm:p-8 shadow-2xl flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div style="background: var(--badge-bg); color: var(--badge-text);"
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-current/30 text-[11px] font-bold uppercase tracking-wider">
+              <span class="w-2 h-2 rounded-full bg-current animate-pulse"></span>
+              Portal Resmi Ujian Berbasis Komputer
+            </div>
 
-          <!-- PILIHAN PERANGKAT (HP / LAPTOP) -->
-          <div>
-            <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Pilih Perangkat Anda</label>
-            <div class="grid grid-cols-2 gap-2.5 relative z-20">
-              <button type="button" id="btnHp" onclick="setDevice('mobile')"
-                class="flex items-center justify-center p-2.5 rounded-xl border border-indigo-600 bg-indigo-50 cursor-pointer text-xs font-bold text-indigo-900 transition shadow-sm">
-                📱 HP / Mobile
-              </button>
-              <button type="button" id="btnLaptop" onclick="setDevice('desktop')"
-                class="flex items-center justify-center p-2.5 rounded-xl border border-slate-300 bg-slate-50 cursor-pointer text-xs font-semibold text-slate-600 transition">
-                💻 Laptop / PC
-              </button>
+            <div>
+              <h2 class="font-display-theme text-2xl sm:text-3xl font-black tracking-tight leading-tight">
+                Computer Assisted Test <span class="underline decoration-amber-400/70 underline-offset-4">PITUA DESA</span>
+              </h2>
+              <p style="color: var(--panel-muted);" class="text-xs sm:text-sm mt-2 leading-relaxed">
+                Sistem seleksi tertulis calon perangkat desa terintegrasi yang menilai kompetensi secara transparan, terukur, dan real-time.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <div class="bg-black/25 border border-white/15 rounded-xl p-3.5">
+                <div style="color: var(--panel-muted);" class="text-[11px] font-semibold">Pengetahuan Umum</div>
+                <div class="font-display-theme text-lg font-extrabold mt-0.5">50 Soal</div>
+                <div style="color: var(--panel-muted);" class="text-[11px]">Maksimal 100 Poin</div>
+              </div>
+              <div class="bg-black/25 border border-white/15 rounded-xl p-3.5">
+                <div style="color: var(--panel-muted);" class="text-[11px] font-semibold">Administrasi Desa</div>
+                <div class="font-display-theme text-lg font-extrabold mt-0.5">50 Soal</div>
+                <div style="color: var(--panel-muted);" class="text-[11px]">Maksimal 100 Poin</div>
+              </div>
+              <div class="bg-black/25 border border-white/15 rounded-xl p-3.5">
+                <div style="color: var(--panel-muted);" class="text-[11px] font-semibold">Durasi &amp; Penilaian</div>
+                <div class="font-display-theme text-lg font-extrabold mt-0.5">60 Menit</div>
+                <div style="color: var(--panel-muted);" class="text-[11px]">Benar +2 • Salah 0</div>
+              </div>
             </div>
           </div>
 
-          <button type="submit" id="btnLogin"
-            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-indigo-600/25 transition text-sm">
-            Masuk &amp; Mulai Ujian
-          </button>
-        </form>
+          <div class="bg-black/30 border border-amber-400/35 rounded-xl p-3.5 text-xs leading-relaxed">
+            ⚠️ <b>Perhatian:</b> Ujian Tes Tertulis (Pengetahuan Umum) 50 nomor dan Administrasi Desa 50 nomor, jumlah 100 soal dengan total 200 poin (masing-masing kategori 100 poin). Setiap jawaban benar mendapat poin = "2" dan salah = "0". Masukkan kode token yang diberikan oleh panitia—selamat mengerjakan.
+          </div>
+        </div>
+
+        <!-- KARTU OTENTIKASI TOKEN + LOGO DAERAH BESAR (SISI KANAN) -->
+        <div class="lg:col-span-5 theme-login-card rounded-2xl shadow-2xl p-6 sm:p-8 flex flex-col justify-center">
+          <div class="flex items-center gap-4 border-b border-current/15 pb-4 mb-5">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl p-2 bg-white shadow-md border border-slate-200 flex items-center justify-center shrink-0">
+              <img id="logoDaerahLogin" src="https://lh3.googleusercontent.com/d/1pGAgAcVtNuNAGD24HzgeOPKYK0Dsj_aX" alt="Logo Daerah"
+                class="w-full h-full object-contain">
+            </div>
+            <div class="min-w-0">
+              <span class="font-display-theme text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider opacity-80 block">
+                Otentikasi Peserta &amp; Petugas
+              </span>
+              <h3 class="font-display-theme text-xl sm:text-2xl font-extrabold mt-0.5 leading-tight">
+                Login PIN / Token
+              </h3>
+              <p style="color: var(--login-muted);" class="text-xs mt-1">
+                Masukkan PIN/Token sesuai peran Anda
+              </p>
+            </div>
+          </div>
+
+          <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs sm:text-sm font-semibold mb-1.5">PIN / Token Akses</label>
+              <input type="password" id="pinInput" required autocomplete="off"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-medium tracking-wider"
+                placeholder="Masukkan PIN / Token">
+            </div>
+
+            <!-- PILIHAN PERANGKAT (HP / LAPTOP) -->
+            <div>
+              <label class="block text-xs sm:text-sm font-semibold mb-1.5">Pilih Perangkat Anda</label>
+              <div class="grid grid-cols-2 gap-2.5 relative z-20">
+                <button type="button" id="btnHp" onclick="setDevice('mobile')"
+                  class="flex items-center justify-center p-2.5 rounded-xl border border-indigo-600 bg-indigo-50 cursor-pointer text-xs font-bold text-indigo-900 transition shadow-sm">
+                  📱 HP / Mobile
+                </button>
+                <button type="button" id="btnLaptop" onclick="setDevice('desktop')"
+                  class="flex items-center justify-center p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 cursor-pointer text-xs font-semibold transition">
+                  💻 Laptop / PC
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" id="btnLogin"
+              class="theme-accent-btn w-full font-extrabold py-3.5 rounded-xl shadow-lg transition text-sm">
+              Masuk &amp; Mulai Ujian
+            </button>
+          </form>
+        </div>
       </div>
     </div>
 
@@ -302,6 +592,7 @@
 
     const DURASI_DETIK = 60 * 60;
     const UKURAN_BLOK = 5;
+    const THEME_STORAGE_KEY = "PITUA_LOGIN_THEME";
 
     let sesiAktif = null;
     let soalList = [];
@@ -318,16 +609,46 @@
     let selectedDevice = 'mobile';
     let securityBound = false;
 
+    function applyTheme(themeName) {
+      const validThemes = [
+        "theme-bkn",
+        "theme-gold-black",
+        "theme-merah-putih",
+        "theme-toska-krem",
+        "theme-cokelat-silver-neon"
+      ];
+      const chosen = validThemes.includes(themeName) ? themeName : "theme-bkn";
+      document.body.setAttribute("data-theme", chosen);
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, chosen);
+      } catch (e) {}
+
+      document.querySelectorAll("[data-theme-btn]").forEach(btn => {
+        const active = btn.getAttribute("data-theme-btn") === chosen;
+        btn.className = active
+          ? "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border border-amber-300 bg-amber-400 text-slate-950 shadow transition"
+          : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-white/20 bg-black/25 hover:bg-black/40 transition";
+      });
+    }
+
+    (function initSavedTheme() {
+      let saved = "theme-bkn";
+      try {
+        saved = localStorage.getItem(THEME_STORAGE_KEY) || "theme-bkn";
+      } catch (e) {}
+      applyTheme(saved);
+    })();
+
     function setDevice(type) {
       selectedDevice = type;
       const btnHp = document.getElementById('btnHp');
       const btnLaptop = document.getElementById('btnLaptop');
       if (type === 'mobile') {
         btnHp.className = "flex items-center justify-center p-2.5 rounded-xl border border-indigo-600 bg-indigo-50 cursor-pointer text-xs font-bold text-indigo-900 transition shadow-sm";
-        btnLaptop.className = "flex items-center justify-center p-2.5 rounded-xl border border-slate-300 bg-slate-50 cursor-pointer text-xs font-semibold text-slate-600 transition";
+        btnLaptop.className = "flex items-center justify-center p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 cursor-pointer text-xs font-semibold transition";
       } else {
         btnLaptop.className = "flex items-center justify-center p-2.5 rounded-xl border border-indigo-600 bg-indigo-50 cursor-pointer text-xs font-bold text-indigo-900 transition shadow-sm";
-        btnHp.className = "flex items-center justify-center p-2.5 rounded-xl border border-slate-300 bg-slate-50 cursor-pointer text-xs font-semibold text-slate-600 transition";
+        btnHp.className = "flex items-center justify-center p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 cursor-pointer text-xs font-semibold transition";
       }
       document.getElementById('headerTitle').innerText = "Ujian Seleksi Perangkat Desa";
     }
