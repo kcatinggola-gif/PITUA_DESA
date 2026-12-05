@@ -450,12 +450,13 @@
   </div>
 
   <script>
-    // Disamakan dengan URL Web App aktif yang menampilkan data pada public.html
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
-    const DESA_SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1P-QtaKkFVenETom_8d4c2V2yd2NoplSeSQJiAiQ44TQ/edit?gid=1751266440#gid=1751266440";
+    const DESA_SPREADSHEET_ID = "1P-QtaKkFVenETom_8d4c2V2yd2NoplSeSQJiAiQ44TQ";
+    const DESA_SPREADSHEET_URL = `https://docs.google.com/spreadsheets/d/${DESA_SPREADSHEET_ID}/edit?gid=1751266440#gid=1751266440`;
 
     let myChart = null;
     let cachedData = [];
+    let cachedPanitia = [];
     let cachedKop = {
       kabupaten: "PEMERINTAH KABUPATEN GORONTALO UTARA",
       kecamatan: "KECAMATAN ATINGGOLA",
@@ -464,11 +465,13 @@
       logoUrl: "https://lh3.googleusercontent.com/d/1CmHQ0AYoSwC3cuyiV97AMyu1KFvEeQM9",
       logoPituaUrl: "https://lh3.googleusercontent.com/d/1OU7O18OXATPPY38RdcBxEE2Gkgr6BcJN",
       mengetahuiText: "Mengetahui,",
-      kadesText: "KEPALA DESA"
+      kadesText: "KEPALA DESA",
+      namakepaladesa: ""
     };
     let currentModel = 1;
     let panitiaPin = "";
     let isScrollPaused = false;
+    let sudahCobaBacaSheetKonfig = false;
 
     const jeepIcons = ['🚙', '🚙', '🚙', '🚙', '🚙', '🚙', '🚙', '🚙'];
     const motoIcons = ['🏍️', '🏍️', '🏍️', '🏍️', '🏍️', '🏍️', '🏍️', '🏍️'];
@@ -508,6 +511,122 @@
         body: JSON.stringify(payload)
       });
       return await res.json();
+    }
+
+    function ekstrakPanitiaDariObjek(obj) {
+      if (!obj || typeof obj !== "object") return [];
+
+      if (Array.isArray(obj.panitia) && obj.panitia.length > 0) return obj.panitia;
+      if (Array.isArray(obj.timPanitia) && obj.timPanitia.length > 0) return obj.timPanitia;
+      if (Array.isArray(obj.anggotaPanitia) && obj.anggotaPanitia.length > 0) return obj.anggotaPanitia;
+
+      // Membaca format key-value seperti panitia_nama_1 & panitia_jabatan_1
+      const hasil = [];
+      for (let i = 1; i <= 10; i++) {
+        const nama = String(obj[`panitia_nama_${i}`] || obj[`panitiaNama${i}`] || "").trim();
+        const jabatan = String(obj[`panitia_jabatan_${i}`] || obj[`panitiaJabatan${i}`] || "").trim();
+        if (nama || jabatan) {
+          hasil.push({
+            nama: nama,
+            jabatan: jabatan || (i === 6 ? "Sekretaris Panitia" : i === 7 ? "Ketua Panitia" : "Anggota Panitia")
+          });
+        }
+      }
+      return hasil;
+    }
+
+    async function muatKonfigurasiSheetLangsungJikaPerlu() {
+      if (sudahCobaBacaSheetKonfig) return;
+      sudahCobaBacaSheetKonfig = true;
+      try {
+        const gvizUrl = `https://docs.google.com/spreadsheets/d/${DESA_SPREADSHEET_ID}/gviz/tq?sheet=Konfigurasi&tqx=out:json&_=${Date.now()}`;
+        const res = await fetch(gvizUrl, { cache: "no-store" });
+        const text = await res.text();
+        const match = text.match(/google\.visualization\.Query\.setResponse\((.*)\);?\s*$/s);
+        if (!match) return;
+
+        const parsed = JSON.parse(match[1]);
+        const rows = (parsed && parsed.table && parsed.table.rows) || [];
+        const kvMap = {};
+
+        rows.forEach(r => {
+          const c0 = r.c && r.c[0] ? String(r.c[0].v ?? "").trim() : "";
+          const c1 = r.c && r.c[1] ? String(r.c[1].v ?? "").trim() : "";
+          if (c0) kvMap[c0] = c1;
+        });
+
+        if (Object.keys(kvMap).length > 0) {
+          cachedKop = Object.assign({}, cachedKop, kvMap);
+          if (cachedKop.logoUrl) document.getElementById('logoPemdaHeader').src = cachedKop.logoUrl;
+          if (cachedKop.logoPituaUrl) document.getElementById('logoPituaHeader').src = cachedKop.logoPituaUrl;
+
+          const panitiaSheet = ekstrakPanitiaDariObjek(kvMap);
+          if (panitiaSheet.length > 0) {
+            cachedPanitia = panitiaSheet;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function renderBlokTandaTangan(kop, extraData) {
+      const k = Object.assign({}, cachedKop, kop || {});
+      const extra = extraData || {};
+
+      const namaKades = String(
+        k.namakepaladesa || k.namaKepalaDesa || k.namaKades || k.kadesNama || k.kepalaDesa || k.nama_kepala_desa || extra.namaKades || extra.kepalaDesa || ""
+      ).trim();
+
+      const slotLabels = [
+        "1. Anggota Panitia",
+        "2. Anggota Panitia",
+        "3. Anggota Panitia",
+        "4. Anggota Panitia",
+        "5. Anggota Panitia",
+        "6. Sekretaris Panitia",
+        "7. Ketua Panitia"
+      ];
+
+      const panitiaDariKop = ekstrakPanitiaDariObjek(k);
+      const rawPanitia = Array.isArray(extra.panitia) && extra.panitia.length > 0
+        ? extra.panitia
+        : (panitiaDariKop.length > 0 ? panitiaDariKop : cachedPanitia);
+
+      const boxesHTML = slotLabels.map((defaultJabatan, idx) => {
+        const p = rawPanitia[idx];
+        let jabatan = defaultJabatan;
+        let namaOrang = "";
+
+        if (typeof p === "string") {
+          namaOrang = p.trim();
+        } else if (p && typeof p === "object") {
+          namaOrang = String(p.nama || p.namaLengkap || p.namaPanitia || p.pejabat || "").trim();
+          const role = String(p.jabatan || p.peran || p.posisi || "").trim();
+          if (role) jabatan = `${idx + 1}. ${role}`;
+        }
+
+        const barisNama = namaOrang
+          ? `<p style="border-bottom: 1px solid #000; width: 90%; margin: 0 auto; font-weight: bold;">${namaOrang}</p>`
+          : `<p><u>( .................................... )</u></p>`;
+
+        return `<div class="panitia-box"><p>${jabatan}</p><div></div>${barisNama}</div>`;
+      }).join("");
+
+      const barisKades = namaKades
+        ? `<p style="border-bottom: 1px solid #000; width: 100%; margin: 0 auto; font-weight: bold;">${namaKades}</p>`
+        : `<p><u>( ........................................................ )</u></p>`;
+
+      return `
+        <div class="footer">
+          <p style="text-align: center; font-weight: bold; font-size: 10px; margin-bottom: 4px;">TIM PANITIA PENYELENGGARA & PENGUJI SELEKSI:</p>
+          <div class="panitia-grid">${boxesHTML}</div>
+          <div class="kades-container">
+            <p>${k.mengetahuiText || 'Mengetahui,'}</p>
+            <p><b>${(k.kadesText || 'KEPALA DESA').toUpperCase()}</b></p>
+            <div></div>
+            ${barisKades}
+          </div>
+        </div>
+      `;
     }
 
     function toggleFullScreen() {
@@ -566,6 +685,8 @@
     async function loadData() {
       if (!DESA_WEBAPP_URL || DESA_WEBAPP_URL.indexOf("TEMPEL_") === 0) return;
 
+      await muatKonfigurasiSheetLangsungJikaPerlu();
+
       try {
         const url = DESA_WEBAPP_URL + "?action=getLiveScore&_t=" + Date.now();
         const resp = await fetch(url, { cache: "no-store" });
@@ -578,14 +699,22 @@
           if (cachedKop.logoPituaUrl) document.getElementById('logoPituaHeader').src = cachedKop.logoPituaUrl;
         }
 
+        const panitiaDariLive = ekstrakPanitiaDariObjek(json.kop) || [];
+        if (panitiaDariLive.length > 0) {
+          cachedPanitia = panitiaDariLive;
+        }
+
         let liveList = Array.isArray(json.data) ? json.data : [];
 
-        // Pengayaan detail komponen bersifat opsional agar tidak menghambat tampilnya data utama
         if (liveList.length > 0) {
           try {
             const urlDetail = DESA_WEBAPP_URL + "?action=getRekapAdminLengkap&_t=" + Date.now();
             const respDetail = await fetch(urlDetail, { cache: "no-store" });
             const jsonDetail = await respDetail.json();
+            if (jsonDetail && jsonDetail.kop) cachedKop = Object.assign({}, cachedKop, jsonDetail.kop);
+            const panitiaDetail = ekstrakPanitiaDariObjek(jsonDetail && jsonDetail.kop);
+            if (panitiaDetail.length > 0) cachedPanitia = panitiaDetail;
+
             const detailRows = Array.isArray(jsonDetail && jsonDetail.data) ? jsonDetail.data : (Array.isArray(jsonDetail) ? jsonDetail : []);
             if (detailRows.length > 0) {
               const detailMap = {};
@@ -711,7 +840,7 @@
         const det = peserta.detailWawancara || {};
         const items = Array.isArray(det.details) ? det.details : [];
         const rata = Number(det.rataRata !== undefined ? det.rataRata : (peserta.nilaiWawancara ?? peserta.wawancara ?? 0));
-        const namaPenguji = det.namaPewawancara || det.namaJuri || (peserta.wawancaraDetail && peserta.wawancaraDetail.pewawancara) || "-";
+        const namaPenguji = det.namaPewawancara || det.namaJuri || (peserta.wawancaraDetail && peserta.wawancaraDetail.pewawancara) || cachedKop.slotWawancara1 || "-";
         const unsurPenguji = det.unsurPewawancara || det.unsurJuri || "-";
         const slotLabel = det.slotNum ? `Slot Pewawancara ${det.slotNum}` : "Wawancara";
 
@@ -771,7 +900,7 @@
           ? det.rataRata
           : (isKomputer ? (peserta.nilaiKomputer ?? peserta.praktik ?? 0) : (peserta.nilaiKadus ?? peserta.praktik ?? 0));
         const nilaiAngka = Number(rawNilai || 0);
-        const namaPenguji = det.namaPenguji || det.namaJuri || (peserta.praktikDetail && peserta.praktikDetail.penguji) || "-";
+        const namaPenguji = det.namaPenguji || det.namaJuri || (peserta.praktikDetail && peserta.praktikDetail.penguji) || cachedKop.slot1 || "-";
         const unsurPenguji = det.unsurPenguji || det.unsurJuri || "-";
         const labelJenis = isKomputer ? "KOMPUTER" : "PIM KADUS";
 
@@ -987,8 +1116,11 @@
         return;
       }
 
+      await muatKonfigurasiSheetLangsungJikaPerlu();
+
       let kop = cachedKop;
       let pesertaList = cachedData;
+      let extraTtd = { panitia: cachedPanitia, namaKades: cachedKop.namakepaladesa };
 
       const pin = mintaPinPanitiaJikaPerlu();
       if (pin) {
@@ -997,6 +1129,10 @@
           if (dash && dash.success && dash.laporan) {
             kop = Object.assign({}, cachedKop, dash.laporan.kop || {});
             pesertaList = dash.laporan.data || cachedData;
+            extraTtd = {
+              panitia: ekstrakPanitiaDariObjek(dash.laporan) || ekstrakPanitiaDariObjek(kop),
+              namaKades: dash.laporan.namakepaladesa || dash.laporan.namaKades || dash.laporan.kepalaDesa || kop.namakepaladesa || ""
+            };
           }
         } catch (e) {}
       }
@@ -1087,11 +1223,11 @@
               <td class="text-center" style="background: #e0e7ff; font-weight: bold;">${nilaiBobotKalkulasi}</td>
             ` : kategori === 'praktik' ? `
               <td><small>${item.praktikDetail ? item.praktikDetail.rincian : 'Penilaian Praktik Komputer / Tes Lokal'}</small></td>
-              <td class="text-center"><small>${item.praktikDetail ? item.praktikDetail.penguji : 'Tim Penguji'}</small></td>
+              <td class="text-center"><small>${item.praktikDetail ? item.praktikDetail.penguji : (kop.slot1 || 'Tim Penguji')}</small></td>
               <td class="text-center font-bold">${skorMurni}</td>
             ` : `
               <td><small>${item.wawancaraDetail ? item.wawancaraDetail.qa1 : 'Telah Mengikuti Wawancara'}</small></td>
-              <td class="text-center"><small>${item.wawancaraDetail ? item.wawancaraDetail.pewawancara : 'Tim Pewawancara'}</small></td>
+              <td class="text-center"><small>${item.wawancaraDetail ? item.wawancaraDetail.pewawancara : (kop.slotWawancara1 || 'Tim Pewawancara')}</small></td>
               <td class="text-center font-bold">${skorMurni}</td>
             `}
           </tr>`;
@@ -1100,26 +1236,7 @@
       html += `
             </tbody>
           </table>
-
-          <div class="footer">
-            <p style="text-align: center; font-weight: bold; font-size: 10px; margin-bottom: 4px;">TIM PANITIA PENYELENGGARA & PENGUJI SELEKSI:</p>
-            <div class="panitia-grid">
-              <div class="panitia-box"><p>1. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>2. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>3. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>4. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>5. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>6. Sekretaris Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>7. Ketua Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-            </div>
-
-            <div class="kades-container">
-              <p>${kop.mengetahuiText || 'Mengetahui,'}</p>
-              <p><b>${(kop.kadesText || 'KEPALA DESA').toUpperCase()}</b></p>
-              <div></div>
-              <p><u>( ........................................................ )</u></p>
-            </div>
-          </div>
+          ${renderBlokTandaTangan(kop, extraTtd)}
         </body>
         </html>`;
 
@@ -1127,8 +1244,9 @@
       win.document.close();
     }
 
-    function downloadLaporanHasil() {
+    async function downloadLaporanHasil() {
       if (!cachedData || cachedData.length === 0) return alert("Belum ada data untuk diunduh.");
+      await muatKonfigurasiSheetLangsungJikaPerlu();
       const kop = cachedKop;
       let win = window.open('', '_blank');
       let html = `
@@ -1197,34 +1315,16 @@
       html += `
             </tbody>
           </table>
-
-          <div class="footer">
-            <p style="text-align: center; font-weight: bold; font-size: 10px; margin-bottom: 4px;">TIM PANITIA PENYELENGGARA & PENGUJI SELEKSI:</p>
-            <div class="panitia-grid">
-              <div class="panitia-box"><p>1. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>2. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>3. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>4. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>5. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>6. Sekretaris Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>7. Ketua Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-            </div>
-
-            <div class="kades-container">
-              <p>${kop.mengetahuiText || 'Mengetahui,'}</p>
-              <p><b>${(kop.kadesText || 'KEPALA DESA').toUpperCase()}</b></p>
-              <div></div>
-              <p><u>( ........................................................ )</u></p>
-            </div>
-          </div>
+          ${renderBlokTandaTangan(kop, { panitia: cachedPanitia, namaKades: kop.namakepaladesa })}
         </body>
         </html>`;
       win.document.write(html);
       win.document.close();
     }
 
-    function downloadBeritaAcara() {
+    async function downloadBeritaAcara() {
       if (!cachedData || cachedData.length === 0) return alert("Belum ada data peserta.");
+      await muatKonfigurasiSheetLangsungJikaPerlu();
       const kop = cachedKop;
 
       let groupedByJabatan = {};
@@ -1304,25 +1404,7 @@
       }
 
       html += `
-          <div class="footer">
-            <p style="text-align: center; font-weight: bold; font-size: 10px; margin-bottom: 4px;">TIM PANITIA PENYELENGGARA & PENGUJI SELEKSI:</p>
-            <div class="panitia-grid">
-              <div class="panitia-box"><p>1. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>2. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>3. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>4. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>5. Anggota Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>6. Sekretaris Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-              <div class="panitia-box"><p>7. Ketua Panitia</p><div></div><p><u>( .................................... )</u></p></div>
-            </div>
-
-            <div class="kades-container">
-              <p>${kop.mengetahuiText || 'Mengetahui,'}</p>
-              <p><b>${(kop.kadesText || 'KEPALA DESA').toUpperCase()}</b></p>
-              <div></div>
-              <p><u>( ........................................................ )</u></p>
-            </div>
-          </div>
+          ${renderBlokTandaTangan(kop, { panitia: cachedPanitia, namaKades: kop.namakepaladesa })}
         </body>
         </html>`;
 
