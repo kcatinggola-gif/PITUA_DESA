@@ -126,6 +126,13 @@
       transition: background 0.35s ease, color 0.25s ease;
     }
 
+    body.pitua-pseudo-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      overflow-y: auto;
+    }
+
     .font-display-theme {
       font-family: var(--font-display);
     }
@@ -148,7 +155,8 @@
     }
 
     @media print {
-      body { background: white !important; color: black !important; }
+      body { background: white !important; background-image: none !important; color: black !important; }
+      body.pitua-pseudo-fullscreen { position: static !important; overflow: visible !important; }
       .no-print { display: none !important; }
       .print-area { display: block !important; width: 100%; background: white; color: black; }
     }
@@ -181,10 +189,14 @@
         <h1 id="headerTitle" class="font-display-theme text-base sm:text-xl font-extrabold">Panel Penguji Penilaian PIM (Kadus)</h1>
         <p style="color: var(--highlight-text);" class="text-xs font-medium mt-0.5">Program Inovasi Tes Ujian Aparatur Desa (PITUA DESA)</p>
       </div>
-      <div class="flex items-center gap-3 flex-wrap justify-end">
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
         <div id="userInfoBadge" class="hidden text-xs bg-slate-900 border border-slate-700 px-3 py-2 rounded-xl text-slate-300">
           Penguji: <span id="lblNamaJuri" class="font-bold text-white"></span> (<span id="lblUnsurJuri" style="color: var(--highlight-text);" class="font-bold"></span>) | <span id="lblSlotJuri" class="text-emerald-400 font-bold"></span>
         </div>
+        <button type="button" onclick="toggleFullscreenPanel()"
+          class="btn-fullscreen bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs px-3 py-2 rounded-xl border border-amber-400/40 transition">
+          ⛶ Fullscreen
+        </button>
         <a href="./index.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-3 py-2 rounded-xl border border-slate-700 transition">
           ← Gerbang Utama
         </a>
@@ -196,7 +208,13 @@
 
     <!-- TAHAP 1: LOGIN, PILIH SLOT & PILIH PERANGKAT -->
     <div id="loginSection" class="glass-card p-5 sm:p-8 rounded-2xl space-y-5 no-print">
-      <h2 class="font-display-theme text-base sm:text-lg font-bold border-b border-slate-800 pb-3">Login Penguji Penilaian PIM (Kadus), Pilih Slot & Perangkat</h2>
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <h2 class="font-display-theme text-base sm:text-lg font-bold">Login Penguji Penilaian PIM (Kadus), Pilih Slot &amp; Perangkat</h2>
+        <button type="button" onclick="toggleFullscreenPanel()"
+          class="btn-fullscreen bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold text-[11px] px-3 py-1.5 rounded-lg border border-amber-400/30 transition">
+          ⛶ Fullscreen
+        </button>
+      </div>
 
       <div>
         <label style="color: var(--muted-text);" class="block text-xs font-semibold uppercase mb-1">PIN / Token Penguji</label>
@@ -256,9 +274,15 @@
     <div id="scoringSection" class="hidden glass-card p-3 sm:p-8 rounded-2xl space-y-5 no-print">
       <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4">
         <div class="w-full sm:w-2/3">
-          <div class="flex justify-between items-center mb-1">
+          <div class="flex justify-between items-center gap-2 mb-1">
             <label style="color: var(--highlight-text);" class="block text-xs font-semibold uppercase">Pilih Kandidat Peserta Penilaian PIM (Kadus)</label>
-            <button type="button" onclick="bukaKunciKadusDialog()" style="color: var(--highlight-text);" class="text-[10px] hover:underline font-bold">🔓 Buka Kunci Slot Peserta</button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleFullscreenPanel()"
+                class="btn-fullscreen bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[10px] px-2.5 py-1 rounded-lg border border-amber-400/30 transition">
+                ⛶ Fullscreen
+              </button>
+              <button type="button" onclick="bukaKunciKadusDialog()" style="color: var(--highlight-text);" class="text-[10px] hover:underline font-bold">🔓 Buka Kunci Slot Peserta</button>
+            </div>
           </div>
           <select id="selectPeserta" onchange="pilihPesertaHandler()"
             class="bg-slate-950 border border-slate-700 text-white text-sm sm:text-base rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 w-full font-semibold">
@@ -393,6 +417,63 @@
     let pesertaTerkunciSlot = new Set();
     let currentCardIndex = 0;
     let buktiUrlTerunggah = '';
+    let pituaPseudoFullscreen = false;
+
+    function isAnyFullscreenActive() {
+      return Boolean(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        pituaPseudoFullscreen
+      );
+    }
+
+    function updateAllFullscreenButtons() {
+      const active = isAnyFullscreenActive();
+      document.querySelectorAll(".btn-fullscreen").forEach((btn) => {
+        btn.innerText = active ? "🗗 Keluar Fullscreen" : "⛶ Fullscreen";
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    }
+
+    async function toggleFullscreenPanel() {
+      const docEl = document.documentElement;
+      try {
+        if (!isAnyFullscreenActive()) {
+          if (docEl.requestFullscreen) {
+            await docEl.requestFullscreen();
+          } else if (docEl.webkitRequestFullscreen) {
+            docEl.webkitRequestFullscreen();
+          } else {
+            pituaPseudoFullscreen = true;
+            document.body.classList.add("pitua-pseudo-fullscreen");
+          }
+        } else {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          } else {
+            pituaPseudoFullscreen = false;
+            document.body.classList.remove("pitua-pseudo-fullscreen");
+          }
+        }
+      } catch (err) {
+        pituaPseudoFullscreen = !pituaPseudoFullscreen;
+        document.body.classList.toggle("pitua-pseudo-fullscreen", pituaPseudoFullscreen);
+      } finally {
+        updateAllFullscreenButtons();
+      }
+    }
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement) {
+        pituaPseudoFullscreen = false;
+        document.body.classList.remove("pitua-pseudo-fullscreen");
+      }
+      updateAllFullscreenButtons();
+    });
+
+    document.addEventListener("webkitfullscreenchange", updateAllFullscreenButtons);
 
     function applyTheme(themeName) {
       const validThemes = [
@@ -457,6 +538,7 @@
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
+      if (!res.ok) throw new Error("HTTP " + res.status);
       return await res.json();
     }
 
@@ -509,6 +591,7 @@
       } catch (e) {}
       renderIndicators();
       setupLoginSlotChecker();
+      updateAllFullscreenButtons();
     };
 
     function renderIndicators() {
@@ -591,7 +674,7 @@
     }
 
     function validateFileSize(input) {
-      if (input.files.length > 0) {
+      if (input.files && input.files.length > 0) {
         const fileSizeMB = input.files[0].size / (1024 * 1024);
         if (fileSizeMB > 20) {
           alert(`⚠️ Ukuran file terlalu besar (${fileSizeMB.toFixed(1)} MB).\n\nMaksimal ukuran file yang diizinkan adalah 20 MB. Silakan pilih file foto/video lain.`);
@@ -815,7 +898,10 @@
       try {
         const base64Bytes = await new Promise((resolve, reject) => {
           const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+          reader.onload = () => {
+            const raw = String(reader.result || "");
+            resolve(raw.includes(",") ? raw.split(",")[1] : "");
+          };
           reader.onerror = () => reject(new Error("Gagal membaca file."));
           reader.readAsDataURL(file);
         });
@@ -972,7 +1058,7 @@
       }
 
       sessionStorage.removeItem("PITUA_SESI");
-      location.reload();
+      window.location.href = "./index.html";
     }
   </script>
 </body>
