@@ -5,19 +5,144 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Live Score Publik - PITUA DESA</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    :root {
+      --bg-base: #020617;
+      --bg-overlay: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 42%),
+                    radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.2), transparent 45%);
+      --header-bg: rgba(15, 23, 42, 0.9);
+      --header-border: rgba(255, 255, 255, 0.08);
+      --header-text: #ffffff;
+      --card-bg: rgba(15, 23, 42, 0.9);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-text: #f1f5f9;
+      --muted-text: #94a3b8;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-text: #ffffff;
+      --highlight-text: #fbbf24;
+      --font-display: 'Inter', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    body[data-theme="midnight-command"] {
+      --bg-base: #020617;
+      --bg-overlay: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 42%),
+                    radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.22), transparent 45%);
+      --header-bg: rgba(15, 23, 42, 0.92);
+      --header-border: rgba(99, 102, 241, 0.4);
+      --header-text: #ffffff;
+      --card-bg: rgba(15, 23, 42, 0.9);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-text: #f1f5f9;
+      --muted-text: #94a3b8;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-text: #ffffff;
+      --highlight-text: #fbbf24;
+      --font-display: 'Inter', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    body[data-theme="solaris-obsidian"] {
+      --bg-base: #1c1008;
+      --bg-overlay: linear-gradient(135deg, rgba(254, 240, 138, 0.16) 0%, rgba(251, 146, 60, 0.16) 50%, rgba(234, 88, 12, 0.22) 100%);
+      --header-bg: rgba(24, 14, 7, 0.94);
+      --header-border: rgba(251, 191, 36, 0.45);
+      --header-text: #fef08a;
+      --card-bg: rgba(24, 16, 12, 0.92);
+      --card-border: rgba(251, 191, 36, 0.35);
+      --card-text: #fffbeb;
+      --muted-text: #fde68a;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-text: #09090b;
+      --highlight-text: #fde047;
+      --font-display: 'Space Grotesk', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body[data-theme="crimson-heritage"] {
+      --bg-base: #2a0a0a;
+      --bg-overlay: linear-gradient(180deg, rgba(185, 28, 28, 0.35) 0%, rgba(127, 29, 29, 0.25) 55%, rgba(15, 23, 42, 0.92) 100%);
+      --header-bg: rgba(127, 29, 29, 0.94);
+      --header-border: rgba(254, 202, 202, 0.35);
+      --header-text: #ffffff;
+      --card-bg: rgba(69, 10, 10, 0.9);
+      --card-border: rgba(254, 202, 202, 0.25);
+      --card-text: #ffffff;
+      --muted-text: #fecaca;
+      --accent: #dc2626;
+      --accent-hover: #b91c1c;
+      --accent-text: #ffffff;
+      --highlight-text: #fde047;
+      --font-display: 'Cinzel', serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    body[data-theme="emerald-cascade"] {
+      --bg-base: #062825;
+      --bg-overlay: linear-gradient(135deg, rgba(13, 148, 136, 0.25) 0%, rgba(20, 184, 166, 0.18) 55%, rgba(254, 243, 199, 0.12) 100%);
+      --header-bg: rgba(17, 94, 89, 0.94);
+      --header-border: rgba(153, 246, 228, 0.35);
+      --header-text: #fefce8;
+      --card-bg: rgba(19, 78, 74, 0.9);
+      --card-border: rgba(153, 246, 228, 0.28);
+      --card-text: #fefce8;
+      --muted-text: #ccfbf1;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-text: #ffffff;
+      --highlight-text: #fef08a;
+      --font-display: 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body[data-theme="mocha-chrome-neon"] {
+      --bg-base: #1c1009;
+      --bg-overlay: radial-gradient(circle at 20% 20%, rgba(120, 68, 33, 0.45), transparent 48%),
+                    radial-gradient(circle at 80% 75%, rgba(34, 211, 238, 0.14), transparent 45%);
+      --header-bg: rgba(28, 15, 9, 0.94);
+      --header-border: rgba(103, 232, 249, 0.35);
+      --header-text: #e2e8f0;
+      --card-bg: rgba(38, 22, 14, 0.92);
+      --card-border: rgba(103, 232, 249, 0.28);
+      --card-text: #f8fafc;
+      --muted-text: #cbd5e1;
+      --accent: #06b6d4;
+      --accent-hover: #0891b2;
+      --accent-text: #090d16;
+      --highlight-text: #67e8f9;
+      --font-display: 'Orbitron', sans-serif;
+      --font-body: 'Space Grotesk', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-base);
+      background-image: var(--bg-overlay);
+      color: var(--card-text);
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+
+    .font-display-theme {
+      font-family: var(--font-display);
+    }
+
     .glass-card {
-      background: rgba(15, 23, 42, 0.9);
+      background: var(--card-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--card-border);
+      color: var(--card-text);
       box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
     }
+
     .glow-effect {
       box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.3);
     }
+
     @keyframes policeStrobe {
       0% { background-color: #ef4444; box-shadow: 0 0 15px #ef4444; }
       50% { background-color: #3b82f6; box-shadow: 0 0 15px #3b82f6; }
@@ -241,11 +366,12 @@
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between relative selection:bg-indigo-500 selection:text-white">
+<body data-theme="midnight-command" class="min-h-screen flex flex-col justify-between relative selection:bg-indigo-500 selection:text-white">
 
   <div class="w-full flex flex-col min-h-screen">
 
-    <header class="glass-card border-b border-slate-800/80 sticky top-0 z-50 py-3 px-4 sm:px-6 lg:px-8">
+    <header style="background: var(--header-bg); border-color: var(--header-border); color: var(--header-text);"
+      class="border-b sticky top-0 z-50 py-3 px-4 sm:px-6 lg:px-8 backdrop-blur-xl">
       <div class="max-w-7xl mx-auto flex justify-between items-center gap-3">
         <div class="flex items-center space-x-3">
           <div class="relative">
@@ -254,7 +380,7 @@
               class="w-10 h-10 sm:w-11 sm:h-11 object-cover rounded-xl border border-indigo-500/40 bg-slate-800 shadow">
           </div>
           <div>
-            <h1 id="judulUtamaPublik" class="text-sm sm:text-lg lg:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-indigo-200 to-indigo-400 bg-clip-text text-transparent">
+            <h1 id="judulUtamaPublik" class="font-display-theme text-sm sm:text-lg lg:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-indigo-200 to-indigo-400 bg-clip-text text-transparent">
               Live Score PITUA DESA
             </h1>
             <p id="subKopInstansi" class="text-[10px] sm:text-xs text-emerald-400 font-semibold uppercase tracking-wide">
@@ -290,6 +416,23 @@
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 w-full flex-grow space-y-5 relative z-10">
 
+      <!-- BAR PILIHAN 5 TAMPILAN -->
+      <div class="glass-card rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-extrabold uppercase tracking-wider">🎨 Tema Tampilan:</span>
+        <div class="flex flex-wrap gap-1.5" id="themeSwitcherGroup">
+          <button type="button" data-theme-btn="midnight-command" onclick="applyTheme('midnight-command')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">1. Midnight Command</button>
+          <button type="button" data-theme-btn="solaris-obsidian" onclick="applyTheme('solaris-obsidian')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">2. Solaris Obsidian</button>
+          <button type="button" data-theme-btn="crimson-heritage" onclick="applyTheme('crimson-heritage')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">3. Crimson Heritage</button>
+          <button type="button" data-theme-btn="emerald-cascade" onclick="applyTheme('emerald-cascade')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">4. Emerald Cascade</button>
+          <button type="button" data-theme-btn="mocha-chrome-neon" onclick="applyTheme('mocha-chrome-neon')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">5. Mocha Chrome Neon</button>
+        </div>
+      </div>
+
       <!-- SEKSI LIVE SCORE (TAMPIL DEFAULT) -->
       <div id="sectionLiveScore" class="space-y-5">
         <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
@@ -306,11 +449,11 @@
 
         <div class="glass-card rounded-2xl overflow-hidden shadow-xl">
           <div class="p-3.5 sm:p-4 bg-indigo-950/40 border-b border-slate-800 flex justify-between items-center">
-            <h3 class="font-bold text-white text-xs sm:text-sm flex items-center gap-2">
+            <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
               Tabel Rekapitulasi (Berbasis Jabatan)
             </h3>
-            <span id="lblStatusLive" class="text-[11px] text-slate-400">Memuat data...</span>
+            <span id="lblStatusLive" style="color: var(--muted-text);" class="text-[11px]">Memuat data...</span>
           </div>
 
           <table class="w-full text-left border-collapse text-xs">
@@ -354,7 +497,7 @@
       <div id="sectionCircuitMode" class="hidden">
         <div class="glass-card rounded-2xl p-4 sm:p-6 glow-effect shadow-xl">
           <div class="flex justify-between items-center mb-3.5">
-            <h3 class="font-bold text-white text-xs sm:text-sm tracking-wide">🏍️ Balap MotoGP Calon Perangkat Desa</h3>
+            <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm tracking-wide">🏍️ Balap MotoGP Calon Perangkat Desa</h3>
             <span class="text-[10px] sm:text-xs text-indigo-400 bg-indigo-950/60 px-3 py-0.5 rounded-full border border-indigo-500/30 font-semibold">Circuit Mode</span>
           </div>
 
@@ -374,6 +517,7 @@
 
   <script>
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
+    const THEME_STORAGE_KEY = "PITUA_LOGIN_THEME";
 
     let cachedData = [];
     let isCircuitView = false;
@@ -384,6 +528,41 @@
       'hue-rotate(45deg) drop-shadow(0 0 10px #f59e0b) saturate(2)',
       'hue-rotate(330deg) drop-shadow(0 0 10px #ef4444) saturate(2)'
     ];
+
+    function applyTheme(themeName) {
+      const validThemes = [
+        "midnight-command",
+        "solaris-obsidian",
+        "crimson-heritage",
+        "emerald-cascade",
+        "mocha-chrome-neon"
+      ];
+      const chosen = validThemes.includes(themeName) ? themeName : "midnight-command";
+      document.body.setAttribute("data-theme", chosen);
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, chosen);
+      } catch (e) {}
+
+      document.querySelectorAll("[data-theme-btn]").forEach(btn => {
+        const active = btn.getAttribute("data-theme-btn") === chosen;
+        btn.className = active
+          ? "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border border-amber-300 bg-amber-400 text-slate-950 shadow transition"
+          : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-white/20 bg-black/25 hover:bg-black/40 transition";
+      });
+    }
+
+    (function initSavedTheme() {
+      let saved = "midnight-command";
+      try {
+        saved = localStorage.getItem(THEME_STORAGE_KEY) || "midnight-command";
+      } catch (e) {}
+      applyTheme(saved);
+    })();
+
+    function formatNilai(val) {
+      const num = Number(val);
+      return Number.isFinite(num) ? num.toFixed(2) : "0.00";
+    }
 
     function toggleCircuitMode() {
       isCircuitView = !isCircuitView;
@@ -410,9 +589,9 @@
 
     function toggleFullScreen() {
       if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(err => alert("Gagal Layar Penuh: " + err.message));
+        document.documentElement.requestFullscreen().catch(() => {});
       } else {
-        if (document.exitFullscreen) document.exitFullscreen();
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
       }
     }
 
@@ -447,6 +626,7 @@
       try {
         const url = DESA_WEBAPP_URL + "?action=getLiveScore&_t=" + Date.now();
         const resp = await fetch(url, { cache: "no-store" });
+        if (!resp.ok) return;
         const json = await resp.json();
         if (!json || !json.success) return;
 
@@ -504,6 +684,7 @@
           }
 
           const nikTampil = formatNikDepan7(item.nik);
+          const nilaiAkhirFormatted = formatNilai(item.nilaiAkhir);
 
           rowsHTML += `
             <tr class="hover:bg-slate-800/40 transition">
@@ -513,11 +694,11 @@
                   <span class="text-[9px] sm:text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded font-mono border border-slate-700">NIK: ${nikTampil}</span>
                 </div>
               </td>
-              <td class="py-3 px-2 text-center text-slate-300 w-[11%] sm:w-[10%] text-xs">${item.umum}</td>
-              <td class="py-3 px-2 text-center text-slate-300 w-[12%] sm:w-[13%] text-xs">${item.admin}</td>
-              <td class="py-3 px-2 text-center text-slate-300 w-[16%] sm:w-[18%] text-xs">${item.praktik}</td>
-              <td class="py-3 px-2 text-center text-slate-300 w-[12%] sm:w-[13%] text-xs">${item.wawancara}</td>
-              <td class="py-3 px-3 sm:px-4 text-center font-extrabold text-indigo-400 text-xs sm:text-sm bg-indigo-950/40 w-[15%] sm:w-[14%]">${item.nilaiAkhir}</td>
+              <td class="py-3 px-2 text-center text-slate-300 w-[11%] sm:w-[10%] text-xs">${item.umum ?? 0}</td>
+              <td class="py-3 px-2 text-center text-slate-300 w-[12%] sm:w-[13%] text-xs">${item.admin ?? 0}</td>
+              <td class="py-3 px-2 text-center text-slate-300 w-[16%] sm:w-[18%] text-xs">${item.praktik ?? 0}</td>
+              <td class="py-3 px-2 text-center text-slate-300 w-[12%] sm:w-[13%] text-xs">${item.wawancara ?? 0}</td>
+              <td class="py-3 px-3 sm:px-4 text-center font-extrabold text-indigo-400 text-xs sm:text-sm bg-indigo-950/40 w-[15%] sm:w-[14%]">${nilaiAkhirFormatted}</td>
             </tr>`;
         });
 
@@ -576,12 +757,14 @@
         `;
 
         urutanJabatan.forEach((item, idxInGroup) => {
-          const score = Math.min(Math.max(Number(item.nilaiAkhir || 0), 0), 100);
+          const rawScore = Number(item.nilaiAkhir || 0);
+          const score = Math.min(Math.max(rawScore, 0), 100);
           const left = score * 0.66;
           const color = neonColors[(globalIdx + idxInGroup) % neonColors.length];
           const filter = colorFilters[(globalIdx + idxInGroup) % colorFilters.length];
-          const isWin = (topItem && String(topItem.nik) === String(item.nik) && Number(item.nilaiAkhir || 0) > 0);
+          const isWin = (topItem && String(topItem.nik) === String(item.nik) && rawScore > 0);
           const flag = isWin ? `<span class="winner-flag-behind" style="font-size: ${Math.max(15, carSz * 0.7)}px;">🏁</span>` : '';
+          const scoreLabel = formatNilai(rawScore);
 
           html += `
             <div class="race-lane" style="height: ${laneH}px; min-height: ${laneH}px;">
@@ -597,7 +780,7 @@
               </div>
               <div class="lane-scoreboard">
                 <span class="lane-name">${item.nama} ${isWin ? '👑' : ''}</span>
-                <span class="lane-score" style="background: ${color};">${item.nilaiAkhir}</span>
+                <span class="lane-score" style="background: ${color};">${scoreLabel}</span>
               </div>
             </div>
           `;
