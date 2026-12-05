@@ -516,19 +516,32 @@
     function ekstrakPanitiaDariObjek(obj) {
       if (!obj || typeof obj !== "object") return [];
 
-      if (Array.isArray(obj.panitia) && obj.panitia.length > 0) return obj.panitia;
-      if (Array.isArray(obj.timPanitia) && obj.timPanitia.length > 0) return obj.timPanitia;
-      if (Array.isArray(obj.anggotaPanitia) && obj.anggotaPanitia.length > 0) return obj.anggotaPanitia;
+      if (Array.isArray(obj.panitia) && obj.panitia.length > 0) {
+        return obj.panitia
+          .map((item, i) => {
+            if (typeof item === "string") {
+              const nm = item.trim();
+              return nm ? { nomor: i + 1, nama: nm, jabatan: "PANITIA" } : null;
+            }
+            if (item && typeof item === "object") {
+              const nm = String(item.nama || item.namaLengkap || item.namaPanitia || item.pejabat || "").trim();
+              const jb = String(item.jabatan || item.peran || item.posisi || "PANITIA").trim();
+              return nm ? { nomor: i + 1, nama: nm, jabatan: jb } : null;
+            }
+            return null;
+          })
+          .filter(Boolean);
+      }
 
-      // Membaca format key-value seperti panitia_nama_1 & panitia_jabatan_1
       const hasil = [];
-      for (let i = 1; i <= 10; i++) {
+      for (let i = 1; i <= 15; i++) {
         const nama = String(obj[`panitia_nama_${i}`] || obj[`panitiaNama${i}`] || "").trim();
         const jabatan = String(obj[`panitia_jabatan_${i}`] || obj[`panitiaJabatan${i}`] || "").trim();
-        if (nama || jabatan) {
+        if (nama) {
           hasil.push({
+            nomor: i,
             nama: nama,
-            jabatan: jabatan || (i === 6 ? "Sekretaris Panitia" : i === 7 ? "Ketua Panitia" : "Anggota Panitia")
+            jabatan: jabatan || "PANITIA"
           });
         }
       }
@@ -576,55 +589,83 @@
         k.namakepaladesa || k.namaKepalaDesa || k.namaKades || k.kadesNama || k.kepalaDesa || k.nama_kepala_desa || extra.namaKades || extra.kepalaDesa || ""
       ).trim();
 
-      const slotLabels = [
-        "1. Anggota Panitia",
-        "2. Anggota Panitia",
-        "3. Anggota Panitia",
-        "4. Anggota Panitia",
-        "5. Anggota Panitia",
-        "6. Sekretaris Panitia",
-        "7. Ketua Panitia"
-      ];
-
       const panitiaDariKop = ekstrakPanitiaDariObjek(k);
       const rawPanitia = Array.isArray(extra.panitia) && extra.panitia.length > 0
-        ? extra.panitia
+        ? ekstrakPanitiaDariObjek({ panitia: extra.panitia })
         : (panitiaDariKop.length > 0 ? panitiaDariKop : cachedPanitia);
 
-      const boxesHTML = slotLabels.map((defaultJabatan, idx) => {
-        const p = rawPanitia[idx];
-        let jabatan = defaultJabatan;
-        let namaOrang = "";
+      const panitiaAktif = (rawPanitia || []).filter(p => p && String(p.nama || "").trim().length > 0);
 
-        if (typeof p === "string") {
-          namaOrang = p.trim();
-        } else if (p && typeof p === "object") {
-          namaOrang = String(p.nama || p.namaLengkap || p.namaPanitia || p.pejabat || "").trim();
-          const role = String(p.jabatan || p.peran || p.posisi || "").trim();
-          if (role) jabatan = `${idx + 1}. ${role}`;
-        }
+      const panitiaSectionHTML = panitiaAktif.length > 0
+        ? `
+          <p style="text-align: center; font-weight: bold; font-size: 10px; margin-bottom: 10px; letter-spacing: 0.4px;">TIM PANITIA PENYELENGGARA & PENGUJI SELEKSI:</p>
+          <div class="panitia-grid">
+            ${panitiaAktif.map((p, idx) => {
+              const labelJabatan = `${p.nomor || (idx + 1)}. ${(p.jabatan || "PANITIA").toUpperCase()}`;
+              return `
+                <div class="panitia-box">
+                  <p style="font-weight: 600;">${labelJabatan}</p>
+                  <div class="ttd-space"></div>
+                  <span class="ttd-nama">${p.nama}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `
+        : "";
 
-        const barisNama = namaOrang
-          ? `<p style="border-bottom: 1px solid #000; width: 90%; margin: 0 auto; font-weight: bold;">${namaOrang}</p>`
-          : `<p><u>( .................................... )</u></p>`;
-
-        return `<div class="panitia-box"><p>${jabatan}</p><div></div>${barisNama}</div>`;
-      }).join("");
-
-      const barisKades = namaKades
-        ? `<p style="border-bottom: 1px solid #000; width: 100%; margin: 0 auto; font-weight: bold;">${namaKades}</p>`
-        : `<p><u>( ........................................................ )</u></p>`;
-
-      return `
-        <div class="footer">
-          <p style="text-align: center; font-weight: bold; font-size: 10px; margin-bottom: 4px;">TIM PANITIA PENYELENGGARA & PENGUJI SELEKSI:</p>
-          <div class="panitia-grid">${boxesHTML}</div>
+      const kadesSectionHTML = namaKades
+        ? `
           <div class="kades-container">
             <p>${k.mengetahuiText || 'Mengetahui,'}</p>
             <p><b>${(k.kadesText || 'KEPALA DESA').toUpperCase()}</b></p>
-            <div></div>
-            ${barisKades}
+            <div class="ttd-space-kades"></div>
+            <span class="ttd-nama">${namaKades}</span>
           </div>
+        `
+        : "";
+
+      return `
+        <style>
+          .footer { margin-top: 24px; page-break-inside: avoid; }
+          .panitia-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px 28px;
+            margin-top: 8px;
+            text-align: center;
+            font-size: 9.5px;
+          }
+          .panitia-box {
+            flex: 0 1 200px;
+            min-width: 150px;
+            text-align: center;
+          }
+          .panitia-box p { margin: 0; }
+          .ttd-space { height: 34px; }
+          .ttd-nama {
+            display: inline-block;
+            border-bottom: 1px solid #000;
+            padding: 0 10px 2px 10px;
+            font-weight: bold;
+            font-size: 10px;
+            text-transform: uppercase;
+            white-space: nowrap;
+          }
+          .kades-container {
+            text-align: center;
+            margin-top: 24px;
+            margin-left: auto;
+            margin-right: auto;
+            font-size: 10.5px;
+          }
+          .kades-container p { margin: 2px 0; }
+          .ttd-space-kades { height: 42px; }
+        </style>
+        <div class="footer">
+          ${panitiaSectionHTML}
+          ${kadesSectionHTML}
         </div>
       `;
     }
@@ -699,7 +740,7 @@
           if (cachedKop.logoPituaUrl) document.getElementById('logoPituaHeader').src = cachedKop.logoPituaUrl;
         }
 
-        const panitiaDariLive = ekstrakPanitiaDariObjek(json.kop) || [];
+        const panitiaDariLive = ekstrakPanitiaDariObjek(json.kop);
         if (panitiaDariLive.length > 0) {
           cachedPanitia = panitiaDariLive;
         }
@@ -1129,8 +1170,9 @@
           if (dash && dash.success && dash.laporan) {
             kop = Object.assign({}, cachedKop, dash.laporan.kop || {});
             pesertaList = dash.laporan.data || cachedData;
+            const panitiaDash = ekstrakPanitiaDariObjek(dash.laporan);
             extraTtd = {
-              panitia: ekstrakPanitiaDariObjek(dash.laporan) || ekstrakPanitiaDariObjek(kop),
+              panitia: panitiaDash.length > 0 ? panitiaDash : ekstrakPanitiaDariObjek(kop),
               namaKades: dash.laporan.namakepaladesa || dash.laporan.namaKades || dash.laporan.kepalaDesa || kop.namakepaladesa || ""
             };
           }
@@ -1159,11 +1201,6 @@
             th, td { border: 1px solid #333; padding: 5px 6px; text-align: left; font-size: 10px; }
             th { background-color: #f0f0f0; text-align: center; }
             .text-center { text-align: center; }
-            .footer { margin-top: 20px; page-break-inside: avoid; }
-            .panitia-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; text-align: center; font-size: 9px; }
-            .panitia-box div { height: 35px; }
-            .kades-container { text-align: center; margin-top: 20px; width: 250px; margin-left: auto; margin-right: auto; }
-            .kades-container div { height: 45px; }
           </style>
         </head>
         <body onload="window.print()">
@@ -1263,11 +1300,6 @@
             th, td { border: 1px solid #333; padding: 5px 8px; text-align: left; font-size: 11px; }
             th { background-color: #f0f0f0; text-align: center; }
             .text-center { text-align: center; }
-            .footer { margin-top: 20px; page-break-inside: avoid; }
-            .panitia-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; text-align: center; font-size: 9px; }
-            .panitia-box div { height: 35px; }
-            .kades-container { text-align: center; margin-top: 20px; width: 250px; margin-left: auto; margin-right: auto; }
-            .kades-container div { height: 45px; }
           </style>
         </head>
         <body onload="window.print()">
@@ -1351,11 +1383,6 @@
             th, td { border: 1px solid #333; padding: 5px 8px; text-align: left; font-size: 11px; }
             th { background-color: #f0f0f0; text-align: center; }
             .text-center { text-align: center; }
-            .footer { margin-top: 25px; page-break-inside: avoid; }
-            .panitia-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; text-align: center; font-size: 9px; }
-            .panitia-box div { height: 35px; }
-            .kades-container { text-align: center; margin-top: 20px; width: 250px; margin-left: auto; margin-right: auto; }
-            .kades-container div { height: 45px; }
           </style>
         </head>
         <body onload="window.print()">
