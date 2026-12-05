@@ -450,8 +450,8 @@
   </div>
 
   <script>
-    // URL WEB APP 'Master_Database_PITUA_Desa' & URL SPREADSHEET DESA
-    const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwHs8W3AmIuiqyhn_a0vR1VnhUfrAxbuN2UGLAsOdqzaB1RR_6ZlweSR11A4n9KI1zX/exec";
+    // Disamakan dengan URL Web App aktif yang menampilkan data pada public.html
+    const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
     const DESA_SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1P-QtaKkFVenETom_8d4c2V2yd2NoplSeSQJiAiQ44TQ/edit?gid=1751266440#gid=1751266440";
 
     let myChart = null;
@@ -564,7 +564,7 @@
     }
 
     async function loadData() {
-      if (DESA_WEBAPP_URL.indexOf("TEMPEL_") === 0) return;
+      if (!DESA_WEBAPP_URL || DESA_WEBAPP_URL.indexOf("TEMPEL_") === 0) return;
 
       try {
         const url = DESA_WEBAPP_URL + "?action=getLiveScore&_t=" + Date.now();
@@ -580,21 +580,25 @@
 
         let liveList = Array.isArray(json.data) ? json.data : [];
 
-        // Gabungkan detail lembar komponen (Wawancara, Komputer, PIM Kadus, Review Soal) dari getRekapAdminLengkap
-        try {
-          const urlDetail = DESA_WEBAPP_URL + "?action=getRekapAdminLengkap&_t=" + Date.now();
-          const respDetail = await fetch(urlDetail, { cache: "no-store" });
-          const jsonDetail = await respDetail.json();
-          const detailRows = Array.isArray(jsonDetail.data) ? jsonDetail.data : (Array.isArray(jsonDetail) ? jsonDetail : []);
-          const detailMap = {};
-          detailRows.forEach(d => {
-            if (d && d.nik !== undefined) detailMap[String(d.nik).trim()] = d;
-          });
-          liveList = liveList.map(item => {
-            const det = detailMap[String(item.nik).trim()] || {};
-            return Object.assign({}, det, item);
-          });
-        } catch (errDetail) {}
+        // Pengayaan detail komponen bersifat opsional agar tidak menghambat tampilnya data utama
+        if (liveList.length > 0) {
+          try {
+            const urlDetail = DESA_WEBAPP_URL + "?action=getRekapAdminLengkap&_t=" + Date.now();
+            const respDetail = await fetch(urlDetail, { cache: "no-store" });
+            const jsonDetail = await respDetail.json();
+            const detailRows = Array.isArray(jsonDetail && jsonDetail.data) ? jsonDetail.data : (Array.isArray(jsonDetail) ? jsonDetail : []);
+            if (detailRows.length > 0) {
+              const detailMap = {};
+              detailRows.forEach(d => {
+                if (d && d.nik !== undefined) detailMap[String(d.nik).trim()] = d;
+              });
+              liveList = liveList.map(item => {
+                const det = detailMap[String(item.nik).trim()] || {};
+                return Object.assign({}, det, item);
+              });
+            }
+          } catch (errDetail) {}
+        }
 
         cachedData = liveList;
         window.dataRekap = cachedData;
@@ -624,7 +628,7 @@
           let jabB = (b.jabatan || "-").trim().toLowerCase();
           if (jabA < jabB) return -1;
           if (jabA > jabB) return 1;
-          return b.nilaiAkhir - a.nilaiAkhir;
+          return Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0);
         });
 
         let rowsHTML = '';
