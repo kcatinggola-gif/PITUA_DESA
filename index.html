@@ -405,7 +405,7 @@
     </div>
 
     <!-- 1. GERBANG LOGIN PIN / TOKEN -->
-    <div id="loginSection" class="w-full max-w-5xl mx-auto">
+    <div id="loginSection" class="w-full max-w-5xl mx-auto space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
 
         <div class="lg:col-span-7 theme-panel-card rounded-2xl p-6 sm:p-8 shadow-2xl flex flex-col justify-between space-y-6">
@@ -497,6 +497,56 @@
           </form>
         </div>
       </div>
+
+      <!-- SECTION PENGHARGAAN TOLOPANI AWARD 2026 -->
+      <section id="awardSection" class="theme-panel-card rounded-2xl p-5 sm:p-6 shadow-2xl border border-amber-400/35">
+        <div class="flex flex-col md:flex-row items-center gap-5 sm:gap-6">
+          <button type="button" onclick="bukaModalPiagam()"
+            class="group relative w-full md:w-72 shrink-0 overflow-hidden rounded-xl border border-amber-400/45 bg-slate-950 shadow-lg focus:outline-none">
+            <img id="imgPiagamTolopani"
+              src="https://lh3.googleusercontent.com/d/1nkmuRHyshgj5scRJ7jH3oqfnsJ5IJRpK"
+              data-fallback-src="https://drive.google.com/thumbnail?id=1nkmuRHyshgj5scRJ7jH3oqfnsJ5IJRpK&sz=w1600"
+              onerror="if(!this.dataset.triedFallback){this.dataset.triedFallback='1';this.src=this.dataset.fallbackSrc;}"
+              alt="Piagam Penghargaan Tolopani Award 2026 - Inovasi Aplikasi PITUA DESA"
+              class="w-full h-44 sm:h-48 object-cover group-hover:scale-105 transition duration-300">
+            <span class="block bg-slate-950/90 text-amber-300 text-[11px] font-bold py-1.5 text-center border-t border-amber-400/20">
+              🔍 Klik untuk Memperbesar Piagam
+            </span>
+          </button>
+
+          <div class="space-y-2.5 flex-1">
+            <div style="background: var(--badge-bg); color: var(--badge-text);"
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-current/30 text-[11px] font-extrabold uppercase tracking-wider">
+              🏆 Penghargaan Resmi Daerah • Tolopani Award 2026
+            </div>
+
+            <h3 class="font-display-theme text-lg sm:text-2xl font-extrabold leading-snug">
+              Piagam Penghargaan Tolopani Award Gorontalo Utara 2026
+            </h3>
+
+            <p style="color: var(--panel-muted);" class="text-xs sm:text-sm leading-relaxed">
+              Aplikasi <b class="text-white">PITUA DESA</b> <span class="italic">(Program Inovasi Tes Aparatur Desa)</span>
+              telah meraih pengakuan resmi dari <b class="text-white">Bupati Gorontalo Utara</b> berdasarkan
+              Piagam Nomor <b class="text-amber-300">100/Bupati/269/XI/2026</b> tertanggal
+              <b class="text-amber-300">27 November 2026</b> di <b class="text-white">Kwandang</b> kepada
+              <b class="text-white">Wahyudin Pulumoduyo, S.Kom</b> sebagai
+              <b class="text-amber-300">Nominator Anugerah Tolopani Award Gorontalo Utara 2026</b>.
+              Pengakuan daerah ini menegaskan bahwa PITUA DESA dirancang terstruktur, transparan, dan layak
+              digunakan sebagai sistem seleksi dan penilaian aparatur desa yang akuntabel.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-semibold">
+              <span class="bg-black/30 border border-white/15 px-2.5 py-1 rounded-lg">No. 100/Bupati/269/XI/2026</span>
+              <span class="bg-black/30 border border-white/15 px-2.5 py-1 rounded-lg">Kwandang, 27 November 2026</span>
+              <a href="https://drive.google.com/file/d/1nkmuRHyshgj5scRJ7jH3oqfnsJ5IJRpK/view?usp=drivesdk"
+                target="_blank" rel="noopener noreferrer"
+                class="bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/40 px-2.5 py-1 rounded-lg transition">
+                ↗ Buka Dokumen di Google Drive
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
 
     <!-- 2. HALAMAN UJIAN CAT PESERTA -->
@@ -617,6 +667,27 @@
 
   </main>
 
+  <!-- MODAL LIHAT PIAGAM PENUH -->
+  <div id="modalPiagam" onclick="if(event.target===this) tutupModalPiagam()"
+    class="hidden fixed inset-0 z-[950] bg-black/85 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="bg-slate-900 border border-amber-400/40 rounded-2xl max-w-3xl w-full p-4 sm:p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+        <span class="text-xs sm:text-sm font-extrabold text-amber-300 truncate">
+          Piagam Tolopani Award 2026 — No. 100/Bupati/269/XI/2026
+        </span>
+        <button type="button" onclick="tutupModalPiagam()"
+          class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition shrink-0">
+          ✕ Tutup
+        </button>
+      </div>
+      <img src="https://lh3.googleusercontent.com/d/1nkmuRHyshgj5scRJ7jH3oqfnsJ5IJRpK"
+        data-fallback-src="https://drive.google.com/thumbnail?id=1nkmuRHyshgj5scRJ7jH3oqfnsJ5IJRpK&sz=w1600"
+        onerror="if(!this.dataset.triedFallback){this.dataset.triedFallback='1';this.src=this.dataset.fallbackSrc;}"
+        alt="Piagam Penghargaan Tolopani Award 2026"
+        class="w-full max-h-[75vh] object-contain rounded-xl bg-slate-950">
+    </div>
+  </div>
+
   <!-- OVERLAY KUNCI HALAMAN SAAT BERPINDAH TAB / KELUAR JENDELA / KELUAR FULLSCREEN -->
   <div id="lockOverlay" class="hidden fixed inset-0 bg-slate-950/95 text-white z-[999] flex items-center justify-center p-4">
     <div class="max-w-md w-full bg-slate-900 border border-rose-500/50 rounded-2xl p-6 text-center shadow-2xl space-y-4">
@@ -656,6 +727,16 @@
     let isSubmitting = false;
     let selectedDevice = 'mobile';
     let securityBound = false;
+
+    function bukaModalPiagam() {
+      const m = document.getElementById("modalPiagam");
+      if (m) m.classList.remove("hidden");
+    }
+
+    function tutupModalPiagam() {
+      const m = document.getElementById("modalPiagam");
+      if (m) m.classList.add("hidden");
+    }
 
     function normalisasiPeran(rawPeran) {
       return String(rawPeran || "")
@@ -762,6 +843,7 @@
       document.getElementById('btnKeluarHeader').classList.toggle('hidden', aktif);
       document.getElementById('runningTextBar').classList.remove('hidden');
       document.getElementById('themeBarWrapper').classList.toggle('hidden', aktif);
+      tutupModalPiagam();
     }
 
     async function postDesa(payload) {
