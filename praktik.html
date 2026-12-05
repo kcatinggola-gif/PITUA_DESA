@@ -147,8 +147,21 @@
       background-color: var(--accent-hover);
     }
 
+    @keyframes tickerScroll {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .ticker-text {
+      display: inline-block;
+      white-space: nowrap;
+      animation: tickerScroll 22s linear infinite;
+    }
+    .ticker-wrap:hover .ticker-text {
+      animation-play-state: paused;
+    }
+
     @media print {
-      body { background: white !important; color: black !important; }
+      body { background: white !important; background-image: none !important; color: black !important; }
       .no-print { display: none !important; }
       .print-area { display: block !important; width: 100%; background: white; color: black; }
     }
@@ -173,10 +186,10 @@
   </header>
 
   <!-- RUNNING TEXT NEON KUNING -->
-  <div class="bg-slate-900 border-y border-amber-400/30 py-2 overflow-hidden shadow-inner no-print">
-    <marquee scrollamount="6" class="text-amber-300 font-bold text-sm tracking-wide" style="text-shadow: 0 0 10px #fde047, 0 0 20px #eab308;">
+  <div class="ticker-wrap bg-slate-900 border-y border-amber-400/30 py-2 overflow-hidden shadow-inner no-print">
+    <div class="ticker-text text-amber-300 font-bold text-xs sm:text-sm tracking-wide" style="text-shadow: 0 0 10px #fde047, 0 0 20px #eab308;">
       ⚡ Ujian Seleksi Perangkat Desa &nbsp;&bull;&nbsp; Pengembangan Aplikasi PITUA DESA (Program Inovasi Tes Ujian Aparatur Desa) &nbsp;&bull;&nbsp; Created by @Wahyudin Pulumoduyo, S.Kom Kasi Pemerintahan Kecamatan Atinggola &nbsp;&bull;&nbsp; Copyright 2026 ⚡
-    </marquee>
+    </div>
   </div>
 
   <main class="max-w-4xl mx-auto px-4 py-6 w-full flex-grow">
@@ -270,7 +283,7 @@
             <p id="infoStatusPeserta" style="color: var(--muted-text);" class="text-xs mt-1 font-medium"></p>
           </div>
           <div>
-            <label style="color: var(--muted-text);" class="block text-xs font-semibold uppercase mb-1">NIK Peserta & Jabatan Dilamar</label>
+            <label style="color: var(--muted-text);" class="block text-xs font-semibold uppercase mb-1">NIK Peserta &amp; Jabatan Dilamar</label>
             <input type="text" id="inputNik" readonly autocomplete="off"
               class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-300 text-sm outline-none"
               placeholder="Otomatis terisi...">
@@ -281,7 +294,7 @@
         <div id="rubrikContainer" class="space-y-6">
           <div id="card-group-0" class="bg-slate-900/95 border border-slate-800 p-4 rounded-2xl space-y-3">
             <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-              <h3 style="color: var(--highlight-text);" class="text-xs sm:text-sm font-bold uppercase">1. Pengelolaan File & Waktu (Maks: 20)</h3>
+              <h3 style="color: var(--highlight-text);" class="text-xs sm:text-sm font-bold uppercase">1. Pengelolaan File &amp; Waktu (Maks: 20)</h3>
               <span id="subTotal1" class="text-sm font-extrabold text-white">0 / 20</span>
             </div>
             <div class="space-y-3 text-xs" id="group1"></div>
@@ -627,7 +640,7 @@
           { id: 'e2', label: 'Input Data 5 Aspirasi Warga', max: 4 },
           { id: 'e3', label: 'Formula =COUNTA Total Aspirasi Masuk', max: 5 },
           { id: 'e4', label: 'Formula =COUNTIF Aspirasi Terakomodir', max: 4 },
-          { id="e5", label: 'Formula =COUNTIF Aspirasi Dalam Proses', max: 4 },
+          { id: 'e5', label: 'Formula =COUNTIF Aspirasi Dalam Proses', max: 4 },
           { id: 'e6', label: 'Penghitungan Persentase Tindak Lanjut', max: 5 },
           { id: 'e7', label: 'Rekapitulasi Aspirasi per Bidang', max: 5 },
           { id: 'e8', label: 'Header Bold, Gridlines & Border', max: 3 },
@@ -650,6 +663,7 @@
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
+      if (!res.ok) throw new Error("HTTP " + res.status);
       return await res.json();
     }
 
@@ -757,7 +771,7 @@
     }
 
     function validateFileSize(input) {
-      if (input.files.length > 0) {
+      if (input.files && input.files.length > 0) {
         const fileSizeMB = input.files[0].size / (1024 * 1024);
         if (fileSizeMB > 20) {
           alert(`⚠️ Ukuran file terlalu besar (${fileSizeMB.toFixed(1)} MB).\n\nMaksimal ukuran file yang diizinkan adalah 20 MB. Silakan pilih file lain.`);
@@ -950,7 +964,7 @@
 
       if (confirm("Semua peserta telah selesai dinilai. Apakah Anda yakin ingin keluar dari panel penguji?")) {
         sessionStorage.removeItem("PITUA_SESI");
-        location.reload();
+        window.location.href = "./index.html";
       }
     }
 
@@ -999,17 +1013,24 @@
       btnSimpan.disabled = true;
       btnSimpan.innerText = "Menyimpan & Mengunggah...";
 
-      if (fileInput.files.length > 0) {
+      if (fileInput.files && fileInput.files.length > 0) {
         const file = fileInput.files[0];
         const reader = new FileReader();
         reader.readAsDataURL(file);
         reader.onload = function (event) {
-          const fileData = {
-            bytes: event.target.result.split(',')[1],
+          const rawRes = String((event && event.target && event.target.result) || "");
+          const base64Str = rawRes.includes(",") ? rawRes.split(",")[1] : "";
+          const fileData = base64Str ? {
+            bytes: base64Str,
             name: file.name,
-            mimeType: file.type
-          };
+            mimeType: file.type || "application/octet-stream"
+          } : null;
           kirimDataPraktikKeServer(nik, nama, jabatanPeserta, nFile, nWord, nExcel, rincianAspek, grandTotal, cat, fileData);
+        };
+        reader.onerror = function () {
+          btnSimpan.disabled = false;
+          btnSimpan.innerText = "Simpan Nilai Komputer";
+          alert("Gagal membaca file lampiran.");
         };
       } else {
         kirimDataPraktikKeServer(nik, nama, jabatanPeserta, nFile, nWord, nExcel, rincianAspek, grandTotal, cat, null);
@@ -1070,7 +1091,7 @@
       document.getElementById('printGrandTotal').innerText = grandTotal + " / 100";
 
       let tbody = '';
-      tbody += `<tr class="bg-slate-50 font-bold"><td colspan="3" class="border border-slate-400 p-1.5">1. Pengelolaan File & Waktu</td></tr>`;
+      tbody += `<tr class="bg-slate-50 font-bold"><td colspan="3" class="border border-slate-400 p-1.5">1. Pengelolaan File &amp; Waktu</td></tr>`;
       activeRubrik.group1.forEach(item => {
         tbody += `<tr><td class="border border-slate-400 p-1.5 pl-4">${item.label}</td><td class="border border-slate-400 p-1.5 text-center">${item.max}</td><td class="border border-slate-400 p-1.5 text-center font-bold">${rincianAspek[item.label]}</td></tr>`;
       });
