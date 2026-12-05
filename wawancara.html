@@ -5,29 +5,168 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Panel Penilaian Wawancara - PITUA DESA</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    :root {
+      --bg-base: #020617;
+      --bg-overlay: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 42%),
+                    radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.2), transparent 45%);
+      --header-bg: rgba(15, 23, 42, 0.92);
+      --header-border: rgba(255, 255, 255, 0.08);
+      --header-text: #ffffff;
+      --card-bg: rgba(15, 23, 42, 0.95);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-text: #f1f5f9;
+      --muted-text: #94a3b8;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-text: #ffffff;
+      --highlight-text: #fbbf24;
+      --font-display: 'Inter', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    body[data-theme="midnight-command"] {
+      --bg-base: #020617;
+      --bg-overlay: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 42%),
+                    radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.22), transparent 45%);
+      --header-bg: rgba(15, 23, 42, 0.94);
+      --header-border: rgba(99, 102, 241, 0.4);
+      --header-text: #ffffff;
+      --card-bg: rgba(15, 23, 42, 0.95);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-text: #f1f5f9;
+      --muted-text: #94a3b8;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-text: #ffffff;
+      --highlight-text: #fbbf24;
+      --font-display: 'Inter', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    body[data-theme="solaris-obsidian"] {
+      --bg-base: #1c1008;
+      --bg-overlay: linear-gradient(135deg, rgba(254, 240, 138, 0.16) 0%, rgba(251, 146, 60, 0.16) 50%, rgba(234, 88, 12, 0.22) 100%);
+      --header-bg: rgba(24, 14, 7, 0.95);
+      --header-border: rgba(251, 191, 36, 0.45);
+      --header-text: #fef08a;
+      --card-bg: rgba(24, 16, 12, 0.95);
+      --card-border: rgba(251, 191, 36, 0.35);
+      --card-text: #fffbeb;
+      --muted-text: #fde68a;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-text: #09090b;
+      --highlight-text: #fde047;
+      --font-display: 'Space Grotesk', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body[data-theme="crimson-heritage"] {
+      --bg-base: #2a0a0a;
+      --bg-overlay: linear-gradient(180deg, rgba(185, 28, 28, 0.35) 0%, rgba(127, 29, 29, 0.25) 55%, rgba(15, 23, 42, 0.92) 100%);
+      --header-bg: rgba(127, 29, 29, 0.95);
+      --header-border: rgba(254, 202, 202, 0.35);
+      --header-text: #ffffff;
+      --card-bg: rgba(69, 10, 10, 0.94);
+      --card-border: rgba(254, 202, 202, 0.25);
+      --card-text: #ffffff;
+      --muted-text: #fecaca;
+      --accent: #dc2626;
+      --accent-hover: #b91c1c;
+      --accent-text: #ffffff;
+      --highlight-text: #fde047;
+      --font-display: 'Cinzel', serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    body[data-theme="emerald-cascade"] {
+      --bg-base: #062825;
+      --bg-overlay: linear-gradient(135deg, rgba(13, 148, 136, 0.25) 0%, rgba(20, 184, 166, 0.18) 55%, rgba(254, 243, 199, 0.12) 100%);
+      --header-bg: rgba(17, 94, 89, 0.95);
+      --header-border: rgba(153, 246, 228, 0.35);
+      --header-text: #fefce8;
+      --card-bg: rgba(19, 78, 74, 0.94);
+      --card-border: rgba(153, 246, 228, 0.28);
+      --card-text: #fefce8;
+      --muted-text: #ccfbf1;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-text: #ffffff;
+      --highlight-text: #fef08a;
+      --font-display: 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body[data-theme="mocha-chrome-neon"] {
+      --bg-base: #1c1009;
+      --bg-overlay: radial-gradient(circle at 20% 20%, rgba(120, 68, 33, 0.45), transparent 48%),
+                    radial-gradient(circle at 80% 75%, rgba(34, 211, 238, 0.14), transparent 45%);
+      --header-bg: rgba(28, 15, 9, 0.95);
+      --header-border: rgba(103, 232, 249, 0.35);
+      --header-text: #e2e8f0;
+      --card-bg: rgba(38, 22, 14, 0.95);
+      --card-border: rgba(103, 232, 249, 0.28);
+      --card-text: #f8fafc;
+      --muted-text: #cbd5e1;
+      --accent: #06b6d4;
+      --accent-hover: #0891b2;
+      --accent-text: #090d16;
+      --highlight-text: #67e8f9;
+      --font-display: 'Orbitron', sans-serif;
+      --font-body: 'Space Grotesk', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-base);
+      background-image: var(--bg-overlay);
+      color: var(--card-text);
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+
+    .font-display-theme {
+      font-family: var(--font-display);
+    }
+
     .glass-card {
-      background: rgba(15, 23, 42, 0.95);
+      background: var(--card-bg);
       backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      color: var(--card-text);
       box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
     }
+
+    @keyframes tickerScroll {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .ticker-text {
+      display: inline-block;
+      white-space: nowrap;
+      animation: tickerScroll 22s linear infinite;
+    }
+    .ticker-wrap:hover .ticker-text {
+      animation-play-state: paused;
+    }
+
     @media print {
-      body { background: white !important; color: black !important; }
+      body { background: white !important; background-image: none !important; color: black !important; }
       .no-print { display: none !important; }
       .print-area { display: block !important; width: 100%; background: white; color: black; }
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen p-2 sm:p-8 flex flex-col justify-between pb-24">
+<body data-theme="midnight-command" class="min-h-screen p-2 sm:p-8 flex flex-col justify-between pb-24">
 
   <div class="max-w-4xl mx-auto w-full space-y-4 sm:space-y-6">
     <!-- HEADER -->
-    <header class="glass-card p-4 sm:p-6 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-4 border-l-4 border-indigo-500 no-print">
+    <header style="background: var(--header-bg); border-color: var(--header-border); color: var(--header-text);"
+      class="glass-card p-4 sm:p-6 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-4 border-l-4 border-indigo-500 no-print">
       <div>
-        <h1 id="headerTitle" class="text-base sm:text-xl font-extrabold text-white">Panel Penilaian Wawancara</h1>
+        <h1 id="headerTitle" class="font-display-theme text-base sm:text-xl font-extrabold">Panel Penilaian Wawancara</h1>
         <p class="text-xs text-indigo-400 font-medium mt-0.5">Program Inovasi Tes Ujian Aparatur Desa (PITUA DESA)</p>
       </div>
       <div class="flex items-center gap-3 flex-wrap justify-end">
@@ -43,18 +182,35 @@
       </div>
     </header>
 
+    <!-- BAR PILIHAN 5 TAMPILAN -->
+    <div class="glass-card rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2 no-print">
+      <span class="text-xs font-extrabold uppercase tracking-wider">🎨 Tema Tampilan:</span>
+      <div class="flex flex-wrap gap-1.5" id="themeSwitcherGroup">
+        <button type="button" data-theme-btn="midnight-command" onclick="applyTheme('midnight-command')"
+          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">1. Midnight Command</button>
+        <button type="button" data-theme-btn="solaris-obsidian" onclick="applyTheme('solaris-obsidian')"
+          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">2. Solaris Obsidian</button>
+        <button type="button" data-theme-btn="crimson-heritage" onclick="applyTheme('crimson-heritage')"
+          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">3. Crimson Heritage</button>
+        <button type="button" data-theme-btn="emerald-cascade" onclick="applyTheme('emerald-cascade')"
+          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">4. Emerald Cascade</button>
+        <button type="button" data-theme-btn="mocha-chrome-neon" onclick="applyTheme('mocha-chrome-neon')"
+          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">5. Mocha Chrome Neon</button>
+      </div>
+    </div>
+
     <!-- RUNNING TEXT NEON KUNING -->
-    <div class="bg-slate-900 border-y border-amber-400/30 py-2 overflow-hidden shadow-inner no-print">
-      <marquee scrollamount="6" class="text-amber-300 font-bold text-sm tracking-wide" style="text-shadow: 0 0 10px #fde047, 0 0 20px #eab308;">
+    <div class="ticker-wrap bg-slate-900 border-y border-amber-400/30 py-2 overflow-hidden shadow-inner rounded-xl no-print">
+      <div class="ticker-text text-amber-300 font-bold text-xs sm:text-sm tracking-wide" style="text-shadow: 0 0 10px #fde047, 0 0 20px #eab308;">
         ⚡ Ujian Seleksi Perangkat Desa &nbsp;&bull;&nbsp; Pengembangan Aplikasi PITUA DESA (Program Inovasi Tes Ujian Aparatur Desa) &nbsp;&bull;&nbsp; Created by @Wahyudin Pulumoduyo, S.Kom Kasi Pemerintahan Kecamatan Atinggola &nbsp;&bull;&nbsp; Copyright 2026 ⚡
-      </marquee>
+      </div>
     </div>
 
     <!-- TAHAP 1: LOGIN PEWAWANCARA -->
     <div id="loginSection" class="glass-card p-5 sm:p-8 rounded-2xl space-y-5 max-w-xl mx-auto no-print mt-4">
       <div class="text-center space-y-1 border-b border-slate-800 pb-4">
-        <h2 class="text-lg font-extrabold text-white">Login Pewawancara</h2>
-        <p class="text-xs text-slate-400">Masukkan PIN/Token Penguji, data diri Anda, dan pilih slot</p>
+        <h2 class="font-display-theme text-lg font-extrabold">Login Pewawancara</h2>
+        <p style="color: var(--muted-text);" class="text-xs">Masukkan PIN/Token Penguji, data diri Anda, dan pilih slot</p>
       </div>
 
       <form autocomplete="off" onsubmit="event.preventDefault(); masukPanel();" class="space-y-4">
@@ -115,8 +271,8 @@
     <div id="formSection" class="hidden glass-card p-4 sm:p-8 rounded-2xl space-y-6 no-print">
       <div class="border-b border-slate-800 pb-4 flex flex-col sm:flex-row justify-between items-center gap-3">
         <div>
-          <h2 class="text-base sm:text-xl font-bold text-white">Form Penilaian Wawancara</h2>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1">Skor penilaian rentang 65 - 100.</p>
+          <h2 class="font-display-theme text-base sm:text-xl font-bold">Form Penilaian Wawancara</h2>
+          <p style="color: var(--muted-text);" class="text-xs sm:text-sm mt-1">Skor penilaian rentang 65 - 100.</p>
         </div>
         <div class="text-right bg-slate-900 border border-slate-800 px-4 py-2 rounded-xl">
           <span class="text-[10px] text-slate-400 uppercase block">Nilai Rata-Rata Anda</span>
@@ -149,7 +305,7 @@
         <div class="space-y-4">
           <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
             <h3 class="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">
-              💬 Daftar Pertanyaan, Jawaban & Skor Nilai (65 - 100)
+              💬 Daftar Pertanyaan, Jawaban &amp; Skor Nilai (65 - 100)
             </h3>
             <button type="button" onclick="tambahPertanyaanBlock()"
               class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-3 py-2 rounded-xl transition">
@@ -172,8 +328,8 @@
           <div class="flex flex-col sm:flex-row items-center gap-3">
             <input type="file" id="inputFotoGaleri" accept="image/*,.pdf" onchange="validateFileSize(this)"
               class="w-full text-xs sm:text-sm text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer">
-            <button type="button" onclick="prosesUnggahFotoGaleri()"
-              class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-indigo-400 font-bold text-xs sm:text-sm px-5 py-3 rounded-xl border border-slate-700 transition">
+            <button type="button" id="btnUploadBukti" onclick="prosesUnggahFotoGaleri()"
+              class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-indigo-400 font-bold text-xs sm:text-sm px-5 py-3 rounded-xl border border-slate-700 transition shrink-0">
               Kirim Bukti Dukung
             </button>
           </div>
@@ -208,7 +364,7 @@
         <thead>
           <tr class="bg-slate-200 text-slate-900">
             <th class="border border-slate-400 p-2 text-center w-10">No</th>
-            <th class="border border-slate-400 p-2 text-left">Pertanyaan & Jawaban Peserta</th>
+            <th class="border border-slate-400 p-2 text-left">Pertanyaan &amp; Jawaban Peserta</th>
             <th class="border border-slate-400 p-2 text-center w-24">Skor (65-100)</th>
           </tr>
         </thead>
@@ -255,6 +411,7 @@
 
   <script>
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
+    const THEME_STORAGE_KEY = "PITUA_LOGIN_THEME";
 
     let globalPin = "";
     let globalNama = "";
@@ -264,6 +421,36 @@
     let daftarSemuaPeserta = [];
     let pesertaSudahDinilai = new Set();
     let questionCount = 0;
+
+    function applyTheme(themeName) {
+      const validThemes = [
+        "midnight-command",
+        "solaris-obsidian",
+        "crimson-heritage",
+        "emerald-cascade",
+        "mocha-chrome-neon"
+      ];
+      const chosen = validThemes.includes(themeName) ? themeName : "midnight-command";
+      document.body.setAttribute("data-theme", chosen);
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, chosen);
+      } catch (e) {}
+
+      document.querySelectorAll("[data-theme-btn]").forEach(btn => {
+        const active = btn.getAttribute("data-theme-btn") === chosen;
+        btn.className = active
+          ? "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border border-amber-300 bg-amber-400 text-slate-950 shadow transition"
+          : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-white/20 bg-black/25 hover:bg-black/40 transition";
+      });
+    }
+
+    (function initSavedTheme() {
+      let saved = "midnight-command";
+      try {
+        saved = localStorage.getItem(THEME_STORAGE_KEY) || "midnight-command";
+      } catch (e) {}
+      applyTheme(saved);
+    })();
 
     function isPeranPewawancaraValid(peranStr) {
       const p = String(peranStr || "").toUpperCase();
@@ -276,6 +463,7 @@
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
+      if (!res.ok) throw new Error("HTTP " + res.status);
       return await res.json();
     }
 
@@ -706,7 +894,7 @@
     }
 
     function validateFileSize(input) {
-      if (input.files.length > 0) {
+      if (input.files && input.files.length > 0) {
         const fileSizeMB = input.files[0].size / (1024 * 1024);
         if (fileSizeMB > 20) {
           alert(`⚠️ Ukuran file terlalu besar (${fileSizeMB.toFixed(1)} MB).\n\nMaksimal ukuran file yang diizinkan adalah 20 MB.`);
@@ -718,24 +906,35 @@
     function prosesUnggahFotoGaleri() {
       const fileInput = document.getElementById('inputFotoGaleri');
       const statusEl = document.getElementById('statusUploadFoto');
-      if (fileInput.files.length === 0) {
+      const btnUpload = document.getElementById('btnUploadBukti');
+
+      if (!fileInput.files || fileInput.files.length === 0) {
         alert("Silakan pilih file foto atau dokumen terlebih dahulu!");
         return;
       }
 
       const file = fileInput.files[0];
+      if ((file.size / (1024 * 1024)) > 20) {
+        alert("Ukuran file melebihi batas maksimal 20 MB.");
+        return;
+      }
+
+      btnUpload.disabled = true;
       statusEl.innerText = "⏳ Sedang mengunggah bukti dukung...";
 
       const reader = new FileReader();
       reader.onload = async function (e) {
-        const base64Data = e.target.result.split(',')[1];
         try {
+          const resultStr = String((e && e.target && e.target.result) || "");
+          const base64Data = resultStr.includes(",") ? resultStr.split(",")[1] : "";
+          if (!base64Data) throw new Error("Format file tidak valid.");
+
           const res = await callDesaApi({
             action: "uploadFotoKadus",
             pin: globalPin,
             fileData: {
               bytes: base64Data,
-              mimeType: file.type,
+              mimeType: file.type || "application/octet-stream",
               name: file.name
             },
             slotNum: "WAWANCARA_" + globalSlot,
@@ -749,7 +948,13 @@
           alert("File bukti dukung berhasil disimpan ke sistem.");
         } catch (err) {
           statusEl.innerHTML = `❌ <span class="text-rose-400 font-bold">Gagal unggah: ${err.message}</span>`;
+        } finally {
+          btnUpload.disabled = false;
         }
+      };
+      reader.onerror = function () {
+        statusEl.innerHTML = `❌ <span class="text-rose-400 font-bold">Gagal membaca file lokal.</span>`;
+        btnUpload.disabled = false;
       };
       reader.readAsDataURL(file);
     }
