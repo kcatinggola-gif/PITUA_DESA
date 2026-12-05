@@ -126,6 +126,13 @@
       transition: background 0.35s ease, color 0.25s ease;
     }
 
+    body.pitua-pseudo-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      overflow-y: auto;
+    }
+
     .font-display-theme {
       font-family: var(--font-display);
     }
@@ -154,6 +161,7 @@
 
     @media print {
       body { background: white !important; background-image: none !important; color: black !important; }
+      body.pitua-pseudo-fullscreen { position: static !important; overflow: visible !important; }
       .no-print { display: none !important; }
       .print-area { display: block !important; width: 100%; background: white; color: black; }
     }
@@ -169,10 +177,14 @@
         <h1 id="headerTitle" class="font-display-theme text-base sm:text-xl font-extrabold">Panel Penilaian Wawancara</h1>
         <p class="text-xs text-indigo-400 font-medium mt-0.5">Program Inovasi Tes Ujian Aparatur Desa (PITUA DESA)</p>
       </div>
-      <div class="flex items-center gap-3 flex-wrap justify-end">
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
         <div id="userInfoBadge" class="hidden text-xs bg-slate-900 border border-slate-700 px-3 py-2 rounded-xl text-slate-300">
           Pewawancara: <span id="lblNamaJuri" class="font-bold text-white"></span> (<span id="lblUnsurJuri" class="text-indigo-400 font-bold"></span>) | <span id="lblSlotJuri" class="text-emerald-400 font-bold"></span>
         </div>
+        <button type="button" onclick="toggleFullscreenPanel()"
+          class="btn-fullscreen bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs px-3 py-2 rounded-xl border border-amber-400/40 transition no-print">
+          ⛶ Fullscreen
+        </button>
         <a href="./index.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-3 py-2 rounded-xl border border-slate-700 transition no-print">
           ← Gerbang Utama
         </a>
@@ -208,9 +220,15 @@
 
     <!-- TAHAP 1: LOGIN PEWAWANCARA -->
     <div id="loginSection" class="glass-card p-5 sm:p-8 rounded-2xl space-y-5 max-w-xl mx-auto no-print mt-4">
-      <div class="text-center space-y-1 border-b border-slate-800 pb-4">
-        <h2 class="font-display-theme text-lg font-extrabold">Login Pewawancara</h2>
-        <p style="color: var(--muted-text);" class="text-xs">Masukkan PIN/Token Penguji, data diri Anda, dan pilih slot</p>
+      <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-4">
+        <div class="text-center sm:text-left space-y-1 flex-1">
+          <h2 class="font-display-theme text-lg font-extrabold">Login Pewawancara</h2>
+          <p style="color: var(--muted-text);" class="text-xs">Masukkan PIN/Token Penguji, data diri Anda, dan pilih slot</p>
+        </div>
+        <button type="button" onclick="toggleFullscreenPanel()"
+          class="btn-fullscreen bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold text-[11px] px-3 py-1.5 rounded-lg border border-amber-400/30 transition shrink-0">
+          ⛶ Fullscreen
+        </button>
       </div>
 
       <form autocomplete="off" onsubmit="event.preventDefault(); masukPanel();" class="space-y-4">
@@ -274,9 +292,15 @@
           <h2 class="font-display-theme text-base sm:text-xl font-bold">Form Penilaian Wawancara</h2>
           <p style="color: var(--muted-text);" class="text-xs sm:text-sm mt-1">Skor penilaian rentang 65 - 100.</p>
         </div>
-        <div class="text-right bg-slate-900 border border-slate-800 px-4 py-2 rounded-xl">
-          <span class="text-[10px] text-slate-400 uppercase block">Nilai Rata-Rata Anda</span>
-          <span id="liveAverage" class="text-2xl font-extrabold text-indigo-400">0.00</span>
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="toggleFullscreenPanel()"
+            class="btn-fullscreen bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold text-xs px-3 py-2 rounded-xl border border-amber-400/30 transition">
+            ⛶ Fullscreen
+          </button>
+          <div class="text-right bg-slate-900 border border-slate-800 px-4 py-2 rounded-xl">
+            <span class="text-[10px] text-slate-400 uppercase block">Nilai Rata-Rata Anda</span>
+            <span id="liveAverage" class="text-2xl font-extrabold text-indigo-400">0.00</span>
+          </div>
         </div>
       </div>
 
@@ -421,6 +445,63 @@
     let daftarSemuaPeserta = [];
     let pesertaSudahDinilai = new Set();
     let questionCount = 0;
+    let pituaPseudoFullscreen = false;
+
+    function isAnyFullscreenActive() {
+      return Boolean(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        pituaPseudoFullscreen
+      );
+    }
+
+    function updateAllFullscreenButtons() {
+      const active = isAnyFullscreenActive();
+      document.querySelectorAll(".btn-fullscreen").forEach((btn) => {
+        btn.innerText = active ? "🗗 Keluar Fullscreen" : "⛶ Fullscreen";
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    }
+
+    async function toggleFullscreenPanel() {
+      const docEl = document.documentElement;
+      try {
+        if (!isAnyFullscreenActive()) {
+          if (docEl.requestFullscreen) {
+            await docEl.requestFullscreen();
+          } else if (docEl.webkitRequestFullscreen) {
+            docEl.webkitRequestFullscreen();
+          } else {
+            pituaPseudoFullscreen = true;
+            document.body.classList.add("pitua-pseudo-fullscreen");
+          }
+        } else {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          } else {
+            pituaPseudoFullscreen = false;
+            document.body.classList.remove("pitua-pseudo-fullscreen");
+          }
+        }
+      } catch (err) {
+        pituaPseudoFullscreen = !pituaPseudoFullscreen;
+        document.body.classList.toggle("pitua-pseudo-fullscreen", pituaPseudoFullscreen);
+      } finally {
+        updateAllFullscreenButtons();
+      }
+    }
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement) {
+        pituaPseudoFullscreen = false;
+        document.body.classList.remove("pitua-pseudo-fullscreen");
+      }
+      updateAllFullscreenButtons();
+    });
+
+    document.addEventListener("webkitfullscreenchange", updateAllFullscreenButtons);
 
     function applyTheme(themeName) {
       const validThemes = [
@@ -490,6 +571,7 @@
         }
       } catch (e) {}
       setupLoginSlotChecker();
+      updateAllFullscreenButtons();
     };
 
     async function setupLoginSlotChecker() {
