@@ -428,10 +428,16 @@
   <!-- MODAL LEMBAR HASIL & REVIEW PESERTA -->
   <div id="lembarModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
     <div id="lembarKertas" class="bg-white text-slate-900 max-w-4xl mx-auto rounded-2xl shadow-2xl p-5 sm:p-8 space-y-6">
-      <div class="text-center border-b-2 border-slate-900 pb-4 space-y-1">
-        <h3 class="text-xs sm:text-sm font-bold uppercase">PANITIA SELEKSI CALON PERANGKAT DESA</h3>
-        <h2 id="lembarJudul" class="text-lg sm:text-xl font-extrabold uppercase">LEMBAR HASIL PENILAIAN</h2>
-        <p id="lembarSubJudul" class="text-xs text-slate-600">PITUA DESA &bull; Tahun 2026</p>
+      <div class="border-b-2 border-slate-900 pb-4 flex items-center justify-between gap-3">
+        <img id="lembarLogoDaerah" src="https://lh3.googleusercontent.com/d/1CmHQ0AYoSwC3cuyiV97AMyu1KFvEeQM9" alt="Logo Daerah"
+          class="w-14 h-14 sm:w-16 sm:h-16 object-contain shrink-0">
+        <div class="text-center space-y-0.5 flex-1">
+          <h3 id="lembarInstansi" class="text-xs sm:text-sm font-bold uppercase">PANITIA SELEKSI CALON PERANGKAT DESA</h3>
+          <h2 id="lembarJudul" class="text-base sm:text-xl font-extrabold uppercase">LEMBAR HASIL PENILAIAN</h2>
+          <p id="lembarSubJudul" class="text-xs text-slate-600">PITUA DESA &bull; Tahun 2026</p>
+        </div>
+        <img id="lembarLogoPitua" src="https://lh3.googleusercontent.com/d/1OU7O18OXATPPY38RdcBxEE2Gkgr6BcJN" alt="Logo PITUA DESA"
+          class="w-14 h-14 sm:w-16 sm:h-16 object-contain shrink-0">
       </div>
       <div id="lembarIdentitas" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-slate-100 p-3.5 rounded-xl border border-slate-300"></div>
       <div id="lembarKontenUtama" class="space-y-4 text-xs"></div>
@@ -486,6 +492,19 @@
       'hue-rotate(310deg) drop-shadow(0 0 12px #ec4899) saturate(2)',
       'hue-rotate(20deg) drop-shadow(0 0 12px #f97316) saturate(2)'
     ];
+
+    function sinkronLogoKop() {
+      if (cachedKop.logoUrl) {
+        document.getElementById('logoPemdaHeader').src = cachedKop.logoUrl;
+        const elDaerah = document.getElementById('lembarLogoDaerah');
+        if (elDaerah) elDaerah.src = cachedKop.logoUrl;
+      }
+      if (cachedKop.logoPituaUrl) {
+        document.getElementById('logoPituaHeader').src = cachedKop.logoPituaUrl;
+        const elPitua = document.getElementById('lembarLogoPitua');
+        if (elPitua) elPitua.src = cachedKop.logoPituaUrl;
+      }
+    }
 
     function initSesiPanitia() {
       try {
@@ -549,7 +568,10 @@
     }
 
     async function muatKonfigurasiSheetLangsungJikaPerlu() {
-      if (sudahCobaBacaSheetKonfig) return;
+      if (sudahCobaBacaSheetKonfig) {
+        sinkronLogoKop();
+        return;
+      }
       sudahCobaBacaSheetKonfig = true;
       try {
         const gvizUrl = `https://docs.google.com/spreadsheets/d/${DESA_SPREADSHEET_ID}/gviz/tq?sheet=Konfigurasi&tqx=out:json&_=${Date.now()}`;
@@ -570,8 +592,7 @@
 
         if (Object.keys(kvMap).length > 0) {
           cachedKop = Object.assign({}, cachedKop, kvMap);
-          if (cachedKop.logoUrl) document.getElementById('logoPemdaHeader').src = cachedKop.logoUrl;
-          if (cachedKop.logoPituaUrl) document.getElementById('logoPituaHeader').src = cachedKop.logoPituaUrl;
+          sinkronLogoKop();
 
           const panitiaSheet = ekstrakPanitiaDariObjek(kvMap);
           if (panitiaSheet.length > 0) {
@@ -736,8 +757,7 @@
 
         if (json.kop) {
           cachedKop = Object.assign({}, cachedKop, json.kop);
-          if (cachedKop.logoUrl) document.getElementById('logoPemdaHeader').src = cachedKop.logoUrl;
-          if (cachedKop.logoPituaUrl) document.getElementById('logoPituaHeader').src = cachedKop.logoPituaUrl;
+          sinkronLogoKop();
         }
 
         const panitiaDariLive = ekstrakPanitiaDariObjek(json.kop);
@@ -752,7 +772,10 @@
             const urlDetail = DESA_WEBAPP_URL + "?action=getRekapAdminLengkap&_t=" + Date.now();
             const respDetail = await fetch(urlDetail, { cache: "no-store" });
             const jsonDetail = await respDetail.json();
-            if (jsonDetail && jsonDetail.kop) cachedKop = Object.assign({}, cachedKop, jsonDetail.kop);
+            if (jsonDetail && jsonDetail.kop) {
+              cachedKop = Object.assign({}, cachedKop, jsonDetail.kop);
+              sinkronLogoKop();
+            }
             const panitiaDetail = ekstrakPanitiaDariObjek(jsonDetail && jsonDetail.kop);
             if (panitiaDetail.length > 0) cachedPanitia = panitiaDetail;
 
@@ -868,13 +891,18 @@
       } catch (e) {}
     }
 
-    function bukaLembarKomponen(encodedKey, jenis) {
+    async function bukaLembarKomponen(encodedKey, jenis) {
+      await muatKonfigurasiSheetLangsungJikaPerlu();
+      sinkronLogoKop();
+
       const listData = window.dataRekap || cachedData || [];
       const key = decodeURIComponent(encodedKey);
       const peserta = listData.find(p => String(p.nik).trim() === key);
       if (!peserta) return;
 
       const tglCetak = new Date().toLocaleDateString("id-ID");
+      const namaDesa = String(cachedKop.desa || "PEMERINTAH DESA").trim().toUpperCase();
+      document.getElementById("lembarInstansi").innerText = `PANITIA SELEKSI CALON PERANGKAT DESA • ${namaDesa}`;
       document.getElementById("lembarModal").classList.remove("hidden");
 
       if (jenis === "WAWANCARA") {
