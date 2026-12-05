@@ -3,17 +3,150 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Form Penilaian Ujian Praktik Komputer - PITUA DESA</title>
+  <title>Form Penilaian Ujian Komputer - PITUA DESA</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    :root {
+      --bg-base: #020617;
+      --bg-overlay: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 42%),
+                    radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.2), transparent 45%);
+      --header-bg: #1e1b4b;
+      --header-border: rgba(99, 102, 241, 0.45);
+      --header-text: #ffffff;
+      --card-bg: rgba(15, 23, 42, 0.95);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --card-text: #f1f5f9;
+      --muted-text: #94a3b8;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-text: #ffffff;
+      --highlight-text: #fbbf24;
+      --font-display: 'Inter', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    body[data-theme="midnight-command"] {
+      --bg-base: #020617;
+      --bg-overlay: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 42%),
+                    radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.22), transparent 45%);
+      --header-bg: #1e1b4b;
+      --header-border: rgba(99, 102, 241, 0.45);
+      --header-text: #ffffff;
+      --card-bg: rgba(15, 23, 42, 0.95);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --card-text: #f1f5f9;
+      --muted-text: #94a3b8;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-text: #ffffff;
+      --highlight-text: #fbbf24;
+      --font-display: 'Inter', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    body[data-theme="solaris-obsidian"] {
+      --bg-base: #1c1008;
+      --bg-overlay: linear-gradient(135deg, rgba(254, 240, 138, 0.16) 0%, rgba(251, 146, 60, 0.16) 50%, rgba(234, 88, 12, 0.22) 100%);
+      --header-bg: #180e07;
+      --header-border: rgba(251, 191, 36, 0.45);
+      --header-text: #fef08a;
+      --card-bg: rgba(24, 16, 12, 0.95);
+      --card-border: rgba(251, 191, 36, 0.35);
+      --card-text: #fffbeb;
+      --muted-text: #fde68a;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-text: #09090b;
+      --highlight-text: #fde047;
+      --font-display: 'Space Grotesk', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body[data-theme="crimson-heritage"] {
+      --bg-base: #2a0a0a;
+      --bg-overlay: linear-gradient(180deg, rgba(185, 28, 28, 0.35) 0%, rgba(127, 29, 29, 0.25) 55%, rgba(15, 23, 42, 0.92) 100%);
+      --header-bg: #7f1d1d;
+      --header-border: rgba(254, 202, 202, 0.35);
+      --header-text: #ffffff;
+      --card-bg: rgba(69, 10, 10, 0.92);
+      --card-border: rgba(254, 202, 202, 0.25);
+      --card-text: #ffffff;
+      --muted-text: #fecaca;
+      --accent: #dc2626;
+      --accent-hover: #b91c1c;
+      --accent-text: #ffffff;
+      --highlight-text: #fde047;
+      --font-display: 'Cinzel', serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    body[data-theme="emerald-cascade"] {
+      --bg-base: #062825;
+      --bg-overlay: linear-gradient(135deg, rgba(13, 148, 136, 0.25) 0%, rgba(20, 184, 166, 0.18) 55%, rgba(254, 243, 199, 0.12) 100%);
+      --header-bg: #115e59;
+      --header-border: rgba(153, 246, 228, 0.35);
+      --header-text: #fefce8;
+      --card-bg: rgba(19, 78, 74, 0.92);
+      --card-border: rgba(153, 246, 228, 0.28);
+      --card-text: #fefce8;
+      --muted-text: #ccfbf1;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-text: #ffffff;
+      --highlight-text: #fef08a;
+      --font-display: 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body[data-theme="mocha-chrome-neon"] {
+      --bg-base: #1c1009;
+      --bg-overlay: radial-gradient(circle at 20% 20%, rgba(120, 68, 33, 0.45), transparent 48%),
+                    radial-gradient(circle at 80% 75%, rgba(34, 211, 238, 0.14), transparent 45%);
+      --header-bg: #1c0f09;
+      --header-border: rgba(103, 232, 249, 0.35);
+      --header-text: #e2e8f0;
+      --card-bg: rgba(38, 22, 14, 0.94);
+      --card-border: rgba(103, 232, 249, 0.28);
+      --card-text: #f8fafc;
+      --muted-text: #cbd5e1;
+      --accent: #06b6d4;
+      --accent-hover: #0891b2;
+      --accent-text: #090d16;
+      --highlight-text: #67e8f9;
+      --font-display: 'Orbitron', sans-serif;
+      --font-body: 'Space Grotesk', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-base);
+      background-image: var(--bg-overlay);
+      color: var(--card-text);
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+
+    .font-display-theme {
+      font-family: var(--font-display);
+    }
+
     .glass-card {
-      background: rgba(15, 23, 42, 0.95);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--card-text);
       backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
     }
+
+    .theme-accent-btn {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .theme-accent-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
     @media print {
       body { background: white !important; color: black !important; }
       .no-print { display: none !important; }
@@ -21,13 +154,14 @@
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between pb-24">
+<body data-theme="midnight-command" class="min-h-screen flex flex-col justify-between pb-24">
 
-  <header class="bg-indigo-950 text-white shadow-md py-4 px-6 border-b border-indigo-800/50 no-print">
+  <header style="background: var(--header-bg); border-color: var(--header-border); color: var(--header-text);"
+    class="shadow-md py-4 px-6 border-b no-print">
     <div class="max-w-4xl mx-auto flex justify-between items-center gap-2 flex-wrap">
-      <h1 class="text-base sm:text-xl font-extrabold tracking-wide">Form Penilaian Ujian Praktik Komputer</h1>
+      <h1 class="font-display-theme text-base sm:text-xl font-extrabold tracking-wide">Form Penilaian Ujian Komputer</h1>
       <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-        <span id="headerInfo" class="hidden text-xs bg-indigo-900 px-3 py-1.5 rounded-xl border border-indigo-700 text-indigo-300 font-bold"></span>
+        <span id="headerInfo" class="hidden text-xs bg-slate-900/80 px-3 py-1.5 rounded-xl border border-white/20 text-amber-300 font-bold"></span>
         <a href="./index.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-3 py-2 rounded-xl border border-slate-700 transition">
           ← Gerbang Utama
         </a>
@@ -47,35 +181,52 @@
 
   <main class="max-w-4xl mx-auto px-4 py-6 w-full flex-grow">
 
-    <!-- LOGIN PENGUJI PRAKTIK -->
-    <div id="loginSection" class="max-w-md mx-auto glass-card rounded-2xl p-6 sm:p-8 space-y-5 mt-6 no-print">
+    <!-- BAR PILIHAN 5 TAMPILAN -->
+    <div class="glass-card rounded-2xl p-3 sm:px-5 mb-5 flex flex-wrap items-center justify-between gap-2 no-print">
+      <span class="text-xs font-extrabold uppercase tracking-wider">🎨 Tema Tampilan:</span>
+      <div class="flex flex-wrap gap-1.5" id="themeSwitcherGroup">
+        <button type="button" data-theme-btn="midnight-command" onclick="applyTheme('midnight-command')"
+          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">1. Midnight Command</button>
+        <button type="button" data-theme-btn="solaris-obsidian" onclick="applyTheme('solaris-obsidian')"
+          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">2. Solaris Obsidian</button>
+        <button type="button" data-theme-btn="crimson-heritage" onclick="applyTheme('crimson-heritage')"
+          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">3. Crimson Heritage</button>
+        <button type="button" data-theme-btn="emerald-cascade" onclick="applyTheme('emerald-cascade')"
+          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">4. Emerald Cascade</button>
+        <button type="button" data-theme-btn="mocha-chrome-neon" onclick="applyTheme('mocha-chrome-neon')"
+          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">5. Mocha Chrome Neon</button>
+      </div>
+    </div>
+
+    <!-- LOGIN PENGUJI KOMPUTER -->
+    <div id="loginSection" class="max-w-md mx-auto glass-card rounded-2xl p-6 sm:p-8 space-y-5 mt-2 no-print">
       <div class="text-center mb-4">
-        <h2 class="text-xl sm:text-2xl font-bold text-white">Login Penguji Praktik</h2>
-        <p class="text-xs sm:text-sm text-slate-400 mt-1">Masukkan PIN/Token Penguji dan data diri Anda untuk memulai penilaian.</p>
+        <h2 class="font-display-theme text-xl sm:text-2xl font-bold">Login Penguji Komputer</h2>
+        <p style="color: var(--muted-text);" class="text-xs sm:text-sm mt-1">Masukkan PIN/Token Penguji dan data diri Anda untuk memulai Penilaian Komputer.</p>
       </div>
 
       <form id="loginForm" onsubmit="handleLoginPraktik(event)" class="space-y-4" autocomplete="off">
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">PIN / Token Penguji</label>
+          <label style="color: var(--muted-text);" class="block text-xs font-semibold uppercase mb-1">PIN / Token Penguji</label>
           <input type="password" id="pinPengujiInput" autocomplete="off"
             class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
             placeholder="Masukkan PIN Penguji...">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Nama Penguji</label>
+          <label style="color: var(--muted-text);" class="block text-xs font-semibold uppercase mb-1">Nama Penguji</label>
           <input type="text" id="namaPengujiInput" required autocomplete="off"
             class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
             placeholder="Masukkan Nama Lengkap...">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Unsur / Instansi</label>
+          <label style="color: var(--muted-text);" class="block text-xs font-semibold uppercase mb-1">Unsur / Instansi</label>
           <input type="text" id="unsurInput" required autocomplete="off"
             class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
             placeholder="Contoh: Dinas Kominfo / Ahli IT...">
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase mb-2">Pilih Perangkat Anda Saat Ini</label>
+          <label style="color: var(--muted-text);" class="block text-xs font-semibold uppercase mb-2">Pilih Perangkat Anda Saat Ini</label>
           <div class="grid grid-cols-2 gap-3">
             <button type="button" id="btnHp" onclick="setDevice('mobile')"
               class="flex items-center justify-center p-3 rounded-xl border border-indigo-500 bg-indigo-950/40 cursor-pointer text-xs font-bold text-white transition shadow-sm">
@@ -89,37 +240,37 @@
         </div>
 
         <button type="submit" id="btnLogin"
-          class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold py-3.5 rounded-xl text-sm transition shadow-lg shadow-indigo-600/30">
-          Masuk Panel Praktik
+          class="theme-accent-btn w-full font-extrabold py-3.5 rounded-xl text-sm transition shadow-lg">
+          Masuk Panel Komputer
         </button>
       </form>
     </div>
 
-    <!-- FORM INPUT PENILAIAN PRAKTIK -->
+    <!-- FORM INPUT PENILAIAN KOMPUTER -->
     <div id="formSection" class="hidden glass-card rounded-2xl p-4 sm:p-8 space-y-6 no-print">
       <div class="border-b border-slate-800 pb-4 flex flex-col sm:flex-row justify-between items-center gap-3">
         <div>
-          <h2 class="text-base sm:text-xl font-bold text-white">Form Penilaian Ujian Praktik Komputer</h2>
-          <p id="subJudulJabatan" class="text-xs sm:text-sm text-amber-400 mt-1 font-semibold">Silakan pilih peserta untuk memuat rubrik soal...</p>
+          <h2 class="font-display-theme text-base sm:text-xl font-bold">Form Penilaian Ujian Komputer</h2>
+          <p id="subJudulJabatan" style="color: var(--highlight-text);" class="text-xs sm:text-sm mt-1 font-semibold">Silakan pilih peserta untuk memuat rubrik soal...</p>
         </div>
         <div class="text-right bg-slate-900 border border-slate-800 px-4 py-2 rounded-xl">
           <span class="text-[10px] text-slate-400 uppercase block">Total Nilai Akumulasi</span>
-          <span id="totalAkumulasi" class="text-2xl font-extrabold text-amber-400">0</span>
+          <span id="totalAkumulasi" style="color: var(--highlight-text);" class="text-2xl font-extrabold">0</span>
         </div>
       </div>
 
       <form id="formPraktik" onsubmit="handleSimpanPraktik(event)" class="space-y-5" autocomplete="off">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Pilih Peserta Ujian (Non-Kadus)</label>
+            <label style="color: var(--muted-text);" class="block text-xs font-semibold uppercase mb-1">Pilih Peserta Ujian (Non-PIM / Kadus)</label>
             <select id="selectPeserta" required onchange="pilihPesertaHandler()"
               class="w-full bg-slate-900 border border-slate-700 text-white text-sm sm:text-base rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500 font-semibold">
               <option value="">-- Pilih Peserta --</option>
             </select>
-            <p id="infoStatusPeserta" class="text-xs text-slate-400 mt-1 font-medium"></p>
+            <p id="infoStatusPeserta" style="color: var(--muted-text);" class="text-xs mt-1 font-medium"></p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">NIK Peserta & Jabatan Dilamar</label>
+            <label style="color: var(--muted-text);" class="block text-xs font-semibold uppercase mb-1">NIK Peserta & Jabatan Dilamar</label>
             <input type="text" id="inputNik" readonly autocomplete="off"
               class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-300 text-sm outline-none"
               placeholder="Otomatis terisi...">
@@ -130,7 +281,7 @@
         <div id="rubrikContainer" class="space-y-6">
           <div id="card-group-0" class="bg-slate-900/95 border border-slate-800 p-4 rounded-2xl space-y-3">
             <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-              <h3 class="text-xs sm:text-sm font-bold text-amber-400 uppercase">1. Pengelolaan File & Waktu (Maks: 20)</h3>
+              <h3 style="color: var(--highlight-text);" class="text-xs sm:text-sm font-bold uppercase">1. Pengelolaan File & Waktu (Maks: 20)</h3>
               <span id="subTotal1" class="text-sm font-extrabold text-white">0 / 20</span>
             </div>
             <div class="space-y-3 text-xs" id="group1"></div>
@@ -138,7 +289,7 @@
 
           <div id="card-group-1" class="bg-slate-900/95 border border-slate-800 p-4 rounded-2xl space-y-3">
             <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-              <h3 id="judulWord" class="text-xs sm:text-sm font-bold text-amber-400 uppercase">2. Praktik Microsoft Word (Maks: 40)</h3>
+              <h3 id="judulWord" style="color: var(--highlight-text);" class="text-xs sm:text-sm font-bold uppercase">2. Komputer Microsoft Word (Maks: 40)</h3>
               <span id="subTotal2" class="text-sm font-extrabold text-white">0 / 40</span>
             </div>
             <div class="space-y-3 text-xs" id="group2"></div>
@@ -146,7 +297,7 @@
 
           <div id="card-group-2" class="bg-slate-900/95 border border-slate-800 p-4 rounded-2xl space-y-3">
             <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-              <h3 id="judulExcel" class="text-xs sm:text-sm font-bold text-amber-400 uppercase">3. Praktik Microsoft Excel (Maks: 40)</h3>
+              <h3 id="judulExcel" style="color: var(--highlight-text);" class="text-xs sm:text-sm font-bold uppercase">3. Komputer Microsoft Excel (Maks: 40)</h3>
               <span id="subTotal3" class="text-sm font-extrabold text-white">0 / 40</span>
             </div>
             <div class="space-y-3 text-xs" id="group3"></div>
@@ -154,21 +305,21 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">📸 Unggah Foto Selfie Bersama Peserta / 🎥 Video Singkat Penampilan Peserta</label>
+          <label style="color: var(--muted-text);" class="block text-xs font-semibold uppercase mb-1">📸 Unggah Foto Selfie Bersama Peserta / 🎥 Video Singkat Penampilan Peserta</label>
           <input type="file" id="fileUpload" accept="image/*,video/*" onchange="validateFileSize(this)"
             class="w-full text-xs sm:text-sm text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer">
-          <p class="text-[11px] text-amber-400 mt-1">⚠️ Ketentuan: Unggah foto selfie penguji bersama peserta atau video singkat jalannya ujian (Maksimal ukuran file: 20 MB).</p>
+          <p style="color: var(--highlight-text);" class="text-[11px] mt-1">⚠️ Ketentuan: Unggah foto selfie penguji bersama peserta atau video singkat jalannya ujian (Maksimal ukuran file: 20 MB).</p>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Keterangan / Catatan Tambahan</label>
+          <label style="color: var(--muted-text);" class="block text-xs font-semibold uppercase mb-1">Keterangan / Catatan Tambahan</label>
           <textarea id="catatan" rows="2" placeholder="Tuliskan catatan atau keterangan tambahan peserta..." autocomplete="off"
             class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
         </div>
 
         <button type="submit" id="btnSimpan"
-          class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-extrabold py-4 rounded-xl text-base shadow-lg shadow-indigo-600/30 transition transform active:scale-95">
-          Simpan Nilai Praktik
+          class="theme-accent-btn w-full font-extrabold py-4 rounded-xl text-base shadow-lg transition transform active:scale-95">
+          Simpan Nilai Komputer
         </button>
       </form>
     </div>
@@ -177,7 +328,7 @@
     <div id="printSection" class="hidden bg-white text-slate-900 p-8 rounded-2xl shadow-2xl max-w-2xl mx-auto space-y-6 print-area">
       <div class="text-center border-b-2 border-slate-900 pb-4 space-y-1">
         <h3 class="text-sm font-bold uppercase">PANITIA SELEKSI CALON PERANGKAT DESA</h3>
-        <h2 class="text-lg font-extrabold uppercase">LEMBAR HASIL PENILAIAN UJIAN PRAKTIK KOMPUTER</h2>
+        <h2 class="text-lg font-extrabold uppercase">LEMBAR HASIL PENILAIAN UJIAN KOMPUTER</h2>
         <p class="text-xs text-slate-600">Jabatan: <span id="printJabatan">-</span> &bull; Tahun 2026</p>
       </div>
 
@@ -251,8 +402,8 @@
   </div>
 
   <script>
-    // GANTI DENGAN URL WEB APP 'Master_Database_PITUA_Desa' ANDA
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
+    const THEME_STORAGE_KEY = "PITUA_LOGIN_THEME";
 
     let globalPin = "";
     let activePenguji = "";
@@ -261,6 +412,36 @@
     let daftarSemuaPeserta = [];
     let pesertaSudahDinilai = new Set();
     let activeRubrik = null;
+
+    function applyTheme(themeName) {
+      const validThemes = [
+        "midnight-command",
+        "solaris-obsidian",
+        "crimson-heritage",
+        "emerald-cascade",
+        "mocha-chrome-neon"
+      ];
+      const chosen = validThemes.includes(themeName) ? themeName : "midnight-command";
+      document.body.setAttribute("data-theme", chosen);
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, chosen);
+      } catch (e) {}
+
+      document.querySelectorAll("[data-theme-btn]").forEach(btn => {
+        const active = btn.getAttribute("data-theme-btn") === chosen;
+        btn.className = active
+          ? "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border border-amber-300 bg-amber-400 text-slate-950 shadow transition"
+          : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-white/20 bg-black/25 hover:bg-black/40 transition";
+      });
+    }
+
+    (function initSavedTheme() {
+      let saved = "midnight-command";
+      try {
+        saved = localStorage.getItem(THEME_STORAGE_KEY) || "midnight-command";
+      } catch (e) {}
+      applyTheme(saved);
+    })();
 
     const bankRubrik = {
       sekdes: {
@@ -446,7 +627,7 @@
           { id: 'e2', label: 'Input Data 5 Aspirasi Warga', max: 4 },
           { id: 'e3', label: 'Formula =COUNTA Total Aspirasi Masuk', max: 5 },
           { id: 'e4', label: 'Formula =COUNTIF Aspirasi Terakomodir', max: 4 },
-          { id: 'e5', label: 'Formula =COUNTIF Aspirasi Dalam Proses', max: 4 },
+          { id="e5", label: 'Formula =COUNTIF Aspirasi Dalam Proses', max: 4 },
           { id: 'e6', label: 'Penghitungan Persentase Tindak Lanjut', max: 5 },
           { id: 'e7', label: 'Rekapitulasi Aspirasi per Bidang', max: 5 },
           { id: 'e8', label: 'Header Bold, Gridlines & Border', max: 3 },
@@ -458,7 +639,7 @@
 
     activeRubrik = bankRubrik.pemerintahan;
 
-    function isPeranPengujiPraktikValid(peranStr) {
+    function isPeranPengujiKomputerValid(peranStr) {
       const p = String(peranStr || "").replace(/[_-]+/g, " ").toUpperCase();
       return p.includes("PENGUJI") || p.includes("JURI") || p.includes("PANITIA");
     }
@@ -494,7 +675,7 @@
     window.onload = function () {
       try {
         const saved = JSON.parse(sessionStorage.getItem("PITUA_SESI") || "null");
-        if (saved && isPeranPengujiPraktikValid(saved.peran)) {
+        if (saved && isPeranPengujiKomputerValid(saved.peran)) {
           globalPin = saved.pin || "";
           if (saved.nama) document.getElementById('namaPengujiInput').value = saved.nama;
           if (saved.unsur || saved.jabatan) document.getElementById('unsurInput').value = saved.unsur || saved.jabatan;
@@ -618,8 +799,8 @@
 
       try {
         const loginRes = await callDesaApi({ action: "loginPin", pin: pinInput });
-        if (!loginRes || !loginRes.success || !isPeranPengujiPraktikValid(loginRes.peran)) {
-          alert(loginRes && loginRes.message ? loginRes.message : "PIN tidak valid untuk peran Penguji Praktik.");
+        if (!loginRes || !loginRes.success || !isPeranPengujiKomputerValid(loginRes.peran)) {
+          alert(loginRes && loginRes.message ? loginRes.message : "PIN tidak valid untuk peran Penguji Komputer.");
           return;
         }
 
@@ -635,7 +816,7 @@
 
         document.getElementById('loginSection').classList.add('hidden');
         document.getElementById('formSection').classList.remove('hidden');
-        document.getElementById('headerInfo').innerText = `Penguji: ${activePenguji} ${selectedDevice === 'mobile' ? '(Mode HP)' : '(Mode Laptop)'}`;
+        document.getElementById('headerInfo').innerText = `Penguji Komputer: ${activePenguji} ${selectedDevice === 'mobile' ? '(Mode HP)' : '(Mode Laptop)'}`;
         document.getElementById('headerInfo').classList.remove('hidden');
         document.getElementById('btnKeluar').classList.remove('hidden');
         if (selectedDevice === 'mobile') {
@@ -646,7 +827,7 @@
         alert("Gagal terhubung ke server Desa: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.innerText = "Masuk Panel Praktik";
+        btn.innerText = "Masuk Panel Komputer";
       }
     }
 
@@ -729,7 +910,7 @@
 
       if (pesertaSudahDinilai.has(String(nik))) {
         const namaPeserta = pesertaObj ? pesertaObj.nama : "Peserta tersebut";
-        alert(`⛔ Peringatan! Peserta atas nama "${namaPeserta}" sudah Anda nilai sebelumnya.\n\nAnda tidak dapat menilai peserta yang sama dua kali. Silakan pilih peserta berikutnya.`);
+        alert(`⛔ Peringatan! Peserta atas nama "${namaPeserta}" sudah Anda nilai pada Penilaian Komputer sebelumnya.\n\nAnda tidak dapat menilai peserta yang sama dua kali. Silakan pilih peserta berikutnya.`);
         document.getElementById('selectPeserta').value = "";
         document.getElementById('inputNik').value = "";
         infoEl.innerText = "";
@@ -747,7 +928,7 @@
       activeRubrik = hasilRubrik.rubrik;
       document.getElementById('subJudulJabatan').innerText = hasilRubrik.label;
 
-      infoEl.innerText = `✅ Peserta (${rawJab}) siap dinilai. Rubrik soal dimuat otomatis.`;
+      infoEl.innerText = `✅ Peserta (${rawJab}) siap dinilai untuk Penilaian Komputer. Rubrik soal dimuat otomatis.`;
       infoEl.className = "text-xs text-emerald-400 mt-1 font-medium";
 
       renderRubrikForm();
@@ -763,7 +944,7 @@
       });
 
       if (pesertaBelumSelesai.length > 0) {
-        alert(`⚠️ Peringatan! Anda belum dapat keluar karena masih ada ${pesertaBelumSelesai.length} peserta non-kadus yang belum Anda nilai:\n\n- ${pesertaBelumSelesai.join("\n- ")}\n\nHarap selesaikan penilaian seluruh peserta terlebih dahulu.`);
+        alert(`⚠️ Peringatan! Anda belum dapat keluar karena masih ada ${pesertaBelumSelesai.length} peserta non-PIM (Kadus) yang belum Anda nilai pada Penilaian Komputer:\n\n- ${pesertaBelumSelesai.join("\n- ")}\n\nHarap selesaikan penilaian seluruh peserta terlebih dahulu.`);
         return;
       }
 
@@ -861,7 +1042,7 @@
         });
         if (res && res.success) {
           pesertaSudahDinilai.add(String(nik));
-          alert(`Berhasil menyimpan nilai untuk peserta ${nama} (${jabatanPeserta})!\nTotal Nilai Akumulasi: ${grandTotal} / 100`);
+          alert(`Berhasil menyimpan nilai Penilaian Komputer untuk peserta ${nama} (${jabatanPeserta})!\nTotal Nilai Akumulasi: ${grandTotal} / 100`);
           tampilkanLembarCetak(nama, nik, jabatanPeserta, nFile, nWord, nExcel, rincianAspek, grandTotal, cat);
         } else {
           alert("Gagal: " + (res && res.message ? res.message : "Respon tidak valid."));
@@ -870,7 +1051,7 @@
         alert("Gagal menyimpan: " + err.message);
       } finally {
         btnSimpan.disabled = false;
-        btnSimpan.innerText = "Simpan Nilai Praktik";
+        btnSimpan.innerText = "Simpan Nilai Komputer";
       }
     }
 
@@ -894,12 +1075,12 @@
         tbody += `<tr><td class="border border-slate-400 p-1.5 pl-4">${item.label}</td><td class="border border-slate-400 p-1.5 text-center">${item.max}</td><td class="border border-slate-400 p-1.5 text-center font-bold">${rincianAspek[item.label]}</td></tr>`;
       });
 
-      tbody += `<tr class="bg-slate-50 font-bold"><td colspan="3" class="border border-slate-400 p-1.5">2. Praktik Microsoft Word</td></tr>`;
+      tbody += `<tr class="bg-slate-50 font-bold"><td colspan="3" class="border border-slate-400 p-1.5">2. Komputer Microsoft Word</td></tr>`;
       activeRubrik.group2.forEach(item => {
         tbody += `<tr><td class="border border-slate-400 p-1.5 pl-4">${item.label}</td><td class="border border-slate-400 p-1.5 text-center">${item.max}</td><td class="border border-slate-400 p-1.5 text-center font-bold">${rincianAspek[item.label]}</td></tr>`;
       });
 
-      tbody += `<tr class="bg-slate-50 font-bold"><td colspan="3" class="border border-slate-400 p-1.5">3. Praktik Microsoft Excel</td></tr>`;
+      tbody += `<tr class="bg-slate-50 font-bold"><td colspan="3" class="border border-slate-400 p-1.5">3. Komputer Microsoft Excel</td></tr>`;
       activeRubrik.group3.forEach(item => {
         tbody += `<tr><td class="border border-slate-400 p-1.5 pl-4">${item.label}</td><td class="border border-slate-400 p-1.5 text-center">${item.max}</td><td class="border border-slate-400 p-1.5 text-center font-bold">${rincianAspek[item.label]}</td></tr>`;
       });
