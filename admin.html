@@ -153,7 +153,6 @@
       animation: policeStrobe 1s infinite alternate;
     }
 
-    /* ANIMASI AUTO-SCROLL LIVE SCORING */
     @keyframes autoScrollTable {
       0% { transform: translateY(0); }
       100% { transform: translateY(-50%); }
@@ -174,7 +173,6 @@
       animation-play-state: paused;
     }
 
-    /* SIRKUIT VISUALISASI */
     .race-track-container {
       position: relative;
       width: 100%;
@@ -1084,6 +1082,77 @@
       return Array.isArray(data) ? data : [];
     }
 
+    function tebakPredikatDariSkor_(skor) {
+      const n = Number(skor || 0);
+      if (n >= 95) return "Luar Biasa";
+      if (n >= 90) return "Sangat Baik";
+      if (n >= 80) return "Baik";
+      if (n >= 70) return "Cukup";
+      return "Kurang";
+    }
+
+    function normalisasiRincianKadus_(peserta, det) {
+      const judulStandar = [
+        "1. Penampilan calon kadus",
+        "2. Penguasaan Materi yang dibawakan",
+        "3. Penguasaan tentang kondisi desa saat ini",
+        "4. Komitmen Pengabdian untuk menjadi Aparat desa",
+        "5. Kemampuan public speaking"
+      ];
+
+      const sumberArray = [
+        det && det.rincianIndikator,
+        peserta && peserta.rincianIndikator,
+        det && det.rincianIndikatorJson,
+        peserta && peserta.rincianIndikatorJson,
+        det && det.komponen,
+        det && det.details
+      ];
+
+      for (const src of sumberArray) {
+        const arr = parseArrayAman(src);
+        if (arr.length > 0) {
+          return arr.map((row, idx) => {
+            const obj = row && typeof row === "object" ? row : {};
+            const skorNum = Number(obj.skor ?? obj.nilai ?? 0);
+            const predikat = String(obj.predikat || tebakPredikatDariSkor_(skorNum)).trim();
+            const alasanPilihanArr = Array.isArray(obj.alasanPilihan) ? obj.alasanPilihan : [];
+            const ketTambahan = String(obj.keteranganTambahan || "").trim();
+            const gabunganParts = [];
+            if (alasanPilihanArr.length > 0) gabunganParts.push(alasanPilihanArr.join("; "));
+            if (ketTambahan) gabunganParts.push("Keterangan: " + ketTambahan);
+            const alasanFinal = String(
+              obj.alasanGabungan || obj.alasan || obj.keterangan || gabunganParts.join(" | ") || "-"
+            ).trim();
+
+            return {
+              indikator: String(obj.indikator || obj.aspek || obj.nama || obj.pertanyaan || judulStandar[idx] || `Aspek ${idx + 1}`).trim(),
+              predikat: predikat || "-",
+              skor: Number.isNaN(skorNum) ? 0 : skorNum,
+              alasanGabungan: alasanFinal || "-"
+            };
+          });
+        }
+      }
+
+      const skorArray = parseArrayAman(
+        (det && det.scores) || (peserta && peserta.scores) || []
+      );
+      if (skorArray.length > 0) {
+        return judulStandar.map((judul, idx) => {
+          const skorNum = Number(skorArray[idx] ?? 0);
+          return {
+            indikator: judul,
+            predikat: tebakPredikatDariSkor_(skorNum),
+            skor: Number.isNaN(skorNum) ? 0 : skorNum,
+            alasanGabungan: String((det && det.catatan) || (peserta && peserta.catatanKadus) || "-").trim() || "-"
+          };
+        });
+      }
+
+      return [];
+    }
+
     function normalisasiReviewSoal(raw) {
       let data = raw;
       if (typeof data === "string") {
@@ -1261,19 +1330,118 @@
         return;
       }
 
-      if (jenis === "KOMPUTER" || jenis === "KADUS") {
-        const isKomputer = jenis === "KOMPUTER";
-        const det = (isKomputer ? (peserta.detailKomputer || peserta.detailPraktik) : peserta.detailKadus) || {};
+      if (jenis === "KADUS") {
+        const det = peserta.detailKadus || {};
+        const rincianKadus = normalisasiRincianKadus_(peserta, det);
+        const totalSkorKadus = Number(
+          det.totalSkor ?? peserta.totalSkorKadus ?? rincianKadus.reduce((acc, r) => acc + Number(r.skor || 0), 0)
+        );
+        const rataKadus = Number(
+          det.rataRata ?? peserta.rataRataKadus ?? peserta.nilaiKadus ?? peserta.praktik ?? (rincianKadus.length ? totalSkorKadus / rincianKadus.length : 0)
+        );
+        const namaPenguji = det.namaPenguji || det.namaJuri || peserta.namaJuri || peserta.pengujiKadus || (peserta.praktikDetail && peserta.praktikDetail.penguji) || cachedKop.slot1 || "-";
+        const unsurPenguji = det.unsurPenguji || det.unsurJuri || peserta.unsurJuri || "-";
+        const slotLabel = det.slotNum ? `Slot Juri ${det.slotNum}` : "Penilaian PIM Kadus";
+        const buktiUrl = String(det.buktiUrl || peserta.buktiUrl || (det.fotoPenampilan && det.fotoPenampilan.fileUrl) || "").trim();
+        const fotoDataUrl = String((det.fotoPenampilan && det.fotoPenampilan.dataUrl) || peserta.fotoPenampilanDataUrl || "").trim();
+
+        document.getElementById("lembarJudul").innerText = "LEMBAR HASIL PENILAIAN PIM (KADUS)";
+        document.getElementById("lembarSubJudul").innerText = `${slotLabel} • PITUA DESA • Tahun 2026`;
+        document.getElementById("lembarIdentitas").innerHTML = `
+          <div><b>Nama Peserta:</b> ${peserta.nama || "-"}</div>
+          <div><b>NIK:</b> ${peserta.nik || "-"}</div>
+          <div><b>Jabatan:</b> ${peserta.jabatan || "Kepala Dusun"}</div>
+          <div><b>Penguji / Juri:</b> ${namaPenguji} (${unsurPenguji})</div>
+          <div><b>Tanggal:</b> ${det.tanggal || tglCetak}</div>
+          <div><b>Slot:</b> ${slotLabel}</div>
+        `;
+
+        if (rincianKadus.length > 0) {
+          document.getElementById("lembarKontenUtama").innerHTML = `
+            <table class="w-full border-collapse border border-slate-400">
+              <thead>
+                <tr class="bg-slate-200">
+                  <th class="border border-slate-400 p-2 text-left">Indikator Penilaian PIM (Kadus)</th>
+                  <th class="border border-slate-400 p-2 text-center w-28">Predikat</th>
+                  <th class="border border-slate-400 p-2 text-center w-20">Skor</th>
+                  <th class="border border-slate-400 p-2 text-left">Alasan / Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rincianKadus.map(r => `
+                  <tr>
+                    <td class="border border-slate-400 p-2 font-semibold">${r.indikator}</td>
+                    <td class="border border-slate-400 p-2 text-center">${r.predikat}</td>
+                    <td class="border border-slate-400 p-2 text-center font-black">${r.skor}</td>
+                    <td class="border border-slate-400 p-2">${r.alasanGabungan}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+              <tfoot>
+                <tr class="bg-slate-100 font-bold">
+                  <td colspan="2" class="border border-slate-400 p-2 text-right">TOTAL SKOR (${rincianKadus.length} ASPEK):</td>
+                  <td class="border border-slate-400 p-2 text-center text-slate-900">${totalSkorKadus}</td>
+                  <td class="border border-slate-400 p-2 text-indigo-900">Rata-Rata: ${rataKadus.toFixed(2)}</td>
+                </tr>
+              </tfoot>
+            </table>
+            ${(fotoDataUrl || buktiUrl) ? `
+              <div class="border border-slate-300 rounded-xl p-3 bg-slate-50 space-y-2">
+                <div class="font-bold">Lampiran Foto / Bukti Penampilan Calon Kadus:</div>
+                ${buktiUrl ? `<div class="text-slate-600 break-all">Tautan: ${buktiUrl}</div>` : ""}
+                ${fotoDataUrl ? `<img src="${fotoDataUrl}" alt="Foto Penampilan" class="max-h-48 rounded-lg border border-slate-300 object-contain">` : ""}
+              </div>
+            ` : ""}
+            <div class="border border-slate-300 rounded-xl p-3 bg-slate-50">
+              <b>Catatan:</b> ${det.catatan || peserta.catatanKadus || "-"}
+            </div>
+          `;
+        } else {
+          document.getElementById("lembarKontenUtama").innerHTML = `
+            <table class="w-full border-collapse border border-slate-400">
+              <thead>
+                <tr class="bg-slate-200">
+                  <th class="border border-slate-400 p-2 text-center w-10">No</th>
+                  <th class="border border-slate-400 p-2 text-left">Aspek / Komponen Penilaian PIM (Kadus)</th>
+                  <th class="border border-slate-400 p-2 text-center w-24">Nilai</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="border border-slate-400 p-2 text-center font-bold">1</td>
+                  <td class="border border-slate-400 p-2">${(peserta.praktikDetail && peserta.praktikDetail.rincian) || "Penilaian PIM Kadus"}</td>
+                  <td class="border border-slate-400 p-2 text-center font-black">${rataKadus.toFixed(2)}</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr class="bg-slate-100 font-bold">
+                  <td colspan="2" class="border border-slate-400 p-2 text-right">NILAI AKHIR:</td>
+                  <td class="border border-slate-400 p-2 text-center text-indigo-800">${rataKadus.toFixed(2)}</td>
+                </tr>
+              </tfoot>
+            </table>
+            <div class="border border-slate-300 rounded-xl p-3 bg-slate-50">
+              <b>Catatan:</b> ${det.catatan || "-"}
+            </div>
+          `;
+        }
+
+        document.getElementById("lembarTandaTangan").innerHTML = `
+          <div class="text-center"><p>Mengetahui,</p><p class="font-bold">Panitia Seleksi</p><br><br><p class="border-b border-slate-900 w-36 mx-auto"></p></div>
+          <div class="text-center"><p>Atinggola, 2026</p><p class="font-bold">${slotLabel}</p><br><br><p class="border-b border-slate-900 w-36 mx-auto font-bold">${namaPenguji}</p></div>
+        `;
+        return;
+      }
+
+      if (jenis === "KOMPUTER") {
+        const det = peserta.detailKomputer || peserta.detailPraktik || {};
         const listSkor = Array.isArray(det.komponen) ? det.komponen : (Array.isArray(det.details) ? det.details : []);
-        const rawNilai = det.rataRata !== undefined
-          ? det.rataRata
-          : (isKomputer ? (peserta.nilaiKomputer ?? peserta.praktik ?? 0) : (peserta.nilaiKadus ?? peserta.praktik ?? 0));
+        const rawNilai = det.rataRata !== undefined ? det.rataRata : (peserta.nilaiKomputer ?? peserta.praktik ?? 0);
         const nilaiAngka = Number(rawNilai || 0);
         const namaPenguji = det.namaPenguji || det.namaJuri || (peserta.praktikDetail && peserta.praktikDetail.penguji) || cachedKop.slot1 || "-";
         const unsurPenguji = det.unsurPenguji || det.unsurJuri || "-";
-        const labelJenis = isKomputer ? "KOMPUTER" : "PIM KADUS";
 
-        document.getElementById("lembarJudul").innerText = `LEMBAR HASIL PENILAIAN ${labelJenis}`;
+        document.getElementById("lembarJudul").innerText = "LEMBAR HASIL PENILAIAN KOMPUTER";
         document.getElementById("lembarSubJudul").innerText = `PITUA DESA • Tahun 2026`;
         document.getElementById("lembarIdentitas").innerHTML = `
           <div><b>Nama Peserta:</b> ${peserta.nama || "-"}</div>
@@ -1301,7 +1469,7 @@
               `).join("") : `
                 <tr>
                   <td class="border border-slate-400 p-2 text-center font-bold">1</td>
-                  <td class="border border-slate-400 p-2">${(peserta.praktikDetail && peserta.praktikDetail.rincian) || `Nilai ${labelJenis}`}</td>
+                  <td class="border border-slate-400 p-2">${(peserta.praktikDetail && peserta.praktikDetail.rincian) || "Nilai KOMPUTER"}</td>
                   <td class="border border-slate-400 p-2 text-center font-black">${nilaiAngka.toFixed(2)}</td>
                 </tr>
               `}
