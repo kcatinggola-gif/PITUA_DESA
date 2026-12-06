@@ -346,11 +346,18 @@
       box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.7);
     }
 
-    .btn-glossy-yolk {
+    .btn-glossy-red-black {
+      background: linear-gradient(180deg, #fca5a5 0%, #ef4444 50%, #dc2626 100%);
+      color: #090d16;
+      border: 1px solid #dc2626;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.68);
+    }
+
+    .btn-glossy-yellow-black {
       background: linear-gradient(180deg, #fef08a 0%, #facc15 50%, #eab308 100%);
-      color: #422006;
+      color: #090d16;
       border: 1px solid #eab308;
-      box-shadow: 0 4px 12px rgba(202, 138, 4, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      box-shadow: 0 4px 12px rgba(202, 138, 4, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.75);
     }
 
     .btn-glossy-lime {
@@ -358,13 +365,6 @@
       color: #052e16;
       border: 1px solid #22c55e;
       box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.72);
-    }
-
-    .btn-glossy-red {
-      background: linear-gradient(180deg, #f87171 0%, #ef4444 50%, #b91c1c 100%);
-      color: #ffffff;
-      border: 1px solid #dc2626;
-      box-shadow: 0 4px 12px rgba(185, 28, 28, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
 
     .nav-glossy-answered {
@@ -675,7 +675,7 @@
               Sebelumnya
             </button>
             <button type="button" onclick="toggleRagu()" id="btnRagu"
-              class="glossy-btn btn-glossy-yolk w-full sm:w-auto px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">
+              class="glossy-btn btn-glossy-red-black w-full sm:w-auto px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm">
               Ragu-ragu
             </button>
             <button type="button" id="btnSelanjutnya" onclick="handleSelanjutnya()"
@@ -705,7 +705,7 @@
           </div>
 
           <button type="button" onclick="konfirmasiSelesai()"
-            class="glossy-btn btn-glossy-red w-full font-extrabold py-3 rounded-xl text-xs sm:text-sm">
+            class="glossy-btn btn-glossy-yellow-black w-full font-extrabold py-3 rounded-xl text-xs sm:text-sm">
             Kumpulkan Ujian Sekarang
           </button>
         </div>
@@ -1146,10 +1146,10 @@
 
       const btnRagu = document.getElementById('btnRagu');
       if (userFlags[s.id]) {
-        btnRagu.className = "glossy-btn btn-glossy-yolk w-full sm:w-auto px-4 py-2.5 rounded-xl font-extrabold ring-2 ring-amber-600 text-xs sm:text-sm";
+        btnRagu.className = "glossy-btn btn-glossy-red-black w-full sm:w-auto px-4 py-2.5 rounded-xl font-extrabold ring-2 ring-slate-900 text-xs sm:text-sm";
         btnRagu.innerText = "Batalkan Ragu";
       } else {
-        btnRagu.className = "glossy-btn btn-glossy-yolk w-full sm:w-auto px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm";
+        btnRagu.className = "glossy-btn btn-glossy-red-black w-full sm:w-auto px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm";
         btnRagu.innerText = "Ragu-ragu";
       }
     }
