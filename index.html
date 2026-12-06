@@ -346,11 +346,12 @@
       box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.7);
     }
 
-    .btn-glossy-red-black {
-      background: linear-gradient(180deg, #fca5a5 0%, #ef4444 50%, #dc2626 100%);
-      color: #090d16;
+    .btn-glossy-red-silver {
+      background: linear-gradient(180deg, #f87171 0%, #ef4444 50%, #b91c1c 100%);
+      color: #f1f5f9;
       border: 1px solid #dc2626;
-      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.68);
+      box-shadow: 0 4px 12px rgba(185, 28, 28, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.85), 0 0 8px rgba(226, 232, 240, 0.45);
     }
 
     .btn-glossy-yellow-black {
@@ -375,10 +376,10 @@
     }
 
     .nav-glossy-doubt {
-      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
-      color: #422006;
-      border: 1px solid #ca8a04;
-      box-shadow: 0 2px 6px rgba(202, 138, 4, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+      color: #ffffff;
+      border: 1px solid #b91c1c;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.48);
     }
 
     :fullscreen, :-webkit-full-screen {
@@ -675,7 +676,7 @@
               Sebelumnya
             </button>
             <button type="button" onclick="toggleRagu()" id="btnRagu"
-              class="glossy-btn btn-glossy-red-black w-full sm:w-auto px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm">
+              class="glossy-btn btn-glossy-red-silver w-full sm:w-auto px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm">
               Ragu-ragu
             </button>
             <button type="button" id="btnSelanjutnya" onclick="handleSelanjutnya()"
@@ -1146,10 +1147,10 @@
 
       const btnRagu = document.getElementById('btnRagu');
       if (userFlags[s.id]) {
-        btnRagu.className = "glossy-btn btn-glossy-red-black w-full sm:w-auto px-4 py-2.5 rounded-xl font-extrabold ring-2 ring-slate-900 text-xs sm:text-sm";
+        btnRagu.className = "glossy-btn btn-glossy-red-silver w-full sm:w-auto px-4 py-2.5 rounded-xl font-extrabold ring-2 ring-slate-300 text-xs sm:text-sm";
         btnRagu.innerText = "Batalkan Ragu";
       } else {
-        btnRagu.className = "glossy-btn btn-glossy-red-black w-full sm:w-auto px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm";
+        btnRagu.className = "glossy-btn btn-glossy-red-silver w-full sm:w-auto px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm";
         btnRagu.innerText = "Ragu-ragu";
       }
     }
