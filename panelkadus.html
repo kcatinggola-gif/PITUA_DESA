@@ -506,7 +506,34 @@
       { label: "Luar Biasa", score: 95 }
     ];
 
-    // 7 pilihan keterangan per indikator dan berbeda untuk setiap predikat
+    const indicatorsList = [
+      {
+        id: "penampilan",
+        title: "1. Penampilan calon kadus",
+        hasPhotoUpload: true
+      },
+      {
+        id: "materi",
+        title: "2. Penguasaan Materi yang dibawakan",
+        hasPhotoUpload: false
+      },
+      {
+        id: "kondisi_desa",
+        title: "3. Penguasaan tentang kondisi desa saat ini",
+        hasPhotoUpload: false
+      },
+      {
+        id: "komitmen",
+        title: "4. Komitmen Pengabdian untuk menjadi Aparat desa",
+        hasPhotoUpload: false
+      },
+      {
+        id: "public_speaking",
+        title: "5. Kemampuan public speaking",
+        hasPhotoUpload: false
+      }
+    ];
+
     const BANK_ALASAN_PER_PREDIKAT = {
       penampilan: {
         "Kurang": [
@@ -1031,34 +1058,6 @@
       applyTheme(saved);
     })();
 
-    const indicatorsList = [
-      {
-        id: "penampilan",
-        title: "1. Penampilan calon kadus",
-        hasPhotoUpload: true
-      },
-      {
-        id: "materi",
-        title: "2. Penguasaan Materi yang dibawakan",
-        hasPhotoUpload: false
-      },
-      {
-        id: "kondisi_desa",
-        title: "3. Penguasaan tentang kondisi desa saat ini",
-        hasPhotoUpload: false
-      },
-      {
-        id: "komitmen",
-        title: "4. Komitmen Pengabdian untuk menjadi Aparat desa",
-        hasPhotoUpload: false
-      },
-      {
-        id: "public_speaking",
-        title: "5. Kemampuan public speaking",
-        hasPhotoUpload: false
-      }
-    ];
-
     function isPeranPenguji_(peranText) {
       return String(peranText || "")
         .replace(/[_-]+/g, " ")
@@ -1115,36 +1114,13 @@
       renderIndicators();
     }
 
-    window.onload = async function () {
-      bersihkanIdentitasTerkunci();
-      let pinAwal = "";
-
-      try {
-        const transfer = JSON.parse(sessionStorage.getItem("PITUA_TOKEN_TRANSFER") || "null");
-        if (transfer && transfer.pin) {
-          pinAwal = String(transfer.pin).trim();
-          sessionStorage.removeItem("PITUA_TOKEN_TRANSFER");
-        }
-      } catch (e) {}
-
-      if (!pinAwal) {
-        try {
-          const saved = JSON.parse(sessionStorage.getItem("PITUA_SESI") || "null");
-          if (saved && isPeranPenguji_(saved.peran) && saved.pin) {
-            pinAwal = String(saved.pin).trim();
-          }
-        } catch (e) {}
-      }
-
-      if (pinAwal) {
-        document.getElementById('inputPinPenguji').value = pinAwal;
-        await verifikasiTokenOtomatis(pinAwal);
-      }
-
-      renderIndicators();
-      setupLoginSlotChecker();
-      updateAllFullscreenButtons();
-    };
+    function escapeHtmlAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function renderReasonsListHtml(indId, predikat) {
       const st = statePenilaian[indId] || { alasanPilihan: [] };
@@ -1152,7 +1128,7 @@
 
       if (!predikat) {
         return `
-          <div class="bg-slate-950/60 border border-dashed border-slate-700 rounded-xl p-3 text-xs text-slate-400">
+          <div class="col-span-full bg-slate-950/60 border border-dashed border-slate-700 rounded-xl p-3 text-xs text-slate-400">
             Silakan pilih <b>Predikat</b> terlebih dahulu untuk menampilkan <b>7 pilihan keterangan</b> yang sesuai dengan predikat tersebut, atau langsung isi <b>Keterangan Tambahan</b> di bawah.
           </div>
         `;
@@ -1175,6 +1151,7 @@
 
     function renderIndicators() {
       const container = document.getElementById('indicatorsContainer');
+      if (!container) return;
       let html = '';
 
       indicatorsList.forEach((ind, index) => {
@@ -1224,7 +1201,6 @@
 
         html += `
           <div id="card-ind-${index}" class="bg-slate-900/95 border-2 border-slate-800 p-4 sm:p-5 rounded-2xl space-y-4 shadow-xl transition">
-            <!-- HEADER INDIKATOR + SKOR TERPISAH -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
               <div>
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Indikator Penilaian ${index + 1} dari ${indicatorsList.length}</span>
@@ -1241,7 +1217,6 @@
               </div>
             </div>
 
-            <!-- PILIHAN PREDIKAT -->
             <div class="space-y-2">
               <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">
                 Pilih Predikat / Kategori Nilai <span class="text-rose-400">*</span>
@@ -1253,7 +1228,6 @@
 
             ${fotoUploadHtml}
 
-            <!-- ALASAN PENILAIAN (7 PILIHAN SESUAI PREDIKAT + KETERANGAN TAMBAHAN, WAJIB) -->
             <div class="space-y-2.5 pt-1">
               <div class="flex flex-wrap items-center justify-between gap-1">
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">
@@ -1284,14 +1258,6 @@
 
       container.innerHTML = html;
       calculateAverage();
-    }
-
-    function escapeHtmlAttr(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
     }
 
     function hasReasonForIndicator(indId) {
@@ -1616,6 +1582,7 @@
         document.getElementById('loginSection').classList.add('hidden');
         document.getElementById('scoringSection').classList.remove('hidden');
 
+        renderIndicators();
         if (selectedDevice === 'mobile') {
           document.getElementById('floatingNav').classList.remove('hidden');
         }
@@ -1921,6 +1888,37 @@
       bersihkanIdentitasTerkunci();
       window.location.href = "./index.html";
     }
+
+    window.onload = async function () {
+      bersihkanIdentitasTerkunci();
+      renderIndicators();
+
+      let pinAwal = "";
+      try {
+        const transfer = JSON.parse(sessionStorage.getItem("PITUA_TOKEN_TRANSFER") || "null");
+        if (transfer && transfer.pin) {
+          pinAwal = String(transfer.pin).trim();
+          sessionStorage.removeItem("PITUA_TOKEN_TRANSFER");
+        }
+      } catch (e) {}
+
+      if (!pinAwal) {
+        try {
+          const saved = JSON.parse(sessionStorage.getItem("PITUA_SESI") || "null");
+          if (saved && isPeranPenguji_(saved.peran) && saved.pin) {
+            pinAwal = String(saved.pin).trim();
+          }
+        } catch (e) {}
+      }
+
+      if (pinAwal) {
+        document.getElementById('inputPinPenguji').value = pinAwal;
+        await verifikasiTokenOtomatis(pinAwal);
+      }
+
+      setupLoginSlotChecker();
+      updateAllFullscreenButtons();
+    };
   </script>
 </body>
 </html>
