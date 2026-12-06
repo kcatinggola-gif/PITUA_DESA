@@ -145,7 +145,6 @@
       box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
     }
 
-    /* TOMBOL GLOSSY SERASI TEMA */
     .glossy-btn {
       position: relative;
       overflow: hidden;
@@ -191,6 +190,13 @@
       background: linear-gradient(180deg, var(--accent) 0%, var(--accent-hover) 100%);
       color: var(--accent-text);
       border-color: var(--highlight-text);
+    }
+
+    .predikat-btn.is-selected {
+      background: linear-gradient(180deg, var(--accent) 0%, var(--accent-hover) 100%);
+      color: var(--accent-text);
+      border-color: var(--highlight-text);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--highlight-text) 45%, transparent);
     }
 
     .locked-field {
@@ -321,7 +327,6 @@
         <p id="loginSlotWarning" style="color: var(--muted-text);" class="text-[11px] mt-1.5 font-medium">Memeriksa ketersediaan slot...</p>
       </div>
 
-      <!-- PEMILIHAN PERANGKAT (HP / LAPTOP) -->
       <div>
         <label style="color: var(--muted-text);" class="block text-xs font-semibold uppercase mb-2">Pilih Perangkat Anda Saat Ini</label>
         <div class="grid grid-cols-2 gap-3">
@@ -342,7 +347,7 @@
       </button>
     </div>
 
-    <!-- TAHAP 2: FORM PENILAIAN -->
+    <!-- TAHAP 2: FORM PENILAIAN (5 INDIKATOR PREDIKAT + SKOR TERPISAH + WAJIB ALASAN) -->
     <div id="scoringSection" class="hidden glass-card p-3 sm:p-8 rounded-2xl space-y-5 no-print">
       <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4">
         <div class="w-full sm:w-2/3">
@@ -365,35 +370,29 @@
         <div class="text-right w-full sm:w-1/3 border-t sm:border-t-0 sm:border-l border-slate-800 pt-3 sm:pt-0 sm:pl-4">
           <span class="text-xs text-slate-400 uppercase block">Nilai Rata-Rata Anda</span>
           <span id="liveAverage" style="color: var(--highlight-text);" class="text-3xl font-extrabold">0.00</span>
+          <span class="text-[11px] text-slate-400 block mt-0.5">Skala Predikat: 60 – 95</span>
         </div>
       </div>
 
-      <!-- TABEL 15 INDIKATOR -->
-      <div class="space-y-3">
-        <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
-          <h3 class="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">
-            📝 Lembar Penilaian PIM (Kadus) (Standard: 60 - 100)
-          </h3>
-          <span style="color: var(--highlight-text);" class="text-[11px] font-semibold">15 Aspek Penilaian</span>
+      <!-- REFERENSI PREDIKAT -->
+      <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-3.5 text-xs space-y-2">
+        <div class="font-bold uppercase tracking-wider" style="color: var(--highlight-text);">
+          📌 Panduan Predikat / Kategori Nilai (Skor Ditampilkan Terpisah per Aspek)
         </div>
-
-        <div id="indicatorsContainer" class="space-y-4"></div>
+        <div class="flex flex-wrap gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Kurang = <b>60</b></span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Cukup = <b>70</b></span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Baik = <b>80</b></span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Sangat Baik = <b>90</b></span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Luar Biasa = <b>95</b></span>
+        </div>
+        <p class="text-[11px] text-slate-400">
+          ⚠️ Setiap aspek wajib dipilih <b>Predikatnya</b> serta diisi <b>Alasan Penilaian</b> (centang pilihan yang tersedia dan/atau isi keterangan tambahan).
+        </p>
       </div>
 
-      <!-- FITUR UNGGAH FOTO SELFIE / VIDEO SINGKAT PIDATO (MAKS 20 MB) -->
-      <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-3">
-        <label style="color: var(--highlight-text);" class="block text-xs sm:text-sm font-semibold uppercase">📸 Unggah Foto Selfie Bersama Peserta / 🎥 Video Singkat Penampilan PIM (Kadus)</label>
-        <div class="flex flex-col sm:flex-row items-center gap-3">
-          <input type="file" id="inputFotoGaleri" accept="image/*,video/*" onchange="validateFileSize(this)"
-            class="w-full text-xs text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-white hover:file:bg-slate-700 cursor-pointer">
-          <button type="button" id="btnUploadBukti" onclick="prosesUnggahFotoGaleri()"
-            class="glossy-btn glossy-panel-link w-full sm:w-auto font-bold text-xs sm:text-sm px-5 py-3 rounded-xl transition shrink-0">
-            Kirim Bukti Dukung
-          </button>
-        </div>
-        <p style="color: var(--highlight-text);" class="text-[11px] mt-1">⚠️ Ketentuan: Unggah foto selfie penguji bersama peserta atau video singkat jalannya Penilaian PIM (Kadus) (Maksimal ukuran file: 20 MB).</p>
-        <p id="statusUploadFoto" class="text-xs text-slate-400"></p>
-      </div>
+      <!-- 5 INDIKATOR PENILAIAN PIM (KADUS) -->
+      <div id="indicatorsContainer" class="space-y-5"></div>
 
       <button type="button" id="btnSubmitNilai" onclick="submitNilai()"
         class="glossy-btn glossy-accent w-full font-extrabold py-4 rounded-xl text-base transition transform active:scale-95">
@@ -420,20 +419,26 @@
       <table class="w-full text-xs border-collapse border border-slate-400">
         <thead>
           <tr class="bg-slate-200 text-slate-900">
-            <th class="border border-slate-400 p-2 text-left">Indikator Penilaian PIM (Kadus) (15 Aspek)</th>
-            <th class="border border-slate-400 p-2 text-center w-20">Bobot Max</th>
-            <th class="border border-slate-400 p-2 text-center w-20">Nilai Diperoleh</th>
+            <th class="border border-slate-400 p-2 text-left">Indikator Penilaian PIM (Kadus)</th>
+            <th class="border border-slate-400 p-2 text-center w-28">Predikat</th>
+            <th class="border border-slate-400 p-2 text-center w-20">Skor</th>
+            <th class="border border-slate-400 p-2 text-left">Alasan / Keterangan</th>
           </tr>
         </thead>
         <tbody id="printTabelBody"></tbody>
         <tfoot>
           <tr class="bg-slate-100 font-bold">
-            <td class="border border-slate-400 p-2 text-right">NILAI RATA-RATA (AVERAGE):</td>
-            <td class="border border-slate-400 p-2 text-center">100</td>
-            <td class="border border-slate-400 p-2 text-center text-amber-700 text-sm" id="printGrandTotal">0.00</td>
+            <td colspan="2" class="border border-slate-400 p-2 text-right">NILAI RATA-RATA (AVERAGE):</td>
+            <td colspan="2" class="border border-slate-400 p-2 text-center text-amber-700 text-sm" id="printGrandTotal">0.00</td>
           </tr>
         </tfoot>
       </table>
+
+      <div id="printFotoPenampilanWrap" class="hidden text-xs bg-slate-50 p-3 rounded-lg border border-slate-300 space-y-2">
+        <p class="font-bold">Lampiran Foto Penampilan Calon Kadus (Opsional):</p>
+        <p id="printFotoStatus" class="text-slate-600">-</p>
+        <img id="printFotoPreview" src="" alt="Foto Penampilan Calon Kadus" class="hidden max-h-56 rounded-lg border border-slate-300 object-contain">
+      </div>
 
       <div class="flex justify-between pt-8 text-xs">
         <div class="text-center">
@@ -485,6 +490,72 @@
       PIM_KADUS: "./panelkadus.html"
     };
 
+    const PREDIKAT_OPTIONS = [
+      { label: "Kurang", score: 60 },
+      { label: "Cukup", score: 70 },
+      { label: "Baik", score: 80 },
+      { label: "Sangat Baik", score: 90 },
+      { label: "Luar Biasa", score: 95 }
+    ];
+
+    const indicatorsList = [
+      {
+        id: "penampilan",
+        title: "1. Penampilan calon kadus",
+        hasPhotoUpload: true,
+        reasons: [
+          "Peserta menggunakan pakaian sopan/rapi dan sesuai aturan",
+          "Peserta tampil dengan percaya diri dan sikap wibawa",
+          "Kerapian diri, postur tubuh, dan ekspresi wajah terjaga",
+          "Penampilan kurang rapi / kurang sesuai dengan suasana seleksi"
+        ]
+      },
+      {
+        id: "materi",
+        title: "2. Penguasaan Materi yang dibawakan",
+        hasPhotoUpload: false,
+        reasons: [
+          "Materi tersusun runtut, jelas, dan mudah dipahami",
+          "Memahami tugas pokok dan fungsi (tupoksi) Kepala Dusun dengan tepat",
+          "Mampu memberikan contoh konkret program kerja yang relevan",
+          "Penguasaan materi masih umum atau kurang terstruktur"
+        ]
+      },
+      {
+        id: "kondisi_desa",
+        title: "3. Penguasaan tentang kondisi desa saat ini",
+        hasPhotoUpload: false,
+        reasons: [
+          "Mengenali potensi, geografis, dan karakter sosial warga dusun/desa",
+          "Memahami isu aktual atau permasalahan di tingkat dusun/desa secara objektif",
+          "Mengaitkan kondisi desa dengan kebutuhan pelayanan masyarakat",
+          "Pemahaman terhadap kondisi riil desa masih terbatas"
+        ]
+      },
+      {
+        id: "komitmen",
+        title: "4. Komitmen Pengabdian untuk menjadi Aparat desa",
+        hasPhotoUpload: false,
+        reasons: [
+          "Menunjukkan kesiapan waktu, tenaga, dan loyalitas melayani warga",
+          "Komitmen kuat bekerja sama dengan Pemerintah Desa, BPD, dan lembaga dusun",
+          "Memiliki motivasi pengabdian yang tulus untuk kemajuan desa",
+          "Komitmen dan kesiapan mengabdi belum terlihat meyakinkan"
+        ]
+      },
+      {
+        id: "public_speaking",
+        title: "5. Kemampuan public speaking",
+        hasPhotoUpload: false,
+        reasons: [
+          "Suara jelas, artikulasi tegas, dan intonasi terjaga dengan baik",
+          "Kontak mata dan bahasa tubuh mendukung penyampaian pesan",
+          "Mampu menyampaikan gagasan secara persuasif dan terarah",
+          "Penyampaian masih ragu-ragu, terbata-bata, atau kurang lantang"
+        ]
+      }
+    ];
+
     let globalPin = '';
     let globalNama = '';
     let globalUnsur = '';
@@ -495,10 +566,27 @@
     let pesertaSudahDinilai = new Set();
     let pesertaTerkunciSlot = new Set();
     let currentCardIndex = 0;
-    let buktiUrlTerunggah = '';
     let pituaPseudoFullscreen = false;
     let pinCheckTimer = null;
     let lastCheckedPin = '';
+
+    let statePenilaian = {};
+    let fotoPenampilanData = null; // { name, mimeType, bytes, dataUrl, fileUrl }
+
+    function initStatePenilaian() {
+      statePenilaian = {};
+      indicatorsList.forEach(ind => {
+        statePenilaian[ind.id] = {
+          predikat: "",
+          skor: null,
+          alasanPilihan: [],
+          keteranganTambahan: ""
+        };
+      });
+      fotoPenampilanData = null;
+    }
+
+    initStatePenilaian();
 
     function deteksiScopeToken(res) {
       const peranNorm = String((res && (res.peran || res.peranAsli)) || "").toUpperCase();
@@ -745,24 +833,6 @@
       applyTheme(saved);
     })();
 
-    const indicatorsList = [
-      "1. Penampilan & Kerapian (Attire & Grooming)",
-      "2. Sikap Tubuh & Gestur (Body Language)",
-      "3. Kepercayaan Diri & Penguasaan Panggung",
-      "4. Kejelasan Vokal & Artikulasi (Voice & Enunciation)",
-      "5. Pilihan Bahasa & Tata Kata (Diction)",
-      "6. Sistematika & Struktur Penyampaian PIM",
-      "7. Kualitas & Kedalaman Materi / Tupoksi Kadus",
-      "8. Ketajaman Analisis Masalah di Akar Rumput",
-      "9. Solusi & Program Kerja Nyata di Dusun",
-      "10. Pemahaman Argumen Kebijakan & Regulasi Desa",
-      "11. Wawasan Kewilayahan & Demografi Dusun",
-      "12. Jiwa Kepemimpinan & Keteladanan (Leadership)",
-      "13. Kemampuan Mediasi & Resolusi Konflik Warga",
-      "14. Komunikasi Sosial & Pendekatan Masyarakat",
-      "15. Komitmen Pengabdian & Loyalitas Pemerintahan Desa"
-    ];
-
     function isPeranPenguji_(peranText) {
       return String(peranText || "")
         .replace(/[_-]+/g, " ")
@@ -853,33 +923,307 @@
     function renderIndicators() {
       const container = document.getElementById('indicatorsContainer');
       let html = '';
+
       indicatorsList.forEach((ind, index) => {
-        if (selectedDevice === 'mobile') {
-          html += `
-            <div id="card-ind-${index}" class="bg-slate-900/95 border-2 border-slate-800 p-4 sm:p-5 rounded-2xl space-y-3 shadow-xl">
-              <div class="text-sm sm:text-base font-extrabold leading-snug" style="color: var(--highlight-text);">
-                ${ind}
+        const st = statePenilaian[ind.id] || { predikat: "", skor: null, alasanPilihan: [], keteranganTambahan: "" };
+
+        const predikatButtonsHtml = PREDIKAT_OPTIONS.map(opt => {
+          const isSel = st.predikat === opt.label;
+          return `
+            <button type="button" onclick="pilihPredikat('${ind.id}', '${opt.label}', ${opt.score})"
+              class="predikat-btn glossy-btn ${isSel ? 'is-selected' : 'glossy-panel-link'} px-3 py-2 rounded-xl text-xs font-extrabold transition">
+              ${opt.label}
+            </button>
+          `;
+        }).join("");
+
+        const reasonsHtml = ind.reasons.map((reasonText, rIdx) => {
+          const checked = st.alasanPilihan.includes(reasonText) ? "checked" : "";
+          const cbId = `reason_${ind.id}_${rIdx}`;
+          return `
+            <label for="${cbId}" class="flex items-start gap-2.5 bg-slate-950/75 hover:bg-slate-900 border border-slate-800 rounded-xl p-2.5 cursor-pointer transition">
+              <input type="checkbox" id="${cbId}" ${checked}
+                onchange="toggleAlasanPilihan('${ind.id}', this)"
+                data-reason="${reasonText.replace(/"/g, '&quot;')}"
+                class="mt-0.5 w-4 h-4 rounded accent-amber-500 cursor-pointer shrink-0">
+              <span class="text-xs text-slate-200 leading-snug">${reasonText}</span>
+            </label>
+          `;
+        }).join("");
+
+        const fotoUploadHtml = ind.hasPhotoUpload ? `
+          <div class="bg-slate-950/85 border border-amber-500/35 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="inputFotoPenampilan" class="text-xs font-bold uppercase tracking-wider" style="color: var(--highlight-text);">
+                📷 Unggah Foto Penampilan Calon Kadus (Opsional)
+              </label>
+              <span class="text-[11px] text-slate-400">Maks. 20 MB (JPG/PNG/WEBP)</span>
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <input type="file" id="inputFotoPenampilan" accept="image/*"
+                onchange="handleFotoPenampilanChange(this)"
+                class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-amber-300 hover:file:bg-slate-700 cursor-pointer">
+              <button type="button" onclick="unggahFotoPenampilanKeServer()" id="btnUploadFotoPenampilan"
+                class="glossy-btn glossy-panel-link px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">
+                ⬆️ Unggah Foto
+              </button>
+              <button type="button" onclick="hapusFotoPenampilan()"
+                class="glossy-btn bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/30 px-3 py-2 rounded-xl text-xs font-bold transition shrink-0">
+                Hapus
+              </button>
+            </div>
+            <p id="statusFotoPenampilan" class="text-[11px] text-slate-400">
+              ${fotoPenampilanData ? `✅ Foto terpilih: ${fotoPenampilanData.name}${fotoPenampilanData.fileUrl ? ' (Tersimpan di server)' : ' (Siap diunggah)'}` : 'Belum ada foto penampilan yang dipilih (opsional).'}
+            </p>
+            <img id="previewFotoPenampilan" src="${fotoPenampilanData && fotoPenampilanData.dataUrl ? fotoPenampilanData.dataUrl : ''}"
+              alt="Preview Foto Penampilan"
+              class="${fotoPenampilanData && fotoPenampilanData.dataUrl ? '' : 'hidden'} max-h-44 rounded-xl border border-slate-700 object-contain bg-slate-900 p-1">
+          </div>
+        ` : "";
+
+        html += `
+          <div id="card-ind-${index}" class="bg-slate-900/95 border-2 border-slate-800 p-4 sm:p-5 rounded-2xl space-y-4 shadow-xl transition">
+            <!-- HEADER INDIKATOR + SKOR TERPISAH -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Indikator Penilaian ${index + 1} dari ${indicatorsList.length}</span>
+                <h4 class="text-sm sm:text-base font-extrabold leading-snug" style="color: var(--highlight-text);">
+                  ${ind.title}
+                </h4>
               </div>
-              <div class="pt-2 border-t border-slate-800/80 flex flex-col items-center space-y-2">
-                <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider w-full text-left">Masukkan Nilai (60 - 100):</label>
-                <input type="number" min="60" max="100" placeholder="60-100" onblur="validateInput(this)" oninput="calculateAverage()"
-                  class="score-input w-40 bg-slate-950 border-2 border-amber-500 text-center text-white font-black text-2xl rounded-xl py-3 px-3 focus:outline-none focus:border-amber-400 shadow-inner">
+              <div class="bg-slate-950 border border-amber-500/40 rounded-xl px-4 py-2 text-right shrink-0">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Skor Indikator</span>
+                <span id="skorBox_${ind.id}" class="text-2xl font-black text-white">${st.skor !== null ? st.skor : '-'}</span>
+                <span id="labelPredikatBox_${ind.id}" class="text-[11px] font-bold block" style="color: var(--highlight-text);">
+                  ${st.predikat ? st.predikat : 'Belum dipilih'}
+                </span>
               </div>
             </div>
-          `;
-        } else {
-          html += `
-            <div class="flex items-center justify-between bg-slate-900/60 border border-slate-800/80 p-3.5 rounded-xl hover:border-slate-700 transition">
-              <span class="text-xs sm:text-sm font-medium text-slate-200 w-[70%]" id="card-ind-${index}">${ind}</span>
-              <div class="flex items-center space-x-2">
-                <input type="number" min="60" max="100" placeholder="60 - 100" onblur="validateInput(this)" oninput="calculateAverage()"
-                  class="score-input w-24 bg-slate-950 border border-slate-700 text-center text-white font-bold text-sm rounded-lg py-1.5 focus:outline-none focus:border-amber-500">
+
+            <!-- PILIHAN PREDIKAT -->
+            <div class="space-y-2">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">
+                Pilih Predikat / Kategori Nilai <span class="text-rose-400">*</span>
+              </label>
+              <div class="flex flex-wrap gap-2">
+                ${predikatButtonsHtml}
               </div>
             </div>
-          `;
-        }
+
+            ${fotoUploadHtml}
+
+            <!-- ALASAN PENILAIAN (WAJIB) -->
+            <div class="space-y-2.5 pt-1">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">
+                  Alasan Penilaian (Wajib Dipilih &amp; Keterangan Tambahan) <span class="text-rose-400">*</span>
+                </label>
+                <span id="statusAlasan_${ind.id}" class="text-[11px] font-semibold ${hasReasonForIndicator(ind.id) ? 'text-emerald-400' : 'text-amber-300'}">
+                  ${hasReasonForIndicator(ind.id) ? '✓ Alasan/keterangan terisi' : '! Wajib isi pilihan atau keterangan'}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${reasonsHtml}
+              </div>
+
+              <div class="pt-1">
+                <label for="ketTambahan_${ind.id}" class="block text-[11px] font-semibold text-slate-400 mb-1">
+                  Keterangan Tambahan (di luar pilihan di atas / catatan khusus penguji):
+                </label>
+                <textarea id="ketTambahan_${ind.id}" rows="2"
+                  oninput="handleKeteranganTambahanInput('${ind.id}', this.value)"
+                  placeholder="Tuliskan keterangan tersendiri atau catatan spesifik untuk indikator ini..."
+                  class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">${escapeHtmlAttr(st.keteranganTambahan)}</textarea>
+              </div>
+            </div>
+          </div>
+        `;
       });
+
       container.innerHTML = html;
+      calculateAverage();
+    }
+
+    function escapeHtmlAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function hasReasonForIndicator(indId) {
+      const st = statePenilaian[indId];
+      if (!st) return false;
+      const adaPilihan = Array.isArray(st.alasanPilihan) && st.alasanPilihan.length > 0;
+      const adaKet = String(st.keteranganTambahan || "").trim().length > 0;
+      return adaPilihan || adaKet;
+    }
+
+    function updateReasonStatusBadge(indId) {
+      const badge = document.getElementById(`statusAlasan_${indId}`);
+      if (!badge) return;
+      const valid = hasReasonForIndicator(indId);
+      badge.className = `text-[11px] font-semibold ${valid ? 'text-emerald-400' : 'text-amber-300'}`;
+      badge.innerText = valid ? '✓ Alasan/keterangan terisi' : '! Wajib isi pilihan atau keterangan';
+    }
+
+    function pilihPredikat(indId, predikatLabel, scoreValue) {
+      if (!statePenilaian[indId]) {
+        statePenilaian[indId] = { predikat: "", skor: null, alasanPilihan: [], keteranganTambahan: "" };
+      }
+      statePenilaian[indId].predikat = predikatLabel;
+      statePenilaian[indId].skor = Number(scoreValue);
+
+      const skorBox = document.getElementById(`skorBox_${indId}`);
+      const labelBox = document.getElementById(`labelPredikatBox_${indId}`);
+      if (skorBox) skorBox.innerText = String(scoreValue);
+      if (labelBox) labelBox.innerText = predikatLabel;
+
+      const idx = indicatorsList.findIndex(item => item.id === indId);
+      if (idx >= 0) {
+        const card = document.getElementById(`card-ind-${idx}`);
+        if (card) {
+          const btns = card.querySelectorAll('.predikat-btn');
+          btns.forEach(b => {
+            const match = b.textContent.trim() === predikatLabel;
+            b.classList.toggle('is-selected', match);
+            b.classList.toggle('glossy-panel-link', !match);
+          });
+        }
+      }
+
+      calculateAverage();
+    }
+
+    function toggleAlasanPilihan(indId, checkboxEl) {
+      if (!statePenilaian[indId]) {
+        statePenilaian[indId] = { predikat: "", skor: null, alasanPilihan: [], keteranganTambahan: "" };
+      }
+      const reasonText = checkboxEl.getAttribute("data-reason") || "";
+      const arr = statePenilaian[indId].alasanPilihan;
+      if (checkboxEl.checked) {
+        if (reasonText && !arr.includes(reasonText)) arr.push(reasonText);
+      } else {
+        statePenilaian[indId].alasanPilihan = arr.filter(item => item !== reasonText);
+      }
+      updateReasonStatusBadge(indId);
+    }
+
+    function handleKeteranganTambahanInput(indId, val) {
+      if (!statePenilaian[indId]) {
+        statePenilaian[indId] = { predikat: "", skor: null, alasanPilihan: [], keteranganTambahan: "" };
+      }
+      statePenilaian[indId].keteranganTambahan = val;
+      updateReasonStatusBadge(indId);
+    }
+
+    function handleFotoPenampilanChange(input) {
+      const statusEl = document.getElementById('statusFotoPenampilan');
+      const previewEl = document.getElementById('previewFotoPenampilan');
+
+      if (!input.files || input.files.length === 0) {
+        fotoPenampilanData = null;
+        if (statusEl) statusEl.innerText = "Belum ada foto penampilan yang dipilih (opsional).";
+        if (previewEl) {
+          previewEl.src = "";
+          previewEl.classList.add("hidden");
+        }
+        return;
+      }
+
+      const file = input.files[0];
+      const sizeMb = file.size / (1024 * 1024);
+      if (sizeMb > 20) {
+        alert(`⚠️ Ukuran file terlalu besar (${sizeMb.toFixed(1)} MB). Maksimal ukuran foto adalah 20 MB.`);
+        input.value = "";
+        fotoPenampilanData = null;
+        if (previewEl) {
+          previewEl.src = "";
+          previewEl.classList.add("hidden");
+        }
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const dataUrl = String((ev && ev.target && ev.target.result) || "");
+        const base64Bytes = dataUrl.includes(",") ? dataUrl.split(",")[1] : "";
+        fotoPenampilanData = {
+          name: file.name,
+          mimeType: file.type || "image/jpeg",
+          bytes: base64Bytes,
+          dataUrl: dataUrl,
+          fileUrl: ""
+        };
+        if (statusEl) statusEl.innerText = `✅ Foto siap: ${file.name} (${sizeMb.toFixed(2)} MB)`;
+        if (previewEl) {
+          previewEl.src = dataUrl;
+          previewEl.classList.remove("hidden");
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function unggahFotoPenampilanKeServer() {
+      const statusEl = document.getElementById('statusFotoPenampilan');
+      const btn = document.getElementById('btnUploadFotoPenampilan');
+      if (!fotoPenampilanData || !fotoPenampilanData.bytes) {
+        alert("Pilih file foto penampilan terlebih dahulu.");
+        return;
+      }
+      if (!globalPin) {
+        alert("Silakan masuk ke panel penguji terlebih dahulu untuk mengunggah foto.");
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = "Mengunggah...";
+      }
+      if (statusEl) statusEl.innerText = "⏳ Mengunggah foto penampilan...";
+
+      try {
+        const res = await callDesaApi({
+          action: "uploadFotoKadus",
+          pin: globalPin,
+          slotNum: globalSlot,
+          namaJuri: globalNama,
+          kategori: "Penampilan calon kadus",
+          fileData: {
+            name: fotoPenampilanData.name,
+            mimeType: fotoPenampilanData.mimeType,
+            bytes: fotoPenampilanData.bytes
+          }
+        });
+        if (res && res.success) {
+          fotoPenampilanData.fileUrl = res.fileUrl || "";
+          if (statusEl) statusEl.innerText = `✅ Foto penampilan terunggah: ${fotoPenampilanData.name}`;
+        } else {
+          if (statusEl) statusEl.innerText = `⚠️ Gagal unggah foto: ${res && res.message ? res.message : "Respon tidak valid"}`;
+        }
+      } catch (err) {
+        if (statusEl) statusEl.innerText = `⚠️ Error unggah foto: ${err.message}`;
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = "⬆️ Unggah Foto";
+        }
+      }
+    }
+
+    function hapusFotoPenampilan() {
+      const input = document.getElementById('inputFotoPenampilan');
+      const statusEl = document.getElementById('statusFotoPenampilan');
+      const previewEl = document.getElementById('previewFotoPenampilan');
+      if (input) input.value = "";
+      fotoPenampilanData = null;
+      if (statusEl) statusEl.innerText = "Belum ada foto penampilan yang dipilih (opsional).";
+      if (previewEl) {
+        previewEl.src = "";
+        previewEl.classList.add("hidden");
+      }
     }
 
     function scrollCard(direction) {
@@ -897,46 +1241,20 @@
       }
     }
 
-    function validateInput(input) {
-      const val = parseFloat(input.value);
-      if (!isNaN(val)) {
-        if (val < 60) {
-          alert("Peringatan! Nilai minimum yang diizinkan adalah 60.");
-          input.value = "";
-          calculateAverage();
-          input.focus();
-        } else if (val > 100) {
-          alert("Peringatan! Nilai maksimum adalah 100.");
-          input.value = 100;
-          calculateAverage();
-        }
-      }
-    }
-
     function calculateAverage() {
-      const inputs = document.querySelectorAll('.score-input');
       let sum = 0;
       let count = 0;
-      inputs.forEach(inp => {
-        const val = parseFloat(inp.value);
-        if (!isNaN(val)) {
-          sum += val;
+      indicatorsList.forEach(ind => {
+        const st = statePenilaian[ind.id];
+        if (st && typeof st.skor === "number" && !isNaN(st.skor)) {
+          sum += st.skor;
           count++;
         }
       });
       const avg = count > 0 ? (sum / count).toFixed(2) : "0.00";
-      document.getElementById('liveAverage').innerText = avg;
+      const el = document.getElementById('liveAverage');
+      if (el) el.innerText = avg;
       return parseFloat(avg);
-    }
-
-    function validateFileSize(input) {
-      if (input.files && input.files.length > 0) {
-        const fileSizeMB = input.files[0].size / (1024 * 1024);
-        if (fileSizeMB > 20) {
-          alert(`⚠️ Ukuran file terlalu besar (${fileSizeMB.toFixed(1)} MB).\n\nMaksimal ukuran file yang diizinkan adalah 20 MB. Silakan pilih file foto/video lain.`);
-          input.value = "";
-        }
-      }
     }
 
     async function setupLoginSlotChecker() {
@@ -1097,8 +1415,6 @@
     async function pilihPesertaHandler() {
       const nik = document.getElementById('selectPeserta').value;
       const infoEl = document.getElementById('infoSlotStatus');
-      buktiUrlTerunggah = '';
-      document.getElementById('statusUploadFoto').innerText = '';
 
       if (!nik) {
         infoEl.innerText = "";
@@ -1148,66 +1464,6 @@
       alert("Kunci lokal slot peserta dibuka. Anda dapat menginput ulang nilai Penilaian PIM (Kadus) untuk peserta ini.");
     }
 
-    async function prosesUnggahFotoGaleri() {
-      const fileInput = document.getElementById('inputFotoGaleri');
-      const statusEl = document.getElementById('statusUploadFoto');
-      const btn = document.getElementById('btnUploadBukti');
-
-      if (!fileInput.files || fileInput.files.length === 0) {
-        alert("Silakan pilih file foto atau video terlebih dahulu.");
-        return;
-      }
-
-      const file = fileInput.files[0];
-      if (file.size > 20 * 1024 * 1024) {
-        alert("Ukuran file melebihi batas maksimal 20 MB.");
-        return;
-      }
-
-      btn.disabled = true;
-      btn.innerText = "Mengunggah...";
-      statusEl.innerText = "⏳ Sedang mengunggah bukti dukung ke Google Drive...";
-
-      try {
-        const base64Bytes = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const raw = String(reader.result || "");
-            resolve(raw.includes(",") ? raw.split(",")[1] : "");
-          };
-          reader.onerror = () => reject(new Error("Gagal membaca file."));
-          reader.readAsDataURL(file);
-        });
-
-        const res = await callDesaApi({
-          action: "uploadFotoKadus",
-          pin: globalPin,
-          slotNum: globalSlot,
-          namaJuri: globalNama,
-          fileData: {
-            name: file.name,
-            mimeType: file.type || "application/octet-stream",
-            bytes: base64Bytes
-          }
-        });
-
-        if (res && res.success) {
-          buktiUrlTerunggah = res.fileUrl || "";
-          statusEl.innerText = `✅ Bukti berhasil diunggah: ${file.name}`;
-          statusEl.className = "text-xs text-emerald-400";
-        } else {
-          statusEl.innerText = `⚠️ Gagal unggah: ${res && res.message ? res.message : "Respon tidak valid"}`;
-          statusEl.className = "text-xs text-rose-400";
-        }
-      } catch (err) {
-        statusEl.innerText = `⚠️ Error unggah: ${err.message}`;
-        statusEl.className = "text-xs text-rose-400";
-      } finally {
-        btn.disabled = false;
-        btn.innerText = "Kirim Bukti Dukung";
-      }
-    }
-
     async function submitNilai() {
       const nik = document.getElementById('selectPeserta').value;
       if (!nik) {
@@ -1215,17 +1471,22 @@
         return;
       }
 
-      const inputs = document.querySelectorAll('.score-input');
-      const scores = [];
-      for (let i = 0; i < inputs.length; i++) {
-        const raw = inputs[i].value.trim();
-        const num = parseFloat(raw);
-        if (raw === "" || isNaN(num) || num < 60 || num > 100) {
-          alert(`⚠️ Aspek ke-${i + 1} belum valid. Pastikan seluruh 15 aspek terisi nilai antara 60 sampai 100.`);
-          inputs[i].focus();
+      for (let i = 0; i < indicatorsList.length; i++) {
+        const ind = indicatorsList[i];
+        const st = statePenilaian[ind.id];
+        const cardEl = document.getElementById(`card-ind-${i}`);
+
+        if (!st || !st.predikat || typeof st.skor !== "number" || isNaN(st.skor)) {
+          alert(`⚠️ Pada "${ind.title}", silakan pilih Predikat/Kategori Nilai terlebih dahulu.`);
+          if (cardEl) cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
           return;
         }
-        scores.push(num);
+
+        if (!hasReasonForIndicator(ind.id)) {
+          alert(`⚠️ Pada "${ind.title}", juri wajib mengisi alasan penilaian (centang pilihan alasan yang tersedia dan/atau isi keterangan tambahan).`);
+          if (cardEl) cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
       }
 
       const avg = calculateAverage();
@@ -1233,11 +1494,37 @@
       const namaPeserta = pesertaObj ? pesertaObj.nama : nik;
       const jabatanPeserta = pesertaObj ? pesertaObj.jabatan : "Kepala Dusun";
 
+      const scores = indicatorsList.map(ind => statePenilaian[ind.id].skor);
+      const rincianIndikator = indicatorsList.map(ind => {
+        const st = statePenilaian[ind.id];
+        const gabunganAlasan = [];
+        if (st.alasanPilihan.length > 0) gabunganAlasan.push(st.alasanPilihan.join("; "));
+        if (String(st.keteranganTambahan || "").trim()) gabunganAlasan.push("Keterangan: " + st.keteranganTambahan.trim());
+        return {
+          id: ind.id,
+          indikator: ind.title,
+          predikat: st.predikat,
+          skor: st.skor,
+          alasanPilihan: st.alasanPilihan,
+          keteranganTambahan: st.keteranganTambahan.trim(),
+          alasanGabungan: gabunganAlasan.join(" | ")
+        };
+      });
+
       const btn = document.getElementById('btnSubmitNilai');
       btn.disabled = true;
       btn.innerText = "Menyimpan Nilai...";
 
       try {
+        const payloadFoto = fotoPenampilanData && fotoPenampilanData.bytes
+          ? {
+              name: fotoPenampilanData.name,
+              mimeType: fotoPenampilanData.mimeType,
+              bytes: fotoPenampilanData.bytes,
+              fileUrl: fotoPenampilanData.fileUrl || ""
+            }
+          : null;
+
         const res = await callDesaApi({
           action: "simpanNilaiKadus",
           pin: globalPin,
@@ -1248,15 +1535,20 @@
             unsurJuri: globalUnsur,
             rataRata: avg,
             scores: scores,
-            buktiUrl: buktiUrlTerunggah
+            rincianIndikator: rincianIndikator,
+            fotoPenampilan: payloadFoto,
+            buktiUrl: (fotoPenampilanData && fotoPenampilanData.fileUrl) || ""
           }
         });
 
         if (res && res.success) {
+          if (res.fileUrl && fotoPenampilanData) {
+            fotoPenampilanData.fileUrl = res.fileUrl;
+          }
           pesertaSudahDinilai.add(String(nik));
           pesertaTerkunciSlot.add(String(nik));
           alert(`✅ Penilaian PIM (Kadus) untuk ${namaPeserta} berhasil disimpan!\nRata-rata Anda: ${avg.toFixed(2)}`);
-          tampilkanLembarCetak(namaPeserta, nik, jabatanPeserta, scores, avg);
+          tampilkanLembarCetak(namaPeserta, nik, jabatanPeserta, rincianIndikator, avg);
         } else {
           alert("Gagal menyimpan nilai: " + (res && res.message ? res.message : "Respon tidak valid."));
         }
@@ -1268,7 +1560,7 @@
       }
     }
 
-    function tampilkanLembarCetak(nama, nik, jabatan, scores, avg) {
+    function tampilkanLembarCetak(nama, nik, jabatan, rincianIndikator, avg) {
       document.getElementById('scoringSection').classList.add('hidden');
       document.getElementById('printSection').classList.remove('hidden');
       document.getElementById('floatingNav').classList.add('hidden');
@@ -1284,16 +1576,35 @@
       document.getElementById('printGrandTotal').innerText = avg.toFixed(2);
 
       let tbody = '';
-      indicatorsList.forEach((label, idx) => {
+      rincianIndikator.forEach(item => {
         tbody += `
           <tr>
-            <td class="border border-slate-400 p-1.5">${label}</td>
-            <td class="border border-slate-400 p-1.5 text-center">100</td>
-            <td class="border border-slate-400 p-1.5 text-center font-bold">${scores[idx]}</td>
+            <td class="border border-slate-400 p-1.5 font-semibold">${item.indikator}</td>
+            <td class="border border-slate-400 p-1.5 text-center">${item.predikat}</td>
+            <td class="border border-slate-400 p-1.5 text-center font-bold">${item.skor}</td>
+            <td class="border border-slate-400 p-1.5">${item.alasanGabungan}</td>
           </tr>
         `;
       });
       document.getElementById('printTabelBody').innerHTML = tbody;
+
+      const fotoWrap = document.getElementById('printFotoPenampilanWrap');
+      const fotoStatus = document.getElementById('printFotoStatus');
+      const fotoImg = document.getElementById('printFotoPreview');
+      if (fotoPenampilanData && (fotoPenampilanData.dataUrl || fotoPenampilanData.fileUrl)) {
+        fotoWrap.classList.remove('hidden');
+        fotoStatus.innerText = `File: ${fotoPenampilanData.name}${fotoPenampilanData.fileUrl ? ' • ' + fotoPenampilanData.fileUrl : ''}`;
+        if (fotoPenampilanData.dataUrl) {
+          fotoImg.src = fotoPenampilanData.dataUrl;
+          fotoImg.classList.remove('hidden');
+        } else {
+          fotoImg.classList.add('hidden');
+        }
+      } else {
+        fotoWrap.classList.add('hidden');
+        fotoImg.classList.add('hidden');
+      }
+
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1302,15 +1613,10 @@
       document.getElementById('scoringSection').classList.remove('hidden');
       document.getElementById('selectPeserta').value = "";
       document.getElementById('infoSlotStatus').innerText = "";
-      document.getElementById('inputFotoGaleri').value = "";
-      document.getElementById('statusUploadFoto').innerText = "";
-      buktiUrlTerunggah = '';
       currentCardIndex = 0;
 
-      document.querySelectorAll('.score-input').forEach(inp => {
-        inp.value = "";
-      });
-      calculateAverage();
+      initStatePenilaian();
+      renderIndicators();
       loadPesertaKadus();
 
       if (selectedDevice === 'mobile') {
