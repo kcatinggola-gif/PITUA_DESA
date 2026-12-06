@@ -146,6 +146,61 @@
       box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
     }
 
+    /* TOMBOL GLOSSY SERASI TEMA */
+    .glossy-btn {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+    .glossy-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 50% 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.04) 100%);
+      pointer-events: none;
+    }
+    .glossy-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .glossy-btn:active:not(:disabled) {
+      transform: translateY(0px) scale(0.98);
+    }
+
+    .glossy-accent {
+      background: linear-gradient(180deg, var(--accent) 0%, var(--accent-hover) 100%);
+      color: var(--accent-text);
+      border: 1px solid color-mix(in srgb, var(--accent) 75%, #ffffff 25%);
+      box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--accent) 55%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .glossy-highlight {
+      background: linear-gradient(180deg, var(--highlight-text) 0%, color-mix(in srgb, var(--highlight-text) 72%, #000000 28%) 100%);
+      color: #090d16;
+      border: 1px solid color-mix(in srgb, var(--highlight-text) 80%, #ffffff 20%);
+      box-shadow: 0 4px 14px -3px color-mix(in srgb, var(--highlight-text) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .glossy-panel-link {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 32%, #0f172a 68%) 0%, color-mix(in srgb, var(--accent) 16%, #020617 84%) 100%);
+      color: var(--card-text);
+      border: 1px solid color-mix(in srgb, var(--accent) 55%, rgba(255, 255, 255, 0.25));
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .glossy-panel-link.is-active-panel {
+      background: linear-gradient(180deg, var(--accent) 0%, var(--accent-hover) 100%);
+      color: var(--accent-text);
+      border-color: var(--highlight-text);
+    }
+
+    .locked-field {
+      background-color: rgba(2, 6, 23, 0.72) !important;
+      color: #e2e8f0 !important;
+      border-color: rgba(148, 163, 184, 0.35) !important;
+      cursor: not-allowed !important;
+    }
+
     @keyframes tickerScroll {
       0% { transform: translateX(100%); }
       100% { transform: translateX(-100%); }
@@ -175,39 +230,57 @@
       class="glass-card p-4 sm:p-6 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-4 border-l-4 border-indigo-500 no-print">
       <div>
         <h1 id="headerTitle" class="font-display-theme text-base sm:text-xl font-extrabold">Panel Penilaian Wawancara</h1>
-        <p class="text-xs text-indigo-400 font-medium mt-0.5">Program Inovasi Tes Ujian Aparatur Desa (PITUA DESA)</p>
+        <p class="text-xs font-medium mt-0.5" style="color: var(--highlight-text);">Program Inovasi Tes Ujian Aparatur Desa (PITUA DESA)</p>
       </div>
       <div class="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
         <div id="userInfoBadge" class="hidden text-xs bg-slate-900 border border-slate-700 px-3 py-2 rounded-xl text-slate-300">
-          Pewawancara: <span id="lblNamaJuri" class="font-bold text-white"></span> (<span id="lblUnsurJuri" class="text-indigo-400 font-bold"></span>) | <span id="lblSlotJuri" class="text-emerald-400 font-bold"></span>
+          Pewawancara: <span id="lblNamaJuri" class="font-bold text-white"></span> (<span id="lblUnsurJuri" class="font-bold" style="color: var(--highlight-text);"></span>) | <span id="lblSlotJuri" class="text-emerald-400 font-bold"></span>
         </div>
         <button type="button" onclick="toggleFullscreenPanel()"
-          class="btn-fullscreen bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs px-3 py-2 rounded-xl border border-amber-400/40 transition no-print">
+          class="btn-fullscreen glossy-btn glossy-highlight font-bold text-xs px-3 py-2 rounded-xl transition no-print">
           ⛶ Fullscreen
         </button>
-        <a href="./index.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-3 py-2 rounded-xl border border-slate-700 transition no-print">
+        <a href="./index.html" class="glossy-btn glossy-panel-link font-bold text-xs px-3 py-2 rounded-xl transition no-print">
           ← Gerbang Utama
         </a>
-        <button type="button" onclick="keluarPanel()" id="btnKeluar" class="hidden bg-rose-600/80 hover:bg-rose-600 text-white font-bold text-xs px-3 py-2 rounded-xl transition">
+        <button type="button" onclick="keluarPanel()" id="btnKeluar" class="hidden glossy-btn bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs px-3 py-2 rounded-xl transition">
           Selesai / Keluar
         </button>
       </div>
     </header>
+
+    <!-- NAVIGASI CEPAT PANEL PENILAIAN (WAWANCARA, KOMPUTER, PIM KADUS) -->
+    <div class="glass-card rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2 no-print">
+      <span class="text-xs font-extrabold uppercase tracking-wider">🧭 Panel Penilaian:</span>
+      <div class="flex flex-wrap gap-2">
+        <a href="./wawancara.html" class="glossy-btn glossy-panel-link is-active-panel px-3 py-1.5 rounded-xl text-xs font-extrabold transition">
+          🎤 Wawancara
+        </a>
+        <a href="./praktik.html" onclick="return navigasiPanelKhusus(event, './praktik.html', 'KOMPUTER')"
+          class="glossy-btn glossy-panel-link px-3 py-1.5 rounded-xl text-xs font-bold transition">
+          💻 Komputer
+        </a>
+        <a href="./panelkadus.html" onclick="return navigasiPanelKhusus(event, './panelkadus.html', 'PIM_KADUS')"
+          class="glossy-btn glossy-panel-link px-3 py-1.5 rounded-xl text-xs font-bold transition">
+          🏛️ PIM Kadus
+        </a>
+      </div>
+    </div>
 
     <!-- BAR PILIHAN 5 TAMPILAN -->
     <div class="glass-card rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2 no-print">
       <span class="text-xs font-extrabold uppercase tracking-wider">🎨 Tema Tampilan:</span>
       <div class="flex flex-wrap gap-1.5" id="themeSwitcherGroup">
         <button type="button" data-theme-btn="midnight-command" onclick="applyTheme('midnight-command')"
-          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">1. Midnight Command</button>
+          class="glossy-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">1. Midnight Command</button>
         <button type="button" data-theme-btn="solaris-obsidian" onclick="applyTheme('solaris-obsidian')"
-          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">2. Solaris Obsidian</button>
+          class="glossy-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">2. Solaris Obsidian</button>
         <button type="button" data-theme-btn="crimson-heritage" onclick="applyTheme('crimson-heritage')"
-          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">3. Crimson Heritage</button>
+          class="glossy-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">3. Crimson Heritage</button>
         <button type="button" data-theme-btn="emerald-cascade" onclick="applyTheme('emerald-cascade')"
-          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">4. Emerald Cascade</button>
+          class="glossy-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">4. Emerald Cascade</button>
         <button type="button" data-theme-btn="mocha-chrome-neon" onclick="applyTheme('mocha-chrome-neon')"
-          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">5. Mocha Chrome Neon</button>
+          class="glossy-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">5. Mocha Chrome Neon</button>
       </div>
     </div>
 
@@ -223,40 +296,45 @@
       <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-4">
         <div class="text-center sm:text-left space-y-1 flex-1">
           <h2 class="font-display-theme text-lg font-extrabold">Login Pewawancara</h2>
-          <p style="color: var(--muted-text);" class="text-xs">Masukkan PIN/Token Penguji, data diri Anda, dan pilih slot</p>
+          <p style="color: var(--muted-text);" class="text-xs">Masukkan PIN/Token Penguji Wawancara — Nama &amp; Unsur terkunci otomatis dari konfigurasi</p>
         </div>
         <button type="button" onclick="toggleFullscreenPanel()"
-          class="btn-fullscreen bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold text-[11px] px-3 py-1.5 rounded-lg border border-amber-400/30 transition shrink-0">
+          class="btn-fullscreen glossy-btn glossy-highlight font-bold text-[11px] px-3 py-1.5 rounded-lg transition shrink-0">
           ⛶ Fullscreen
         </button>
       </div>
 
       <form autocomplete="off" onsubmit="event.preventDefault(); masukPanel();" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">PIN / Token Penguji</label>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">PIN / Token Penguji Wawancara</label>
           <input type="password" id="inputPinPenguji" autocomplete="off"
+            oninput="handlePinInputChange()" onchange="verifikasiTokenOtomatis()"
             class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500 font-semibold"
-            placeholder="Masukkan PIN Penguji...">
+            placeholder="Masukkan PIN Penguji Wawancara...">
+          <p id="tokenStatusInfo" class="text-[11px] mt-1 font-medium" style="color: var(--muted-text);">
+            Identitas penguji akan otomatis terisi dan dikunci setelah token terverifikasi.
+          </p>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Nama Pewawancara</label>
-          <input type="search" id="inputNama" autocomplete="off"
-            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500 font-semibold"
-            placeholder="Masukkan Nama Lengkap...">
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Nama Pewawancara (Otomatis &amp; Terkunci)</label>
+          <input type="text" id="inputNama" autocomplete="off" readonly
+            class="locked-field w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none font-semibold"
+            placeholder="Otomatis terisi sesuai token...">
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Unsur / Instansi</label>
-          <input type="search" id="inputUnsur" autocomplete="off"
-            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500 font-semibold"
-            placeholder="Contoh: Dinas PMD / Tokoh Masyarakat...">
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Unsur / Instansi (Otomatis &amp; Terkunci)</label>
+          <input type="text" id="inputUnsur" autocomplete="off" readonly
+            class="locked-field w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none font-semibold"
+            placeholder="Otomatis terisi sesuai token...">
         </div>
 
         <div>
           <label class="block text-xs font-semibold text-slate-400 uppercase mb-2">Pilih Slot Pewawancara Anda (Wajib Tetap)</label>
           <select id="selectSlotLogin" onchange="setupLoginSlotChecker()"
-            class="w-full bg-slate-900 border border-slate-700 text-indigo-400 font-bold text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500">
+            class="w-full bg-slate-900 border border-slate-700 font-bold text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500"
+            style="color: var(--highlight-text);">
             <option value="1">Pewawancara Slot 1</option>
             <option value="2">Pewawancara Slot 2</option>
             <option value="3">Pewawancara Slot 3</option>
@@ -268,18 +346,18 @@
           <label class="block text-xs font-semibold text-slate-400 uppercase mb-2">Pilih Perangkat Anda Saat Ini</label>
           <div class="grid grid-cols-2 gap-3">
             <button type="button" id="btnHp" onclick="setDevice('mobile')"
-              class="flex items-center justify-center p-3 rounded-xl border border-indigo-500 bg-indigo-950/40 cursor-pointer text-xs font-bold text-white transition shadow-sm">
+              class="glossy-btn flex items-center justify-center p-3 rounded-xl border border-indigo-500 bg-indigo-950/40 cursor-pointer text-xs font-bold text-white transition shadow-sm">
               📱 HP / Mobile
             </button>
             <button type="button" id="btnLaptop" onclick="setDevice('desktop')"
-              class="flex items-center justify-center p-3 rounded-xl border border-slate-700 bg-slate-900 cursor-pointer text-xs font-bold text-slate-400 transition">
+              class="glossy-btn flex items-center justify-center p-3 rounded-xl border border-slate-700 bg-slate-900 cursor-pointer text-xs font-bold text-slate-400 transition">
               💻 Laptop / PC
             </button>
           </div>
         </div>
 
         <button type="button" onclick="masukPanel()" id="btnLogin"
-          class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold py-3.5 rounded-xl text-sm transition shadow-lg shadow-indigo-600/20">
+          class="glossy-btn glossy-accent w-full font-extrabold py-3.5 rounded-xl text-sm transition">
           Masuk Panel Wawancara
         </button>
       </form>
@@ -294,12 +372,12 @@
         </div>
         <div class="flex items-center gap-3">
           <button type="button" onclick="toggleFullscreenPanel()"
-            class="btn-fullscreen bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold text-xs px-3 py-2 rounded-xl border border-amber-400/30 transition">
+            class="btn-fullscreen glossy-btn glossy-highlight font-bold text-xs px-3 py-2 rounded-xl transition">
             ⛶ Fullscreen
           </button>
           <div class="text-right bg-slate-900 border border-slate-800 px-4 py-2 rounded-xl">
             <span class="text-[10px] text-slate-400 uppercase block">Nilai Rata-Rata Anda</span>
-            <span id="liveAverage" class="text-2xl font-extrabold text-indigo-400">0.00</span>
+            <span id="liveAverage" class="text-2xl font-extrabold" style="color: var(--highlight-text);">0.00</span>
           </div>
         </div>
       </div>
@@ -309,7 +387,7 @@
           <div>
             <div class="flex justify-between items-center mb-1">
               <label class="block text-xs font-semibold text-slate-400 uppercase">Pilih Peserta Ujian</label>
-              <button type="button" onclick="bukaKunciWawancaraDialog()" class="text-[10px] text-amber-400 hover:underline font-bold">🔓 Buka Kunci Slot Peserta</button>
+              <button type="button" onclick="bukaKunciWawancaraDialog()" class="text-[10px] hover:underline font-bold" style="color: var(--highlight-text);">🔓 Buka Kunci Slot Peserta</button>
             </div>
             <select id="selectPeserta" required onchange="isiNik()"
               class="w-full bg-slate-900 border border-slate-700 text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500 font-semibold">
@@ -320,7 +398,7 @@
           <div>
             <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">NIK Peserta</label>
             <input type="text" id="inputNik" readonly
-              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-300 text-sm font-semibold outline-none"
+              class="locked-field w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-300 text-sm font-semibold outline-none"
               placeholder="Otomatis terisi...">
           </div>
         </div>
@@ -332,7 +410,7 @@
               💬 Daftar Pertanyaan, Jawaban &amp; Skor Nilai (65 - 100)
             </h3>
             <button type="button" onclick="tambahPertanyaanBlock()"
-              class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-3 py-2 rounded-xl transition">
+              class="glossy-btn glossy-accent font-bold text-xs px-3 py-2 rounded-xl transition">
               ➕ Tambah Pertanyaan
             </button>
           </div>
@@ -348,21 +426,21 @@
 
         <!-- UNGGAH BUKTI DUKUNG FOTO / DOKUMEN -->
         <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-3">
-          <label class="block text-xs sm:text-sm font-semibold text-indigo-400 uppercase">📸 Unggah Foto Selfie Bersama Peserta / Dokumen Pendukung</label>
+          <label class="block text-xs sm:text-sm font-semibold uppercase" style="color: var(--highlight-text);">📸 Unggah Foto Selfie Bersama Peserta / Dokumen Pendukung</label>
           <div class="flex flex-col sm:flex-row items-center gap-3">
             <input type="file" id="inputFotoGaleri" accept="image/*,.pdf" onchange="validateFileSize(this)"
-              class="w-full text-xs sm:text-sm text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer">
+              class="w-full text-xs sm:text-sm text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-white hover:file:bg-slate-700 cursor-pointer">
             <button type="button" id="btnUploadBukti" onclick="prosesUnggahFotoGaleri()"
-              class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-indigo-400 font-bold text-xs sm:text-sm px-5 py-3 rounded-xl border border-slate-700 transition shrink-0">
+              class="glossy-btn glossy-panel-link w-full sm:w-auto font-bold text-xs sm:text-sm px-5 py-3 rounded-xl transition shrink-0">
               Kirim Bukti Dukung
             </button>
           </div>
-          <p class="text-[11px] text-indigo-300 mt-1">⚠️ Ketentuan: Unggah foto kegiatan wawancara atau berkas pendukung (Maksimal ukuran file: 20 MB).</p>
+          <p class="text-[11px] mt-1" style="color: var(--muted-text);">⚠️ Ketentuan: Unggah foto kegiatan wawancara atau berkas pendukung (Maksimal ukuran file: 20 MB).</p>
           <p id="statusUploadFoto" class="text-xs text-slate-400"></p>
         </div>
 
         <button type="submit" id="btnSimpan"
-          class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-extrabold py-4 rounded-xl text-base shadow-lg shadow-indigo-600/30 transition transform active:scale-95">
+          class="glossy-btn glossy-accent w-full font-extrabold py-4 rounded-xl text-base transition transform active:scale-95">
           Simpan Nilai Wawancara
         </button>
       </form>
@@ -422,11 +500,11 @@
 
       <div class="flex flex-col sm:flex-row gap-3 pt-4 no-print">
         <button type="button" onclick="window.print()"
-          class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition">
+          class="glossy-btn glossy-accent flex-1 font-bold py-2.5 rounded-xl text-xs transition">
           🖨️ Cetak / Print Lembar Ini
         </button>
         <button type="button" onclick="lanjutNilaiBerikutnya()"
-          class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs transition">
+          class="glossy-btn glossy-highlight flex-1 font-bold py-2.5 rounded-xl text-xs transition">
           ➕ Nilai Peserta Berikutnya
         </button>
       </div>
@@ -436,16 +514,185 @@
   <script>
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
     const THEME_STORAGE_KEY = "PITUA_LOGIN_THEME";
+    const HALAMAN_SCOPE = "WAWANCARA";
+    const RUTE_PANEL_BY_SCOPE = {
+      WAWANCARA: "./wawancara.html",
+      KOMPUTER: "./praktik.html",
+      PIM_KADUS: "./panelkadus.html"
+    };
 
     let globalPin = "";
     let globalNama = "";
     let globalUnsur = "";
     let globalSlot = "";
+    let globalScope = "";
     let selectedDevice = 'mobile';
     let daftarSemuaPeserta = [];
     let pesertaSudahDinilai = new Set();
     let questionCount = 0;
     let pituaPseudoFullscreen = false;
+    let pinCheckTimer = null;
+    let lastCheckedPin = "";
+
+    function deteksiScopeToken(res) {
+      const peranNorm = String((res && (res.peran || res.peranAsli)) || "").toUpperCase();
+      if (peranNorm.includes("PANITIA") || peranNorm.includes("ADMIN")) {
+        return "PANITIA";
+      }
+      const raw = [
+        res && res.scope,
+        res && res.jenisUjian,
+        res && res.modul,
+        res && res.peran,
+        res && res.peranAsli,
+        res && res.unsur,
+        res && res.jabatan
+      ].join(" ").toUpperCase();
+
+      if (raw.includes("WAWANCARA") || raw.includes("PEWAWANCARA")) return "WAWANCARA";
+      if (raw.includes("KOMPUTER") || raw.includes("PRAKTIK") || raw.includes("TIK")) return "KOMPUTER";
+      if (raw.includes("PIM") || raw.includes("KADUS") || raw.includes("KEPALA DUSUN")) return "PIM_KADUS";
+      return "UMUM_PENGUJI";
+    }
+
+    function isScopeDiizinkanDiHalamanIni(scopeToken) {
+      return scopeToken === HALAMAN_SCOPE || scopeToken === "PANITIA";
+    }
+
+    function bersihkanIdentitasTerkunci() {
+      const namaEl = document.getElementById('inputNama');
+      const unsurEl = document.getElementById('inputUnsur');
+      if (namaEl) {
+        namaEl.value = "";
+        namaEl.readOnly = true;
+        namaEl.classList.add("locked-field");
+      }
+      if (unsurEl) {
+        unsurEl.value = "";
+        unsurEl.readOnly = true;
+        unsurEl.classList.add("locked-field");
+      }
+      globalScope = "";
+    }
+
+    function terapkanIdentitasTerkunci(nama, unsur) {
+      const namaEl = document.getElementById('inputNama');
+      const unsurEl = document.getElementById('inputUnsur');
+      if (namaEl) {
+        namaEl.value = String(nama || "").trim();
+        namaEl.readOnly = true;
+        namaEl.classList.add("locked-field");
+      }
+      if (unsurEl) {
+        unsurEl.value = String(unsur || "").trim();
+        unsurEl.readOnly = true;
+        unsurEl.classList.add("locked-field");
+      }
+    }
+
+    function handlePinInputChange() {
+      const pinVal = document.getElementById('inputPinPenguji').value.trim();
+      const statusEl = document.getElementById('tokenStatusInfo');
+
+      if (!pinVal) {
+        lastCheckedPin = "";
+        bersihkanIdentitasTerkunci();
+        if (statusEl) {
+          statusEl.className = "text-[11px] mt-1 font-medium text-slate-400";
+          statusEl.innerText = "Identitas penguji akan otomatis terisi dan dikunci setelah token terverifikasi.";
+        }
+        return;
+      }
+
+      if (pinVal !== lastCheckedPin) {
+        bersihkanIdentitasTerkunci();
+      }
+
+      if (pinCheckTimer) clearTimeout(pinCheckTimer);
+      pinCheckTimer = setTimeout(() => {
+        verifikasiTokenOtomatis();
+      }, 350);
+    }
+
+    async function verifikasiTokenOtomatis(pinOverride) {
+      const pinVal = String(pinOverride || document.getElementById('inputPinPenguji').value || "").trim();
+      const statusEl = document.getElementById('tokenStatusInfo');
+      if (!pinVal) return null;
+
+      if (statusEl) {
+        statusEl.className = "text-[11px] mt-1 font-medium text-amber-300";
+        statusEl.innerText = "⏳ Memverifikasi token & mengunci identitas...";
+      }
+
+      try {
+        const res = await callDesaApi({ action: "loginPin", pin: pinVal });
+        lastCheckedPin = pinVal;
+
+        if (!res || !res.success) {
+          bersihkanIdentitasTerkunci();
+          if (statusEl) {
+            statusEl.className = "text-[11px] mt-1 font-bold text-rose-400";
+            statusEl.innerText = res && res.message ? res.message : "PIN / Token tidak valid.";
+          }
+          return null;
+        }
+
+        const scopeToken = deteksiScopeToken(res);
+        globalScope = scopeToken;
+
+        if (!isScopeDiizinkanDiHalamanIni(scopeToken)) {
+          const tujuan = RUTE_PANEL_BY_SCOPE[scopeToken] || "./index.html";
+          if (statusEl) {
+            statusEl.className = "text-[11px] mt-1 font-bold text-rose-400";
+            statusEl.innerText = `Token ini khusus untuk ${scopeToken}. Mengalihkan ke panel yang sesuai...`;
+          }
+          alert(`Token ini dikhususkan untuk pengujian ${scopeToken} dan tidak dapat dipakai di Panel Wawancara.`);
+          sessionStorage.setItem("PITUA_TOKEN_TRANSFER", JSON.stringify({
+            pin: pinVal,
+            scope: scopeToken,
+            nama: res.nama || "",
+            unsur: res.unsur || res.jabatan || ""
+          }));
+          window.location.href = tujuan;
+          return null;
+        }
+
+        const namaResmi = String(res.nama || "").trim();
+        const unsurResmi = String(res.unsur || res.jabatan || "").trim();
+        terapkanIdentitasTerkunci(namaResmi, unsurResmi);
+
+        if (statusEl) {
+          statusEl.className = "text-[11px] mt-1 font-bold text-emerald-400";
+          statusEl.innerText = `🔒 Terkunci: ${namaResmi || "-"} (${unsurResmi || "-"}) • Akses WAWANCARA`;
+        }
+        setupLoginSlotChecker();
+        return res;
+      } catch (e) {
+        if (statusEl) {
+          statusEl.className = "text-[11px] mt-1 font-medium text-amber-300";
+          statusEl.innerText = "Gagal memeriksa token otomatis. Silakan coba lagi saat masuk.";
+        }
+        return null;
+      }
+    }
+
+    function navigasiPanelKhusus(event, targetUrl, targetScope) {
+      const pinAktif = (document.getElementById('inputPinPenguji').value || globalPin || "").trim();
+      const scopeAktif = globalScope || (pinAktif ? "" : "");
+      if (scopeAktif && scopeAktif !== "PANITIA" && scopeAktif !== targetScope) {
+        event.preventDefault();
+        alert(`Token Anda saat ini dikhususkan untuk ${scopeAktif}, sehingga tidak dapat membuka panel ${targetScope}.`);
+        return false;
+      }
+      if (pinAktif) {
+        sessionStorage.setItem("PITUA_TOKEN_TRANSFER", JSON.stringify({
+          pin: pinAktif,
+          nama: document.getElementById('inputNama').value.trim() || globalNama,
+          unsur: document.getElementById('inputUnsur').value.trim() || globalUnsur
+        }));
+      }
+      return true;
+    }
 
     function isAnyFullscreenActive() {
       return Boolean(
@@ -470,7 +717,7 @@
           if (docEl.requestFullscreen) {
             await docEl.requestFullscreen();
           } else if (docEl.webkitRequestFullscreen) {
-            docEl.webkitRequestFullscreen();
+            await docEl.webkitRequestFullscreen();
           } else {
             pituaPseudoFullscreen = true;
             document.body.classList.add("pitua-pseudo-fullscreen");
@@ -479,7 +726,7 @@
           if (document.fullscreenElement && document.exitFullscreen) {
             await document.exitFullscreen();
           } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
-            document.webkitExitFullscreen();
+            await document.webkitExitFullscreen();
           } else {
             pituaPseudoFullscreen = false;
             document.body.classList.remove("pitua-pseudo-fullscreen");
@@ -520,8 +767,8 @@
       document.querySelectorAll("[data-theme-btn]").forEach(btn => {
         const active = btn.getAttribute("data-theme-btn") === chosen;
         btn.className = active
-          ? "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border border-amber-300 bg-amber-400 text-slate-950 shadow transition"
-          : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-white/20 bg-black/25 hover:bg-black/40 transition";
+          ? "glossy-btn glossy-highlight px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition"
+          : "glossy-btn glossy-panel-link px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition";
       });
     }
 
@@ -553,23 +800,40 @@
       const btnHp = document.getElementById('btnHp');
       const btnLaptop = document.getElementById('btnLaptop');
       if (type === 'mobile') {
-        btnHp.className = "flex items-center justify-center p-3 rounded-xl border border-indigo-500 bg-indigo-950/40 cursor-pointer text-xs font-bold text-white transition shadow-sm";
-        btnLaptop.className = "flex items-center justify-center p-3 rounded-xl border border-slate-700 bg-slate-900 cursor-pointer text-xs font-bold text-slate-400 transition";
+        btnHp.className = "glossy-btn glossy-accent flex items-center justify-center p-3 rounded-xl cursor-pointer text-xs font-bold transition shadow-sm";
+        btnLaptop.className = "glossy-btn glossy-panel-link flex items-center justify-center p-3 rounded-xl cursor-pointer text-xs font-bold opacity-80 transition";
       } else {
-        btnLaptop.className = "flex items-center justify-center p-3 rounded-xl border border-indigo-500 bg-indigo-950/40 cursor-pointer text-xs font-bold text-white transition shadow-sm";
-        btnHp.className = "flex items-center justify-center p-3 rounded-xl border border-slate-700 bg-slate-900 cursor-pointer text-xs font-bold text-slate-400 transition";
+        btnLaptop.className = "glossy-btn glossy-accent flex items-center justify-center p-3 rounded-xl cursor-pointer text-xs font-bold transition shadow-sm";
+        btnHp.className = "glossy-btn glossy-panel-link flex items-center justify-center p-3 rounded-xl cursor-pointer text-xs font-bold opacity-80 transition";
       }
     }
 
-    window.onload = function () {
+    window.onload = async function () {
+      bersihkanIdentitasTerkunci();
+      let pinAwal = "";
+
       try {
-        const saved = JSON.parse(sessionStorage.getItem("PITUA_SESI") || "null");
-        if (saved && isPeranPewawancaraValid(saved.peran)) {
-          globalPin = saved.pin || "";
-          if (saved.nama) document.getElementById('inputNama').value = saved.nama;
-          if (saved.unsur || saved.jabatan) document.getElementById('inputUnsur').value = saved.unsur || saved.jabatan;
+        const transfer = JSON.parse(sessionStorage.getItem("PITUA_TOKEN_TRANSFER") || "null");
+        if (transfer && transfer.pin) {
+          pinAwal = String(transfer.pin).trim();
+          sessionStorage.removeItem("PITUA_TOKEN_TRANSFER");
         }
       } catch (e) {}
+
+      if (!pinAwal) {
+        try {
+          const saved = JSON.parse(sessionStorage.getItem("PITUA_SESI") || "null");
+          if (saved && isPeranPewawancaraValid(saved.peran) && saved.pin) {
+            pinAwal = String(saved.pin).trim();
+          }
+        } catch (e) {}
+      }
+
+      if (pinAwal) {
+        document.getElementById('inputPinPenguji').value = pinAwal;
+        await verifikasiTokenOtomatis(pinAwal);
+      }
+
       setupLoginSlotChecker();
       updateAllFullscreenButtons();
     };
@@ -589,7 +853,7 @@
       }
 
       try {
-        const res = await callDesaApi({ action: "getDataWawancara", pin: pinCek });
+        const res = await callDesaApi({ action: "getDataWawancara", pin: pinCek, scope: HALAMAN_SCOPE });
         const slots = res && res.slotWawancara ? res.slotWawancara : null;
         if (!slots) {
           warningEl.innerHTML = `✅ Slot Pewawancara ${slotPilihan} siap digunakan.`;
@@ -607,17 +871,11 @@
     }
 
     async function masukPanel() {
-      const pinInput = document.getElementById('inputPinPenguji').value.trim() || globalPin;
-      const nama = document.getElementById('inputNama').value.trim();
-      const unsur = document.getElementById('inputUnsur').value.trim();
+      const pinInput = document.getElementById('inputPinPenguji').value.trim();
       const slot = document.getElementById('selectSlotLogin').value;
 
       if (!pinInput) {
-        alert("Harap masukkan PIN / Token Penguji terlebih dahulu!");
-        return;
-      }
-      if (!nama || !unsur) {
-        alert("Harap masukkan Nama Lengkap dan Unsur/Instansi pewawancara terlebih dahulu!");
+        alert("Harap masukkan PIN / Token Penguji Wawancara terlebih dahulu!");
         return;
       }
 
@@ -626,11 +884,28 @@
       btn.innerText = "Memeriksa...";
 
       try {
-        const loginRes = await callDesaApi({ action: "loginPin", pin: pinInput });
+        const loginRes = await verifikasiTokenOtomatis(pinInput);
         if (!loginRes || !loginRes.success || !isPeranPewawancaraValid(loginRes.peran)) {
-          alert(loginRes && loginRes.message ? loginRes.message : "PIN tidak valid untuk peran Pewawancara/Penguji.");
+          if (loginRes && !isPeranPewawancaraValid(loginRes.peran)) {
+            alert("PIN tidak valid untuk peran Pewawancara/Penguji.");
+          }
           return;
         }
+
+        const scopeToken = deteksiScopeToken(loginRes);
+        if (!isScopeDiizinkanDiHalamanIni(scopeToken)) {
+          return;
+        }
+
+        const nama = String(loginRes.nama || document.getElementById('inputNama').value || "").trim();
+        const unsur = String(loginRes.unsur || loginRes.jabatan || document.getElementById('inputUnsur').value || "").trim();
+
+        if (!nama || !unsur) {
+          alert("Data Nama atau Unsur/Instansi pada token ini belum terdaftar di sheet konfigurasi/PIN. Hubungi panitia.");
+          return;
+        }
+
+        terapkanIdentitasTerkunci(nama, unsur);
 
         const slotRes = await callDesaApi({
           action: "pilihSlotWawancara",
@@ -650,10 +925,12 @@
         globalNama = nama;
         globalUnsur = unsur;
         globalSlot = slot;
+        globalScope = scopeToken;
 
         sessionStorage.setItem("PITUA_SESI", JSON.stringify({
           pin: globalPin,
           peran: loginRes.peran || "PEWAWANCARA",
+          scope: globalScope,
           nama: globalNama,
           unsur: globalUnsur,
           jabatan: globalUnsur
@@ -688,7 +965,7 @@
       const html = `
         <div id="${cardId}" class="bg-slate-900/95 border border-slate-800 p-4 rounded-xl space-y-3 shadow-lg">
           <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-            <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Pertanyaan ke-${questionCount}</span>
+            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--highlight-text);">Pertanyaan ke-${questionCount}</span>
             ${questionCount > 1 ? `<button type="button" onclick="hapusPertanyaanBlock('${cardId}')" class="text-[10px] text-rose-400 hover:underline font-bold">🗑️ Hapus Pertanyaan</button>` : ''}
           </div>
 
@@ -704,10 +981,11 @@
               </div>
             </div>
 
-            <div class="flex flex-col items-center justify-center bg-slate-950 p-3 rounded-xl border border-indigo-900/50 space-y-1">
-              <label class="text-[11px] font-extrabold text-indigo-400 uppercase text-center">Papan Skor (65-100)</label>
+            <div class="flex flex-col items-center justify-center bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
+              <label class="text-[11px] font-extrabold uppercase text-center" style="color: var(--highlight-text);">Papan Skor (65-100)</label>
               <input type="number" min="65" max="100" placeholder="65-100" onblur="validateScoreInput(this)" oninput="calculateAverage()"
-                class="score-input w-28 bg-slate-900 border-2 border-indigo-500 text-center text-amber-400 font-black text-2xl rounded-xl py-2 px-2 focus:outline-none focus:border-indigo-400 shadow-inner">
+                class="score-input w-28 bg-slate-900 border-2 border-indigo-500 text-center font-black text-2xl rounded-xl py-2 px-2 focus:outline-none focus:border-indigo-400 shadow-inner"
+                style="color: var(--highlight-text);">
             </div>
           </div>
         </div>
@@ -760,7 +1038,11 @@
       const select = document.getElementById('selectPeserta');
       select.innerHTML = '<option value="">-- Memuat peserta... --</option>';
       try {
-        const res = await callDesaApi({ action: "getDataWawancara", pin: globalPin });
+        const res = await callDesaApi({ action: "getDataWawancara", pin: globalPin, scope: HALAMAN_SCOPE });
+        if (res && res.success === false) {
+          alert(res.message || "Akses data peserta ditolak.");
+          return;
+        }
         const list = res && Array.isArray(res.peserta) ? res.peserta : [];
         select.innerHTML = '<option value="">-- Pilih Peserta --</option>';
         if (list.length === 0) {
@@ -1059,6 +1341,8 @@
       }
 
       sessionStorage.removeItem("PITUA_SESI");
+      sessionStorage.removeItem("PITUA_TOKEN_TRANSFER");
+      bersihkanIdentitasTerkunci();
       window.location.href = "./index.html";
     }
   </script>
