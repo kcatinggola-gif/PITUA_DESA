@@ -614,7 +614,7 @@
       logoPituaUrl: "https://lh3.googleusercontent.com/d/1OU7O18OXATPPY38RdcBxEE2Gkgr6BcJN",
       mengetahuiText: "Mengetahui,",
       kadesText: "KEPALA DESA",
-      namakepaladesa: ""
+      namaKepalaDesa: ""
     };
     let currentModel = 1;
     let panitiaPin = "";
@@ -781,7 +781,7 @@
       const extra = extraData || {};
 
       const namaKades = String(
-        k.namakepaladesa || k.namaKepalaDesa || k.namaKades || k.kadesNama || k.kepalaDesa || k.nama_kepala_desa || extra.namaKades || extra.kepalaDesa || ""
+        k.namaKepalaDesa || k.namakepaladesa || k.namaKades || k.kadesNama || k.kepalaDesa || k.nama_kepala_desa || extra.namaKades || extra.kepalaDesa || ""
       ).trim();
 
       const panitiaDariKop = ekstrakPanitiaDariObjek(k);
@@ -944,18 +944,22 @@
 
         if (liveList.length > 0) {
           try {
-            const urlDetail = DESA_WEBAPP_URL + "?action=getRekapAdminLengkap&_t=" + Date.now();
+            const pinParam = panitiaPin ? `&pin=${encodeURIComponent(panitiaPin)}` : "";
+            const urlDetail = DESA_WEBAPP_URL + `?action=getRekapAdminLengkap${pinParam}&_t=` + Date.now();
             const respDetail = await fetch(urlDetail, { cache: "no-store" });
             if (respDetail.ok) {
               const jsonDetail = await respDetail.json();
-              if (jsonDetail && jsonDetail.kop) {
+              if (jsonDetail && jsonDetail.success && jsonDetail.kop) {
                 cachedKop = Object.assign({}, cachedKop, jsonDetail.kop);
                 sinkronLogoKop();
               }
               const panitiaDetail = ekstrakPanitiaDariObjek(jsonDetail && jsonDetail.kop);
               if (panitiaDetail.length > 0) cachedPanitia = panitiaDetail;
 
-              const detailRows = Array.isArray(jsonDetail && jsonDetail.data) ? jsonDetail.data : (Array.isArray(jsonDetail) ? jsonDetail : []);
+              const detailRows = (jsonDetail && jsonDetail.success && Array.isArray(jsonDetail.data))
+                ? jsonDetail.data
+                : ((jsonDetail && jsonDetail.success && Array.isArray(jsonDetail.peserta)) ? jsonDetail.peserta : []);
+
               if (detailRows.length > 0) {
                 const detailMap = {};
                 detailRows.forEach(d => {
@@ -963,7 +967,13 @@
                 });
                 liveList = liveList.map(item => {
                   const det = detailMap[String(item.nik).trim()] || {};
-                  return Object.assign({}, det, item);
+                  return Object.assign({}, item, det, {
+                    umum: item.umum ?? det.nilaiUmum ?? 0,
+                    admin: item.admin ?? det.nilaiAdmin ?? 0,
+                    praktik: item.praktik ?? det.nilaiKadus ?? det.nilaiKomputer ?? 0,
+                    wawancara: item.wawancara ?? det.nilaiWawancara ?? 0,
+                    nilaiAkhir: item.nilaiAkhir ?? det.nilaiAkhir ?? 0
+                  });
                 });
               }
             }
@@ -1068,6 +1078,32 @@
       } catch (e) {}
     }
 
+    async function ambilRekapAdminLengkapJikaAdaPin() {
+      if (!DESA_WEBAPP_URL || DESA_WEBAPP_URL.indexOf("TEMPEL_") === 0) return null;
+      const pin = mintaPinPanitiaJikaPerlu();
+      if (!pin) return null;
+
+      try {
+        const url = `${DESA_WEBAPP_URL}?action=getRekapAdminLengkap&pin=${encodeURIComponent(pin)}&_t=${Date.now()}`;
+        const resp = await fetch(url, { cache: "no-store" });
+        if (!resp.ok) return null;
+        const json = await resp.json();
+        if (!json || !json.success) return null;
+
+        const rows = Array.isArray(json.data) ? json.data : (Array.isArray(json.peserta) ? json.peserta : []);
+        if (rows.length > 0) {
+          const map = {};
+          rows.forEach(d => {
+            if (d && d.nik !== undefined) map[String(d.nik).trim()] = d;
+          });
+          cachedData = (cachedData || []).map(item => Object.assign({}, item, map[String(item.nik).trim()] || {}));
+          window.dataRekap = cachedData;
+          return map;
+        }
+      } catch (e) {}
+      return null;
+    }
+
     function parseArrayAman(raw) {
       let data = raw;
       if (typeof data === "string") {
@@ -1091,7 +1127,7 @@
       return "Kurang";
     }
 
-    function normalisasiRincianKadus_(peserta, det) {
+    function normalisasiBarisIndikator_(arr, slotMeta) {
       const judulStandar = [
         "1. Penampilan calon kadus",
         "2. Penguasaan Materi yang dibawakan",
@@ -1099,58 +1135,111 @@
         "4. Komitmen Pengabdian untuk menjadi Aparat desa",
         "5. Kemampuan public speaking"
       ];
+      const meta = slotMeta || {};
 
-      const sumberArray = [
-        det && det.rincianIndikator,
-        peserta && peserta.rincianIndikator,
-        det && det.rincianIndikatorJson,
-        peserta && peserta.rincianIndikatorJson,
-        det && det.komponen,
-        det && det.details
-      ];
+      return arr.map((row, idx) => {
+        const obj = row && typeof row === "object" ? row : {};
+        const skorNum = Number(obj.skor ?? obj.nilai ?? 0);
+        const predikat = String(obj.predikat || tebakPredikatDariSkor_(skorNum)).trim();
+        const alasanPilihanArr = Array.isArray(obj.alasanPilihan) ? obj.alasanPilihan : [];
+        const ketTambahan = String(obj.keteranganTambahan || "").trim();
+        const gabunganParts = [];
+        if (alasanPilihanArr.length > 0) gabunganParts.push(alasanPilihanArr.join("; "));
+        if (ketTambahan) gabunganParts.push("Keterangan: " + ketTambahan);
+        const alasanFinal = String(
+          obj.alasanGabungan || obj.alasan || obj.keterangan || gabunganParts.join(" | ") || "-"
+        ).trim();
 
-      for (const src of sumberArray) {
-        const arr = parseArrayAman(src);
-        if (arr.length > 0) {
-          return arr.map((row, idx) => {
-            const obj = row && typeof row === "object" ? row : {};
-            const skorNum = Number(obj.skor ?? obj.nilai ?? 0);
-            const predikat = String(obj.predikat || tebakPredikatDariSkor_(skorNum)).trim();
-            const alasanPilihanArr = Array.isArray(obj.alasanPilihan) ? obj.alasanPilihan : [];
-            const ketTambahan = String(obj.keteranganTambahan || "").trim();
-            const gabunganParts = [];
-            if (alasanPilihanArr.length > 0) gabunganParts.push(alasanPilihanArr.join("; "));
-            if (ketTambahan) gabunganParts.push("Keterangan: " + ketTambahan);
-            const alasanFinal = String(
-              obj.alasanGabungan || obj.alasan || obj.keterangan || gabunganParts.join(" | ") || "-"
-            ).trim();
+        return {
+          slotNum: String(obj.slotNum || meta.slotNum || ""),
+          namaPenguji: String(obj.namaPenguji || meta.namaPenguji || ""),
+          unsurPenguji: String(obj.unsurPenguji || meta.unsurPenguji || ""),
+          indikator: String(obj.indikator || obj.aspek || obj.nama || obj.pertanyaan || judulStandar[idx] || `Aspek ${idx + 1}`).trim(),
+          predikat: predikat || "-",
+          skor: Number.isNaN(skorNum) ? 0 : skorNum,
+          alasanGabungan: alasanFinal || "-"
+        };
+      });
+    }
 
+    function ekstrakSlotKadusLengkap_(peserta, det) {
+      const slotsRaw = parseArrayAman(det && det.slots);
+      const slotsNormalized = slotsRaw.map((sl, idx) => {
+        const s = sl && typeof sl === "object" ? sl : {};
+        const slotNum = String(s.slotNum || (idx + 1));
+        const namaPenguji = String(s.namaPenguji || s.namaJuri || "").trim();
+        const unsurPenguji = String(s.unsurPenguji || s.unsurJuri || "PIM Kadus").trim();
+        const rincianRaw = parseArrayAman(s.rincianIndikator);
+        const scoresRaw = parseArrayAman(s.scores);
+
+        let indikatorList = [];
+        if (rincianRaw.length > 0) {
+          indikatorList = normalisasiBarisIndikator_(rincianRaw, { slotNum, namaPenguji, unsurPenguji });
+        } else if (scoresRaw.length > 0) {
+          const judulStandar = [
+            "1. Penampilan calon kadus",
+            "2. Penguasaan Materi yang dibawakan",
+            "3. Penguasaan tentang kondisi desa saat ini",
+            "4. Komitmen Pengabdian untuk menjadi Aparat desa",
+            "5. Kemampuan public speaking"
+          ];
+          indikatorList = judulStandar.map((judul, i) => {
+            const sk = Number(scoresRaw[i] ?? 0);
             return {
-              indikator: String(obj.indikator || obj.aspek || obj.nama || obj.pertanyaan || judulStandar[idx] || `Aspek ${idx + 1}`).trim(),
-              predikat: predikat || "-",
-              skor: Number.isNaN(skorNum) ? 0 : skorNum,
-              alasanGabungan: alasanFinal || "-"
+              slotNum,
+              namaPenguji,
+              unsurPenguji,
+              indikator: judul,
+              predikat: tebakPredikatDariSkor_(sk),
+              skor: Number.isNaN(sk) ? 0 : sk,
+              alasanGabungan: String(s.catatan || "-").trim() || "-"
             };
           });
         }
-      }
 
-      const skorArray = parseArrayAman(
-        (det && det.scores) || (peserta && peserta.scores) || []
-      );
-      if (skorArray.length > 0) {
-        return judulStandar.map((judul, idx) => {
-          const skorNum = Number(skorArray[idx] ?? 0);
-          return {
-            indikator: judul,
-            predikat: tebakPredikatDariSkor_(skorNum),
-            skor: Number.isNaN(skorNum) ? 0 : skorNum,
-            alasanGabungan: String((det && det.catatan) || (peserta && peserta.catatanKadus) || "-").trim() || "-"
-          };
+        const totalSkor = Number(
+          s.totalSkor ?? indikatorList.reduce((acc, it) => acc + Number(it.skor || 0), 0)
+        );
+        const rataRata = Number(
+          s.rataRata ?? (indikatorList.length > 0 ? totalSkor / indikatorList.length : 0)
+        );
+
+        return {
+          slotNum,
+          namaPenguji,
+          unsurPenguji,
+          rataRata: Number.isNaN(rataRata) ? 0 : rataRata,
+          totalSkor: Number.isNaN(totalSkor) ? 0 : totalSkor,
+          tanggal: String(s.tanggal || det.tanggal || "").trim(),
+          catatan: String(s.catatan || "").trim(),
+          buktiUrl: String(s.buktiUrl || "").trim(),
+          indikatorList
+        };
+      });
+
+      const allIndikator = [];
+      const allArrRaw = parseArrayAman(det && det.allRincianIndikator);
+      if (allArrRaw.length > 0) {
+        allIndikator.push(...normalisasiBarisIndikator_(allArrRaw));
+      } else {
+        slotsNormalized.forEach(sl => {
+          allIndikator.push(...sl.indikatorList);
         });
       }
 
-      return [];
+      if (allIndikator.length === 0) {
+        const fallbackArr = parseArrayAman(
+          (det && det.rincianIndikator) || (peserta && peserta.rincianIndikator) || (det && det.komponen) || []
+        );
+        if (fallbackArr.length > 0) {
+          allIndikator.push(...normalisasiBarisIndikator_(fallbackArr));
+        }
+      }
+
+      return {
+        slots: slotsNormalized,
+        allIndikator
+      };
     }
 
     function normalisasiReviewSoal(raw) {
@@ -1238,7 +1327,7 @@
 
       const nik = encodeURIComponent(String(peserta.nik || "").trim());
       const nama = encodeURIComponent(String(peserta.nama || "").trim());
-      const actions = ["getReviewJawaban", "getDetailJawaban", "getJawabanPeserta"];
+      const actions = ["getReviewPeserta", "getReviewJawaban", "getDetailJawaban", "getJawabanPeserta"];
 
       for (const act of actions) {
         try {
@@ -1248,7 +1337,7 @@
           const json = await resp.json();
           if (!json) continue;
 
-          const sumber = json.reviewSoal ?? json.detailJawaban ?? json.jawabanDetail ?? json.soalReview ?? json.data ?? json;
+          const sumber = json.reviewSoal ?? json.items ?? json.detailJawaban ?? json.jawabanDetail ?? json.soalReview ?? json.data ?? json;
           const parsed = normalisasiReviewSoal(sumber);
           if (parsed.length > 0) {
             peserta.reviewSoal = parsed;
@@ -1264,9 +1353,18 @@
       await muatKonfigurasiSheetLangsungJikaPerlu();
       sinkronLogoKop();
 
-      const listData = window.dataRekap || cachedData || [];
       const key = decodeURIComponent(encodedKey);
-      const peserta = listData.find(p => String(p.nik).trim() === key);
+      let listData = window.dataRekap || cachedData || [];
+      let peserta = listData.find(p => String(p.nik).trim() === key);
+
+      if (!peserta || (jenis === "KADUS" && (!peserta.detailKadus || !Array.isArray(peserta.detailKadus.slots)))) {
+        const mapDetail = await ambilRekapAdminLengkapJikaAdaPin();
+        if (mapDetail && mapDetail[key]) {
+          listData = window.dataRekap || cachedData || [];
+          peserta = listData.find(p => String(p.nik).trim() === key) || mapDetail[key];
+        }
+      }
+
       if (!peserta) return;
 
       const tglCetak = new Date().toLocaleDateString("id-ID");
@@ -1332,31 +1430,105 @@
 
       if (jenis === "KADUS") {
         const det = peserta.detailKadus || {};
-        const rincianKadus = normalisasiRincianKadus_(peserta, det);
-        const totalSkorKadus = Number(
-          det.totalSkor ?? peserta.totalSkorKadus ?? rincianKadus.reduce((acc, r) => acc + Number(r.skor || 0), 0)
-        );
+        const { slots, allIndikator } = ekstrakSlotKadusLengkap_(peserta, det);
         const rataKadus = Number(
-          det.rataRata ?? peserta.rataRataKadus ?? peserta.nilaiKadus ?? peserta.praktik ?? (rincianKadus.length ? totalSkorKadus / rincianKadus.length : 0)
+          det.rataRata ?? peserta.rataRataKadus ?? peserta.nilaiKadus ?? peserta.praktik ?? 0
         );
-        const namaPenguji = det.namaPenguji || det.namaJuri || peserta.namaJuri || peserta.pengujiKadus || (peserta.praktikDetail && peserta.praktikDetail.penguji) || cachedKop.slot1 || "-";
-        const unsurPenguji = det.unsurPenguji || det.unsurJuri || peserta.unsurJuri || "-";
-        const slotLabel = det.slotNum ? `Slot Juri ${det.slotNum}` : "Penilaian PIM Kadus";
-        const buktiUrl = String(det.buktiUrl || peserta.buktiUrl || (det.fotoPenampilan && det.fotoPenampilan.fileUrl) || "").trim();
+
+        const pengujiDariSlots = slots
+          .map(s => (s.namaPenguji ? `${s.namaPenguji}${s.unsurPenguji ? ` (${s.unsurPenguji})` : ""}` : ""))
+          .filter(Boolean)
+          .join(", ");
+        const namaPengujiHeader = pengujiDariSlots || det.namaPenguji || det.namaJuri || peserta.namaJuri || (peserta.praktikDetail && peserta.praktikDetail.penguji) || cachedKop.slot1 || "-";
+        const slotLabelHeader = slots.length > 0
+          ? slots.map(s => `Slot ${s.slotNum}`).join(", ")
+          : (det.slotNum ? `Slot Juri ${det.slotNum}` : "Penilaian PIM Kadus");
+
+        const buktiUrls = [];
+        if (det.buktiUrl) buktiUrls.push(String(det.buktiUrl).trim());
+        slots.forEach(s => {
+          if (s.buktiUrl && !buktiUrls.includes(s.buktiUrl)) buktiUrls.push(s.buktiUrl);
+        });
         const fotoDataUrl = String((det.fotoPenampilan && det.fotoPenampilan.dataUrl) || peserta.fotoPenampilanDataUrl || "").trim();
 
+        const catatanGabungan = slots.length > 0
+          ? slots
+              .filter(s => s.catatan)
+              .map(s => `<b>Slot ${s.slotNum} (${s.namaPenguji || "Juri"}):</b> ${s.catatan}`)
+              .join("<br>") || (det.catatan || peserta.catatanKadus || "-")
+          : (det.catatan || peserta.catatanKadus || "-");
+
         document.getElementById("lembarJudul").innerText = "LEMBAR HASIL PENILAIAN PIM (KADUS)";
-        document.getElementById("lembarSubJudul").innerText = `${slotLabel} • PITUA DESA • Tahun 2026`;
+        document.getElementById("lembarSubJudul").innerText = `${slotLabelHeader} • PITUA DESA • Tahun 2026`;
         document.getElementById("lembarIdentitas").innerHTML = `
           <div><b>Nama Peserta:</b> ${peserta.nama || "-"}</div>
           <div><b>NIK:</b> ${peserta.nik || "-"}</div>
           <div><b>Jabatan:</b> ${peserta.jabatan || "Kepala Dusun"}</div>
-          <div><b>Penguji / Juri:</b> ${namaPenguji} (${unsurPenguji})</div>
+          <div><b>Penguji / Juri:</b> ${namaPengujiHeader}</div>
           <div><b>Tanggal:</b> ${det.tanggal || tglCetak}</div>
-          <div><b>Slot:</b> ${slotLabel}</div>
+          <div><b>Rata-Rata PIM Kadus:</b> <b>${rataKadus.toFixed(2)}</b></div>
         `;
 
-        if (rincianKadus.length > 0) {
+        if (slots.length > 0 && slots.some(s => s.indikatorList.length > 0)) {
+          const blocksHTML = slots.map((sl, sIdx) => {
+            const rowsHTML = sl.indikatorList.length > 0
+              ? sl.indikatorList.map(r => `
+                  <tr>
+                    <td class="border border-slate-400 p-2 font-semibold">${r.indikator}</td>
+                    <td class="border border-slate-400 p-2 text-center">${r.predikat}</td>
+                    <td class="border border-slate-400 p-2 text-center font-black">${r.skor}</td>
+                    <td class="border border-slate-400 p-2">${r.alasanGabungan}</td>
+                  </tr>
+                `).join("")
+              : `<tr><td colspan="4" class="border border-slate-400 p-2 text-center text-slate-600">Belum ada rincian indikator untuk slot ini.</td></tr>`;
+
+            return `
+              <div class="${sIdx > 0 ? 'mt-4' : ''}">
+                <div class="bg-slate-800 text-white px-3 py-1.5 rounded-t-lg flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                  <span>SLOT JURI ${sl.slotNum} — ${sl.namaPenguji || "-"} (${sl.unsurPenguji || "PIM Kadus"})</span>
+                  <span>Rata-Rata Slot: ${Number(sl.rataRata || 0).toFixed(2)} | Total: ${Number(sl.totalSkor || 0)}</span>
+                </div>
+                <table class="w-full border-collapse border border-slate-400">
+                  <thead>
+                    <tr class="bg-slate-200">
+                      <th class="border border-slate-400 p-2 text-left">Indikator Penilaian PIM (Kadus)</th>
+                      <th class="border border-slate-400 p-2 text-center w-28">Predikat</th>
+                      <th class="border border-slate-400 p-2 text-center w-20">Skor</th>
+                      <th class="border border-slate-400 p-2 text-left">Alasan / Keterangan</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rowsHTML}</tbody>
+                  <tfoot>
+                    <tr class="bg-slate-100 font-bold">
+                      <td colspan="2" class="border border-slate-400 p-2 text-right">TOTAL SKOR (${sl.indikatorList.length} ASPEK):</td>
+                      <td class="border border-slate-400 p-2 text-center text-slate-900">${Number(sl.totalSkor || 0)}</td>
+                      <td class="border border-slate-400 p-2 text-indigo-900">Rata-Rata: ${Number(sl.rataRata || 0).toFixed(2)}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            `;
+          }).join("");
+
+          document.getElementById("lembarKontenUtama").innerHTML = `
+            ${blocksHTML}
+            <div class="border border-indigo-300 rounded-xl p-3 bg-indigo-50 font-bold text-indigo-950 flex justify-between items-center">
+              <span>RATA-RATA NILAI PIM KADUS GABUNGAN (${slots.length} JURI):</span>
+              <span class="text-sm">${rataKadus.toFixed(2)} / 100</span>
+            </div>
+            ${(fotoDataUrl || buktiUrls.length > 0) ? `
+              <div class="border border-slate-300 rounded-xl p-3 bg-slate-50 space-y-2">
+                <div class="font-bold">Lampiran Foto / Bukti Penampilan Calon Kadus:</div>
+                ${buktiUrls.map(u => `<div class="text-slate-700 break-all">Tautan: ${u}</div>`).join("")}
+                ${fotoDataUrl ? `<img src="${fotoDataUrl}" alt="Foto Penampilan" class="max-h-48 rounded-lg border border-slate-300 object-contain">` : ""}
+              </div>
+            ` : ""}
+            <div class="border border-slate-300 rounded-xl p-3 bg-slate-50">
+              <b>Catatan:</b><br>${catatanGabungan}
+            </div>
+          `;
+        } else if (allIndikator.length > 0) {
+          const totalSkorAll = allIndikator.reduce((acc, r) => acc + Number(r.skor || 0), 0);
           document.getElementById("lembarKontenUtama").innerHTML = `
             <table class="w-full border-collapse border border-slate-400">
               <thead>
@@ -1368,7 +1540,7 @@
                 </tr>
               </thead>
               <tbody>
-                ${rincianKadus.map(r => `
+                ${allIndikator.map(r => `
                   <tr>
                     <td class="border border-slate-400 p-2 font-semibold">${r.indikator}</td>
                     <td class="border border-slate-400 p-2 text-center">${r.predikat}</td>
@@ -1379,21 +1551,14 @@
               </tbody>
               <tfoot>
                 <tr class="bg-slate-100 font-bold">
-                  <td colspan="2" class="border border-slate-400 p-2 text-right">TOTAL SKOR (${rincianKadus.length} ASPEK):</td>
-                  <td class="border border-slate-400 p-2 text-center text-slate-900">${totalSkorKadus}</td>
+                  <td colspan="2" class="border border-slate-400 p-2 text-right">TOTAL SKOR (${allIndikator.length} ASPEK):</td>
+                  <td class="border border-slate-400 p-2 text-center text-slate-900">${totalSkorAll}</td>
                   <td class="border border-slate-400 p-2 text-indigo-900">Rata-Rata: ${rataKadus.toFixed(2)}</td>
                 </tr>
               </tfoot>
             </table>
-            ${(fotoDataUrl || buktiUrl) ? `
-              <div class="border border-slate-300 rounded-xl p-3 bg-slate-50 space-y-2">
-                <div class="font-bold">Lampiran Foto / Bukti Penampilan Calon Kadus:</div>
-                ${buktiUrl ? `<div class="text-slate-600 break-all">Tautan: ${buktiUrl}</div>` : ""}
-                ${fotoDataUrl ? `<img src="${fotoDataUrl}" alt="Foto Penampilan" class="max-h-48 rounded-lg border border-slate-300 object-contain">` : ""}
-              </div>
-            ` : ""}
             <div class="border border-slate-300 rounded-xl p-3 bg-slate-50">
-              <b>Catatan:</b> ${det.catatan || peserta.catatanKadus || "-"}
+              <b>Catatan:</b> ${catatanGabungan}
             </div>
           `;
         } else {
@@ -1421,15 +1586,35 @@
               </tfoot>
             </table>
             <div class="border border-slate-300 rounded-xl p-3 bg-slate-50">
-              <b>Catatan:</b> ${det.catatan || "-"}
+              <b>Catatan:</b> ${catatanGabungan}
             </div>
           `;
         }
 
-        document.getElementById("lembarTandaTangan").innerHTML = `
-          <div class="text-center"><p>Mengetahui,</p><p class="font-bold">Panitia Seleksi</p><br><br><p class="border-b border-slate-900 w-36 mx-auto"></p></div>
-          <div class="text-center"><p>Atinggola, 2026</p><p class="font-bold">${slotLabel}</p><br><br><p class="border-b border-slate-900 w-36 mx-auto font-bold">${namaPenguji}</p></div>
-        `;
+        if (slots.length > 0) {
+          document.getElementById("lembarTandaTangan").innerHTML = `
+            <div class="w-full space-y-4">
+              <div class="flex flex-wrap justify-around gap-4">
+                ${slots.map(s => `
+                  <div class="text-center">
+                    <p>Atinggola, 2026</p>
+                    <p class="font-bold">Juri Slot ${s.slotNum}</p>
+                    <br><br>
+                    <p class="border-b border-slate-900 w-40 mx-auto font-bold">${s.namaPenguji || "-"}</p>
+                  </div>
+                `).join("")}
+              </div>
+              <div class="text-center pt-2">
+                <p>Mengetahui,</p><p class="font-bold">Panitia Seleksi</p><br><br><p class="border-b border-slate-900 w-44 mx-auto"></p>
+              </div>
+            </div>
+          `;
+        } else {
+          document.getElementById("lembarTandaTangan").innerHTML = `
+            <div class="text-center"><p>Mengetahui,</p><p class="font-bold">Panitia Seleksi</p><br><br><p class="border-b border-slate-900 w-36 mx-auto"></p></div>
+            <div class="text-center"><p>Atinggola, 2026</p><p class="font-bold">${slotLabelHeader}</p><br><br><p class="border-b border-slate-900 w-36 mx-auto font-bold">${namaPengujiHeader}</p></div>
+          `;
+        }
         return;
       }
 
@@ -1698,7 +1883,7 @@
 
       let kop = cachedKop;
       let pesertaList = cachedData;
-      let extraTtd = { panitia: cachedPanitia, namaKades: cachedKop.namakepaladesa };
+      let extraTtd = { panitia: cachedPanitia, namaKades: cachedKop.namaKepalaDesa };
 
       const pin = mintaPinPanitiaJikaPerlu();
       if (pin) {
@@ -1710,7 +1895,7 @@
             const panitiaDash = ekstrakPanitiaDariObjek(dash.laporan);
             extraTtd = {
               panitia: panitiaDash.length > 0 ? panitiaDash : ekstrakPanitiaDariObjek(kop),
-              namaKades: dash.laporan.namakepaladesa || dash.laporan.namaKades || dash.laporan.kepalaDesa || kop.namakepaladesa || ""
+              namaKades: dash.laporan.namaKepalaDesa || dash.laporan.namakepaladesa || dash.laporan.namaKades || dash.laporan.kepalaDesa || kop.namaKepalaDesa || ""
             };
           }
         } catch (e) {}
@@ -1888,7 +2073,7 @@
       html += `
             </tbody>
           </table>
-          ${renderBlokTandaTangan(kop, { panitia: cachedPanitia, namaKades: kop.namakepaladesa })}
+          ${renderBlokTandaTangan(kop, { panitia: cachedPanitia, namaKades: kop.namaKepalaDesa })}
         </body>
         </html>`;
       win.document.write(html);
@@ -1974,7 +2159,7 @@
       }
 
       html += `
-          ${renderBlokTandaTangan(kop, { panitia: cachedPanitia, namaKades: kop.namakepaladesa })}
+          ${renderBlokTandaTangan(kop, { panitia: cachedPanitia, namaKades: kop.namaKepalaDesa })}
         </body>
         </html>`;
 
