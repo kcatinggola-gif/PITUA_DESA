@@ -217,6 +217,39 @@
 <body data-theme="midnight-command" class="min-h-screen p-2 sm:p-8 flex flex-col justify-between pb-24">
 
   <div class="max-w-4xl mx-auto w-full space-y-4 sm:space-y-6">
+    <!-- BAR LOGO DAERAH & LOGO PITUA DI BAGIAN ATAS -->
+    <div class="glass-card rounded-2xl px-4 py-3 flex items-center justify-between gap-3 no-print">
+      <div class="flex items-center gap-3 min-w-0">
+        <img id="logoDaerahTop" src="./logo-gorut.png" alt="Logo Daerah"
+          onerror="this.style.display='none'; document.getElementById('logoDaerahFallback').classList.remove('hidden');"
+          class="h-10 w-10 sm:h-12 sm:w-12 object-contain rounded-xl bg-slate-900/80 p-1 border border-white/10 shrink-0">
+        <div id="logoDaerahFallback" class="hidden h-10 w-10 sm:h-12 sm:w-12 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-[10px] font-extrabold text-amber-300 shrink-0">
+          GORUT
+        </div>
+        <div class="min-w-0">
+          <div class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider truncate" style="color: var(--highlight-text);">
+            Pemerintah Daerah &bull; Panitia Seleksi Perangkat Desa
+          </div>
+          <div class="text-[11px] text-slate-300 truncate">
+            Kecamatan Atinggola &bull; Sistem Penilaian Terintegrasi PITUA DESA
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="text-right hidden sm:block">
+          <div class="text-xs font-extrabold" style="color: var(--highlight-text);">PITUA DESA</div>
+          <div class="text-[10px] text-slate-400">Penilaian PIM Kadus</div>
+        </div>
+        <img id="logoPituaTop" src="./logo-pitua.png" alt="Logo PITUA DESA"
+          onerror="this.style.display='none'; document.getElementById('logoPituaFallback').classList.remove('hidden');"
+          class="h-10 w-10 sm:h-12 sm:w-12 object-contain rounded-xl bg-slate-900/80 p-1 border border-white/10 shrink-0">
+        <div id="logoPituaFallback" class="hidden h-10 w-10 sm:h-12 sm:w-12 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-[10px] font-extrabold text-sky-300 shrink-0">
+          PITUA
+        </div>
+      </div>
+    </div>
+
     <!-- NAVIGASI CEPAT PANEL PENILAIAN (WAWANCARA, KOMPUTER, PIM KADUS) -->
     <div class="glass-card rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2 no-print">
       <span class="text-xs font-extrabold uppercase tracking-wider">🧭 Panel Penilaian:</span>
@@ -409,10 +442,14 @@
 
     <!-- CONTAINER CETAK HASIL / LEMBAR PENILAIAN PIM (KADUS) -->
     <div id="printSection" class="hidden bg-white text-slate-900 p-8 rounded-2xl shadow-2xl max-w-3xl mx-auto space-y-6 print-area">
-      <div class="text-center border-b-2 border-slate-900 pb-4 space-y-1">
-        <h3 class="text-sm font-bold uppercase">PANITIA SELEKSI CALON PERANGKAT DESA</h3>
-        <h2 class="text-lg font-extrabold uppercase">LEMBAR HASIL PENILAIAN PIM (KADUS)</h2>
-        <p class="text-xs text-slate-600">Slot Penguji: <span id="printSlotJuri">-</span> &bull; Tahun 2026</p>
+      <div class="flex items-center justify-between gap-4 border-b-2 border-slate-900 pb-4">
+        <img src="./logo-gorut.png" alt="Logo Daerah" onerror="this.style.display='none'" class="h-14 w-14 object-contain shrink-0">
+        <div class="text-center space-y-1 flex-1">
+          <h3 class="text-sm font-bold uppercase">PANITIA SELEKSI CALON PERANGKAT DESA</h3>
+          <h2 class="text-lg font-extrabold uppercase">LEMBAR HASIL PENILAIAN PIM (KADUS)</h2>
+          <p class="text-xs text-slate-600">Slot Penguji: <span id="printSlotJuri">-</span> &bull; Tahun 2026</p>
+        </div>
+        <img src="./logo-pitua.png" alt="Logo PITUA DESA" onerror="this.style.display='none'" class="h-14 w-14 object-contain shrink-0">
       </div>
 
       <div class="grid grid-cols-2 text-xs gap-2 bg-slate-100 p-3 rounded-lg border border-slate-300">
