@@ -510,7 +510,7 @@
 
           <button type="button" onclick="konfirmasiArsipDanReset()"
             class="bg-red-600 hover:bg-red-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-lg shadow-red-600/30 transition flex items-center space-x-1.5 border border-red-400/30"
-            title="Arsip Data Sesi Ini & Bersihkan Dashboard">
+            title="Arsip Data Sesi Ini & Bersihkan Nilai Saja">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path>
             </svg>
@@ -2041,15 +2041,19 @@
       const pin = mintaPinPanitiaJikaPerlu();
       if (!pin) return;
 
-      if (!confirm("PERINGATAN KETAT!\n\n1. Menyimpan arsip seluruh nilai ujian saat ini ke Google Drive.\n2. Mengosongkan data di sistem utama.\n\nLanjutkan?")) {
+      if (!confirm("PERINGATAN KETAT!\n\n1. Menyimpan arsip seluruh nilai ujian saat ini ke Google Drive.\n2. Mengosongkan angka/nilai saja tanpa menghapus Nama, NIK, ID, maupun akses kode token.\n\nLanjutkan?")) {
         return;
       }
 
       try {
-        const res = await callDesaPost({ action: "arsipReset", pin: pin });
+        const res = await callDesaPost({
+          action: "arsipReset",
+          pin: pin,
+          resetMode: "nilai_saja",
+          preserveIdentityAndToken: true
+        });
         if (res && res.success) {
           alert(res.message);
-          if (res.fileUrl) window.open(res.fileUrl, '_blank');
           await loadData();
         } else {
           alert("Gagal: " + (res && res.message ? res.message : "Akses ditolak."));
