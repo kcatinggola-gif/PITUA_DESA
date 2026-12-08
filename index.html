@@ -172,6 +172,11 @@
       text-shadow: var(--text-glow);
     }
 
+    .font-timer-num {
+      font-family: 'Orbitron', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
     .living-scene {
       position: fixed;
       inset: 0;
@@ -273,7 +278,7 @@
     @keyframes closeupZoomIn {
       0% {
         opacity: 0;
-        transform: scale(0.94);
+        transform: scale(0.96);
       }
       100% {
         opacity: 1;
@@ -282,7 +287,7 @@
     }
 
     .closeup-stage-anim {
-      animation: closeupZoomIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: closeupZoomIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .theme-panel-card {
@@ -477,7 +482,7 @@
 
   <main class="max-w-6xl mx-auto px-3 sm:px-4 py-6 w-full flex-grow flex flex-col justify-center relative z-10">
 
-    <!-- BAR PILIHAN 5 TAMPILAN (TAMPIL DI HALAMAN LOGIN & MENU PERAN) -->
+    <!-- BAR PILIHAN 5 TAMPILAN -->
     <div id="themeBarWrapper" class="w-full max-w-5xl mx-auto mb-4">
       <div class="theme-panel-card rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2 shadow-xl">
         <span class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5">
@@ -775,7 +780,7 @@
 
   </main>
 
-  <!-- MODAL MATERI PIM KADUS (TERSEMBUNYI SAAT AWAL) -->
+  <!-- MODAL MATERI PIM KADUS -->
   <div id="modalMateriPimKadus" onclick="if(event.target===this) tutupModalMateriPimKadus()"
     class="hidden fixed inset-0 z-[940] bg-slate-950/90 backdrop-blur-md p-3 sm:p-6 overflow-y-auto">
     <div id="wadahPilihanKotakPim" class="max-w-5xl mx-auto rounded-2xl bg-slate-900 border border-white/15 text-white shadow-2xl p-5 sm:p-7 space-y-5">
@@ -785,7 +790,7 @@
             📦 Pemilihan Nomor Box Materi PIM Kepala Dusun
           </h3>
           <p class="text-xs text-slate-300 mt-0.5">
-            Klik nomor box untuk membuka judul materi dan 5 aspek penilaian.
+            Klik nomor box untuk membuka judul materi, studi kasus, dan timer 7 menit.
           </p>
         </div>
 
@@ -809,7 +814,6 @@
         </div>
       </div>
 
-      <!-- STATUS OPENING KUIS & PEMANDU ACARA -->
       <div class="rounded-xl bg-amber-400/10 border border-amber-300/35 px-4 py-3 text-xs text-amber-100 flex items-center gap-2.5">
         <span id="ikonOpeningHost" class="text-base">🗞️</span>
         <span id="teksOpeningHost" class="font-semibold">
@@ -817,21 +821,32 @@
         </span>
       </div>
 
-      <!-- GRID KOTAK NOMOR BESAR BERWARNA BEDA -->
       <div id="gridKotakNomorPim" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5"></div>
     </div>
 
-    <!-- HALAMAN SAAT BOX TERBUKA: FOKUS, JELAS & MUDAH DIPAHAMI PESERTA -->
+    <!-- HALAMAN SAAT BOX TERBUKA -->
     <div id="halamanCloseUpMateriPim"
       class="hidden fixed inset-0 z-[945] overflow-y-auto px-3 sm:px-6 pt-5 pb-10 flex items-start sm:items-center justify-center closeup-stage-anim">
-      <div class="max-w-3xl w-full mx-auto rounded-3xl bg-slate-950/85 backdrop-blur-md border border-white/25 p-5 sm:p-8 text-white shadow-2xl space-y-5 my-auto">
+      <div class="max-w-4xl w-full mx-auto rounded-3xl bg-slate-950/88 backdrop-blur-md border border-white/25 p-5 sm:p-8 text-white shadow-2xl space-y-5 my-auto">
+
+        <!-- BAR ATAS NAVIGASI & KONTROL -->
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-4">
-          <span id="badgeNomorCloseUp"
-            class="inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-400 text-slate-950">
-            Box #1
-          </span>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span id="badgeNomorCloseUp"
+              class="inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-400 text-slate-950">
+              Box #1
+            </span>
+            <span id="badgeSesiTahap"
+              class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-400/20 text-emerald-300 border border-emerald-300/40">
+              Tahap Narasi Pembuka
+            </span>
+          </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="ulangNarasiDanTimerBox()"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-300/40 transition">
+              🔊 Ulang Narasi &amp; Reset
+            </button>
             <button type="button" onclick="toggleBoxFullscreen()"
               class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition">
               ⛶ <span class="lbl-box-fs">Full Screen</span>
@@ -847,28 +862,83 @@
           </div>
         </div>
 
-        <div class="space-y-1.5">
-          <div class="text-[11px] font-bold uppercase tracking-widest text-amber-300">
-            Judul Materi Box
+        <!-- TIMER MUNDUR BESAR 7 MENIT (5 MENIT PAPARAN + 2 MENIT AUDIENS/JURI) -->
+        <div id="panelTimerPim"
+          class="rounded-2xl bg-black/45 border border-white/20 p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="text-center md:text-left space-y-1">
+            <div id="labelFaseWaktu" class="text-[11px] font-extrabold uppercase tracking-widest text-amber-300">
+              Sesi Paparan Peserta (Menit 1–5) • Sisa 2 Menit Audiens / Dewan Juri
+            </div>
+            <div id="teksPanduanFase" class="text-xs sm:text-sm font-semibold text-white">
+              Menunggu penjelasan judul &amp; studi kasus selesai sebelum timer dimulai...
+            </div>
           </div>
-          <h2 id="judulMateriCloseUp" class="font-display-theme text-xl sm:text-3xl font-black leading-snug text-white">
-            Judul Box
-          </h2>
+
+          <div class="flex flex-col items-center md:items-end gap-2 shrink-0">
+            <div id="tampilanTimerBesar"
+              class="font-timer-num text-4xl sm:text-6xl font-black tracking-wider text-amber-300 leading-none">
+              07:00
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button type="button" id="btnPauseResumeTimer" onclick="togglePauseResumeTimerPim()"
+                class="px-3 py-1 rounded-lg text-[11px] font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">
+                ⏸ Jeda Timer
+              </button>
+              <button type="button" id="btnToggleSuaraDetik" onclick="toggleSuaraDetikPim()"
+                class="px-3 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-400/20 hover:bg-emerald-400/30 text-emerald-200 border border-emerald-300/40 transition">
+                ⏱ Suara Detik: ON
+              </button>
+              <button type="button" id="btnToggleMicDeteksi" onclick="toggleMicDeteksiPim()"
+                class="px-3 py-1 rounded-lg text-[11px] font-extrabold bg-sky-400/20 hover:bg-sky-400/30 text-sky-200 border border-sky-300/40 transition">
+                🎤 Deteksi Vokal: ON
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="rounded-2xl bg-white/10 border border-white/15 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-          <span class="font-bold text-amber-300">⏱ Waktu Paparan: 7 Menit</span>
-          <span id="statusSuaraSingkatBox" class="font-medium text-white/90">
-            Mulai memaparkan materi setelah narasi selesai.
-          </span>
+        <!-- JUDUL MATERI & STUDI KASUS KEPALA DUSUN -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 rounded-2xl bg-white/10 border border-white/15 p-4 sm:p-5 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-widest text-amber-300">
+                Judul Materi Box
+              </div>
+              <h2 id="judulMateriCloseUp" class="font-display-theme text-xl sm:text-2xl font-black leading-snug text-white mt-1">
+                Judul Box
+              </h2>
+            </div>
+
+            <div class="rounded-xl bg-black/30 border border-white/10 p-3 text-xs space-y-1">
+              <div class="font-bold text-amber-300">Pembagian Waktu (Total 7 Menit):</div>
+              <div class="text-white/90">• <b>5 Menit Pertama:</b> Pemaparan strategi &amp; jawaban peserta</div>
+              <div class="text-white/90">• <b>2 Menit Terakhir:</b> Sesi audiens &amp; tanya jawab dewan juri</div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 rounded-2xl bg-amber-400/12 border border-amber-300/40 p-4 sm:p-5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-300">
+                📌 Studi Kasus Kepala Dusun
+              </span>
+              <span id="indikatorSuaraVokal" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-black/35 text-slate-200">
+                🎤 Mic Siap
+              </span>
+            </div>
+            <p id="studiKasusCloseUp" class="text-sm sm:text-base font-semibold text-white leading-relaxed">
+              Studi kasus akan tampil di sini.
+            </p>
+          </div>
         </div>
 
-        <div class="space-y-2.5">
+        <!-- 5 ASPEK PENILAIAN RINGKAS -->
+        <div class="space-y-2">
           <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
             5 Aspek yang Dinilai
           </div>
-          <div id="daftarLimaAspekBox" class="space-y-2.5"></div>
+          <div id="daftarLimaAspekBox" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
         </div>
+
       </div>
     </div>
   </div>
@@ -894,7 +964,7 @@
     </div>
   </div>
 
-  <!-- OVERLAY KUNCI HALAMAN SAAT BERPINDAH TAB / KELUAR JENDELA / KELUAR FULLSCREEN -->
+  <!-- OVERLAY KUNCI HALAMAN -->
   <div id="lockOverlay" class="hidden fixed inset-0 bg-slate-950/95 text-white z-[999] flex items-center justify-center p-4">
     <div class="max-w-md w-full bg-slate-900 border border-rose-500/50 rounded-2xl p-6 text-center shadow-2xl space-y-4">
       <div class="w-14 h-14 bg-rose-600/20 text-rose-400 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">🔒</div>
@@ -920,27 +990,15 @@
     const THEME_STORAGE_KEY = "PITUA_LOGIN_THEME";
     const JUMLAH_BOX_PIM = 10;
 
+    const DURASI_PIM_DETIK = 7 * 60;          // Total 7 menit (420 detik)
+    const BATAS_AUDIENS_DETIK = 2 * 60;      // Sisa 2 menit terakhir (120 detik) untuk audiens & dewan juri
+
     const LIMA_ASPEK_PENILAIAN = [
-      {
-        nama: "Penampilan",
-        uraian: "Kerapian pakaian, sikap berdiri, dan kesan awal saat tampil."
-      },
-      {
-        nama: "Penguasaan Materi",
-        uraian: "Pemahaman isi box dan kesesuaian dengan kondisi dusun."
-      },
-      {
-        nama: "Kejelasan & Ketepatan Penyampaian",
-        uraian: "Alur paparan runtut, bahasa jelas, dan langsung pada inti."
-      },
-      {
-        nama: "Sikap & Kepemimpinan",
-        uraian: "Ketenangan, ketegasan, serta kepekaan mengayomi warga."
-      },
-      {
-        nama: "Public Speaking",
-        uraian: "Suara terdengar jelas, percaya diri, dan kontak mata terjaga."
-      }
+      { nama: "Penampilan", uraian: "Kerapian & sikap awal" },
+      { nama: "Penguasaan Materi", uraian: "Pemahaman isi & dusun" },
+      { nama: "Kejelasan Penyampaian", uraian: "Alur runtut & tepat sasaran" },
+      { nama: "Sikap & Kepemimpinan", uraian: "Tenang, tegas & mengayomi" },
+      { nama: "Public Speaking", uraian: "Suara jelas & meyakinkan" }
     ];
 
     const TEMA_KOTAK_CLOSEUP = [
@@ -969,17 +1027,47 @@
       "from-orange-500 to-red-600 border-orange-200/80 text-white shadow-orange-900/40"
     ];
 
-    const SEPULUH_JUDUL_BOX_PIM = [
-      "Pemetaan Wilayah, Batas Dusun & Potensi Unggulan",
-      "Pencegahan & Mediasi Konflik Sosial Kemasyarakatan",
-      "Penggerak Gotong Royong & Partisipasi Pembangunan Dusun",
-      "Pemutakhiran Data Warga, Kependudukan & Bantuan Sosial",
-      "Kesiapsiagaan Bencana Lokal & Kelestarian Lingkungan",
-      "Pembinaan Kamtibmas & Ketertiban Lingkungan Dusun",
-      "Dukungan Kesehatan Keluarga, Posyandu & Cegah Stunting",
-      "Pelayanan Administrasi Dasar & Jembatan Informasi Desa",
-      "Pemberdayaan Pemuda, Karang Taruna & Ekonomi Lokal",
-      "Etika Kepemimpinan, Integritas & Pengabdian Perangkat"
+    const MATERI_DAN_STUDI_KASUS_PIM = [
+      {
+        judul: "Pemetaan Wilayah, Batas Dusun & Potensi Unggulan",
+        kasus: "Sebagai seorang kepala dusun, strategi Anda ketika muncul perdebatan batas garapan kebun antara dua kelompok warga menjelang musim tanam, sementara potensi komoditas unggulan dusun belum terpetakan secara akurat?"
+      },
+      {
+        judul: "Pencegahan & Mediasi Konflik Sosial Kemasyarakatan",
+        kasus: "Apabila Anda menjadi kepala dusun dan terjadi ketegangan antarwarga akibat kesalahpahaman informasi serta pemanfaatan fasilitas umum dusun, langkah mediasi dan pencegahan apa yang Anda ambil agar situasi tetap rukun?"
+      },
+      {
+        judul: "Penggerak Gotong Royong & Partisipasi Pembangunan Dusun",
+        kasus: "Anda menjelaskan tentang pendapat dan sikap Anda bila sebagai seorang aparat desa melihat partisipasi warga pada kegiatan gotong royong pembersihan saluran air dan jalan dusun mulai menurun karena kesibukan ekonomi keluarga."
+      },
+      {
+        judul: "Pemutakhiran Data Warga, Kependudukan & Bantuan Sosial",
+        kasus: "Sebagai seorang warga desa, menurut Anda apakah tepat jika pendataan warga dan penerima bantuan sosial di dusun hanya mengandalkan laporan lama tanpa pemutakhiran rutin di lapangan, dan bagaimana strategi Anda jika menjabat kepala dusun?"
+      },
+      {
+        judul: "Kesiapsiagaan Bencana Lokal & Kelestarian Lingkungan",
+        kasus: "Apabila Anda menjadi kepala dusun di wilayah yang rawan banjir luapan atau longsor saat hujan deras, bagaimana Anda menyusun sistem peringatan dini warga dan menjaga kelestarian lingkungan dusun?"
+      },
+      {
+        judul: "Pembinaan Kamtibmas & Ketertiban Lingkungan Dusun",
+        kasus: "Sebagai seorang kepala dusun, strategi Anda ketika menerima keluhan warga terkait kebisingan malam hari, kenakalan remaja, dan keamanan lingkungan dusun agar tercipta ketertiban tanpa menimbulkan gesekan?"
+      },
+      {
+        judul: "Dukungan Kesehatan Keluarga, Posyandu & Cegah Stunting",
+        kasus: "Sebagai seorang warga desa, menurut Anda apakah upaya pencegahan stunting dan kehadiran ibu balita ke posyandu cukup diserahkan kepada kader saja, dan bagaimana peran aktif Anda bila menjadi kepala dusun?"
+      },
+      {
+        judul: "Pelayanan Administrasi Dasar & Jembatan Informasi Desa",
+        kasus: "Anda menjelaskan tentang pendapat dan sikap Anda bila sebagai seorang aparat desa mendapati warga kesulitan mengurus surat keterangan atau memahami kebijakan pemerintah desa karena keterbatasan akses informasi."
+      },
+      {
+        judul: "Pemberdayaan Pemuda, Karang Taruna & Ekonomi Lokal",
+        kasus: "Apabila Anda menjadi kepala dusun dan melihat banyak pemuda dusun yang belum memiliki wadah kegiatan produktif, bagaimana Anda menggerakkan karang taruna dan potensi usaha mikro lokal?"
+      },
+      {
+        judul: "Etika Kepemimpinan, Integritas & Pengabdian Perangkat",
+        kasus: "Sebagai seorang kepala dusun, strategi Anda ketika dihadapkan pada situasi yang menguji netralitas, kejujuran, dan keteladanan dalam melayani seluruh warga dusun secara adil dan setara?"
+      }
     ];
 
     let sesiAktif = null;
@@ -1001,10 +1089,28 @@
     let nomorKotakAktif = null;
     let cachedServerBoxesPim = [];
 
+    // State Audio & Narasi PIM
     let audioCtxKuis = null;
     let musikLoopTimerId = null;
     let isMusikOpeningAktif = false;
     let isNarasiAktif = false;
+
+    // State Timer 7 Menit PIM + Deteksi Vokal
+    let pimTimerInterval = null;
+    let pimTimeLeft = DURASI_PIM_DETIK;
+    let pimTimerBerjalan = false;
+    let pimTimerPausedManual = false;
+    let suaraDetikAktif = true;
+    let micDeteksiAktif = true;
+    let sudahUmumkanAudiens = false;
+
+    let micStream = null;
+    let micAnalyser = null;
+    let micDataArray = null;
+    let micMonitorId = null;
+    let pesertaSudahPernahBicara = false;
+    let terakhirTerdeteksiBicaraMs = 0;
+    let terakhirPengingatDiamMs = 0;
 
     function escapeHtml(val) {
       return String(val ?? "")
@@ -1015,22 +1121,45 @@
         .replace(/'/g, "&#39;");
     }
 
-    function hentikanSemuaSuaraPim() {
+    function hentikanMusikLoopSaja_() {
       isMusikOpeningAktif = false;
-      isNarasiAktif = false;
       if (musikLoopTimerId) {
         clearTimeout(musikLoopTimerId);
         musikLoopTimerId = null;
       }
+    }
+
+    function hentikanDeteksiMikrofon_() {
+      if (micMonitorId) {
+        cancelAnimationFrame(micMonitorId);
+        micMonitorId = null;
+      }
+      if (micStream) {
+        try {
+          micStream.getTracks().forEach(t => t.stop());
+        } catch (e) {}
+        micStream = null;
+      }
+      micAnalyser = null;
+      micDataArray = null;
+    }
+
+    function hentikanTimerPim_() {
+      pimTimerBerjalan = false;
+      if (pimTimerInterval) {
+        clearInterval(pimTimerInterval);
+        pimTimerInterval = null;
+      }
+    }
+
+    function hentikanSemuaSuaraPim() {
+      hentikanMusikLoopSaja_();
+      hentikanTimerPim_();
+      hentikanDeteksiMikrofon_();
+      isNarasiAktif = false;
       try {
         if ("speechSynthesis" in window) {
           window.speechSynthesis.cancel();
-        }
-      } catch (e) {}
-      try {
-        if (audioCtxKuis && audioCtxKuis.state !== "closed") {
-          audioCtxKuis.close().catch(() => {});
-          audioCtxKuis = null;
         }
       } catch (e) {}
     }
@@ -1059,8 +1188,8 @@
       filter.type = "lowpass";
       filter.frequency.setValueAtTime(1900, startTime);
 
-      const attack = 0.04;
-      const release = Math.min(0.14, dur * 0.4);
+      const attack = 0.03;
+      const release = Math.min(0.12, dur * 0.4);
       gain.gain.setValueAtTime(0.0001, startTime);
       gain.gain.linearRampToValueAtTime(gainPeak, startTime + attack);
       gain.gain.setValueAtTime(gainPeak, Math.max(startTime + attack, startTime + dur - release));
@@ -1078,22 +1207,30 @@
       }
 
       osc.start(startTime);
-      osc.stop(startTime + dur + 0.03);
+      osc.stop(startTime + dur + 0.02);
+    }
+
+    function bunyikanTickDetik_(isSisaAudiens) {
+      if (!suaraDetikAktif) return;
+      const ctx = pastikanAudioContext_();
+      if (!ctx) return;
+      const now = ctx.currentTime + 0.01;
+      // Suara detik yang jelas dan terukur; sedikit lebih tegas saat memasuki 2 menit terakhir (audiens)
+      const freq = isSisaAudiens ? 987.77 : 783.99;
+      const peak = isSisaAudiens ? 0.045 : 0.032;
+      bunyikanSuaraBerita_(ctx, freq, now, 0.055, peak, 0, "triangle");
     }
 
     function mainkanPengantarBerita_(ctx, startTime) {
-      // Pad lembut pengantar berita (warm sustain chord)
       bunyikanSuaraBerita_(ctx, 146.83, startTime, 2.2, 0.025, -0.35, "sine");
       bunyikanSuaraBerita_(ctx, 220.00, startTime, 2.2, 0.022, 0.35, "sine");
       bunyikanSuaraBerita_(ctx, 293.66, startTime, 2.2, 0.018, 0.0, "triangle");
 
-      // Ketukan & motif melodi pendek yang tenang dan informatif ala pengantar berita
       const motifBerita = [
         { f: 440.00, t: 0.00, d: 0.18, g: 0.036, p: 0.0 },
         { f: 329.63, t: 0.24, d: 0.18, g: 0.030, p: -0.25 },
         { f: 440.00, t: 0.48, d: 0.22, g: 0.038, p: 0.25 },
         { f: 587.33, t: 0.78, d: 0.36, g: 0.042, p: 0.0 },
-
         { f: 493.88, t: 1.24, d: 0.18, g: 0.032, p: -0.2 },
         { f: 440.00, t: 1.48, d: 0.18, g: 0.030, p: 0.2 },
         { f: 392.00, t: 1.72, d: 0.42, g: 0.036, p: 0.0 }
@@ -1117,21 +1254,6 @@
         musikLoopTimerId = setTimeout(putarSiklus, 2240);
       };
       putarSiklus();
-    }
-
-    function mainkanTandaMasukBox_(onSelesai) {
-      const ctx = pastikanAudioContext_();
-      if (!ctx) {
-        if (typeof onSelesai === "function") onSelesai();
-        return;
-      }
-      const now = ctx.currentTime + 0.02;
-      bunyikanSuaraBerita_(ctx, 440.00, now, 0.16, 0.045, -0.2, "triangle");
-      bunyikanSuaraBerita_(ctx, 587.33, now + 0.18, 0.28, 0.050, 0.2, "triangle");
-
-      musikLoopTimerId = setTimeout(() => {
-        if (typeof onSelesai === "function") onSelesai();
-      }, 520);
     }
 
     function pilihSuaraPerempuan_(voices) {
@@ -1159,7 +1281,7 @@
             window.speechSynthesis.cancel();
             const utter = new SpeechSynthesisUtterance(teksNarasi);
             utter.lang = "id-ID";
-            utter.rate = 0.94;
+            utter.rate = 0.96;
             utter.volume = 1.0;
 
             const voices = window.speechSynthesis.getVoices();
@@ -1175,7 +1297,6 @@
             const selesaiSekali = () => {
               if (selesaiDipanggil) return;
               selesaiDipanggil = true;
-              hentikanSemuaSuaraPim();
               if (typeof onSelesai === "function") onSelesai();
             };
 
@@ -1184,9 +1305,9 @@
 
             window.speechSynthesis.speak(utter);
 
-            const estimasiMs = Math.max(9000, teksNarasi.length * 85);
+            const estimasiMs = Math.max(4500, teksNarasi.length * 78);
             setTimeout(() => {
-              if ((isMusikOpeningAktif || isNarasiAktif) && !window.speechSynthesis.speaking) {
+              if (!window.speechSynthesis.speaking) {
                 selesaiSekali();
               }
             }, estimasiMs);
@@ -1205,9 +1326,8 @@
 
       if (!jalankanSpeech()) {
         setTimeout(() => {
-          hentikanSemuaSuaraPim();
           if (typeof onSelesai === "function") onSelesai();
-        }, 6000);
+        }, 4500);
       }
     }
 
@@ -1229,6 +1349,8 @@
 
       mulaiMusikPengantarBerita_();
       ucapkanDenganHostPerempuan_(teksOpening, () => {
+        hentikanMusikLoopSaja_();
+        isNarasiAktif = false;
         if (label) {
           label.textContent = "Silakan peserta memilih nomor box yang tersedia.";
           label.className = "font-semibold text-emerald-300";
@@ -1236,30 +1358,310 @@
       });
     }
 
-    function putarNarasiSingkatBox_(item) {
-      if (!item) return;
-      hentikanSemuaSuaraPim();
-      isNarasiAktif = true;
+    function formatMenitDetik_(totalDetik) {
+      const aman = Math.max(0, Number(totalDetik || 0));
+      const m = Math.floor(aman / 60);
+      const s = aman % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
 
-      const statusEl = document.getElementById("statusSuaraSingkatBox");
-      if (statusEl) {
-        statusEl.textContent = "Narasi sedang berlangsung. Mulai bicara setelah suara selesai.";
+    function updateTampilanTimerPim_() {
+      const elTimer = document.getElementById("tampilanTimerBesar");
+      const elLabelFase = document.getElementById("labelFaseWaktu");
+      const elPanduan = document.getElementById("teksPanduanFase");
+      const elTahap = document.getElementById("badgeSesiTahap");
+      const elPanel = document.getElementById("panelTimerPim");
+
+      if (elTimer) {
+        elTimer.textContent = formatMenitDetik_(pimTimeLeft);
       }
 
-      const narasiBox =
-        `Box nomor ${item.no}, materi: ${item.judulMateri}. ` +
-        `Waktu paparan 7 menit. Silakan mulai presentasi setelah suara ini berhenti.`;
+      const sedangFaseAudiens = pimTimeLeft <= BATAS_AUDIENS_DETIK && pimTimeLeft > 0;
 
-      mainkanTandaMasukBox_(() => {
-        if (!isNarasiAktif || nomorKotakAktif !== item.no) return;
-        ucapkanDenganHostPerempuan_(narasiBox, () => {
-          hentikanSemuaSuaraPim();
-          if (statusEl) {
-            statusEl.textContent = "Silakan peserta mulai memaparkan materi.";
-            statusEl.className = "font-bold text-emerald-300";
-          }
+      if (pimTimeLeft <= 0) {
+        if (elTimer) elTimer.className = "font-timer-num text-4xl sm:text-6xl font-black tracking-wider text-rose-400 leading-none";
+        if (elLabelFase) elLabelFase.textContent = "Waktu 7 Menit Telah Selesai";
+        if (elPanduan) elPanduan.textContent = "Sesi paparan dan audiens singkat telah berakhir.";
+        if (elTahap) {
+          elTahap.textContent = "Waktu Selesai";
+          elTahap.className = "inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-rose-500/25 text-rose-200 border border-rose-400/50";
+        }
+        if (elPanel) elPanel.className = "rounded-2xl bg-rose-950/55 border border-rose-400/50 p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4";
+        return;
+      }
+
+      if (sedangFaseAudiens) {
+        if (elTimer) elTimer.className = "font-timer-num text-4xl sm:text-6xl font-black tracking-wider text-rose-300 leading-none";
+        if (elLabelFase) elLabelFase.textContent = "Sisa 2 Menit Terakhir — Sesi Audiens & Dewan Juri";
+        if (elPanduan) elPanduan.textContent = "Disilakan kepada dewan juri untuk menggunakan sisa waktu 2 menit ini untuk audiensi singkat.";
+        if (elTahap) {
+          elTahap.textContent = "Tahap Audiens & Juri (2 Menit)";
+          elTahap.className = "inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950";
+        }
+        if (elPanel) elPanel.className = "rounded-2xl bg-amber-950/55 border border-amber-300/60 p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4";
+      } else {
+        if (elTimer) elTimer.className = "font-timer-num text-4xl sm:text-6xl font-black tracking-wider text-amber-300 leading-none";
+        if (elLabelFase) elLabelFase.textContent = "Sesi Paparan Peserta (5 Menit) • 2 Menit Berikutnya Audiens / Juri";
+        if (elPanduan) {
+          elPanduan.textContent = pimTimerPausedManual
+            ? "Timer sedang dijeda."
+            : "Paparkan jawaban studi kasus Anda. Sisa 2 menit terakhir untuk audiens & dewan juri.";
+        }
+        if (elTahap) {
+          elTahap.textContent = pimTimerPausedManual ? "Timer Dijeda" : "Tahap Paparan (5 Menit)";
+          elTahap.className = "inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-400/20 text-emerald-300 border border-emerald-300/40";
+        }
+        if (elPanel) elPanel.className = "rounded-2xl bg-black/45 border border-white/20 p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4";
+      }
+    }
+
+    function ingatkanWaktuMasihCukup_() {
+      if (!pimTimerBerjalan || pimTimeLeft <= BATAS_AUDIENS_DETIK) return;
+      const sekarang = Date.now();
+      // Cegah pengingat berbunyi terlalu sering (minimal jeda 32 detik)
+      if (sekarang - terakhirPengingatDiamMs < 32000) return;
+      terakhirPengingatDiamMs = sekarang;
+
+      const elIndikator = document.getElementById("indikatorSuaraVokal");
+      if (elIndikator) {
+        elIndikator.textContent = "💡 Mengingatkan: Waktu masih cukup";
+        elIndikator.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950";
+      }
+
+      ucapkanDenganHostPerempuan_("Waktu Anda masih cukup, silakan lanjutkan pemaparan Anda.");
+    }
+
+    function umumkanSisaDuaMenitAudiens_() {
+      if (sudahUmumkanAudiens) return;
+      sudahUmumkanAudiens = true;
+
+      updateTampilanTimerPim_();
+      ucapkanDenganHostPerempuan_(
+        "Waktu pemaparan telah berjalan lima menit. Kepada dewan juri, disilakan untuk menggunakan sisa waktu dua menit ini untuk audiensi singkat."
+      );
+    }
+
+    async function mulaiDeteksiVokalPeserta_() {
+      hentikanDeteksiMikrofon_();
+      pesertaSudahPernahBicara = false;
+      terakhirTerdeteksiBicaraMs = 0;
+      terakhirPengingatDiamMs = 0;
+
+      const elIndikator = document.getElementById("indikatorSuaraVokal");
+      if (!micDeteksiAktif) {
+        if (elIndikator) {
+          elIndikator.textContent = "🎤 Deteksi Vokal: OFF";
+          elIndikator.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-slate-300";
+        }
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (elIndikator) {
+          elIndikator.textContent = "🎤 Mic tidak didukung";
+          elIndikator.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-slate-300";
+        }
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          },
+          video: false
         });
+
+        // Jika box sudah ditutup saat izin mic diberikan
+        if (!nomorKotakAktif || !pimTimerBerjalan) {
+          stream.getTracks().forEach(t => t.stop());
+          return;
+        }
+
+        const ctx = pastikanAudioContext_();
+        if (!ctx) {
+          stream.getTracks().forEach(t => t.stop());
+          return;
+        }
+
+        micStream = stream;
+        const source = ctx.createMediaStreamSource(stream);
+        micAnalyser = ctx.createAnalyser();
+        micAnalyser.fftSize = 512;
+        micAnalyser.smoothingTimeConstant = 0.75;
+        source.connect(micAnalyser);
+
+        micDataArray = new Uint8Array(micAnalyser.frequencyBinCount);
+
+        const pantauSuara = () => {
+          if (!micAnalyser || !micDataArray || !pimTimerBerjalan || !micDeteksiAktif) return;
+
+          micAnalyser.getByteFrequencyData(micDataArray);
+          let sum = 0;
+          for (let i = 0; i < micDataArray.length; i++) {
+            sum += micDataArray[i];
+          }
+          const rataVolume = sum / micDataArray.length;
+          const sekarang = Date.now();
+
+          // Ambang batas vokal manusia di atas kebisingan latar
+          const sedangBicara = rataVolume > 16;
+
+          if (sedangBicara) {
+            pesertaSudahPernahBicara = true;
+            terakhirTerdeteksiBicaraMs = sekarang;
+            if (elIndikator && pimTimeLeft > BATAS_AUDIENS_DETIK) {
+              elIndikator.textContent = "🗣️ Suara Peserta Terdeteksi";
+              elIndikator.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-400/25 text-emerald-200 border border-emerald-300/40";
+            }
+          } else {
+            // Peserta sudah mulai berbicara sebelumnya lalu berhenti selama >= 4.2 detik saat masih di fase paparan (> 2 menit tersisa)
+            const jedaDiamMs = sekarang - terakhirTerdeteksiBicaraMs;
+            if (
+              pesertaSudahPernahBicara &&
+              terakhirTerdeteksiBicaraMs > 0 &&
+              jedaDiamMs >= 4200 &&
+              pimTimeLeft > BATAS_AUDIENS_DETIK
+            ) {
+              ingatkanWaktuMasihCukup_();
+            } else if (elIndikator && pimTimeLeft > BATAS_AUDIENS_DETIK) {
+              elIndikator.textContent = pesertaSudahPernahBicara
+                ? "⏸ Jeda Bicara Terpantau"
+                : "🎤 Menunggu Paparan Peserta";
+              elIndikator.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-black/35 text-slate-200";
+            }
+          }
+
+          micMonitorId = requestAnimationFrame(pantauSuara);
+        };
+
+        micMonitorId = requestAnimationFrame(pantauSuara);
+      } catch (err) {
+        if (elIndikator) {
+          elIndikator.textContent = "🎤 Izin Mic Tidak Aktif (Timer Tetap Jalan)";
+          elIndikator.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-slate-200";
+        }
+      }
+    }
+
+    function jalankanTimerTujuhMenitPim_() {
+      hentikanTimerPim_();
+      pimTimerPausedManual = false;
+      pimTimerBerjalan = true;
+      updateTampilanTimerPim_();
+      mulaiDeteksiVokalPeserta_();
+
+      const btnPause = document.getElementById("btnPauseResumeTimer");
+      if (btnPause) btnPause.textContent = "⏸ Jeda Timer";
+
+      pimTimerInterval = setInterval(() => {
+        if (!pimTimerBerjalan || pimTimerPausedManual) return;
+
+        if (pimTimeLeft > 0) {
+          pimTimeLeft--;
+          const sedangAudiens = pimTimeLeft <= BATAS_AUDIENS_DETIK && pimTimeLeft > 0;
+          bunyikanTickDetik_(sedangAudiens);
+          updateTampilanTimerPim_();
+
+          // Tepat saat tersisa 120 detik (2 menit terakhir setelah 5 menit paparan)
+          if (pimTimeLeft === BATAS_AUDIENS_DETIK) {
+            umumkanSisaDuaMenitAudiens_();
+          }
+        }
+
+        if (pimTimeLeft <= 0) {
+          hentikanTimerPim_();
+          hentikanDeteksiMikrofon_();
+          updateTampilanTimerPim_();
+          ucapkanDenganHostPerempuan_("Waktu tujuh menit telah selesai. Terima kasih.");
+        }
+      }, 1000);
+    }
+
+    function togglePauseResumeTimerPim() {
+      if (pimTimeLeft <= 0) return;
+      const btnPause = document.getElementById("btnPauseResumeTimer");
+
+      if (!pimTimerBerjalan) {
+        pimTimerPausedManual = false;
+        jalankanTimerTujuhMenitPim_();
+        return;
+      }
+
+      pimTimerPausedManual = !pimTimerPausedManual;
+      if (pimTimerPausedManual) {
+        hentikanDeteksiMikrofon_();
+        if (btnPause) btnPause.textContent = "▶ Lanjutkan Timer";
+      } else {
+        if (btnPause) btnPause.textContent = "⏸ Jeda Timer";
+        mulaiDeteksiVokalPeserta_();
+      }
+      updateTampilanTimerPim_();
+    }
+
+    function toggleSuaraDetikPim() {
+      suaraDetikAktif = !suaraDetikAktif;
+      const btn = document.getElementById("btnToggleSuaraDetik");
+      if (btn) {
+        btn.textContent = suaraDetikAktif ? "⏱ Suara Detik: ON" : "⏱ Suara Detik: OFF";
+      }
+      if (suaraDetikAktif) pastikanAudioContext_();
+    }
+
+    function toggleMicDeteksiPim() {
+      micDeteksiAktif = !micDeteksiAktif;
+      const btn = document.getElementById("btnToggleMicDeteksi");
+      if (btn) {
+        btn.textContent = micDeteksiAktif ? "🎤 Deteksi Vokal: ON" : "🎤 Deteksi Vokal: OFF";
+      }
+      if (micDeteksiAktif && pimTimerBerjalan && !pimTimerPausedManual) {
+        mulaiDeteksiVokalPeserta_();
+      } else {
+        hentikanDeteksiMikrofon_();
+        const elIndikator = document.getElementById("indikatorSuaraVokal");
+        if (elIndikator) {
+          elIndikator.textContent = "🎤 Deteksi Vokal: OFF";
+          elIndikator.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-slate-300";
+        }
+      }
+    }
+
+    function mulaiSesiPenjelasanDanTimerBox_(item) {
+      if (!item) return;
+      hentikanSemuaSuaraPim();
+
+      pimTimeLeft = DURASI_PIM_DETIK;
+      sudahUmumkanAudiens = false;
+      pimTimerPausedManual = false;
+      updateTampilanTimerPim_();
+
+      const elTahap = document.getElementById("badgeSesiTahap");
+      if (elTahap) {
+        elTahap.textContent = "Membacakan Materi & Studi Kasus...";
+        elTahap.className = "inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-amber-400/25 text-amber-200 border border-amber-300/40";
+      }
+
+      isNarasiAktif = true;
+      const teksPenjelasan =
+        `Box nomor ${item.no}, judul materi: ${item.judulMateri}. ` +
+        `Studi kasus: ${item.studiKasus}. ` +
+        `Waktu total tujuh menit: lima menit pemaparan dan dua menit sisa untuk audiens bersama dewan juri. ` +
+        `Timer dimulai sekarang.`;
+
+      ucapkanDenganHostPerempuan_(teksPenjelasan, () => {
+        isNarasiAktif = false;
+        if (nomorKotakAktif === item.no) {
+          jalankanTimerTujuhMenitPim_();
+        }
       });
+    }
+
+    function ulangNarasiDanTimerBox() {
+      if (!nomorKotakAktif) return;
+      const item = daftarKotakPim.find(x => x.no === nomorKotakAktif);
+      if (item) mulaiSesiPenjelasanDanTimerBox_(item);
     }
 
     function updateBoxFullscreenLabels_() {
@@ -1298,7 +1700,7 @@
       const hasil = [];
 
       for (let i = 1; i <= JUMLAH_BOX_PIM; i++) {
-        const defJudul = SEPULUH_JUDUL_BOX_PIM[i - 1];
+        const defData = MATERI_DAN_STUDI_KASUS_PIM[i - 1];
         const boxNoStr = "BOX-" + String(i).padStart(2, "0");
         const srv = serverArr.find(
           x => Number(x.boxIndex || x.nomor || 0) === i || String(x.boxNo || "").toUpperCase() === boxNoStr
@@ -1306,7 +1708,8 @@
 
         hasil.push({
           no: i,
-          judulMateri: srv.judulMateri || defJudul
+          judulMateri: srv.judulMateri || defData.judul,
+          studiKasus: srv.studiKasus || defData.kasus
         });
       }
       return hasil;
@@ -1340,12 +1743,12 @@
       const box = document.getElementById("daftarLimaAspekBox");
       if (!box) return;
       box.innerHTML = LIMA_ASPEK_PENILAIAN.map((aspek, i) => `
-        <div class="rounded-xl bg-white/10 border border-white/15 px-4 py-2.5">
-          <div class="flex items-center gap-2.5">
-            <span class="w-6 h-6 rounded-md bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">${i + 1}</span>
-            <span class="font-extrabold text-sm text-white">${escapeHtml(aspek.nama)}</span>
+        <div class="rounded-xl bg-white/10 border border-white/15 p-3">
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded bg-amber-400 text-slate-950 font-black text-[11px] flex items-center justify-center shrink-0">${i + 1}</span>
+            <span class="font-extrabold text-xs text-white leading-tight">${escapeHtml(aspek.nama)}</span>
           </div>
-          <p class="text-xs text-white/80 pl-8.5 mt-0.5 leading-snug">${escapeHtml(aspek.uraian)}</p>
+          <p class="text-[11px] text-white/80 mt-1 leading-snug">${escapeHtml(aspek.uraian)}</p>
         </div>
       `).join("");
     }
@@ -1371,14 +1774,11 @@
 
       document.getElementById("badgeNomorCloseUp").textContent = `Box #${item.no}`;
       document.getElementById("judulMateriCloseUp").textContent = item.judulMateri || "-";
-      const statusEl = document.getElementById("statusSuaraSingkatBox");
-      if (statusEl) {
-        statusEl.className = "font-medium text-white/90";
-      }
+      document.getElementById("studiKasusCloseUp").textContent = item.studiKasus || "-";
 
       updateBoxFullscreenLabels_();
       renderLimaAspekBox_();
-      putarNarasiSingkatBox_(item);
+      mulaiSesiPenjelasanDanTimerBox_(item);
     }
 
     function kembaliKePilihanNomor() {
@@ -1403,7 +1803,6 @@
       } catch (e) {}
       daftarKotakPim = bangunDaftarKotakPim_(cachedServerBoxesPim);
       renderGridKotakNomorPim_();
-      if (nomorKotakAktif) pilihNomorKotakPim(nomorKotakAktif);
     }
 
     function bukaModalMateriPimKadus() {
