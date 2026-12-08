@@ -1027,44 +1027,65 @@
       "from-orange-500 to-red-600 border-orange-200/80 text-white shadow-orange-900/40"
     ];
 
+    // Setiap nomor box (1 s.d. 10) memiliki pasangan JUDUL MATERI dan STUDI KASUS yang sinkron
     const MATERI_DAN_STUDI_KASUS_PIM = [
       {
+        no: 1,
+        kataKunci: ["batas", "wilayah", "potensi", "peta", "kebun", "unggulan"],
         judul: "Pemetaan Wilayah, Batas Dusun & Potensi Unggulan",
         kasus: "Sebagai seorang kepala dusun, strategi Anda ketika muncul perdebatan batas garapan kebun antara dua kelompok warga menjelang musim tanam, sementara potensi komoditas unggulan dusun belum terpetakan secara akurat?"
       },
       {
+        no: 2,
+        kataKunci: ["konflik", "mediasi", "sosial", "ketegangan", "fasilitas umum", "rukun"],
         judul: "Pencegahan & Mediasi Konflik Sosial Kemasyarakatan",
         kasus: "Apabila Anda menjadi kepala dusun dan terjadi ketegangan antarwarga akibat kesalahpahaman informasi serta pemanfaatan fasilitas umum dusun, langkah mediasi dan pencegahan apa yang Anda ambil agar situasi tetap rukun?"
       },
       {
+        no: 3,
+        kataKunci: ["gotong royong", "partisipasi", "pembangunan", "saluran", "jalan"],
         judul: "Penggerak Gotong Royong & Partisipasi Pembangunan Dusun",
         kasus: "Anda menjelaskan tentang pendapat dan sikap Anda bila sebagai seorang aparat desa melihat partisipasi warga pada kegiatan gotong royong pembersihan saluran air dan jalan dusun mulai menurun karena kesibukan ekonomi keluarga."
       },
       {
+        no: 4,
+        kataKunci: ["data", "kependudukan", "bantuan sosial", "bansos", "pendataan", "warga"],
         judul: "Pemutakhiran Data Warga, Kependudukan & Bantuan Sosial",
         kasus: "Sebagai seorang warga desa, menurut Anda apakah tepat jika pendataan warga dan penerima bantuan sosial di dusun hanya mengandalkan laporan lama tanpa pemutakhiran rutin di lapangan, dan bagaimana strategi Anda jika menjabat kepala dusun?"
       },
       {
+        no: 5,
+        kataKunci: ["bencana", "banjir", "longsor", "lingkungan", "peringatan dini"],
         judul: "Kesiapsiagaan Bencana Lokal & Kelestarian Lingkungan",
         kasus: "Apabila Anda menjadi kepala dusun di wilayah yang rawan banjir luapan atau longsor saat hujan deras, bagaimana Anda menyusun sistem peringatan dini warga dan menjaga kelestarian lingkungan dusun?"
       },
       {
+        no: 6,
+        kataKunci: ["kamtibmas", "ketertiban", "keamanan", "remaja", "malam"],
         judul: "Pembinaan Kamtibmas & Ketertiban Lingkungan Dusun",
         kasus: "Sebagai seorang kepala dusun, strategi Anda ketika menerima keluhan warga terkait kebisingan malam hari, kenakalan remaja, dan keamanan lingkungan dusun agar tercipta ketertiban tanpa menimbulkan gesekan?"
       },
       {
+        no: 7,
+        kataKunci: ["posyandu", "kesehatan", "keluarga", "stunting", "balita", "kader"],
         judul: "Dukungan Kesehatan Keluarga, Posyandu & Cegah Stunting",
         kasus: "Sebagai seorang warga desa, menurut Anda apakah upaya pencegahan stunting dan kehadiran ibu balita ke posyandu cukup diserahkan kepada kader saja, dan bagaimana peran aktif Anda bila menjadi kepala dusun?"
       },
       {
+        no: 8,
+        kataKunci: ["administrasi", "pelayanan", "informasi", "surat", "pengaduan"],
         judul: "Pelayanan Administrasi Dasar & Jembatan Informasi Desa",
         kasus: "Anda menjelaskan tentang pendapat dan sikap Anda bila sebagai seorang aparat desa mendapati warga kesulitan mengurus surat keterangan atau memahami kebijakan pemerintah desa karena keterbatasan akses informasi."
       },
       {
+        no: 9,
+        kataKunci: ["pemuda", "karang taruna", "ekonomi", "usaha", "produktif"],
         judul: "Pemberdayaan Pemuda, Karang Taruna & Ekonomi Lokal",
         kasus: "Apabila Anda menjadi kepala dusun dan melihat banyak pemuda dusun yang belum memiliki wadah kegiatan produktif, bagaimana Anda menggerakkan karang taruna dan potensi usaha mikro lokal?"
       },
       {
+        no: 10,
+        kataKunci: ["etika", "integritas", "kepemimpinan", "netralitas", "adil", "teladan"],
         judul: "Etika Kepemimpinan, Integritas & Pengabdian Perangkat",
         kasus: "Sebagai seorang kepala dusun, strategi Anda ketika dihadapkan pada situasi yang menguji netralitas, kejujuran, dan keteladanan dalam melayani seluruh warga dusun secara adil dan setara?"
       }
@@ -1119,6 +1140,32 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function cariStudiKasusSinkron_(judulMateri, nomorBox) {
+      const fallbackItem = MATERI_DAN_STUDI_KASUS_PIM[(nomorBox - 1) % MATERI_DAN_STUDI_KASUS_PIM.length];
+      const teksJudul = String(judulMateri || "").toLowerCase().trim();
+      if (!teksJudul) return fallbackItem.kasus;
+
+      let skorTerbaik = 0;
+      let kasusTerbaik = null;
+
+      for (const item of MATERI_DAN_STUDI_KASUS_PIM) {
+        const judulBakuLower = item.judul.toLowerCase();
+        if (teksJudul === judulBakuLower || teksJudul.includes(judulBakuLower) || judulBakuLower.includes(teksJudul)) {
+          return item.kasus;
+        }
+        let skor = 0;
+        for (const kw of item.kataKunci) {
+          if (teksJudul.includes(kw)) skor += 2;
+        }
+        if (skor > skorTerbaik) {
+          skorTerbaik = skor;
+          kasusTerbaik = item.kasus;
+        }
+      }
+
+      return skorTerbaik >= 2 && kasusTerbaik ? kasusTerbaik : fallbackItem.kasus;
     }
 
     function hentikanMusikLoopSaja_() {
@@ -1215,7 +1262,6 @@
       const ctx = pastikanAudioContext_();
       if (!ctx) return;
       const now = ctx.currentTime + 0.01;
-      // Suara detik yang jelas dan terukur; sedikit lebih tegas saat memasuki 2 menit terakhir (audiens)
       const freq = isSisaAudiens ? 987.77 : 783.99;
       const peak = isSisaAudiens ? 0.045 : 0.032;
       bunyikanSuaraBerita_(ctx, freq, now, 0.055, peak, 0, "triangle");
@@ -1418,7 +1464,6 @@
     function ingatkanWaktuMasihCukup_() {
       if (!pimTimerBerjalan || pimTimeLeft <= BATAS_AUDIENS_DETIK) return;
       const sekarang = Date.now();
-      // Cegah pengingat berbunyi terlalu sering (minimal jeda 32 detik)
       if (sekarang - terakhirPengingatDiamMs < 32000) return;
       terakhirPengingatDiamMs = sekarang;
 
@@ -1474,7 +1519,6 @@
           video: false
         });
 
-        // Jika box sudah ditutup saat izin mic diberikan
         if (!nomorKotakAktif || !pimTimerBerjalan) {
           stream.getTracks().forEach(t => t.stop());
           return;
@@ -1505,8 +1549,6 @@
           }
           const rataVolume = sum / micDataArray.length;
           const sekarang = Date.now();
-
-          // Ambang batas vokal manusia di atas kebisingan latar
           const sedangBicara = rataVolume > 16;
 
           if (sedangBicara) {
@@ -1517,7 +1559,6 @@
               elIndikator.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-400/25 text-emerald-200 border border-emerald-300/40";
             }
           } else {
-            // Peserta sudah mulai berbicara sebelumnya lalu berhenti selama >= 4.2 detik saat masih di fase paparan (> 2 menit tersisa)
             const jedaDiamMs = sekarang - terakhirTerdeteksiBicaraMs;
             if (
               pesertaSudahPernahBicara &&
@@ -1565,7 +1606,6 @@
           bunyikanTickDetik_(sedangAudiens);
           updateTampilanTimerPim_();
 
-          // Tepat saat tersisa 120 detik (2 menit terakhir setelah 5 menit paparan)
           if (pimTimeLeft === BATAS_AUDIENS_DETIK) {
             umumkanSisaDuaMenitAudiens_();
           }
@@ -1706,10 +1746,15 @@
           x => Number(x.boxIndex || x.nomor || 0) === i || String(x.boxNo || "").toUpperCase() === boxNoStr
         ) || {};
 
+        const judulFinal = srv.judulMateri || defData.judul;
+        const kasusFinal = srv.studiKasus
+          ? srv.studiKasus
+          : cariStudiKasusSinkron_(judulFinal, i);
+
         hasil.push({
           no: i,
-          judulMateri: srv.judulMateri || defData.judul,
-          studiKasus: srv.studiKasus || defData.kasus
+          judulMateri: judulFinal,
+          studiKasus: kasusFinal
         });
       }
       return hasil;
