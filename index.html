@@ -916,7 +916,7 @@
             </div>
           </div>
 
-          <div class="lg:col-span-7 rounded-2xl bg-amber-400/12 border border-amber-300/40 p-4 sm:p-5 space-y-2">
+          <div class="lg:col-span-7 rounded-2xl bg-amber-400/12 border border-amber-300/40 p-4 sm:p-5 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-300">
                 📌 Studi Kasus Kepala Dusun
@@ -925,16 +925,16 @@
                 🎤 Mic Siap
               </span>
             </div>
-            <p id="studiKasusCloseUp" class="text-sm sm:text-base font-semibold text-white leading-relaxed">
+            <div id="studiKasusCloseUp" class="text-sm sm:text-base text-white leading-relaxed space-y-2.5">
               Studi kasus akan tampil di sini.
-            </p>
+            </div>
           </div>
         </div>
 
-        <!-- 5 ASPEK PENILAIAN RINGKAS -->
+        <!-- 5 INDIKATOR PENILAIAN JURI -->
         <div class="space-y-2">
           <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
-            5 Aspek yang Dinilai
+            5 Indikator Penilaian Juri
           </div>
           <div id="daftarLimaAspekBox" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
         </div>
@@ -993,12 +993,28 @@
     const DURASI_PIM_DETIK = 7 * 60;          // Total 7 menit (420 detik)
     const BATAS_AUDIENS_DETIK = 2 * 60;      // Sisa 2 menit terakhir (120 detik) untuk audiens & dewan juri
 
+    // 5 Indikator Penilaian Juri sesuai tabel acuan
     const LIMA_ASPEK_PENILAIAN = [
-      { nama: "Penampilan", uraian: "Kerapian & sikap awal" },
-      { nama: "Penguasaan Materi", uraian: "Pemahaman isi & dusun" },
-      { nama: "Kejelasan Penyampaian", uraian: "Alur runtut & tepat sasaran" },
-      { nama: "Sikap & Kepemimpinan", uraian: "Tenang, tegas & mengayomi" },
-      { nama: "Public Speaking", uraian: "Suara jelas & meyakinkan" }
+      {
+        nama: "Penampilan Calon Kadus",
+        uraian: "Kerapian berpakaian, sikap tubuh (postur), ketenangan, wibawa, sopan santun, dan kesiapan mental di hadapan juri."
+      },
+      {
+        nama: "Penguasaan Materi yang Dibawakan",
+        uraian: "Ketajaman memahami inti persoalan pada box yang dipilih, keruntutan alur solusi, dan ketepatan langkah kerja lapangan."
+      },
+      {
+        nama: "Penguasaan Kondisi Desa Saat Ini",
+        uraian: "Kepekaan terhadap situasi nyata masyarakat dusun/desa, potensi wilayah, serta kesesuaian solusi dengan kemampuan dan aturan desa."
+      },
+      {
+        nama: "Komitmen Pengabdian sebagai Aparat Desa",
+        uraian: "Ketulusan niat melayani warga, kesiapan bekerja sama dengan Kepala Desa dan perangkat lainnya, serta tanggung jawab moral."
+      },
+      {
+        nama: "Kemampuan Public Speaking",
+        uraian: "Kejelasan suara, intonasi, pilihan bahasa yang santun dan mudah dipahami warga, kontak mata, serta ketepatan menjawab pertanyaan juri."
+      }
     ];
 
     const TEMA_KOTAK_CLOSEUP = [
@@ -1027,69 +1043,94 @@
       "from-orange-500 to-red-600 border-orange-200/80 text-white shadow-orange-900/40"
     ];
 
-    // Setiap nomor box (1 s.d. 10) memiliki pasangan JUDUL MATERI dan STUDI KASUS yang sinkron
+    // 10 Box sinkron antara Judul Materi, Situasi Lapangan ("Apabila di dusun Anda..."), dan Tugas Peserta
     const MATERI_DAN_STUDI_KASUS_PIM = [
       {
         no: 1,
         kataKunci: ["batas", "wilayah", "potensi", "peta", "kebun", "unggulan"],
         judul: "Pemetaan Wilayah, Batas Dusun & Potensi Unggulan",
-        kasus: "Sebagai seorang kepala dusun, strategi Anda ketika muncul perdebatan batas garapan kebun antara dua kelompok warga menjelang musim tanam, sementara potensi komoditas unggulan dusun belum terpetakan secara akurat?"
+        situasi: "Apabila di dusun Anda muncul perdebatan batas garapan kebun antara dua kelompok warga menjelang musim tanam, sementara potensi komoditas unggulan dusun belum terdata dan terpetakan dengan jelas sehingga sebagian lahan kurang dimanfaatkan.",
+        tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons keluhan warga tersebut, menengahi perbedaan batas lahan secara musyawarah, serta mengarahkan pemanfaatan potensi wilayah sesuai aturan dan kondisi desa saat ini."
       },
       {
         no: 2,
         kataKunci: ["konflik", "mediasi", "sosial", "ketegangan", "fasilitas umum", "rukun"],
         judul: "Pencegahan & Mediasi Konflik Sosial Kemasyarakatan",
-        kasus: "Apabila Anda menjadi kepala dusun dan terjadi ketegangan antarwarga akibat kesalahpahaman informasi serta pemanfaatan fasilitas umum dusun, langkah mediasi dan pencegahan apa yang Anda ambil agar situasi tetap rukun?"
+        situasi: "Apabila di dusun Anda terjadi ketegangan antarwarga akibat kesalahpahaman informasi serta pemanfaatan fasilitas umum dusun yang tidak seimbang, sehingga memicu saling sindir di masyarakat dan dikhawatirkan mengganggu kerukunan.",
+        tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons keluhan warga tersebut, memediasi pihak-pihak yang berselisih secara adil dan menenangkan, serta menjaga kerukunan dan ketertiban lingkungan dusun."
       },
       {
         no: 3,
         kataKunci: ["gotong royong", "partisipasi", "pembangunan", "saluran", "jalan"],
         judul: "Penggerak Gotong Royong & Partisipasi Pembangunan Dusun",
-        kasus: "Anda menjelaskan tentang pendapat dan sikap Anda bila sebagai seorang aparat desa melihat partisipasi warga pada kegiatan gotong royong pembersihan saluran air dan jalan dusun mulai menurun karena kesibukan ekonomi keluarga."
+        situasi: "Apabila di dusun Anda partisipasi warga pada kegiatan gotong royong pembersihan saluran air dan pemeliharaan jalan lingkungan mulai menurun karena kesibukan ekonomi keluarga, sehingga saluran tersumbat saat hujan turun.",
+        tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons keluhan warga tersebut, menyelaraskan jadwal dan bentuk partisipasi warga dengan kondisi keseharian mereka, serta menggerakkan kembali gotong royong bersama pemerintah desa."
       },
       {
         no: 4,
         kataKunci: ["data", "kependudukan", "bantuan sosial", "bansos", "pendataan", "warga"],
         judul: "Pemutakhiran Data Warga, Kependudukan & Bantuan Sosial",
-        kasus: "Sebagai seorang warga desa, menurut Anda apakah tepat jika pendataan warga dan penerima bantuan sosial di dusun hanya mengandalkan laporan lama tanpa pemutakhiran rutin di lapangan, dan bagaimana strategi Anda jika menjabat kepala dusun?"
+        situasi: "Apabila di dusun Anda warga mengeluhkan adanya warga kurang mampu yang belum terdata atau data kependudukan dan penerima bantuan sosial yang belum diperbarui sesuai kondisi terbaru di lapangan.",
+        tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons keluhan warga tersebut, melakukan pendataan faktual dan objektif di lapangan, serta berkoordinasi dengan pemerintah desa agar penyaluran bantuan tepat sasaran."
       },
       {
         no: 5,
         kataKunci: ["bencana", "banjir", "longsor", "lingkungan", "peringatan dini"],
         judul: "Kesiapsiagaan Bencana Lokal & Kelestarian Lingkungan",
-        kasus: "Apabila Anda menjadi kepala dusun di wilayah yang rawan banjir luapan atau longsor saat hujan deras, bagaimana Anda menyusun sistem peringatan dini warga dan menjaga kelestarian lingkungan dusun?"
+        situasi: "Apabila di dusun Anda berada di kawasan yang rawan banjir luapan atau longsor saat hujan deras, sementara warga belum memiliki kesepakatan jalur evakuasi, sistem peringatan dini, dan penjagaan lingkungan sekitar lereng atau aliran air.",
+        tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons keluhan dan kekhawatiran warga tersebut, menyusun kesiapsiagaan dini bersama warga, serta menjaga kelestarian lingkungan dusun secara berkelanjutan."
       },
       {
         no: 6,
         kataKunci: ["kamtibmas", "ketertiban", "keamanan", "remaja", "malam"],
         judul: "Pembinaan Kamtibmas & Ketertiban Lingkungan Dusun",
-        kasus: "Sebagai seorang kepala dusun, strategi Anda ketika menerima keluhan warga terkait kebisingan malam hari, kenakalan remaja, dan keamanan lingkungan dusun agar tercipta ketertiban tanpa menimbulkan gesekan?"
+        situasi: "Apabila di dusun Anda warga mengeluhkan kebisingan larut malam, aktivitas remaja yang kurang terarah, serta kekhawatiran keamanan lingkungan pada malam hari yang mengganggu waktu istirahat warga.",
+        tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons keluhan warga tersebut, melakukan pendekatan pembinaan yang persuasif namun tegas, serta memperkuat keamanan dan ketertiban lingkungan dusun."
       },
       {
         no: 7,
         kataKunci: ["posyandu", "kesehatan", "keluarga", "stunting", "balita", "kader"],
         judul: "Dukungan Kesehatan Keluarga, Posyandu & Cegah Stunting",
-        kasus: "Sebagai seorang warga desa, menurut Anda apakah upaya pencegahan stunting dan kehadiran ibu balita ke posyandu cukup diserahkan kepada kader saja, dan bagaimana peran aktif Anda bila menjadi kepala dusun?"
+        situasi: "Apabila di dusun Anda kehadiran ibu hamil, balita, dan remaja ke kegiatan posyandu masih fluktuatif, sementara kader posyandu membutuhkan dukungan aktif agar upaya pencegahan stunting dan kesehatan keluarga berjalan optimal.",
+        tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons keluhan dan hambatan warga tersebut, mendorong partisipasi keluarga ke posyandu, serta bersinergi dengan kader dan petugas kesehatan desa."
       },
       {
         no: 8,
         kataKunci: ["administrasi", "pelayanan", "informasi", "surat", "pengaduan"],
         judul: "Pelayanan Administrasi Dasar & Jembatan Informasi Desa",
-        kasus: "Anda menjelaskan tentang pendapat dan sikap Anda bila sebagai seorang aparat desa mendapati warga kesulitan mengurus surat keterangan atau memahami kebijakan pemerintah desa karena keterbatasan akses informasi."
+        situasi: "Apabila di dusun Anda warga sering mengalami kendala saat mengurus surat pengantar, administrasi kependudukan, atau memahami informasi program desa karena kurang jelas alur persyaratan dan penyampaian informasinya.",
+        tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons keluhan warga tersebut, mempermudah pelayanan administrasi dasar dan penyampaian informasi yang transparan, serta menjadi penghubung yang responsif ke kantor desa."
       },
       {
         no: 9,
         kataKunci: ["pemuda", "karang taruna", "ekonomi", "usaha", "produktif"],
         judul: "Pemberdayaan Pemuda, Karang Taruna & Ekonomi Lokal",
-        kasus: "Apabila Anda menjadi kepala dusun dan melihat banyak pemuda dusun yang belum memiliki wadah kegiatan produktif, bagaimana Anda menggerakkan karang taruna dan potensi usaha mikro lokal?"
+        situasi: "Apabila di dusun Anda banyak pemuda dan kelompok usaha kecil yang memiliki potensi keterampilan serta produk lokal, namun belum terwadahi dalam kegiatan produktif, pelatihan, atau pengembangan usaha bersama.",
+        tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons aspirasi warga tersebut, menghidupkan peran pemuda dan karang taruna, serta mendorong kegiatan ekonomi produktif yang sesuai potensi dusun."
       },
       {
         no: 10,
         kataKunci: ["etika", "integritas", "kepemimpinan", "netralitas", "adil", "teladan"],
         judul: "Etika Kepemimpinan, Integritas & Pengabdian Perangkat",
-        kasus: "Sebagai seorang kepala dusun, strategi Anda ketika dihadapkan pada situasi yang menguji netralitas, kejujuran, dan keteladanan dalam melayani seluruh warga dusun secara adil dan setara?"
+        situasi: "Apabila di dusun Anda muncul harapan tinggi sekaligus ujian integritas kepada aparat dusun terkait sikap netral, keadilan pelayanan, dan keteladanan dalam menyikapi kepentingan keluarga, kerabat, maupun kelompok tertentu.",
+        tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons tuntutan dan keluhan warga tersebut, menjaga netralitas serta keadilan pelayanan tanpa pandang bulu, dan menunjukkan keteladanan sebagai pelayan masyarakat."
       }
     ];
+
+    function susunTeksStudiKasusLengkap_(item) {
+      return `Situasi Lapangan: ${item.situasi} Tugas Peserta: ${item.tugas}`;
+    }
+
+    function renderHtmlStudiKasus_(item) {
+      return `
+        <p class="leading-relaxed">
+          <b class="text-amber-300">Situasi Lapangan:</b> ${escapeHtml(item.situasi)}
+        </p>
+        <p class="leading-relaxed">
+          <b class="text-emerald-300">Tugas Peserta:</b> ${escapeHtml(item.tugas)}
+        </p>
+      `;
+    }
 
     let sesiAktif = null;
     let soalList = [];
@@ -1142,18 +1183,18 @@
         .replace(/'/g, "&#39;");
     }
 
-    function cariStudiKasusSinkron_(judulMateri, nomorBox) {
+    function cariItemSinkron_(judulMateri, nomorBox) {
       const fallbackItem = MATERI_DAN_STUDI_KASUS_PIM[(nomorBox - 1) % MATERI_DAN_STUDI_KASUS_PIM.length];
       const teksJudul = String(judulMateri || "").toLowerCase().trim();
-      if (!teksJudul) return fallbackItem.kasus;
+      if (!teksJudul) return fallbackItem;
 
       let skorTerbaik = 0;
-      let kasusTerbaik = null;
+      let itemTerbaik = null;
 
       for (const item of MATERI_DAN_STUDI_KASUS_PIM) {
         const judulBakuLower = item.judul.toLowerCase();
         if (teksJudul === judulBakuLower || teksJudul.includes(judulBakuLower) || judulBakuLower.includes(teksJudul)) {
-          return item.kasus;
+          return item;
         }
         let skor = 0;
         for (const kw of item.kataKunci) {
@@ -1161,11 +1202,11 @@
         }
         if (skor > skorTerbaik) {
           skorTerbaik = skor;
-          kasusTerbaik = item.kasus;
+          itemTerbaik = item;
         }
       }
 
-      return skorTerbaik >= 2 && kasusTerbaik ? kasusTerbaik : fallbackItem.kasus;
+      return skorTerbaik >= 2 && itemTerbaik ? itemTerbaik : fallbackItem;
     }
 
     function hentikanMusikLoopSaja_() {
@@ -1447,7 +1488,7 @@
         if (elPanel) elPanel.className = "rounded-2xl bg-amber-950/55 border border-amber-300/60 p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4";
       } else {
         if (elTimer) elTimer.className = "font-timer-num text-4xl sm:text-6xl font-black tracking-wider text-amber-300 leading-none";
-        if (elLabelFase) elLabelFase.textContent = "Sesi Paparan Peserta (5 Menit) • 2 Menit Berikutnya Audiens / Juri";
+        if (elLabelFase) elLabelFase.textContent = "Sesi Paparan Peserta (Menit 1–5) • Sisa 2 Menit Audiens / Dewan Juri";
         if (elPanduan) {
           elPanduan.textContent = pimTimerPausedManual
             ? "Timer sedang dijeda."
@@ -1684,9 +1725,12 @@
       }
 
       isNarasiAktif = true;
+      const narasiSituasi = item.situasiNarasi || item.situasi;
+      const narasiTugas = item.tugasNarasi || item.tugas;
       const teksPenjelasan =
         `Box nomor ${item.no}, judul materi: ${item.judulMateri}. ` +
-        `Studi kasus: ${item.studiKasus}. ` +
+        `Situasi lapangan: ${narasiSituasi} ` +
+        `Tugas peserta: ${narasiTugas} ` +
         `Waktu total tujuh menit: lima menit pemaparan dan dua menit sisa untuk audiens bersama dewan juri. ` +
         `Timer dimulai sekarang.`;
 
@@ -1740,21 +1784,23 @@
       const hasil = [];
 
       for (let i = 1; i <= JUMLAH_BOX_PIM; i++) {
-        const defData = MATERI_DAN_STUDI_KASUS_PIM[i - 1];
+        const defItem = MATERI_DAN_STUDI_KASUS_PIM[i - 1];
         const boxNoStr = "BOX-" + String(i).padStart(2, "0");
         const srv = serverArr.find(
           x => Number(x.boxIndex || x.nomor || 0) === i || String(x.boxNo || "").toUpperCase() === boxNoStr
         ) || {};
 
-        const judulFinal = srv.judulMateri || defData.judul;
-        const kasusFinal = srv.studiKasus
-          ? srv.studiKasus
-          : cariStudiKasusSinkron_(judulFinal, i);
+        const judulFinal = srv.judulMateri || defItem.judul;
+        const acuan = cariItemSinkron_(judulFinal, i);
 
         hasil.push({
           no: i,
           judulMateri: judulFinal,
-          studiKasus: kasusFinal
+          situasi: acuan.situasi,
+          tugas: acuan.tugas,
+          situasiNarasi: acuan.situasi,
+          tugasNarasi: acuan.tugas,
+          studiKasusTeks: susunTeksStudiKasusLengkap_(acuan)
         });
       }
       return hasil;
@@ -1789,11 +1835,11 @@
       if (!box) return;
       box.innerHTML = LIMA_ASPEK_PENILAIAN.map((aspek, i) => `
         <div class="rounded-xl bg-white/10 border border-white/15 p-3">
-          <div class="flex items-center gap-2">
-            <span class="w-5 h-5 rounded bg-amber-400 text-slate-950 font-black text-[11px] flex items-center justify-center shrink-0">${i + 1}</span>
-            <span class="font-extrabold text-xs text-white leading-tight">${escapeHtml(aspek.nama)}</span>
+          <div class="flex items-start gap-2">
+            <span class="w-5 h-5 rounded bg-amber-400 text-slate-950 font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+            <span class="font-extrabold text-xs text-white leading-snug">${escapeHtml(aspek.nama)}</span>
           </div>
-          <p class="text-[11px] text-white/80 mt-1 leading-snug">${escapeHtml(aspek.uraian)}</p>
+          <p class="text-[11px] text-white/85 mt-1.5 leading-relaxed">${escapeHtml(aspek.uraian)}</p>
         </div>
       `).join("");
     }
@@ -1819,7 +1865,7 @@
 
       document.getElementById("badgeNomorCloseUp").textContent = `Box #${item.no}`;
       document.getElementById("judulMateriCloseUp").textContent = item.judulMateri || "-";
-      document.getElementById("studiKasusCloseUp").textContent = item.studiKasus || "-";
+      document.getElementById("studiKasusCloseUp").innerHTML = renderHtmlStudiKasus_(item);
 
       updateBoxFullscreenLabels_();
       renderLimaAspekBox_();
