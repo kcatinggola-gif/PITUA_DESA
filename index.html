@@ -791,29 +791,29 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="putarOpeningHostPim()"
-            class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition">
-            🎙️ Putar Opening Host
+            class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 transition">
+            🎻 Putar Opening Award
           </button>
           <button type="button" onclick="hentikanSemuaSuaraPim()"
             class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-200 border border-white/15 transition">
             🔇 Stop Suara
           </button>
-          <button type="button" onclick="muatUlangDataBoxDariServer()"
-            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
-            🔄 Sinkron Sheet
+          <button type="button" onclick="toggleBoxFullscreen()"
+            class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition">
+            ⛶ <span class="lbl-box-fs">Full Screen</span>
           </button>
-          <button type="button" onclick="tutupModalMateriPimKadus()"
+          <button type="button" onclick="keluarSesiDariBox()"
             class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition">
-            ✕ Tutup
+            Keluar Sesi
           </button>
         </div>
       </div>
 
       <!-- STATUS OPENING KUIS & PEMANDU ACARA -->
       <div class="rounded-xl bg-amber-400/10 border border-amber-300/35 px-4 py-3 text-xs text-amber-100 flex items-center gap-2.5">
-        <span id="ikonOpeningHost" class="text-base">🎶</span>
+        <span id="ikonOpeningHost" class="text-base">🎻</span>
         <span id="teksOpeningHost" class="font-semibold">
-          Hadirin sekalian, kita masuk pada babak penilaian kompetensi kemampuan Kepala Dusun sebagai perangkat desa. Silakan peserta memilih nomor box yang telah disediakan oleh panitia.
+          Hadirin sekalian, kita masuk pada babak penilaian kompetensi kemampuan Kepala Dusun sebagai perangkat desa. Kepada para peserta disilahkan untuk memilih nomor box yang telah disediakan oleh panitia. Terima kasih.
         </span>
       </div>
 
@@ -821,11 +821,11 @@
       <div id="gridKotakNomorPim" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5"></div>
     </div>
 
-    <!-- HALAMAN SEDERHANA SAAT BOX DIPILIH: HANYA JUDUL BOX & 5 ASPEK YANG DINILAI -->
+    <!-- HALAMAN SEDERHANA SAAT BOX DIPILIH: JUDUL BOX & 5 ASPEK BESERTA URAIAN SINGKATNYA -->
     <div id="halamanCloseUpMateriPim"
       class="hidden fixed inset-0 z-[945] overflow-y-auto p-4 sm:p-8 flex items-center justify-center closeup-stage-anim">
       <div class="max-w-3xl w-full mx-auto rounded-3xl bg-slate-950/80 backdrop-blur-md border border-white/25 p-6 sm:p-8 text-white shadow-2xl space-y-6">
-        <div class="flex items-start justify-between gap-4 border-b border-white/15 pb-5">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-white/15 pb-5">
           <div>
             <span id="badgeNomorCloseUp"
               class="inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-white text-slate-950 mb-2">
@@ -836,21 +836,31 @@
             </h2>
           </div>
 
-          <button type="button" onclick="kembaliKePilihanNomor()"
-            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-black/50 hover:bg-black/70 text-amber-300 border border-white/25 transition shrink-0">
-            ← Kembali
-          </button>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="toggleBoxFullscreen()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition">
+              ⛶ <span class="lbl-box-fs">Full Screen</span>
+            </button>
+            <button type="button" onclick="kembaliKePilihanNomor()"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-black/50 hover:bg-black/70 text-amber-300 border border-white/25 transition">
+              ← Kembali
+            </button>
+            <button type="button" onclick="keluarSesiDariBox()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white transition">
+              Keluar Sesi
+            </button>
+          </div>
         </div>
 
         <div id="statusSuaraSingkatBox" class="text-xs sm:text-sm font-semibold text-amber-200 bg-black/35 border border-white/15 rounded-xl px-4 py-2.5">
-          🎙️ Memutar arahan singkat pemandu acara...
+          🎙️ Memutar arahan pemandu acara...
         </div>
 
         <div class="space-y-3">
           <div class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300">
             Aspek yang Dinilai (5 Aspek)
           </div>
-          <div id="daftarLimaAspekBox" class="space-y-2.5"></div>
+          <div id="daftarLimaAspekBox" class="space-y-3"></div>
         </div>
       </div>
     </div>
@@ -904,11 +914,26 @@
     const JUMLAH_BOX_PIM = 10;
 
     const LIMA_ASPEK_PENILAIAN = [
-      "Penampilan",
-      "Penguasaan Materi",
-      "Kejelasan & Ketepatan Penyampaian",
-      "Sikap & Kepemimpinan",
-      "Public Speaking"
+      {
+        nama: "Penampilan",
+        uraian: "Berkaitan dengan kerapian pakaian dinas/formal, kebersihan diri, postur tubuh, serta sikap berdiri dan wibawa awal saat tampil di hadapan dewan juri."
+      },
+      {
+        nama: "Penguasaan Materi",
+        uraian: "Berkaitan dengan pemahaman peserta terhadap substansi topik box yang dipilih, ketepatan data/kebijakan desa, serta relevansi solusi dengan kondisi dusun."
+      },
+      {
+        nama: "Kejelasan & Ketepatan Penyampaian",
+        uraian: "Berkaitan dengan keruntutan alur pemaparan, penggunaan bahasa Indonesia yang jelas dan terarah, serta ketepatan menjawab inti permasalahan."
+      },
+      {
+        nama: "Sikap & Kepemimpinan",
+        uraian: "Berkaitan dengan ketegasan sikap, kematangan emosi, kepekaan sosial, serta kemampuan mengayomi dan menggerakkan warga serta lembaga kemasyarakatan dusun."
+      },
+      {
+        nama: "Public Speaking",
+        uraian: "Berkaitan dengan intonasi suara, artikulasi, kontak mata, kepercayaan diri, serta kemampuan menarik perhatian dan meyakinkan audiens/dewan juri."
+      }
     ];
 
     const TEMA_KOTAK_CLOSEUP = [
@@ -1015,35 +1040,82 @@
       return audioCtxKuis;
     }
 
-    function mainkanSatuBarMusikCeria_(ctx, startTime, volumeScale = 0.075) {
-      const melodi = [
-        { f: 523.25, t: 0.00, d: 0.16 },
-        { f: 659.25, t: 0.18, d: 0.16 },
-        { f: 783.99, t: 0.36, d: 0.16 },
-        { f: 1046.50, t: 0.54, d: 0.24 },
-        { f: 880.00, t: 0.80, d: 0.16 },
-        { f: 987.77, t: 0.98, d: 0.16 },
-        { f: 1046.50, t: 1.16, d: 0.32 }
+    function bunyikanSuaraOrkestraStereo_(ctx, freq, startTime, dur, gainPeak, panVal, waveType = "triangle", detuneCents = 0) {
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+
+      osc.type = waveType;
+      osc.frequency.setValueAtTime(freq, startTime);
+      if (detuneCents) {
+        osc.detune.setValueAtTime(detuneCents, startTime);
+      }
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(waveType === "sawtooth" ? 2600 : 4200, startTime);
+      filter.Q.setValueAtTime(1.2, startTime);
+
+      const attack = Math.min(0.08, dur * 0.25);
+      const release = Math.min(0.22, dur * 0.45);
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(gainPeak, startTime + attack);
+      gain.gain.setValueAtTime(gainPeak, Math.max(startTime + attack, startTime + dur - release));
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+
+      osc.connect(filter);
+      filter.connect(gain);
+
+      if (panner) {
+        panner.pan.setValueAtTime(Math.max(-0.9, Math.min(0.9, panVal)), startTime);
+        gain.connect(panner);
+        panner.connect(ctx.destination);
+      } else {
+        gain.connect(ctx.destination);
+      }
+
+      osc.start(startTime);
+      osc.stop(startTime + dur + 0.03);
+    }
+
+    function mainkanFraseAcademyAwardStereo_(ctx, startTime) {
+      // Pad & Strings stereo lebar (kiri & kanan)
+      const akorPad = [130.81, 196.00, 261.63, 329.63, 392.00];
+      akorPad.forEach((f, idx) => {
+        const pan = idx % 2 === 0 ? -0.55 : 0.55;
+        bunyikanSuaraOrkestraStereo_(ctx, f, startTime, 2.35, 0.032, pan, "sine", -6);
+        bunyikanSuaraOrkestraStereo_(ctx, f, startTime + 0.02, 2.35, 0.026, -pan, "triangle", 7);
+      });
+
+      // Brass fanfare megah bergaya Academy Award
+      const fanfare = [
+        { f: 261.63, t: 0.00, d: 0.28, g: 0.065, p: -0.35 },
+        { f: 392.00, t: 0.00, d: 0.28, g: 0.055, p: 0.35 },
+        { f: 523.25, t: 0.00, d: 0.30, g: 0.060, p: 0.0 },
+
+        { f: 329.63, t: 0.30, d: 0.22, g: 0.055, p: -0.4 },
+        { f: 493.88, t: 0.30, d: 0.22, g: 0.050, p: 0.4 },
+
+        { f: 392.00, t: 0.54, d: 0.24, g: 0.060, p: -0.3 },
+        { f: 587.33, t: 0.54, d: 0.24, g: 0.055, p: 0.3 },
+
+        { f: 523.25, t: 0.80, d: 0.72, g: 0.085, p: -0.25 },
+        { f: 659.25, t: 0.80, d: 0.72, g: 0.075, p: 0.25 },
+        { f: 783.99, t: 0.80, d: 0.72, g: 0.070, p: 0.0 },
+
+        // Chime / harp berkilau di stereo atas
+        { f: 1046.50, t: 1.56, d: 0.32, g: 0.035, p: -0.65 },
+        { f: 1318.51, t: 1.72, d: 0.36, g: 0.035, p: 0.65 },
+        { f: 1567.98, t: 1.88, d: 0.48, g: 0.040, p: 0.2 }
       ];
 
-      melodi.forEach(n => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(n.f, startTime + n.t);
-
-        gain.gain.setValueAtTime(0.0001, startTime + n.t);
-        gain.gain.exponentialRampToValueAtTime(volumeScale, startTime + n.t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + n.t + n.d);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(startTime + n.t);
-        osc.stop(startTime + n.t + n.d + 0.02);
+      fanfare.forEach(n => {
+        bunyikanSuaraOrkestraStereo_(ctx, n.f, startTime + n.t, n.d, n.g, n.p, "sawtooth", -5);
+        bunyikanSuaraOrkestraStereo_(ctx, n.f, startTime + n.t + 0.015, n.d, n.g * 0.75, -n.p, "triangle", 5);
       });
     }
 
-    function mulaiMusikCeriaBerulang_() {
+    function mulaiMusikAcademyAwardStereo_() {
       const ctx = pastikanAudioContext_();
       if (!ctx) return;
       isMusikOpeningAktif = true;
@@ -1052,8 +1124,8 @@
         if (!isMusikOpeningAktif) return;
         const c = pastikanAudioContext_();
         if (!c) return;
-        mainkanSatuBarMusikCeria_(c, c.currentTime + 0.02, 0.075);
-        musikLoopTimerId = setTimeout(putarSiklus, 1520);
+        mainkanFraseAcademyAwardStereo_(c, c.currentTime + 0.03);
+        musikLoopTimerId = setTimeout(putarSiklus, 2380);
       };
       putarSiklus();
     }
@@ -1064,70 +1136,54 @@
         if (typeof onSelesai === "function") onSelesai();
         return;
       }
-      const now = ctx.currentTime + 0.02;
-      const nada = [
-        { freq: 440.00, start: 0.00, dur: 0.14 },
-        { freq: 554.37, start: 0.14, dur: 0.14 },
-        { freq: 659.25, start: 0.28, dur: 0.16 },
-        { freq: 880.00, start: 0.44, dur: 0.30 }
-      ];
-      nada.forEach(n => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(n.freq, now + n.start);
-        gain.gain.setValueAtTime(0.0001, now + n.start);
-        gain.gain.exponentialRampToValueAtTime(0.16, now + n.start + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + n.start);
-        osc.stop(now + n.start + n.dur + 0.02);
-      });
+      const now = ctx.currentTime + 0.03;
+      bunyikanSuaraOrkestraStereo_(ctx, 261.63, now, 0.25, 0.07, -0.4, "triangle", -4);
+      bunyikanSuaraOrkestraStereo_(ctx, 392.00, now + 0.14, 0.28, 0.07, 0.4, "triangle", 4);
+      bunyikanSuaraOrkestraStereo_(ctx, 523.25, now + 0.28, 0.45, 0.08, 0.0, "sine", 0);
 
       musikLoopTimerId = setTimeout(() => {
         if (typeof onSelesai === "function") onSelesai();
       }, 780);
     }
 
-    function pilihSuaraLakiLakiNgebas_(voices) {
+    function pilihSuaraPriaDewasaNatural_(voices) {
       if (!Array.isArray(voices) || voices.length === 0) return null;
 
-      const polaNamaLaki = /(male|man|pria|laki|adi|ardi|arif|budi|dimas|eko|fajar|hendra|indra|joko|rizky|rudi|wahyu|yusuf|daniel|thomas|david|arthur|george|alex)/i;
-      const polaNamaPerempuan = /(female|woman|wanita|perempuan|siti|ayu|dewi|ratna|sri|putri|lestari|indah|maya|ani|nina|clara|zira|samantha|victoria)/i;
+      const polaNamaPria = /(male|man|pria|laki|adi|ardi|arif|budi|dimas|eko|fajar|hendra|indra|joko|rizky|rudi|wahyu|yusuf|daniel|thomas|david|arthur|george|alex|fred|james|john)/i;
+      const polaNamaWanita = /(female|woman|wanita|perempuan|siti|ayu|dewi|ratna|sri|putri|lestari|indah|maya|ani|nina|clara|zira|samantha|victoria|google indonesia)/i;
 
       const indoVoices = voices.filter(v => /^id(-|_|$)/i.test(v.lang));
       const poolUtama = indoVoices.length > 0 ? indoVoices : voices;
 
-      const maleIndo = poolUtama.find(v => polaNamaLaki.test(v.name) && !polaNamaPerempuan.test(v.name));
-      if (maleIndo) return { voice: maleIndo, pitch: 0.64 };
+      const priaIndo = poolUtama.find(v => polaNamaPria.test(v.name) && !polaNamaWanita.test(v.name));
+      if (priaIndo) return { voice: priaIndo, pitch: 0.88 };
 
-      const anyMale = voices.find(v => polaNamaLaki.test(v.name) && !polaNamaPerempuan.test(v.name));
-      if (anyMale) return { voice: anyMale, pitch: 0.65 };
+      const priaManaSaja = voices.find(v => polaNamaPria.test(v.name) && !polaNamaWanita.test(v.name));
+      if (priaManaSaja) return { voice: priaManaSaja, pitch: 0.88 };
 
-      const nonFemaleIndo = poolUtama.find(v => !polaNamaPerempuan.test(v.name));
-      if (nonFemaleIndo) return { voice: nonFemaleIndo, pitch: 0.62 };
+      const bukanWanitaIndo = poolUtama.find(v => !polaNamaWanita.test(v.name));
+      if (bukanWanitaIndo) return { voice: bukanWanitaIndo, pitch: 0.86 };
 
-      return { voice: poolUtama[0], pitch: 0.60 };
+      return { voice: poolUtama[0], pitch: 0.85 };
     }
 
-    function ucapkanDenganHostPriaBerwibawa_(teksNarasi, onSelesai) {
+    function ucapkanDenganHostPriaDewasa_(teksNarasi, onSelesai) {
       const jalankanSpeech = () => {
         try {
           if ("speechSynthesis" in window) {
             window.speechSynthesis.cancel();
             const utter = new SpeechSynthesisUtterance(teksNarasi);
             utter.lang = "id-ID";
-            utter.rate = 0.84;
+            utter.rate = 0.87;
             utter.volume = 1.0;
 
             const voices = window.speechSynthesis.getVoices();
-            const pilihan = pilihSuaraLakiLakiNgebas_(voices);
+            const pilihan = pilihSuaraPriaDewasaNatural_(voices);
             if (pilihan && pilihan.voice) {
               utter.voice = pilihan.voice;
               utter.pitch = pilihan.pitch;
             } else {
-              utter.pitch = 0.62;
+              utter.pitch = 0.85;
             }
 
             let selesaiDipanggil = false;
@@ -1182,14 +1238,14 @@
 
       const ikon = document.getElementById("ikonOpeningHost");
       const label = document.getElementById("teksOpeningHost");
-      if (ikon) ikon.textContent = "🎶";
+      if (ikon) ikon.textContent = "🎻";
       if (label) {
-        label.textContent = "Opening kuis & arahan tegas pemandu acara sedang berlangsung...";
+        label.textContent = "Opening musik stereo Academy Award & arahan pemandu acara sedang berlangsung...";
         label.className = "font-semibold text-amber-200";
       }
 
-      mulaiMusikCeriaBerulang_();
-      ucapkanDenganHostPriaBerwibawa_(teksOpening, () => {
+      mulaiMusikAcademyAwardStereo_();
+      ucapkanDenganHostPriaDewasa_(teksOpening, () => {
         if (label) {
           label.textContent = "Opening selesai. Kepada para peserta disilahkan memilih nomor box yang telah disediakan oleh panitia. Terima kasih.";
           label.className = "font-semibold text-emerald-300";
@@ -1204,7 +1260,7 @@
 
       const statusEl = document.getElementById("statusSuaraSingkatBox");
       if (statusEl) {
-        statusEl.textContent = `🎵 Box nomor ${item.no} — ${item.judulMateri}. Waktu paparan 7 menit.`;
+        statusEl.textContent = `🎻 Box nomor ${item.no} — ${item.judulMateri}. Waktu paparan 7 menit.`;
       }
 
       const narasiBox =
@@ -1217,7 +1273,7 @@
         if (statusEl) {
           statusEl.textContent = `🎙️ ${narasiBox}`;
         }
-        ucapkanDenganHostPriaBerwibawa_(narasiBox, () => {
+        ucapkanDenganHostPriaDewasa_(narasiBox, () => {
           hentikanSemuaSuaraPim();
           if (statusEl) {
             statusEl.textContent = "🎤 Suara dan musik berhenti. Silakan peserta memulai presentasi.";
@@ -1225,6 +1281,27 @@
           }
         });
       });
+    }
+
+    function updateBoxFullscreenLabels_() {
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      document.querySelectorAll(".lbl-box-fs").forEach(el => {
+        el.textContent = isFs ? "Keluar Full Screen" : "Full Screen";
+      });
+    }
+
+    async function toggleBoxFullscreen() {
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!isFs) {
+        await masukFullscreen();
+      } else {
+        await keluarFullscreen();
+      }
+      updateBoxFullscreenLabels_();
+    }
+
+    function keluarSesiDariBox() {
+      keluarSesi();
     }
 
     function bukaModalPiagam() {
@@ -1284,9 +1361,12 @@
       const box = document.getElementById("daftarLimaAspekBox");
       if (!box) return;
       box.innerHTML = LIMA_ASPEK_PENILAIAN.map((aspek, i) => `
-        <div class="rounded-xl bg-white/10 border border-white/15 px-4 py-3 flex items-center gap-3">
-          <span class="w-7 h-7 rounded-lg bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">${i + 1}</span>
-          <span class="font-bold text-sm sm:text-base text-white">${escapeHtml(aspek)}</span>
+        <div class="rounded-xl bg-white/10 border border-white/15 px-4 py-3.5 space-y-1">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">${i + 1}</span>
+            <span class="font-extrabold text-sm sm:text-base text-white">${escapeHtml(aspek.nama)}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-white/85 pl-10 leading-relaxed">${escapeHtml(aspek.uraian)}</p>
         </div>
       `).join("");
     }
@@ -1317,6 +1397,7 @@
         statusEl.className = "text-xs sm:text-sm font-semibold text-amber-200 bg-black/35 border border-white/15 rounded-xl px-4 py-2.5";
       }
 
+      updateBoxFullscreenLabels_();
       renderLimaAspekBox_();
       putarNarasiSingkatBox_(item);
     }
@@ -1330,6 +1411,7 @@
       if (closeUp) closeUp.classList.add("hidden");
       if (wadahPilihan) wadahPilihan.classList.remove("hidden");
 
+      updateBoxFullscreenLabels_();
       renderGridKotakNomorPim_();
     }
 
@@ -1355,6 +1437,7 @@
 
       daftarKotakPim = bangunDaftarKotakPim_(cachedServerBoxesPim);
       renderGridKotakNomorPim_();
+      updateBoxFullscreenLabels_();
       document.getElementById("modalMateriPimKadus").classList.remove("hidden");
       putarOpeningHostPim();
       muatUlangDataBoxDariServer();
@@ -1435,6 +1518,7 @@
       const lbl = document.getElementById('lblHeaderFullscreen');
       const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
       if (lbl) lbl.innerText = isFs ? "Keluar Full Screen" : "Full Screen";
+      updateBoxFullscreenLabels_();
     }
 
     async function masukFullscreen() {
