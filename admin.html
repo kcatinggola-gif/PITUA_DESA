@@ -477,6 +477,51 @@
       </div>
     </div>
 
+    <!-- PANEL KONTROL 10 BOX PIM KEPALA DUSUN (SESI_BOX_PIM) -->
+    <div id="panelKontrol10BoxKadus" class="glass-card rounded-2xl p-6 glow-effect border border-emerald-500/30">
+      <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4">
+        <div>
+          <h3 class="font-display-theme font-bold text-lg tracking-wide flex items-center gap-2">
+            <span>📦</span> Kontrol 10 Box PIM Kepala Dusun (Sesi_Box_PIM)
+          </h3>
+          <p id="statusSesiBoxKadus" style="color: var(--muted-text);" class="text-xs mt-0.5">
+            Status: Memuat data 10 Box PIM Kadus...
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnMuatBoxKadus" onclick="muatStatusBoxKadus()"
+            class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 border border-slate-600">
+            <span>🔄 Muat 10 Box</span>
+          </button>
+
+          <button type="button" id="btnAcakBoxKadus" onclick="acakUlangBoxKadus()"
+            class="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-lg shadow-indigo-600/30 transition flex items-center space-x-1.5 border border-indigo-400/30">
+            <span>🎲 Acak Ulang 10 Box</span>
+          </button>
+
+          <button type="button" id="btnBukaBoxKadus" onclick="bukaBoxKadusTerpilih()"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-lg shadow-emerald-600/30 transition flex items-center space-x-1.5 border border-emerald-400/30">
+            <span>🔓 Buka Box</span>
+          </button>
+
+          <button type="button" id="btnTutupBoxKadus" onclick="tutupBoxKadusAktif('SELESAI')"
+            class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-bold shadow-lg shadow-amber-600/30 transition flex items-center space-x-1.5 border border-amber-300">
+            <span>✅ Tutup Box (Selesai)</span>
+          </button>
+
+          <button type="button" id="btnResetBoxKadus" onclick="tutupBoxKadusAktif('RESET_TERSEDIA')"
+            class="bg-rose-600/80 hover:bg-rose-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-lg shadow-rose-600/20 transition flex items-center space-x-1.5 border border-rose-400/30">
+            <span>↩️ Kembalikan Tersedia</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="grid10BoxKadus" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+
+      <div id="detailBoxAktifKadus" class="hidden mt-4 p-4 rounded-xl bg-black/35 border border-white/15 text-xs space-y-1.5"></div>
+    </div>
+
     <!-- KARTU VISUALISASI DENGAN 3 SWITCHER MODEL -->
     <div class="glass-card rounded-2xl p-6 glow-effect relative overflow-hidden">
       <div class="flex flex-col lg:flex-row justify-between items-center mb-4 gap-3">
@@ -668,6 +713,8 @@
     let isScrollPaused = false;
     let sudahCobaBacaSheetKonfig = false;
     let isLoadingData = false;
+    let boxKadusTerpilihNo = "";
+    let cachedBoxesKadus = [];
 
     const jeepIcons = ['🚙', '🚙', '🚙', '🚙', '🚙', '🚙', '🚙', '🚙'];
     const motoIcons = ['🏍️', '🏍️', '🏍️', '🏍️', '🏍️', '🏍️', '🏍️', '🏍️'];
@@ -765,6 +812,166 @@
       if (!res.ok) throw new Error("HTTP " + res.status);
       return await res.json();
     }
+
+    // =========================================================================
+    // KONTROL 10 BOX PIM KEPALA DUSUN (SESI_BOX_PIM)
+    // =========================================================================
+    function renderGrid10BoxKadus_(boxes, activeBox) {
+      const gridEl = document.getElementById("grid10BoxKadus");
+      if (!gridEl) return;
+      gridEl.innerHTML = "";
+
+      boxes.forEach(b => {
+        const isSelected = b.boxNo === boxKadusTerpilihNo;
+        const statusUpper = String(b.statusBox || "TERSEDIA").toUpperCase();
+        let statusClass = "bg-black/35 border-white/15 text-slate-100 hover:border-white/40";
+        let badgeClass = "bg-slate-700 text-slate-200";
+
+        if (statusUpper === "TERBUKA") {
+          statusClass = "bg-emerald-950/75 border-emerald-400/70 text-emerald-50";
+          badgeClass = "bg-emerald-500 text-slate-950";
+        } else if (statusUpper === "DIPILIH") {
+          statusClass = "bg-amber-950/75 border-amber-400/70 text-amber-50";
+          badgeClass = "bg-amber-400 text-slate-950";
+        } else if (statusUpper === "SELESAI") {
+          statusClass = "bg-slate-900/70 border-slate-500/40 text-slate-400";
+          badgeClass = "bg-slate-600 text-slate-200";
+        }
+
+        const ringSelected = isSelected ? "ring-2 ring-amber-300 shadow-lg shadow-amber-500/20" : "";
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `text-left p-3 rounded-xl border transition cursor-pointer flex flex-col justify-between gap-1.5 ${statusClass} ${ringSelected}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-extrabold text-sm tracking-wide">${escapeHtml(b.boxNo || "-")}</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase ${badgeClass}">${escapeHtml(statusUpper)}</span>
+          </div>
+          <div class="text-[11px] font-semibold line-clamp-2 leading-snug">${escapeHtml(b.judulMateri || "-")}</div>
+          ${b.namaPeserta ? `<div class="text-[10px] text-amber-300 font-semibold truncate">👤 ${escapeHtml(b.namaPeserta)}</div>` : `<div class="text-[10px] text-slate-400">Kode: ${escapeHtml(b.kodeSoal || "-")}</div>`}
+        `;
+        card.onclick = () => {
+          boxKadusTerpilihNo = b.boxNo;
+          renderGrid10BoxKadus_(cachedBoxesKadus, activeBox);
+          renderDetailBoxKadus_(b);
+          const statusEl = document.getElementById("statusSesiBoxKadus");
+          if (statusEl) {
+            statusEl.textContent = activeBox
+              ? `Aktif: ${activeBox.boxNo} (${activeBox.statusBox}) — Target klik: ${boxKadusTerpilihNo}`
+              : `Total ${cachedBoxesKadus.length} box siap. Target aksi: ${boxKadusTerpilihNo}`;
+          }
+        };
+        gridEl.appendChild(card);
+      });
+    }
+
+    function renderDetailBoxKadus_(box) {
+      const detailEl = document.getElementById("detailBoxAktifKadus");
+      if (!detailEl) return;
+      if (!box) {
+        detailEl.classList.add("hidden");
+        detailEl.innerHTML = "";
+        return;
+      }
+      detailEl.classList.remove("hidden");
+      detailEl.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-white/10">
+          <span class="font-extrabold text-amber-300 text-sm">${escapeHtml(box.boxNo || "-")} (${escapeHtml(box.kodeSoal || "-")}) — ${escapeHtml(box.judulMateri || "-")}</span>
+          <span class="px-2 py-0.5 rounded bg-white/10 font-bold text-[11px]">Status: ${escapeHtml(box.statusBox || "-")}</span>
+        </div>
+        ${box.namaPeserta ? `<div><b class="text-cyan-300">Peserta Terpilih:</b> ${escapeHtml(box.namaPeserta)} ${box.nikPeserta ? `(NIK: ${escapeHtml(box.nikPeserta)})` : ""}</div>` : ""}
+        <div><b class="text-indigo-300">Fokus Kompetensi:</b> ${escapeHtml(box.fokusKompetensi || "-")}</div>
+        <div><b class="text-emerald-300">Skenario Kasus:</b> ${escapeHtml(box.skenarioKasus || "-")}</div>
+        <div><b class="text-amber-200">Petunjuk Penilaian:</b> ${escapeHtml(box.petunjukPenilaian || "-")}</div>
+      `;
+    }
+
+    async function muatStatusBoxKadus() {
+      const statusEl = document.getElementById("statusSesiBoxKadus");
+      if (statusEl) statusEl.textContent = "Memuat data 10 box PIM Kadus...";
+
+      try {
+        const res = await callDesaPost({ action: "getStatusBoxKadus" });
+        if (!res || !res.success) {
+          if (statusEl) statusEl.textContent = "Gagal memuat box: " + ((res && res.message) || "Respon tidak valid");
+          return;
+        }
+
+        const boxes = Array.isArray(res.boxes) ? res.boxes : [];
+        cachedBoxesKadus = boxes;
+        const active = res.activeBox || null;
+
+        if (active && active.boxNo) {
+          boxKadusTerpilihNo = active.boxNo;
+        } else if (!boxKadusTerpilihNo && boxes.length > 0) {
+          boxKadusTerpilihNo = boxes[0].boxNo;
+        }
+
+        if (statusEl) {
+          statusEl.textContent = active
+            ? `Aktif: ${active.boxNo} (${active.statusBox}) — ${active.judulMateri || "-"}`
+            : `Total ${boxes.length} box siap. Target aksi: ${boxKadusTerpilihNo || "-"}`;
+        }
+
+        renderGrid10BoxKadus_(boxes, active);
+        const boxUntukDetail = boxes.find(x => x.boxNo === boxKadusTerpilihNo) || active || null;
+        renderDetailBoxKadus_(boxUntukDetail);
+      } catch (err) {
+        if (statusEl) statusEl.textContent = "Error jaringan 10 Box: " + err.message;
+      }
+    }
+
+    async function acakUlangBoxKadus() {
+      const pin = mintaPinPanitiaJikaPerlu();
+      if (!pin) return;
+      if (!confirm("Acak ulang seluruh isi 10 Box PIM Kadus dari bank soal?")) return;
+
+      try {
+        const res = await callDesaPost({ action: "acakUlangBoxKadus", pin: pin });
+        alert((res && res.message) || "10 Box berhasil diacak ulang.");
+        boxKadusTerpilihNo = "BOX-01";
+        await muatStatusBoxKadus();
+      } catch (err) {
+        alert("Gagal acak ulang 10 Box: " + err.message);
+      }
+    }
+
+    async function bukaBoxKadusTerpilih() {
+      const pin = mintaPinPanitiaJikaPerlu();
+      if (!pin) return;
+
+      try {
+        const res = await callDesaPost({
+          action: "bukaBoxKadus",
+          pin: pin,
+          boxNo: boxKadusTerpilihNo
+        });
+        alert((res && res.message) || "Box berhasil dibuka.");
+        await muatStatusBoxKadus();
+      } catch (err) {
+        alert("Gagal membuka box: " + err.message);
+      }
+    }
+
+    async function tutupBoxKadusAktif(mode) {
+      const pin = mintaPinPanitiaJikaPerlu();
+      if (!pin) return;
+
+      try {
+        const res = await callDesaPost({
+          action: "tutupBoxKadus",
+          pin: pin,
+          boxNo: boxKadusTerpilihNo,
+          mode: mode || "SELESAI"
+        });
+        alert((res && res.message) || "Status box diperbarui.");
+        await muatStatusBoxKadus();
+      } catch (err) {
+        alert("Gagal memperbarui status box: " + err.message);
+      }
+    }
+    // =========================================================================
 
     function ekstrakPanitiaDariObjek(obj) {
       if (!obj || typeof obj !== "object") return [];
@@ -1227,6 +1434,7 @@
 
         perbaruiOpsiFilterJabatan(cachedData);
         terapkanFilterTabel();
+        await muatStatusBoxKadus();
       } catch (e) {
       } finally {
         isLoadingData = false;
