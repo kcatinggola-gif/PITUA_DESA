@@ -760,6 +760,80 @@
 
   </main>
 
+  <!-- MODAL MATERI PIM KADUS (TERSEMBUNYI SAAT AWAL — HANYA MUNCUL KETIKA TOMBOL MATERI PIM KADUS DIKLIK) -->
+  <div id="modalMateriPimKadus" onclick="if(event.target===this) tutupModalMateriPimKadus()"
+    class="hidden fixed inset-0 z-[940] bg-slate-950/85 backdrop-blur-md p-3 sm:p-6 overflow-y-auto">
+    <div class="max-w-5xl mx-auto rounded-2xl bg-slate-900 border border-white/15 text-white shadow-2xl p-5 sm:p-7 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+        <div>
+          <h3 class="font-display-theme text-lg sm:text-xl font-extrabold tracking-wide text-amber-300">
+            📦 Pemilihan Nomor Materi PIM Kepala Dusun
+          </h3>
+          <p class="text-xs text-slate-300 mt-0.5">
+            Arahkan peserta untuk memilih mau nomor berapa. Klik nomor kotak untuk membuka materi di baliknya.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnJumlah10" onclick="setJumlahKotakPim(10)"
+            class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-400 text-slate-950 transition">
+            10 Kotak
+          </button>
+          <button type="button" id="btnJumlah12" onclick="setJumlahKotakPim(12)"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/15 transition">
+            12 Kotak
+          </button>
+          <button type="button" onclick="muatUlangDataBoxDariServer()"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+            🔄 Sinkron Sheet
+          </button>
+          <button type="button" onclick="tutupModalMateriPimKadus()"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition">
+            ✕ Tutup
+          </button>
+        </div>
+      </div>
+
+      <!-- GRID KOTAK NOMOR BESAR BERWARNA BEDA -->
+      <div id="gridKotakNomorPim" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5"></div>
+
+      <!-- AREA MATERI DI BALIK NOMOR YANG DIPILIH -->
+      <div id="panelMateriTerbuka" class="hidden rounded-2xl bg-slate-950/95 border-2 border-amber-400/50 p-5 space-y-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+          <div class="flex items-center gap-3">
+            <span id="badgeNomorTerpilih" class="inline-flex items-center justify-center w-12 h-12 rounded-xl font-black text-2xl bg-amber-400 text-slate-950 shadow">
+              #1
+            </span>
+            <div>
+              <div id="judulMateriTerpilih" class="text-base sm:text-lg font-extrabold text-white">-</div>
+              <div id="metaKodeMateriTerpilih" class="text-xs text-cyan-300 font-semibold">-</div>
+            </div>
+          </div>
+          <button type="button" onclick="kembaliKePilihanNomor()"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-amber-200 border border-white/15 transition">
+            ← Tutup Materi / Pilih Nomor Lain
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+          <div class="rounded-xl bg-white/5 border border-white/10 p-3.5">
+            <div class="font-bold text-indigo-300 uppercase text-[11px] tracking-wider mb-1">Fokus Kompetensi</div>
+            <div id="isiFokusKompetensi" class="text-slate-100 leading-relaxed">-</div>
+          </div>
+          <div class="rounded-xl bg-white/5 border border-white/10 p-3.5">
+            <div class="font-bold text-emerald-300 uppercase text-[11px] tracking-wider mb-1">Petunjuk Penilaian</div>
+            <div id="isiPetunjukPenilaian" class="text-slate-100 leading-relaxed">-</div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-amber-500/10 border border-amber-400/35 p-4 text-xs sm:text-sm">
+          <div class="font-bold text-amber-300 uppercase text-[11px] tracking-wider mb-1">Skenario / Materi Presentasi (PIM)</div>
+          <div id="isiSkenarioKasus" class="text-white leading-relaxed whitespace-pre-line">-</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL LIHAT PIAGAM PENUH -->
   <div id="modalPiagam" onclick="if(event.target===this) tutupModalPiagam()"
     class="hidden fixed inset-0 z-[950] bg-black/85 backdrop-blur-sm p-4 flex items-center justify-center">
@@ -806,6 +880,36 @@
     const UKURAN_BLOK = 5;
     const THEME_STORAGE_KEY = "PITUA_LOGIN_THEME";
 
+    const PALET_WARNA_KOTAK = [
+      "from-rose-600 to-pink-600 border-rose-300/70 text-white shadow-rose-900/40",
+      "from-sky-600 to-blue-600 border-sky-300/70 text-white shadow-sky-900/40",
+      "from-emerald-600 to-teal-600 border-emerald-300/70 text-white shadow-emerald-900/40",
+      "from-amber-400 to-orange-500 border-amber-200/80 text-slate-950 shadow-amber-900/40",
+      "from-violet-600 to-purple-700 border-violet-300/70 text-white shadow-violet-900/40",
+      "from-cyan-400 to-teal-500 border-cyan-200/80 text-slate-950 shadow-cyan-900/40",
+      "from-fuchsia-600 to-pink-700 border-fuchsia-300/70 text-white shadow-fuchsia-900/40",
+      "from-lime-400 to-emerald-500 border-lime-200/80 text-slate-950 shadow-lime-900/40",
+      "from-indigo-600 to-blue-700 border-indigo-300/70 text-white shadow-indigo-900/40",
+      "from-orange-500 to-red-600 border-orange-200/80 text-white shadow-orange-900/40",
+      "from-teal-500 to-cyan-700 border-teal-200/80 text-white shadow-teal-900/40",
+      "from-yellow-300 to-amber-500 border-yellow-100/90 text-slate-950 shadow-yellow-900/40"
+    ];
+
+    const MATERI_PIM_DEFAULT = [
+      { no: 1, kode: "PIM-01", judul: "Pemetaan Wilayah & Potensi Dusun", fokus: "Penguasaan wilayah administrasi, batas dusun, dan potensi unggulan lokal.", skenario: "Peserta memaparkan strategi pemetaan kondisi geografis, jumlah KK/warga rentan, serta potensi ekonomi atau pertanian/perikanan di wilayah dusun.", petunjuk: "Nilai ketepatan data wilayah, kejelasan analisis masalah, dan ketenangan saat memaparkan." },
+      { no: 2, kode: "PIM-02", judul: "Pencegahan & Penanganan Konflik Sosial Kemasyarakatan", fokus: "Mediasi warga, kerukunan antar-RT/keluarga, dan deteksi dini gesekan sosial.", skenario: "Terjadi kesalahpahaman antarwarga terkait batas pekarangan dan akses jalan dusun. Jelaskan langkah mediasi yang adil dan musyawarah mufakat.", petunjuk: "Nilai sikap netral, pendekatan persuasif, dan kepatuhan pada mekanisme desa." },
+      { no: 3, kode: "PIM-03", judul: "Partisipasi Warga dalam Gotong Royong & Pembangunan Desa", fokus: "Penggerak swadaya masyarakat dan dukungan program kerja desa.", skenario: "Desa merencanakan pembersihan drainase/jalan lingkungan menjelang musim hujan. Bagaimana cara mengajak warga terlibat aktif secara sukarela?", petunjuk: "Nilai kemampuan menggerakkan warga, keteladanan, dan komunikasi terbuka." },
+      { no: 4, kode: "PIM-04", judul: "Pendataan Warga, Kependudukan & Bantuan Sosial", fokus: "Akurasi data warga, pemutakhiran data, dan ketepatan sasaran.", skenario: "Seorang warga merasa belum terdata dalam program bantuan sosial padahal kondisi ekonominya kurang mampu. Jelaskan prosedur verifikasi dan pelaporan ke Pemerintah Desa.", petunjuk: "Nilai objektivitas, empati tanpa melanggar aturan, dan ketertiban administrasi dusun." },
+      { no: 5, kode: "PIM-05", judul: "Kesiapsiagaan Bencana & Lingkungan Hidup Dusun", fokus: "Mitigasi bencana lokal (banjir, longsor, kebakaran, kekeringan) dan kebersihan.", skenario: "Curah hujan tinggi memicu genangan di beberapa titik dusun. Susun langkah cepat koordinasi warga, pelaporan ke posko desa, dan pencegahan lanjutan.", petunjuk: "Nilai kecepatan tanggap, kejelasan alur koordinasi, dan kepedulian lingkungan." },
+      { no: 6, kode: "PIM-06", judul: "Pembinaan Kamtibmas & Ketertiban Lingkungan", fokus: "Keamanan lingkungan, ronda/siskamling, dan pencegahan kenakalan remaja.", skenario: "Warga melaporkan adanya aktivitas berkumpul larut malam yang mengganggu ketertiban umum. Bagaimana pendekatan pembinaan yang dilakukan Kepala Dusun?", petunjuk: "Nilai ketegasan yang santun, koordinasi dengan tokoh masyarakat/Bhabinkamtibmas/Babinsa, dan solusi jangka panjang." },
+      { no: 7, kode: "PIM-07", judul: "Penguatan Kesehatan Keluarga, Posyandu & Stunting", fokus: "Dukungan layanan kesehatan dasar ibu, bayi/balita, dan lansia.", skenario: "Angka kehadiran balita dan ibu hamil di Posyandu dusun menurun. Jelaskan cara mendorong kesadaran keluarga agar rutin memeriksakan kesehatan.", petunjuk: "Nilai kepekaan isu kesehatan masyarakat dan kerja sama dengan kader Posyandu." },
+      { no: 8, kode: "PIM-08", judul: "Pelayanan Administrasi Dasar & Jembatan Informasi Desa", fokus: "Penyampaian informasi kebijakan desa dan fasilitasi keperluan warga.", skenario: "Warga membutuhkan surat pengantar dan informasi jadwal layanan desa namun belum memahami persyaratannya. Jelaskan cara membantu secara akurat.", petunjuk: "Nilai keramahan pelayanan, ketelitian informasi, dan integritas." },
+      { no: 9, kode: "PIM-09", judul: "Pemberdayaan Pemuda, Karang Taruna & Ekonomi Lokal", fokus: "Menggali kreativitas pemuda dan penguatan usaha mikro warga.", skenario: "Banyak pemuda dusun memiliki waktu luang yang belum terarah secara produktif. Bagaimana merancang kegiatan positif dan produktif berbasis potensi dusun?", petunjuk: "Nilai inovasi, inklusivitas, dan realistisnya rencana tindak lanjut." },
+      { no: 10, kode: "PIM-10", judul: "Etika Kepemimpinan, Loyalitas & Pengabdian Aparatur", fokus: "Integritas, kepatuhan pada peraturan, dan kerja sama tim Pemerintah Desa.", skenario: "Apa arti pengabdian sebagai Kepala Dusun bagi Anda, dan bagaimana Anda menjaga profesionalitas saat menghadapi tekanan atau kepentingan pribadi?", petunjuk: "Nilai komitmen pengabdian, kejujuran, dan kematangan sikap." },
+      { no: 11, kode: "PIM-11", judul: "Pengelolaan Aspirasi Warga dalam Musyawarah Dusun", fokus: "Menjaring usulan prioritas warga secara adil dan terstruktur.", skenario: "Banyak usulan pembangunan muncul menjelang Musdus sementara anggaran desa terbatas. Jelaskan cara menyaring dan menyusun skala prioritas usulan dusun.", petunjuk: "Nilai keadilan, kemampuan menyusun prioritas, dan transparansi." },
+      { no: 12, kode: "PIM-12", judul: "Pelestarian Adat Istiadat & Nilai Budaya Lokal", fokus: "Menjaga kearifan lokal, sopan santun, dan harmoni budaya desa.", skenario: "Bagaimana peran Kepala Dusun dalam melestarikan nilai adat/budaya setempat sekaligus menyesuaikan dengan kebutuhan pelayanan modern warga?", petunjuk: "Nilai penghormatan terhadap budaya lokal dan kemampuan beradaptasi." }
+    ];
+
     let sesiAktif = null;
     let soalList = [];
     let currentIndex = 0;
@@ -820,6 +924,11 @@
     let isSubmitting = false;
     let selectedDevice = 'mobile';
     let securityBound = false;
+
+    let jumlahKotakPim = 10;
+    let daftarKotakPim = [];
+    let nomorKotakAktif = null;
+    let cachedServerBoxesPim = [];
 
     function escapeHtml(val) {
       return String(val ?? "")
@@ -838,6 +947,130 @@
     function tutupModalPiagam() {
       const m = document.getElementById("modalPiagam");
       if (m) m.classList.add("hidden");
+    }
+
+    function bangunDaftarKotakPim_(jumlah, dataServerBoxes) {
+      const serverArr = Array.isArray(dataServerBoxes) ? dataServerBoxes : [];
+      const hasil = [];
+
+      for (let i = 1; i <= jumlah; i++) {
+        const def = MATERI_PIM_DEFAULT[(i - 1) % MATERI_PIM_DEFAULT.length];
+        const boxNoStr = "BOX-" + String(i).padStart(2, "0");
+        const srv = serverArr.find(
+          x => Number(x.boxIndex || x.nomor || 0) === i || String(x.boxNo || "").toUpperCase() === boxNoStr
+        ) || {};
+
+        hasil.push({
+          no: i,
+          boxNo: srv.boxNo || boxNoStr,
+          kodeSoal: srv.kodeSoal || def.kode,
+          judulMateri: srv.judulMateri || def.judul,
+          fokusKompetensi: srv.fokusKompetensi || def.fokus,
+          skenarioKasus: srv.skenarioKasus || def.skenario,
+          petunjukPenilaian: srv.petunjukPenilaian || def.petunjuk
+        });
+      }
+      return hasil;
+    }
+
+    function renderGridKotakNomorPim_() {
+      const grid = document.getElementById("gridKotakNomorPim");
+      if (!grid) return;
+
+      grid.className = jumlahKotakPim === 12
+        ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5"
+        : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5";
+
+      grid.innerHTML = "";
+      daftarKotakPim.forEach((item, idx) => {
+        const warna = PALET_WARNA_KOTAK[idx % PALET_WARNA_KOTAK.length];
+        const isTerpilih = nomorKotakAktif === item.no;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `group relative rounded-2xl bg-gradient-to-br ${warna} border-2 p-5 shadow-xl transition transform hover:-translate-y-1 hover:scale-[1.02] active:scale-95 text-center flex flex-col items-center justify-center min-h-[126px] ${isTerpilih ? "ring-4 ring-white" : ""}`;
+        btn.innerHTML = `
+          <span class="text-[11px] font-extrabold uppercase tracking-widest opacity-85 mb-1">Nomor Kotak</span>
+          <span class="text-4xl sm:text-5xl font-black leading-none tracking-tight">${item.no}</span>
+          <span class="mt-2.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-black/25 backdrop-blur-sm">
+            Pilih Nomor Ini
+          </span>
+        `;
+        btn.onclick = () => pilihNomorKotakPim(item.no);
+        grid.appendChild(btn);
+      });
+    }
+
+    function pilihNomorKotakPim(no) {
+      nomorKotakAktif = no;
+      renderGridKotakNomorPim_();
+
+      const item = daftarKotakPim.find(x => x.no === no);
+      const panel = document.getElementById("panelMateriTerbuka");
+      if (!item || !panel) return;
+
+      panel.classList.remove("hidden");
+      document.getElementById("badgeNomorTerpilih").textContent = `#${item.no}`;
+      document.getElementById("judulMateriTerpilih").textContent = item.judulMateri || "-";
+      document.getElementById("metaKodeMateriTerpilih").textContent = `Kode: ${item.kodeSoal || "-"} • Kotak ${item.boxNo || ""}`;
+      document.getElementById("isiFokusKompetensi").textContent = item.fokusKompetensi || "-";
+      document.getElementById("isiPetunjukPenilaian").textContent = item.petunjukPenilaian || "-";
+      document.getElementById("isiSkenarioKasus").textContent = item.skenarioKasus || "-";
+
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function kembaliKePilihanNomor() {
+      nomorKotakAktif = null;
+      renderGridKotakNomorPim_();
+      const panel = document.getElementById("panelMateriTerbuka");
+      if (panel) panel.classList.add("hidden");
+    }
+
+    function setJumlahKotakPim(jml) {
+      jumlahKotakPim = jml === 12 ? 12 : 10;
+      const btn10 = document.getElementById("btnJumlah10");
+      const btn12 = document.getElementById("btnJumlah12");
+      if (btn10 && btn12) {
+        btn10.className = jumlahKotakPim === 10
+          ? "px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-400 text-slate-950 transition"
+          : "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/15 transition";
+        btn12.className = jumlahKotakPim === 12
+          ? "px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-400 text-slate-950 transition"
+          : "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/15 transition";
+      }
+      daftarKotakPim = bangunDaftarKotakPim_(jumlahKotakPim, cachedServerBoxesPim);
+      if (nomorKotakAktif && nomorKotakAktif > jumlahKotakPim) {
+        kembaliKePilihanNomor();
+      } else {
+        renderGridKotakNomorPim_();
+      }
+    }
+
+    async function muatUlangDataBoxDariServer() {
+      try {
+        const res = await postDesa({ action: "getStatusBoxKadus" });
+        if (res && res.success && Array.isArray(res.boxes) && res.boxes.length > 0) {
+          cachedServerBoxesPim = res.boxes;
+        }
+      } catch (e) {}
+      daftarKotakPim = bangunDaftarKotakPim_(jumlahKotakPim, cachedServerBoxesPim);
+      renderGridKotakNomorPim_();
+      if (nomorKotakAktif) pilihNomorKotakPim(nomorKotakAktif);
+    }
+
+    function bukaModalMateriPimKadus() {
+      nomorKotakAktif = null;
+      const panel = document.getElementById("panelMateriTerbuka");
+      if (panel) panel.classList.add("hidden");
+      daftarKotakPim = bangunDaftarKotakPim_(jumlahKotakPim, cachedServerBoxesPim);
+      renderGridKotakNomorPim_();
+      document.getElementById("modalMateriPimKadus").classList.remove("hidden");
+      muatUlangDataBoxDariServer();
+    }
+
+    function tutupModalMateriPimKadus() {
+      document.getElementById("modalMateriPimKadus").classList.add("hidden");
     }
 
     function normalisasiPeran(rawPeran) {
@@ -946,6 +1179,7 @@
       document.getElementById('runningTextBar').classList.remove('hidden');
       document.getElementById('themeBarWrapper').classList.toggle('hidden', aktif);
       tutupModalPiagam();
+      tutupModalMateriPimKadus();
     }
 
     async function postDesa(payload) {
@@ -1376,6 +1610,10 @@
         box.innerHTML = `
           <a href="./admin.html" class="theme-accent-btn font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Panel Admin & Rekap</a>
           <a href="./public.html" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Live Scoring Luar Ruangan</a>
+          <button type="button" onclick="bukaModalMateriPimKadus()" class="col-span-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-2">
+            <span>📦</span>
+            <span>Materi PIM Kadus</span>
+          </button>
         `;
       } else {
         box.innerHTML = `
