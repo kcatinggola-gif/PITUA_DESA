@@ -292,7 +292,6 @@
       background-color: var(--accent-hover);
     }
 
-    /* TOMBOL, OPSI & INDIKATOR GLOSSY UJIAN */
     .glossy-btn {
       position: relative;
       overflow: hidden;
@@ -822,6 +821,15 @@
     let selectedDevice = 'mobile';
     let securityBound = false;
 
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function bukaModalPiagam() {
       const m = document.getElementById("modalPiagam");
       if (m) m.classList.remove("hidden");
@@ -946,7 +954,25 @@
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
+      if (!res.ok) throw new Error("HTTP " + res.status);
       return await res.json();
+    }
+
+    async function aktifkanSesiDariObjek(sesiObj, dariPemulihan = false) {
+      sesiAktif = sesiObj;
+      const peranNorm = normalisasiPeran(sesiAktif.peran);
+      document.getElementById('headerRoleBadge').innerText = formatLabelPeran(sesiAktif.peran);
+      document.getElementById('userInfoHeader').classList.remove('hidden');
+      document.getElementById('loginSection').classList.add('hidden');
+
+      if (peranNorm === "PESERTA" || peranNorm.includes("PESERTA")) {
+        if (!dariPemulihan) {
+          await masukFullscreen();
+        }
+        await mulaiUjianPeserta();
+      } else {
+        tampilkanMenuPeran(sesiAktif);
+      }
     }
 
     async function handleLogin(e) {
@@ -965,23 +991,15 @@
           return;
         }
 
-        sesiAktif = {
+        const sesiBaru = {
           ...res,
           pin: res.pin || pin
         };
-        sessionStorage.setItem("PITUA_SESI", JSON.stringify(sesiAktif));
+        sessionStorage.setItem("PITUA_SESI", JSON.stringify(sesiBaru));
+        sessionStorage.removeItem("PITUA_LOCKED");
+        sessionStorage.removeItem("PITUA_TIME_LEFT");
 
-        const peranNorm = normalisasiPeran(sesiAktif.peran);
-        document.getElementById('headerRoleBadge').innerText = formatLabelPeran(sesiAktif.peran);
-        document.getElementById('userInfoHeader').classList.remove('hidden');
-        document.getElementById('loginSection').classList.add('hidden');
-
-        if (peranNorm === "PESERTA" || peranNorm.includes("PESERTA")) {
-          await masukFullscreen();
-          await mulaiUjianPeserta();
-        } else {
-          tampilkanMenuPeran(sesiAktif);
-        }
+        await aktifkanSesiDariObjek(sesiBaru, false);
       } catch (err) {
         alert("Gagal terhubung ke server Desa: " + err.message);
       } finally {
@@ -1002,7 +1020,7 @@
 
       if (sessionStorage.getItem("PITUA_LOCKED") === "1") {
         isExamActive = true;
-        kunciHalaman("Sesi ujian ini telah dikunci karena terdeteksi berpindah tab/jendela.");
+        kunciHalaman("Sesi ujian ini telah dikunci karena terdeteksi berpindah tab/jendela atau keluar layar penuh.");
         return;
       }
 
@@ -1121,7 +1139,7 @@
         ? "text-xs font-bold text-violet-700 bg-violet-50 border border-violet-200 px-3 py-1 rounded-full"
         : "text-xs font-bold text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full";
 
-      document.getElementById('pertanyaanText').innerText = s.pertanyaan;
+      document.getElementById('pertanyaanText').innerText = s.pertanyaan || "";
 
       const btnNext = document.getElementById('btnSelanjutnya');
       btnNext.innerText = (currentIndex >= soalList.length - 1)
@@ -1134,13 +1152,14 @@
       ['A', 'B', 'C', 'D', 'E'].forEach(opt => {
         if (!s['opsi' + opt]) return;
         const isChecked = userAnswers[s.id] === opt;
+        const safeId = escapeHtml(s.id);
         const label = document.createElement('label');
         label.className = `opsi-glossy flex items-center p-3 sm:p-4 rounded-xl cursor-pointer text-xs sm:text-sm ${isChecked ? 'opsi-glossy-selected' : ''}`;
         label.innerHTML = `
           <input type="radio" name="pilihanSoal" value="${opt}" ${isChecked ? 'checked' : ''}
-            onchange="pilihJawaban('${s.id}', '${opt}')" class="relative z-10 w-4 h-4 text-emerald-700 accent-emerald-600 shrink-0">
+            onchange="pilihJawaban('${safeId}', '${opt}')" class="relative z-10 w-4 h-4 text-emerald-700 accent-emerald-600 shrink-0">
           <span class="relative z-10 ml-3 font-extrabold ${isChecked ? 'text-emerald-900' : 'text-sky-700'} w-6 shrink-0">${opt}.</span>
-          <span class="relative z-10 font-medium ${isChecked ? 'text-emerald-950' : 'text-slate-800'}">${s['opsi' + opt]}</span>
+          <span class="relative z-10 font-medium ${isChecked ? 'text-emerald-950' : 'text-slate-800'}">${escapeHtml(s['opsi' + opt])}</span>
         `;
         container.appendChild(label);
       });
@@ -1164,6 +1183,7 @@
 
     function toggleRagu() {
       const s = soalList[currentIndex];
+      if (!s) return;
       userFlags[s.id] = !userFlags[s.id];
       renderSoal();
       renderGridNavigasi();
@@ -1301,6 +1321,8 @@
         if (isFinal) {
           isExamActive = false;
           clearInterval(timerInterval);
+          sessionStorage.removeItem("PITUA_LOCKED");
+          sessionStorage.removeItem("PITUA_TIME_LEFT");
           setModeUjianAktif(false);
           await keluarFullscreen();
           document.getElementById('examWrapper').classList.add('hidden');
@@ -1344,7 +1366,7 @@
         box.innerHTML = `
           <a href="./wawancara.html" class="col-span-full theme-accent-btn font-bold py-3.5 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Buka Panel Penilaian Wawancara</a>
         `;
-      } else if (peranNorm.includes("PENGUJI") || peranNorm.includes("JURI")) {
+      } else if (peranNorm.includes("PENGUJI") || peranNorm.includes("JURI") || peranNorm.includes("KOMPUTER") || peranNorm.includes("KADUS")) {
         box.innerHTML = `
           <a href="./wawancara.html" class="theme-accent-btn font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Penilaian Wawancara</a>
           <a href="./praktik.html" class="theme-accent-btn font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Penilaian Komputer</a>
@@ -1358,7 +1380,7 @@
       } else {
         box.innerHTML = `
           <div class="col-span-full text-xs sm:text-sm text-amber-200 bg-black/30 border border-amber-400/30 rounded-xl p-3 text-center">
-            Peran <b>${labelPeran}</b> belum memiliki daftar menu khusus. Hubungi panitia.
+            Peran <b>${escapeHtml(labelPeran)}</b> belum memiliki daftar menu khusus. Hubungi panitia.
           </div>
         `;
       }
@@ -1391,6 +1413,34 @@
       document.getElementById('pinInput').value = "";
       document.getElementById('loginSection').classList.remove('hidden');
     }
+
+    (function restoreSessionOnLoad() {
+      try {
+        const raw = sessionStorage.getItem("PITUA_SESI");
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.peran) return;
+        const peranNorm = normalisasiPeran(parsed.peran);
+        const wasLocked = sessionStorage.getItem("PITUA_LOCKED") === "1";
+        if ((peranNorm === "PESERTA" || peranNorm.includes("PESERTA")) && wasLocked) {
+          sesiAktif = parsed;
+          isExamActive = true;
+          document.getElementById('headerRoleBadge').innerText = formatLabelPeran(parsed.peran);
+          document.getElementById('userInfoHeader').classList.remove('hidden');
+          document.getElementById('loginSection').classList.add('hidden');
+          document.getElementById('examWrapper').classList.remove('hidden');
+          document.getElementById('stickyNamaNik').innerText = (parsed.nama || "-") + " (" + (parsed.nik || "-") + ")";
+          document.getElementById('stickyJabatan').innerText = "Jabatan yang dilamar: " + (parsed.jabatan || "-");
+          setModeUjianAktif(true);
+          const savedTime = Number(sessionStorage.getItem("PITUA_TIME_LEFT"));
+          timeLeft = (savedTime > 0 && savedTime <= DURASI_DETIK) ? savedTime : DURASI_DETIK;
+          startTimer();
+          kunciHalaman("Sesi ujian ini telah dikunci karena terdeteksi berpindah tab/jendela atau keluar layar penuh.");
+          return;
+        }
+        aktifkanSesiDariObjek(parsed, true);
+      } catch (e) {}
+    })();
   </script>
 </body>
 </html>
