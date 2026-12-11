@@ -1047,7 +1047,7 @@
     const MATERI_DAN_STUDI_KASUS_PIM = [
       {
         no: 1,
-        kataKunci: ["sumber daya alam", "sumber daya manusia", "sda", "sdm", "potensi", "wilayah", "dusun"],
+        kataKunci: ["sumber daya alam", "sumber daya manusia", "sda", "sdm", "potensi", "wilayah"],
         judul: "Pemetaan Wilayah, Batas Dusun & Potensi Unggulan",
         situasi: "Untuk memanfaatkan potensi sumber daya alam dan sumber daya manusia di dusun Anda, perlu adanya langkah-langkah yang perlu dilakukan.",
         tugas: "Sebagai seorang kepala dusun yang baru, paparkan strategi apa yang akan Anda lakukan?"
@@ -1181,32 +1181,6 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
-    }
-
-    function cariItemSinkron_(judulMateri, nomorBox) {
-      const fallbackItem = MATERI_DAN_STUDI_KASUS_PIM[(nomorBox - 1) % MATERI_DAN_STUDI_KASUS_PIM.length];
-      const teksJudul = String(judulMateri || "").toLowerCase().trim();
-      if (!teksJudul) return fallbackItem;
-
-      let skorTerbaik = 0;
-      let itemTerbaik = null;
-
-      for (const item of MATERI_DAN_STUDI_KASUS_PIM) {
-        const judulBakuLower = item.judul.toLowerCase();
-        if (teksJudul === judulBakuLower || teksJudul.includes(judulBakuLower) || judulBakuLower.includes(teksJudul)) {
-          return item;
-        }
-        let skor = 0;
-        for (const kw of item.kataKunci) {
-          if (teksJudul.includes(kw)) skor += 2;
-        }
-        if (skor > skorTerbaik) {
-          skorTerbaik = skor;
-          itemTerbaik = item;
-        }
-      }
-
-      return skorTerbaik >= 2 && itemTerbaik ? itemTerbaik : fallbackItem;
     }
 
     function hentikanMusikLoopSaja_() {
@@ -1790,17 +1764,22 @@
           x => Number(x.boxIndex || x.nomor || 0) === i || String(x.boxNo || "").toUpperCase() === boxNoStr
         ) || {};
 
-        const judulFinal = srv.judulMateri || defItem.judul;
-        const acuan = cariItemSinkron_(judulFinal, i);
+        const situasiFinal = String(srv.situasi || "").trim() || defItem.situasi;
+        const tugasFinal = String(srv.tugas || "").trim() || defItem.tugas;
+        const judulFinal = defItem.judul;
 
-        hasil.push({
+        const itemGabungan = {
           no: i,
           judulMateri: judulFinal,
-          situasi: acuan.situasi,
-          tugas: acuan.tugas,
-          situasiNarasi: acuan.situasi,
-          tugasNarasi: acuan.tugas,
-          studiKasusTeks: susunTeksStudiKasusLengkap_(acuan)
+          situasi: situasiFinal,
+          tugas: tugasFinal,
+          situasiNarasi: situasiFinal,
+          tugasNarasi: tugasFinal
+        };
+
+        hasil.push({
+          ...itemGabungan,
+          studiKasusTeks: susunTeksStudiKasusLengkap_(itemGabungan)
         });
       }
       return hasil;
