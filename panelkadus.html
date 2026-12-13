@@ -368,9 +368,9 @@
         <select id="selectSlotLogin" onchange="setupLoginSlotChecker()"
           class="w-full bg-slate-900 border border-slate-700 font-bold text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500"
           style="color: var(--highlight-text);">
-          <option value="1">Slot Juri 1</option>
-          <option value="2">Slot Juri 2</option>
-          <option value="3">Slot Juri 3</option>
+          <option value="1">Slot Juri 1 (Pemerintahan Desa / Materi &amp; Kondisi Desa)</option>
+          <option value="2">Slot Juri 2 (Komunikasi / Public Speaking &amp; Penampilan)</option>
+          <option value="3">Slot Juri 3 (Kelembagaan / Komitmen &amp; Kepemimpinan/Konflik)</option>
         </select>
         <p id="loginSlotWarning" style="color: var(--muted-text);" class="text-[11px] mt-1.5 font-medium">Memeriksa ketersediaan slot...</p>
       </div>
@@ -395,7 +395,7 @@
       </button>
     </div>
 
-    <!-- TAHAP 2: FORM PENILAIAN (5 INDIKATOR + 7 CENTANG URAIAN GABUNGAN + SLIDE BAR + KONFIRMASI TANPA CENTANG) -->
+    <!-- TAHAP 2: FORM PENILAIAN (INDIKATOR SESUAI SLOT + 7 CENTANG + SLIDE BAR + KONFIRMASI TANPA CENTANG) -->
     <div id="scoringSection" class="hidden glass-card p-3 sm:p-8 rounded-2xl space-y-5 no-print">
       <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4">
         <div class="w-full sm:w-2/3">
@@ -416,16 +416,19 @@
           <p id="infoSlotStatus" style="color: var(--muted-text);" class="text-xs mt-1.5 font-medium"></p>
         </div>
         <div class="text-right w-full sm:w-1/3 border-t sm:border-t-0 sm:border-l border-slate-800 pt-3 sm:pt-0 sm:pl-4">
-          <span class="text-xs text-slate-400 uppercase block">Total Skor &amp; Rata-Rata</span>
+          <span class="text-xs text-slate-400 uppercase block">Total Skor &amp; Rata-Rata Slot</span>
           <span id="liveAverage" style="color: var(--highlight-text);" class="text-3xl font-extrabold">0.00</span>
-          <span id="liveTotalScore" class="text-[11px] text-slate-300 font-bold block mt-0.5">Total: 0 / 500</span>
+          <span id="liveTotalScore" class="text-[11px] text-slate-300 font-bold block mt-0.5">Total: 0 / 200</span>
         </div>
       </div>
 
-      <!-- REFERENSI RENTANG PREDIKAT OTOMATIS (OPSI A) -->
+      <!-- INFO PEMBAGIAN SLOT & RENTANG PREDIKAT -->
       <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-3.5 text-xs space-y-2">
-        <div class="font-bold uppercase tracking-wider" style="color: var(--highlight-text);">
-          📌 Skor &amp; Predikat Otomatis dari 7 Kotak Centang per Indikator
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-bold uppercase tracking-wider" style="color: var(--highlight-text);">
+            📌 <span id="slotScopeBadge">Indikator Khusus Slot Aktif</span>
+          </div>
+          <span id="slotBidangHint" class="text-[11px] font-semibold text-emerald-300"></span>
         </div>
         <div class="flex flex-wrap gap-2">
           <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Kurang = <b>60–67</b></span>
@@ -435,11 +438,11 @@
           <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Luar Biasa = <b>91–100</b></span>
         </div>
         <p class="text-[11px] text-slate-400">
-          Geser <i>slide bar</i> tiap indikator untuk berpindah layar uraian. Jika kotak yang tampil tidak dicentang saat bergeser, aplikasi akan menampilkan konfirmasi apakah aspek tersebut memang kurang sesuai.
+          Setiap slot penguji hanya menampilkan indikator sesuai bidangnya agar penilaian lebih objektif. Geser <i>slide bar</i> tiap indikator untuk berpindah layar uraian; jika kotak yang tampil tidak dicentang saat bergeser, aplikasi akan menampilkan konfirmasi.
         </p>
       </div>
 
-      <!-- 5 INDIKATOR PENILAIAN PIM (KADUS) -->
+      <!-- INDIKATOR PENILAIAN PIM (KADUS) SESUAI SLOT -->
       <div id="indicatorsContainer" class="space-y-5"></div>
 
       <!-- TOMBOL SIMPAN & CETAK -->
@@ -495,7 +498,7 @@
         <tbody id="printTabelBody"></tbody>
         <tfoot>
           <tr class="bg-slate-100 font-bold">
-            <td colspan="2" class="border border-slate-400 p-2 text-right">TOTAL SKOR (5 ASPEK):</td>
+            <td colspan="2" class="border border-slate-400 p-2 text-right">TOTAL SKOR SLOT:</td>
             <td class="border border-slate-400 p-2 text-center text-slate-900 text-sm" id="printTotalScore">0</td>
             <td class="border border-slate-400 p-2 text-left text-amber-800">Rata-Rata: <span id="printGrandTotal">0.00</span></td>
           </tr>
@@ -591,49 +594,68 @@
       PIM_KADUS: "./panelkadus.html"
     };
 
+    // 6 Indikator dibagi ke 3 Slot Penguji (masing-masing 2 indikator sesuai bidang)
+    const SLOT_INDICATOR_MAP = {
+      "1": {
+        bidangLabel: "Slot 1 — Pemerintahan Desa (Materi & Kondisi Desa)",
+        indicatorIds: ["materi", "kondisi_desa"]
+      },
+      "2": {
+        bidangLabel: "Slot 2 — Komunikasi & Etika Tampil (Public Speaking & Penampilan)",
+        indicatorIds: ["public_speaking", "penampilan"]
+      },
+      "3": {
+        bidangLabel: "Slot 3 — Kelembagaan & Wilayah (Komitmen & Kepemimpinan/Konflik)",
+        indicatorIds: ["komitmen", "kepemimpinan_konflik"]
+      }
+    };
+
     const indicatorsList = [
       {
-        id: "penampilan",
-        title: "1. Penampilan calon kadus",
-        hasPhotoUpload: true,
-        uncheckedPrompt: "Anda tidak memberi tanda centang pada uraian di atas. Apakah penampilan, sikap, atau kerapian peserta kurang sesuai dengan peran dan ketentuan calon Kepala Dusun?"
-      },
-      {
         id: "materi",
-        title: "2. Penguasaan Materi yang dibawakan",
+        title: "1. Penguasaan Materi yang dibawakan",
+        slotAssigned: "1",
         hasPhotoUpload: false,
         uncheckedPrompt: "Anda tidak memberi tanda centang pada uraian di atas. Apakah penyampaian materi peserta kurang sesuai dengan judul dan pembahasan yang dibawakan?"
       },
       {
         id: "kondisi_desa",
-        title: "3. Penguasaan tentang kondisi desa saat ini",
+        title: "2. Penguasaan tentang kondisi desa saat ini",
+        slotAssigned: "1",
         hasPhotoUpload: false,
         uncheckedPrompt: "Anda tidak memberi tanda centang pada uraian di atas. Apakah pemahaman peserta tentang kondisi, potensi, dan permasalahan desa saat ini kurang sesuai atau kurang mendalam?"
       },
       {
+        id: "public_speaking",
+        title: "3. Kemampuan public speaking",
+        slotAssigned: "2",
+        hasPhotoUpload: false,
+        uncheckedPrompt: "Anda tidak memberi tanda centang pada uraian di atas. Apakah cara berbicara, artikulasi, atau penguasaan forum peserta kurang sesuai dengan kebutuhan public speaking?"
+      },
+      {
+        id: "penampilan",
+        title: "4. Penampilan calon kadus (Pakaian, Sikap, Salam Pembuka & Penutup)",
+        slotAssigned: "2",
+        hasPhotoUpload: true,
+        uncheckedPrompt: "Anda tidak memberi tanda centang pada uraian di atas. Apakah penampilan, sikap, atau salam pembuka dan salam penutup presentasi peserta kurang sesuai dengan ketentuan?"
+      },
+      {
         id: "komitmen",
-        title: "4. Komitmen Pengabdian untuk menjadi Aparat desa",
+        title: "5. Komitmen Pengabdian untuk menjadi Aparat desa",
+        slotAssigned: "3",
         hasPhotoUpload: false,
         uncheckedPrompt: "Anda tidak memberi tanda centang pada uraian di atas. Apakah komitmen pengabdian dan kesiapan peserta sebagai aparat desa kurang sesuai dengan yang diharapkan?"
       },
       {
-        id: "public_speaking",
-        title: "5. Kemampuan public speaking",
+        id: "kepemimpinan_konflik",
+        title: "6. Kemampuan Kepemimpinan & Manajemen Konflik",
+        slotAssigned: "3",
         hasPhotoUpload: false,
-        uncheckedPrompt: "Anda tidak memberi tanda centang pada uraian di atas. Apakah cara berbicara, artikulasi, atau penguasaan forum peserta kurang sesuai dengan kebutuhan public speaking?"
+        uncheckedPrompt: "Anda tidak memberi tanda centang pada uraian di atas. Apakah kemampuan kepemimpinan dan penyelesaian konflik warga peserta kurang sesuai dengan peran Kepala Dusun?"
       }
     ];
 
     const BANK_7_URAIAN_GABUNGAN = {
-      penampilan: [
-        "Kerapian pakaian, atribut, dan kerapian diri terjaga serta selaras dengan ketentuan formal dan citra calon Kepala Dusun",
-        "Sikap berdiri atau duduk tertib, sopan, dan menghargai forum seleksi dari awal hingga akhir",
-        "Kepercayaan diri tampak wajar dan meyakinkan tanpa terkesan kaku, tegang, maupun berlebihan",
-        "Ekspresi wajah tenang, ramah, dan komunikatif saat berhadapan dengan penguji",
-        "Kontak mata dan gestur tubuh mendukung kewibawaan serta kedekatan dengan masyarakat",
-        "Kesesuaian busana dan postur tubuh mencerminkan kematangan diri serta kesiapan bertugas di lapangan",
-        "Kesan keseluruhan menampilkan wibawa, keteladanan, dan kesiapan mengemban peran pemimpin dusun"
-      ],
       materi: [
         "Materi yang dibawakan terarah pada pokok bahasan dan relevan dengan peran Kepala Dusun",
         "Pemahaman terhadap tugas pokok dan fungsi (tupoksi) serta keterkaitannya dengan perangkat desa tersampaikan jelas",
@@ -652,6 +674,24 @@
         "Menunjukkan kepekaan terhadap aspirasi, dinamika, dan keseharian masyarakat desa",
         "Membaca tantangan dan peluang lapangan secara tajam untuk merumuskan langkah yang tepat sasaran"
       ],
+      public_speaking: [
+        "Suara terdengar jelas dengan artikulasi yang tegas sehingga mudah ditangkap pendengar",
+        "Alur berbicara lancar, terarah, dan tidak berbelit dalam menyampaikan inti pesan",
+        "Intonasi, ritme, dan jeda bicara terjaga sehingga penekanan poin penting terasa jelas",
+        "Pilihan kata lugas, santun, dan mudah dipahami oleh berbagai lapisan masyarakat",
+        "Kontak mata, ekspresi, dan bahasa tubuh selaras serta mendukung penyampaian gagasan",
+        "Ketenangan dan pengendalian diri terjaga saat menjawab maupun menanggapi pertanyaan",
+        "Kemampuan berbicara di depan umum meyakinkan dan mendukung peran komunikasi pemimpin dusun"
+      ],
+      penampilan: [
+        "Kerapian pakaian, atribut, dan kerapian diri terjaga serta selaras dengan ketentuan formal calon Kepala Dusun",
+        "Sikap berdiri atau duduk tertib, sopan, dan menghargai forum seleksi dari awal hingga akhir",
+        "Mengucapkan salam pembuka dengan jelas, sopan, dan wajar saat memulai presentasi",
+        "Mengucapkan salam penutup dengan santun, tuntas, dan proporsional saat mengakhiri presentasi",
+        "Kepercayaan diri, ekspresi wajah, dan gestur tubuh tampil tenang serta mendukung kewibawaan",
+        "Kesesuaian busana dan postur tubuh mencerminkan kematangan diri serta kesiapan bertugas di lapangan",
+        "Keseluruhan penampilan serta adab salam pembuka dan penutup mencerminkan keteladanan calon Kadus"
+      ],
       komitmen: [
         "Menunjukkan niat dan motivasi pengabdian yang tulus untuk melayani masyarakat desa",
         "Kesiapan waktu, tenaga, dan keterlibatan penuh dalam menjalankan tugas dusun tergambar jelas",
@@ -661,14 +701,14 @@
         "Sikap terbuka terhadap arahan, pembinaan, dan evaluasi kinerja dalam bekerja",
         "Menunjukkan integritas, loyalitas, dan komitmen jangka panjang sebagai pelayan warga"
       ],
-      public_speaking: [
-        "Suara terdengar jelas dengan artikulasi yang tegas sehingga mudah ditangkap pendengar",
-        "Alur berbicara lancar, terarah, dan tidak berbelit dalam menyampaikan inti pesan",
-        "Intonasi, ritme, dan jeda bicara terjaga sehingga penekanan poin penting terasa jelas",
-        "Pilihan kata lugas, santun, dan mudah dipahami oleh berbagai lapisan masyarakat",
-        "Kontak mata, ekspresi, dan bahasa tubuh selaras serta mendukung penyampaian gagasan",
-        "Ketenangan dan pengendalian diri terjaga saat menjawab maupun menanggapi pertanyaan",
-        "Kemampuan berbicara di depan umum meyakinkan dan mendukung peran komunikasi pemimpin dusun"
+      kepemimpinan_konflik: [
+        "Menunjukkan sikap tenang, netral, dan tidak memihak saat menghadapi perbedaan pendapat atau gesekan warga",
+        "Mampu mengidentifikasi akar masalah konflik secara jernih sebelum mengambil langkah penyelesaian",
+        "Mengedepankan dialog, musyawarah, dan pendekatan kekeluargaan dalam meredam ketegangan di dusun",
+        "Mampu mengarahkan dan menggerakkan warga serta unsur dusun secara konstruktif dan berwibawa",
+        "Memahami batas kewenangan Kepala Dusun serta kapan perlu melibatkan pemerintah desa atau pihak terkait",
+        "Mampu mengambil keputusan yang adil, tegas, dan dapat diterima oleh pihak-pihak yang berselisih",
+        "Menunjukkan kematangan kepemimpinan dan pengelolaan konflik yang menjaga kerukunan serta ketertiban dusun"
       ]
     };
 
@@ -691,6 +731,24 @@
 
     let slideNavState = {};
     let pendingModalResolver = null;
+
+    function getActiveIndicatorsForCurrentSlot() {
+      const slotKey = String(globalSlot || document.getElementById('selectSlotLogin')?.value || "1");
+      const cfg = SLOT_INDICATOR_MAP[slotKey] || SLOT_INDICATOR_MAP["1"];
+      const allowedIds = new Set(cfg.indicatorIds);
+      const filtered = indicatorsList.filter(ind => allowedIds.has(ind.id));
+      return filtered.length > 0 ? filtered : indicatorsList;
+    }
+
+    function updateSlotHeaderBanner() {
+      const slotKey = String(globalSlot || document.getElementById('selectSlotLogin')?.value || "1");
+      const cfg = SLOT_INDICATOR_MAP[slotKey] || SLOT_INDICATOR_MAP["1"];
+      const badgeEl = document.getElementById('slotScopeBadge');
+      const hintEl = document.getElementById('slotBidangHint');
+      const activeList = getActiveIndicatorsForCurrentSlot();
+      if (badgeEl) badgeEl.innerText = `Indikator Khusus Slot ${slotKey} (${activeList.length} Aspek)`;
+      if (hintEl) hintEl.innerText = cfg.bidangLabel;
+    }
 
     function escapeHtml(val) {
       return String(val ?? "")
@@ -1240,11 +1298,13 @@
     }
 
     function renderIndicators() {
+      updateSlotHeaderBanner();
       const container = document.getElementById('indicatorsContainer');
       if (!container) return;
+      const activeIndicators = getActiveIndicatorsForCurrentSlot();
       let html = '';
 
-      indicatorsList.forEach((ind, index) => {
+      activeIndicators.forEach((ind, index) => {
         const st = statePenilaian[ind.id] || { predikat: "", skor: null, alasanPilihan: [], catatanKurangSesuai: [], keteranganTambahan: "" };
         const nav = slideNavState[ind.id] || { activeIndex: 0 };
         const jumlahCentang = Array.isArray(st.alasanPilihan) ? st.alasanPilihan.length : 0;
@@ -1285,7 +1345,9 @@
           <div id="card-ind-${index}" class="bg-slate-900/95 border-2 border-slate-800 p-4 sm:p-5 rounded-2xl space-y-4 shadow-xl transition">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
               <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Indikator Penilaian ${index + 1} dari ${indicatorsList.length}</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Aspek Slot ${escapeHtml(ind.slotAssigned)} (${index + 1} dari ${activeIndicators.length})
+                </span>
                 <h4 class="text-sm sm:text-base font-extrabold leading-snug" style="color: var(--highlight-text);">
                   ${escapeHtml(ind.title)}
                 </h4>
@@ -1500,9 +1562,10 @@
     }
 
     function scrollCard(direction) {
+      const activeIndicators = getActiveIndicatorsForCurrentSlot();
       currentCardIndex += direction;
       if (currentCardIndex < 0) currentCardIndex = 0;
-      if (currentCardIndex >= indicatorsList.length) currentCardIndex = indicatorsList.length - 1;
+      if (currentCardIndex >= activeIndicators.length) currentCardIndex = activeIndicators.length - 1;
 
       const targetCard = document.getElementById(`card-ind-${currentCardIndex}`);
       if (targetCard) {
@@ -1515,9 +1578,10 @@
     }
 
     function calculateAverage() {
+      const activeIndicators = getActiveIndicatorsForCurrentSlot();
       let sum = 0;
       let count = 0;
-      indicatorsList.forEach(ind => {
+      activeIndicators.forEach(ind => {
         const st = statePenilaian[ind.id];
         if (st && typeof st.skor === "number" && !isNaN(st.skor)) {
           sum += st.skor;
@@ -1525,14 +1589,16 @@
         }
       });
       const avg = count > 0 ? (sum / count).toFixed(2) : "0.00";
+      const maxSlotScore = activeIndicators.length * 100;
       const avgEl = document.getElementById('liveAverage');
       const totEl = document.getElementById('liveTotalScore');
       if (avgEl) avgEl.innerText = avg;
-      if (totEl) totEl.innerText = `Total: ${sum} / ${indicatorsList.length * 100}`;
+      if (totEl) totEl.innerText = `Total: ${sum} / ${maxSlotScore}`;
       return { total: sum, average: parseFloat(avg) };
     }
 
     async function setupLoginSlotChecker() {
+      updateSlotHeaderBanner();
       const loginSection = document.getElementById('loginSection');
       if (!loginSection || loginSection.classList.contains('hidden')) return;
 
@@ -1618,6 +1684,7 @@
         globalUnsur = unsur;
         globalSlot = slot;
         globalScope = scopeToken;
+        currentCardIndex = 0;
 
         sessionStorage.setItem("PITUA_SESI", JSON.stringify({
           pin: globalPin,
@@ -1758,8 +1825,10 @@
         return;
       }
 
-      for (let i = 0; i < indicatorsList.length; i++) {
-        const ind = indicatorsList[i];
+      const activeIndicators = getActiveIndicatorsForCurrentSlot();
+
+      for (let i = 0; i < activeIndicators.length; i++) {
+        const ind = activeIndicators[i];
         recalculateIndicator(ind.id);
         const st = statePenilaian[ind.id];
         const cardEl = document.getElementById(`card-ind-${i}`);
@@ -1778,8 +1847,12 @@
       const namaPeserta = pesertaObj ? pesertaObj.nama : nik;
       const jabatanPeserta = pesertaObj ? pesertaObj.jabatan : "Kepala Dusun";
 
-      const scores = indicatorsList.map(ind => statePenilaian[ind.id].skor);
-      const rincianIndikator = indicatorsList.map(ind => {
+      const scores = indicatorsList.map(ind => {
+        const st = statePenilaian[ind.id];
+        return st && typeof st.skor === "number" && !isNaN(st.skor) ? st.skor : 0;
+      });
+
+      const rincianIndikator = activeIndicators.map(ind => {
         const st = statePenilaian[ind.id];
         const ketBersih = String(st.keteranganTambahan || "").trim();
         const gabunganAlasan = [];
@@ -1790,6 +1863,7 @@
         if (ketBersih) gabunganAlasan.push("Keterangan: " + ketBersih);
         return {
           id: ind.id,
+          slotAssigned: ind.slotAssigned,
           indikator: ind.title,
           predikat: st.predikat,
           skor: st.skor,
@@ -1848,7 +1922,7 @@
           }
           pesertaSudahDinilai.add(String(nik));
           pesertaTerkunciSlot.add(String(nik));
-          alert(`✅ Penilaian PIM (Kadus) untuk ${namaPeserta} berhasil disimpan!\nTotal Skor: ${totalSkor} | Rata-rata: ${avg.toFixed(2)}`);
+          alert(`✅ Penilaian PIM (Kadus) Slot ${globalSlot} untuk ${namaPeserta} berhasil disimpan!\nTotal Skor Slot: ${totalSkor} | Rata-rata: ${avg.toFixed(2)}`);
           tampilkanLembarCetak(namaPeserta, nik, jabatanPeserta, rincianIndikator, totalSkor, avg, autoPrintAfterSave);
         } else {
           alert("Gagal menyimpan nilai: " + (res && res.message ? res.message : "Respon tidak valid."));
