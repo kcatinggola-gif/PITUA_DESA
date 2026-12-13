@@ -199,26 +199,8 @@
       cursor: not-allowed !important;
     }
 
-    .slide-track-7 {
-      display: flex;
-      gap: 0.75rem;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      padding-bottom: 0.5rem;
-    }
-    .slide-item-7 {
-      flex: 0 0 84%;
-      scroll-snap-align: start;
-    }
-    @media (min-width: 640px) {
-      .slide-item-7 {
-        flex: 0 0 48%;
-      }
-    }
-
     .paired-locked {
-      opacity: 0.42;
+      opacity: 0.4;
       cursor: not-allowed !important;
     }
 
@@ -233,7 +215,7 @@
 <body data-theme="midnight-command" class="min-h-screen p-2 sm:p-8 flex flex-col justify-between pb-24">
 
   <div class="max-w-4xl mx-auto w-full space-y-4 sm:space-y-6">
-    <!-- BAR LOGO DAERAH & LOGO PITUA DI BAGIAN ATAS -->
+    <!-- BAR LOGO DAERAH & LOGO PITUA -->
     <div class="glass-card rounded-2xl px-4 py-3 flex items-center justify-between gap-3 no-print">
       <div class="flex items-center gap-3 min-w-0">
         <img id="logoDaerahTop" src="./logo-gorut.png"
@@ -312,7 +294,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <h1 id="headerTitle" class="font-display-theme text-base sm:text-xl font-extrabold">Panel Penguji Penilaian PIM (Kadus)</h1>
           <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
-            v2.6 Berpasangan
+            v2.7 Lookup 7 Halaman
           </span>
         </div>
         <p style="color: var(--highlight-text);" class="text-xs font-medium mt-0.5">Program Inovasi Tes Ujian Aparatur Desa (PITUA DESA)</p>
@@ -378,9 +360,9 @@
         <select id="selectSlotLogin" onchange="setupLoginSlotChecker()"
           class="w-full bg-slate-900 border border-slate-700 font-bold text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500"
           style="color: var(--highlight-text);">
-          <option value="1">Slot Juri 1 (Pemerintahan Desa / Materi &amp; Kondisi Desa)</option>
-          <option value="2">Slot Juri 2 (Komunikasi / Public Speaking &amp; Penampilan)</option>
-          <option value="3">Slot Juri 3 (Kelembagaan / Komitmen &amp; Kepemimpinan/Konflik)</option>
+          <option value="1">Slot Juri 1 (Pemerintahan Desa — Slide Bar 1 &amp; 2)</option>
+          <option value="2">Slot Juri 2 (Komunikasi &amp; Etika Tampil — Slide Bar 3 &amp; 4)</option>
+          <option value="3">Slot Juri 3 (Kelembagaan &amp; Kepemimpinan — Slide Bar 5, 6 &amp; 7)</option>
         </select>
         <p id="loginSlotWarning" style="color: var(--muted-text);" class="text-[11px] mt-1.5 font-medium">Memeriksa ketersediaan slot...</p>
       </div>
@@ -405,7 +387,7 @@
       </button>
     </div>
 
-    <!-- TAHAP 2: FORM PENILAIAN -->
+    <!-- TAHAP 2: FORM 7 SLIDE BAR UTAMA PENILAIAN -->
     <div id="scoringSection" class="hidden glass-card p-3 sm:p-8 rounded-2xl space-y-5 no-print">
       <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4">
         <div class="w-full sm:w-2/3">
@@ -432,27 +414,21 @@
         </div>
       </div>
 
-      <!-- INFO PEMBAGIAN SLOT & SKALA NILAI -->
+      <!-- INFO ALUR 7 SLIDE BAR & LOOKUP 7 HALAMAN -->
       <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-3.5 text-xs space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="font-bold uppercase tracking-wider" style="color: var(--highlight-text);">
-            📌 <span id="slotScopeBadge">Indikator Khusus Slot Aktif</span>
+            📌 <span id="slotScopeBadge">7 Slide Bar Utama Penilaian PIM</span>
           </div>
           <span id="slotBidangHint" class="text-[11px] font-semibold text-emerald-300"></span>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Dasar = <b>68</b></span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Centang Sesuai = <b>+3 poin/butir</b></span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Konfirmasi = <b>+1 poin/butir</b></span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Kekurangan = <b>-1.5 poin/butir (60–67 bila dominan kurang)</b></span>
-        </div>
-        <p class="text-[11px] text-slate-400">
-          Setiap butir 1–7 dipasangkan antara <b>Sesuai/Konfirmasi</b> dan <b>Kekurangan</b> (saling mengunci otomatis). Saat konfirmasi &amp; lanjut ke <i>slide bar</i> berikutnya (sampai ke-7), kotak penilaian pada <i>slide bar</i> tujuan otomatis tersedia dalam keadaan kosong.
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          Centang kotak pada <b>Slide Bar</b> untuk membuka <b>Lookup Layar Penuh (Halaman 1/7 → 7/7)</b> khusus aspek tersebut. Setelah selesai dari halaman 7/7, akan muncul <b>konfirmasi berpindah ke aspek penilaian berikutnya</b> yang kotak centang &amp; materinya berbeda serta dalam keadaan <b>kosong</b>.
         </p>
       </div>
 
-      <!-- INDIKATOR PENILAIAN PIM (KADUS) SESUAI SLOT -->
-      <div id="indicatorsContainer" class="space-y-5"></div>
+      <!-- DAFTAR 7 SLIDE BAR UTAMA -->
+      <div id="slideBarsContainer" class="space-y-4"></div>
 
       <!-- TOMBOL SIMPAN & CETAK -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -467,7 +443,7 @@
       </div>
     </div>
 
-    <!-- CONTAINER CETAK HASIL / LEMBAR PENILAIAN PIM (KADUS) -->
+    <!-- CONTAINER CETAK HASIL -->
     <div id="printSection" class="hidden bg-white text-slate-900 p-8 rounded-2xl shadow-2xl max-w-3xl mx-auto space-y-6 print-area">
       <div class="flex items-center justify-between gap-4 border-b-2 border-slate-900 pb-4">
         <img src="./logo-gorut.png"
@@ -498,10 +474,10 @@
       <table class="w-full text-xs border-collapse border border-slate-400">
         <thead>
           <tr class="bg-slate-200 text-slate-900">
-            <th class="border border-slate-400 p-2 text-left">Indikator Penilaian PIM (Kadus)</th>
+            <th class="border border-slate-400 p-2 text-left">Slide Bar / Aspek Penilaian PIM (Kadus)</th>
             <th class="border border-slate-400 p-2 text-center w-28">Predikat</th>
             <th class="border border-slate-400 p-2 text-center w-20">Skor</th>
-            <th class="border border-slate-400 p-2 text-left">Alasan / Keterangan</th>
+            <th class="border border-slate-400 p-2 text-left">Ringkasan Pilihan (Sesuai / Kekurangan)</th>
           </tr>
         </thead>
         <tbody id="printTabelBody"></tbody>
@@ -548,38 +524,120 @@
     </div>
   </div>
 
-  <!-- MODAL KONFIRMASI TIAP CENTANG & SEBELUM BERPINDAH SLIDE -->
-  <div id="uncheckedSlideModal" class="hidden fixed inset-0 z-[10000] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-    <div class="glass-card max-w-md w-full rounded-2xl p-5 sm:p-6 space-y-4 border border-amber-400/50 shadow-2xl">
-      <div class="flex items-start gap-3">
-        <span class="text-2xl shrink-0">🔔</span>
+  <!-- LOOKUP LAYAR PENUH: 7 LANGKAH / HALAMAN CENTANG (1/7 -> 7/7) -->
+  <div id="lookupSevenPagesModal" class="hidden fixed inset-0 z-[10000] bg-slate-950/95 backdrop-blur-md overflow-y-auto p-3 sm:p-6 no-print">
+    <div class="max-w-3xl mx-auto glass-card rounded-2xl p-4 sm:p-7 space-y-5 border border-amber-400/50 shadow-2xl my-auto">
+      <!-- Top Bar Lookup -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
         <div class="space-y-1">
-          <h3 id="uncheckedModalTitle" class="text-sm sm:text-base font-extrabold" style="color: var(--highlight-text);">
-            Pemberitahuan &amp; Konfirmasi Centang Nilai
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="lookupSlideBadge" class="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300">
+              Slide Bar 1/7
+            </span>
+            <span id="lookupPageCounter" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300">
+              Halaman 1 / 7
+            </span>
+          </div>
+          <h3 id="lookupSlideTitle" class="font-display-theme text-base sm:text-xl font-extrabold" style="color: var(--highlight-text);">
+            1. Materi yang dibawakan terarah pada pokok pembahasan
           </h3>
-          <p id="uncheckedModalQuestion" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-            Konfirmasikan centang nilai yang diberikan sebelum melanjutkan ke slide berikutnya.
+        </div>
+        <button type="button" onclick="tutupLookupTanpaPindah()"
+          class="glossy-btn glossy-panel-link px-3 py-1.5 rounded-xl text-xs font-bold transition">
+          ✕ Tutup Lookup
+        </button>
+      </div>
+
+      <!-- Indikator 7 Langkah / Halaman -->
+      <div class="grid grid-cols-7 gap-1.5" id="lookupStepDots"></div>
+
+      <!-- Isi Halaman Aktif (1 dari 7) -->
+      <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <span id="lookupStepLabel" class="text-xs font-extrabold uppercase tracking-wider text-slate-300">
+            Butir Penilaian Halaman ke-1 dari 7
+          </span>
+          <span id="lookupSelectionSummary" class="text-[11px] font-bold text-amber-300">
+            Belum dipilih
+          </span>
+        </div>
+
+        <p id="lookupAspectPrompt" class="text-xs sm:text-sm text-slate-200 font-semibold leading-relaxed bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+          -
+        </p>
+
+        <!-- Kotak Centang Sesuai & Kekurangan (Saling Mengunci Otomatis) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label id="lookupCardSesuai" for="lookupCbSesuai"
+            class="flex items-start gap-3 bg-slate-900 hover:bg-slate-800/90 border border-slate-700 rounded-xl p-4 cursor-pointer transition">
+            <input type="checkbox" id="lookupCbSesuai" onchange="onLookupChoiceChange('sesuai', this.checked)"
+              class="mt-1 w-5 h-5 rounded accent-emerald-400 cursor-pointer shrink-0">
+            <div class="space-y-1">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 block">
+                ✓ Centang Sesuai
+              </span>
+              <span id="lookupTextSesuai" class="text-xs sm:text-sm text-slate-100 leading-relaxed block">
+                -
+              </span>
+            </div>
+          </label>
+
+          <label id="lookupCardKurang" for="lookupCbKurang"
+            class="flex items-start gap-3 bg-slate-900 hover:bg-slate-800/90 border border-slate-700 rounded-xl p-4 cursor-pointer transition">
+            <input type="checkbox" id="lookupCbKurang" onchange="onLookupChoiceChange('kurang', this.checked)"
+              class="mt-1 w-5 h-5 rounded accent-amber-400 cursor-pointer shrink-0">
+            <div class="space-y-1">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300 block">
+                ! Centang Kekurangan
+              </span>
+              <span id="lookupTextKurang" class="text-xs sm:text-sm text-slate-100 leading-relaxed block">
+                -
+              </span>
+            </div>
+          </label>
+        </div>
+
+        <p class="text-[11px] text-slate-400">
+          Catatan: Memilih <b>Centang Sesuai</b> otomatis mengunci <b>Centang Kekurangan</b> pada halaman ini agar tidak bisa dicentang bersamaan, begitu juga sebaliknya.
+        </p>
+      </div>
+
+      <!-- Panel Konfirmasi Pindah ke Aspek Berikutnya (Muncul Setelah Halaman 7/7) -->
+      <div id="lookupNextAspectConfirmBox" class="hidden bg-amber-500/10 border border-amber-400/60 rounded-2xl p-4 space-y-3">
+        <div class="space-y-1">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+            🔔 Konfirmasi Berpindah ke Aspek Penilaian Selanjutnya
+          </div>
+          <p id="lookupNextAspectText" class="text-xs sm:text-sm text-slate-100 leading-relaxed">
+            Anda telah menyelesaikan 7 halaman penilaian pada aspek ini. Apakah Anda siap berpindah ke aspek penilaian berikutnya (kotak centang &amp; materi akan tampil kosong sesuai aspek baru)?
           </p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button type="button" id="btnConfirmNextAspect" onclick="konfirmasiPindahKeAspekBerikutnya()"
+            class="glossy-btn glossy-highlight flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition">
+            ✓ Ya, Siap &amp; Buka Aspek Berikutnya
+          </button>
+          <button type="button" onclick="selesaikanSlideTanpaPindah()"
+            class="glossy-btn glossy-panel-link py-3 px-4 rounded-xl text-xs font-bold transition">
+            Selesai di Aspek Ini
+          </button>
         </div>
       </div>
 
-      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-300 space-y-1">
-        <span class="font-bold text-amber-300 block">Butir &amp; Dampak Skor Saat Ini:</span>
-        <span id="uncheckedModalExcerpt" class="block">-</span>
-      </div>
+      <!-- Tombol Navigasi Halaman 1/7 -> 7/7 -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <button type="button" id="btnLookupPrev" onclick="navigasiHalamanLookup(-1)"
+          class="glossy-btn glossy-panel-link px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">
+          ← Halaman Sebelumnya
+        </button>
 
-      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
-        <button type="button" onclick="resolveUncheckedSlideModal('confirm_plus')"
-          class="glossy-btn glossy-highlight flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold transition">
-          ✓ Konfirmasi Centang &amp; Lanjut
-        </button>
-        <button type="button" onclick="resolveUncheckedSlideModal('mark_deficiency')"
-          class="glossy-btn glossy-panel-link flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold transition">
-          ! Tandai Kekurangan &amp; Lanjut
-        </button>
-        <button type="button" onclick="resolveUncheckedSlideModal('cancel')"
-          class="glossy-btn glossy-panel-link py-2.5 px-3 rounded-xl text-xs font-bold transition">
-          Batal
+        <div class="text-xs text-slate-300 font-semibold" id="lookupProgressNote">
+          Langkah 1 dari 7
+        </div>
+
+        <button type="button" id="btnLookupNext" onclick="navigasiHalamanLookup(1)"
+          class="glossy-btn glossy-accent px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition">
+          Lanjut Halaman Berikutnya →
         </button>
       </div>
     </div>
@@ -607,177 +665,204 @@
       PIM_KADUS: "./panelkadus.html"
     };
 
-    const SLOT_INDICATOR_MAP = {
+    const SLOT_SLIDE_MAP = {
       "1": {
-        bidangLabel: "Slot 1 — Pemerintahan Desa (Materi & Kondisi Desa)",
-        indicatorIds: ["materi", "kondisi_desa"]
+        bidangLabel: "Slot 1 — Pemerintahan Desa (Slide Bar 1 & 2)",
+        slideIds: ["materi", "kondisi_desa"]
       },
       "2": {
-        bidangLabel: "Slot 2 — Komunikasi & Etika Tampil (Public Speaking & Penampilan)",
-        indicatorIds: ["public_speaking", "penampilan"]
+        bidangLabel: "Slot 2 — Komunikasi & Etika Tampil (Slide Bar 3 & 4)",
+        slideIds: ["public_speaking", "penampilan"]
       },
       "3": {
-        bidangLabel: "Slot 3 — Kelembagaan & Wilayah (Komitmen & Kepemimpinan/Konflik)",
-        indicatorIds: ["komitmen", "kepemimpinan_konflik"]
+        bidangLabel: "Slot 3 — Kelembagaan & Kepemimpinan (Slide Bar 5, 6 & 7)",
+        slideIds: ["komitmen", "kepemimpinan_konflik", "pelayanan_kemasyarakatan"]
       }
     };
 
-    const indicatorsList = [
+    // 7 Slide Bar Utama Penilaian PIM (Kadus)
+    const sevenSlideBarsList = [
       {
         id: "materi",
-        title: "1. Penguasaan Materi yang dibawakan",
+        number: 1,
+        title: "1. Materi yang dibawakan terarah pada pokok pembahasan",
         slotAssigned: "1",
-        hasPhotoUpload: false,
-        uncheckedPrompt: "Konfirmasi centang nilai pada aspek Penguasaan Materi yang dibawakan sebelum ke slide berikutnya."
+        hasPhotoUpload: false
       },
       {
         id: "kondisi_desa",
-        title: "2. Penguasaan tentang kondisi desa saat ini",
+        number: 2,
+        title: "2. Penguasaan tentang kondisi desa & kebutuhan wilayah saat ini",
         slotAssigned: "1",
-        hasPhotoUpload: false,
-        uncheckedPrompt: "Konfirmasi centang nilai pada aspek Penguasaan tentang kondisi desa saat ini sebelum ke slide berikutnya."
+        hasPhotoUpload: false
       },
       {
         id: "public_speaking",
-        title: "3. Kemampuan public speaking",
+        number: 3,
+        title: "3. Kemampuan public speaking & penyampaian gagasan di forum",
         slotAssigned: "2",
-        hasPhotoUpload: false,
-        uncheckedPrompt: "Konfirmasi centang nilai pada aspek Kemampuan public speaking sebelum ke slide berikutnya."
+        hasPhotoUpload: false
       },
       {
         id: "penampilan",
+        number: 4,
         title: "4. Penampilan calon kadus (Pakaian, Sikap, Salam Pembuka & Penutup)",
         slotAssigned: "2",
-        hasPhotoUpload: true,
-        uncheckedPrompt: "Konfirmasi centang nilai pada aspek Penampilan calon kadus sebelum ke slide berikutnya."
+        hasPhotoUpload: true
       },
       {
         id: "komitmen",
-        title: "5. Komitmen Pengabdian untuk menjadi Aparat desa",
+        number: 5,
+        title: "5. Komitmen pengabdian & kesiapan mengabdi sebagai Aparat Desa",
         slotAssigned: "3",
-        hasPhotoUpload: false,
-        uncheckedPrompt: "Konfirmasi centang nilai pada aspek Komitmen Pengabdian sebelum ke slide berikutnya."
+        hasPhotoUpload: false
       },
       {
         id: "kepemimpinan_konflik",
-        title: "6. Kemampuan Kepemimpinan & Manajemen Konflik",
+        number: 6,
+        title: "6. Kemampuan kepemimpinan & manajemen konflik di dusun",
         slotAssigned: "3",
-        hasPhotoUpload: false,
-        uncheckedPrompt: "Konfirmasi centang nilai pada aspek Kemampuan Kepemimpinan & Manajemen Konflik sebelum ke slide berikutnya."
+        hasPhotoUpload: false
+      },
+      {
+        id: "pelayanan_kemasyarakatan",
+        number: 7,
+        title: "7. Orientasi pelayanan masyarakat, kolaborasi & keteladanan sosial",
+        slotAssigned: "3",
+        hasPhotoUpload: false
       }
     ];
 
-    const BANK_7_URAIAN_GABUNGAN = {
+    // Masing-masing dari 7 Slide Bar memiliki 7 turunan halaman Sesuai & 7 Kekurangan yang berbeda
+    const BANK_7_SESUAI_PER_SLIDE = {
       materi: [
-        "Materi yang dibawakan terarah pada pokok bahasan dan relevan dengan peran Kepala Dusun",
-        "Pemahaman terhadap tugas pokok dan fungsi (tupoksi) serta keterkaitannya dengan perangkat desa tersampaikan jelas",
-        "Struktur penyampaian runtut dan logis sehingga alur gagasan mudah diikuti",
-        "Didukung contoh nyata dan program kerja yang aplikatif sesuai kebutuhan warga dusun",
-        "Penggunaan istilah dan konsep pemerintahan desa tepat serta sesuai substansi",
-        "Langkah pelaksanaan dan keterkaitan materi dengan pelayanan serta pembangunan desa terurai terukur",
-        "Penguasaan substansi matang, mendalam, dan bernilai strategis untuk diterapkan di tingkat dusun"
+        "Pokok bahasan utama materi selaras dengan peran dan tanggung jawab Kepala Dusun",
+        "Uraian tugas pokok dan fungsi (tupoksi) Kepala Dusun tersampaikan dengan runtut",
+        "Contoh kasus atau program kerja dusun relevan dengan kebutuhan warga sehari-hari",
+        "Alur pemaparan materi sistematis dari pembuka, isi, hingga kesimpulan",
+        "Istilah dan konsep pemerintahan desa digunakan secara tepat dan proporsional",
+        "Keterkaitan materi dengan pelayanan publik dan pembangunan desa tergambar jelas",
+        "Penguasaan substansi materi matang, terarah, dan dapat diterapkan di lapangan"
       ],
       kondisi_desa: [
-        "Mengenali kondisi geografis, demografi, dan karakter sosial warga dusun maupun desa secara faktual",
-        "Mampu mengidentifikasi isu aktual dan permasalahan yang benar-benar terjadi di lingkungan warga",
-        "Memahami potensi wilayah dan sumber daya yang dapat dikembangkan untuk kepentingan masyarakat",
-        "Mengaitkan kondisi sosial kemasyarakatan saat ini dengan kebutuhan pelayanan dasar warga",
-        "Mampu membedakan kebutuhan prioritas dan pendukung secara objektif serta berimbang",
-        "Menunjukkan kepekaan terhadap aspirasi, dinamika, dan keseharian masyarakat desa",
-        "Membaca tantangan dan peluang lapangan secara tajam untuk merumuskan langkah yang tepat sasaran"
+        "Mengenali kondisi geografis, batas wilayah, dan karakteristik dusun secara faktual",
+        "Memahami komposisi demografi dan dinamika sosial masyarakat setempat",
+        "Mampu mengidentifikasi isu aktual dan masalah nyata yang dihadapi warga",
+        "Mengenali potensi sumber daya alam, sosial, maupun ekonomi yang ada di dusun",
+        "Mampu menghubungkan kondisi saat ini dengan kebutuhan pelayanan dasar masyarakat",
+        "Membedakan prioritas penanganan mendesak dan program jangka menengah secara objektif",
+        "Membaca tantangan serta peluang pengembangan dusun secara jernih dan realistis"
       ],
       public_speaking: [
-        "Suara terdengar jelas dengan artikulasi yang tegas sehingga mudah ditangkap pendengar",
-        "Alur berbicara lancar, terarah, dan tidak berbelit dalam menyampaikan inti pesan",
-        "Intonasi, ritme, dan jeda bicara terjaga sehingga penekanan poin penting terasa jelas",
-        "Pilihan kata lugas, santun, dan mudah dipahami oleh berbagai lapisan masyarakat",
-        "Kontak mata, ekspresi, dan bahasa tubuh selaras serta mendukung penyampaian gagasan",
-        "Ketenangan dan pengendalian diri terjaga saat menjawab maupun menanggapi pertanyaan",
-        "Kemampuan berbicara di depan umum meyakinkan dan mendukung peran komunikasi pemimpin dusun"
+        "Suara terdengar jelas dengan artikulasi yang tegas sehingga mudah dipahami",
+        "Penyampaian lancar, terstruktur, dan tidak berbelit dalam menyampaikan inti gagasan",
+        "Intonasi, tempo, dan jeda bicara terjaga untuk menegaskan poin utama",
+        "Pilihan bahasa sopan, lugas, dan mudah diterima berbagai kalangan warga",
+        "Kontak mata, ekspresi wajah, dan gerak tubuh mendukung kejelasan pesan",
+        "Ketenangan tetap terjaga saat merespons pertanyaan maupun tanggapan penguji",
+        "Kualitas komunikasi lisan meyakinkan untuk menjembatani warga dan pemerintah desa"
       ],
       penampilan: [
-        "Kerapian pakaian, atribut, dan kerapian diri terjaga serta selaras dengan ketentuan formal calon Kepala Dusun",
-        "Sikap berdiri atau duduk tertib, sopan, dan menghargai forum seleksi dari awal hingga akhir",
-        "Mengucapkan salam pembuka dengan jelas, sopan, dan wajar saat memulai presentasi",
-        "Mengucapkan salam penutup dengan santun, tuntas, dan proporsional saat mengakhiri presentasi",
-        "Kepercayaan diri, ekspresi wajah, dan gestur tubuh tampil tenang serta mendukung kewibawaan",
-        "Kesesuaian busana dan postur tubuh mencerminkan kematangan diri serta kesiapan bertugas di lapangan",
-        "Keseluruhan penampilan serta adab salam pembuka dan penutup mencerminkan keteladanan calon Kadus"
+        "Kerapian pakaian, atribut, dan kerapian diri sesuai ketentuan formal calon Kadus",
+        "Sikap berdiri atau duduk tertib, sopan, dan menghargai jalannya penilaian",
+        "Salam pembuka disampaikan dengan jelas, santun, dan wajar saat memulai",
+        "Salam penutup disampaikan dengan tuntas, sopan, dan proporsional saat mengakhiri",
+        "Kepercayaan diri dan ekspresi wajah tampil tenang serta berwibawa",
+        "Kesesuaian busana dan postur tubuh mencerminkan kesiapan bertugas di lapangan",
+        "Keseluruhan penampilan serta adab salam mencerminkan keteladanan calon Kadus"
       ],
       komitmen: [
-        "Menunjukkan niat dan motivasi pengabdian yang tulus untuk melayani masyarakat desa",
-        "Kesiapan waktu, tenaga, dan keterlibatan penuh dalam menjalankan tugas dusun tergambar jelas",
-        "Sikap patuh terhadap aturan, etika, dan tata tertib pemerintahan desa terjaga dengan baik",
-        "Semangat bekerja sama dan berkolaborasi dengan Pemerintah Desa, BPD, serta lembaga dusun tampak solid",
-        "Mengutamakan kepentingan pelayanan publik secara proporsional, disiplin, dan bertanggung jawab",
-        "Sikap terbuka terhadap arahan, pembinaan, dan evaluasi kinerja dalam bekerja",
-        "Menunjukkan integritas, loyalitas, dan komitmen jangka panjang sebagai pelayan warga"
+        "Menunjukkan niat dan motivasi pengabdian yang tulus untuk melayani warga",
+        "Menyatakan kesiapan waktu, tenaga, dan kehadiran penuh dalam tugas dusun",
+        "Menunjukkan kepatuhan pada aturan, etika, dan tata tertib pemerintahan desa",
+        "Menunjukkan semangat kerja sama yang baik dengan Kepala Desa, perangkat, dan BPD",
+        "Mengutamakan kepentingan pelayanan masyarakat secara disiplin dan bertanggung jawab",
+        "Bersikap terbuka terhadap pembinaan, arahan, dan evaluasi kinerja",
+        "Menunjukkan integritas, loyalitas, dan komitmen pengabdian jangka panjang"
       ],
       kepemimpinan_konflik: [
-        "Menunjukkan sikap tenang, netral, dan tidak memihak saat menghadapi perbedaan pendapat atau gesekan warga",
-        "Mampu mengidentifikasi akar masalah konflik secara jernih sebelum mengambil langkah penyelesaian",
-        "Mengedepankan dialog, musyawarah, dan pendekatan kekeluargaan dalam meredam ketegangan di dusun",
-        "Mampu mengarahkan dan menggerakkan warga serta unsur dusun secara konstruktif dan berwibawa",
-        "Memahami batas kewenangan Kepala Dusun serta kapan perlu melibatkan pemerintah desa atau pihak terkait",
-        "Mampu mengambil keputusan yang adil, tegas, dan dapat diterima oleh pihak-pihak yang berselisih",
-        "Menunjukkan kematangan kepemimpinan dan pengelolaan konflik yang menjaga kerukunan serta ketertiban dusun"
+        "Bersikap tenang, netral, dan tidak memihak saat menghadapi perbedaan pendapat warga",
+        "Mampu menelusuri akar masalah konflik sebelum mengambil langkah penyelesaian",
+        "Mengedepankan musyawarah, dialog, dan pendekatan kekeluargaan di tingkat dusun",
+        "Mampu menggerakkan tokoh masyarakat dan unsur dusun secara konstruktif",
+        "Memahami batas kewenangan Kadus serta mekanisme koordinasi ke pemerintah desa",
+        "Mampu mengambil keputusan yang adil, tegas, dan dapat diterima para pihak",
+        "Mampu menjaga kerukunan, ketertiban, dan kondusivitas lingkungan dusun"
+      ],
+      pelayanan_kemasyarakatan: [
+        "Responsif dan ramah dalam menanggapi keluhan serta keperluan administrasi warga",
+        "Mampu memfasilitasi aspirasi warga secara adil tanpa diskriminasi",
+        "Mendukung kegiatan gotong royong, kemasyarakatan, dan lembaga kemasyarakatan dusun",
+        "Menjaga keterbukaan informasi dan komunikasi dua arah dengan masyarakat",
+        "Mampu menjembatani program desa agar tepat sasaran bagi kelompok rentan",
+        "Menunjukkan empati dan kepedulian sosial terhadap kondisi warga di lapangan",
+        "Menjadikan pelayanan masyarakat sebagai wujud nyata pengabdian aparatur desa"
       ]
     };
 
-    const BANK_7_KEKURANGAN_PER_INDIKATOR = {
+    const BANK_7_KEKURANGAN_PER_SLIDE = {
       materi: [
-        "Pokok bahasan materi kurang terarah pada peran Kepala Dusun",
-        "Pemahaman tupoksi dan keterkaitannya dengan perangkat desa masih kurang jelas",
-        "Struktur penyampaian kurang runtut dan alur gagasan melompat-lompat",
-        "Contoh nyata dan program kerja dusun kurang aplikatif",
+        "Pokok bahasan materi kurang terarah pada peran dan tugas Kepala Dusun",
+        "Uraian tupoksi Kepala Dusun masih kurang runtut dan belum lengkap",
+        "Contoh kasus atau program kerja kurang sesuai dengan kebutuhan warga dusun",
+        "Alur pemaparan materi melompat-lompat dan kurang sistematis",
         "Penggunaan istilah dan konsep pemerintahan desa kurang tepat",
-        "Langkah pelaksanaan dan keterkaitan dengan pelayanan desa belum terukur",
-        "Penguasaan substansi materi masih dangkal dan kurang siap diterapkan"
+        "Keterkaitan materi dengan pelayanan publik dan pembangunan desa belum jelas",
+        "Penguasaan substansi materi masih kurang mendalam untuk diterapkan"
       ],
       kondisi_desa: [
-        "Pengenalan kondisi geografis, demografi, dan sosial warga masih kurang faktual",
-        "Identifikasi isu aktual dan masalah nyata di lingkungan warga belum tepat",
-        "Pemahaman potensi wilayah dan sumber daya desa masih terbatas",
-        "Keterkaitan kondisi sosial saat ini dengan kebutuhan layanan dasar kurang terlihat",
-        "Pembedaan kebutuhan prioritas dan pendukung belum objektif",
-        "Kepekaan terhadap aspirasi dan keseharian masyarakat desa masih kurang",
-        "Pembacaan tantangan dan peluang lapangan belum tajam"
+        "Pengenalan kondisi geografis dan karakteristik dusun masih kurang faktual",
+        "Pemahaman demografi dan dinamika sosial warga masih terbatas",
+        "Identifikasi isu aktual dan masalah nyata di lingkungan warga kurang tepat",
+        "Pengenalan potensi sumber daya dusun masih kurang digali",
+        "Keterkaitan kondisi saat ini dengan kebutuhan pelayanan dasar belum nampak",
+        "Pembedaan prioritas mendesak dan program lanjutan kurang objektif",
+        "Pembacaan tantangan dan peluang lapangan belum cukup tajam"
       ],
       public_speaking: [
         "Suara kurang terdengar jelas atau artikulasi kurang tegas",
-        "Alur berbicara kurang lancar, tersendat, atau berbelit dalam menyampaikan inti pesan",
-        "Intonasi, ritme, dan jeda bicara monoton sehingga penekanan kurang terasa",
-        "Pilihan kata kurang lugas atau kurang santun bagi pendengar",
-        "Kontak mata, ekspresi, dan bahasa tubuh kurang mendukung penyampaian",
-        "Ketenangan dan pengendalian diri menurun saat menjawab atau ditanya",
-        "Kemampuan berbicara di depan forum belum meyakinkan"
+        "Penyampaian tersendat, berbelit, atau kurang fokus pada inti gagasan",
+        "Intonasi dan tempo bicara monoton sehingga penekanan kurang terasa",
+        "Pilihan kata kurang lugas atau kurang sesuai dengan forum resmi",
+        "Kontak mata, ekspresi, atau bahasa tubuh kurang mendukung penyampaian",
+        "Ketenangan menurun saat menjawab pertanyaan atau sanggahan penguji",
+        "Kemampuan berbicara di depan forum belum cukup meyakinkan"
       ],
       penampilan: [
-        "Kerapian pakaian, atribut, atau kerapian diri kurang sesuai ketentuan formal",
+        "Kerapian pakaian, atribut, atau kerapian diri kurang sesuai ketentuan",
         "Sikap berdiri atau duduk kurang tertib atau kurang menghargai forum",
         "Salam pembuka tidak diucapkan atau kurang jelas dan kurang sopan",
         "Salam penutup tidak diucapkan atau kurang tuntas dan kurang santun",
-        "Kepercayaan diri, ekspresi wajah, atau gestur tubuh tampak kaku/tegang",
-        "Kesesuaian busana dan postur tubuh belum mencerminkan kesiapan bertugas",
+        "Kepercayaan diri atau ekspresi wajah tampak tegang/kurang mantap",
+        "Kesesuaian busana dan sikap belum mencerminkan kesiapan bertugas",
         "Kesan penampilan keseluruhan belum menampilkan keteladanan calon Kadus"
       ],
       komitmen: [
         "Niat dan motivasi pengabdian untuk melayani warga belum tampak kuat",
         "Kesiapan waktu, tenaga, dan keterlibatan penuh dalam tugas belum jelas",
-        "Sikap patuh terhadap aturan, etika, dan tata tertib pemerintahan desa kurang",
-        "Semangat kerja sama dengan Pemerintah Desa, BPD, dan lembaga dusun lemah",
-        "Orientasi pelayanan publik belum disiplin atau belum proporsional",
+        "Sikap patuh pada aturan, etika, dan tata tertib pemerintahan desa kurang",
+        "Semangat kerja sama dengan pemerintah desa, BPD, dan unsur dusun lemah",
+        "Orientasi pelayanan masyarakat belum disiplin atau belum proporsional",
         "Sikap terbuka terhadap arahan, pembinaan, dan evaluasi masih kurang",
         "Komitmen jangka panjang sebagai pelayan masyarakat belum meyakinkan"
       ],
       kepemimpinan_konflik: [
-        "Sikap belum netral atau terkesan memihak dalam menyikapi gesekan warga",
+        "Sikap belum netral atau terkesan memihak saat terjadi gesekan warga",
         "Akar masalah konflik belum teridentifikasi secara jernih",
-        "Pendekatan dialog, musyawarah, dan kekeluargaan belum dikedepankan",
-        "Kemampuan mengarahkan dan menggerakkan warga atau unsur dusun masih lemah",
-        "Batas kewenangan Kadus dan koordinasi dengan pemdes/pihak terkait belum jelas",
-        "Pengambilan keputusan kurang adil, ragu-ragu, atau tidak solutif",
-        "Pengelolaan konflik belum mampu menjaga kerukunan dan ketertiban dusun"
+        "Pendekatan musyawarah, dialog, dan kekeluargaan belum dikedepankan",
+        "Kemampuan menggerakkan warga atau tokoh dusun masih lemah",
+        "Batas kewenangan Kadus dan koordinasi dengan pemerintah desa belum jelas",
+        "Pengambilan keputusan kurang adil, ragu-ragu, atau kurang solutif",
+        "Penanganan konflik belum mampu menjaga kerukunan dan ketertiban dusun"
+      ],
+      pelayanan_kemasyarakatan: [
+        "Kurang sigap atau kurang ramah dalam menanggapi keperluan warga",
+        "Fasilitasi aspirasi warga terkesan kurang merata atau kurang objektif",
+        "Dukungan terhadap kegiatan gotong royong dan lembaga dusun masih kurang",
+        "Komunikasi dan penyampaian informasi kepada warga kurang terbuka",
+        "Penyelarasan program desa dengan kebutuhan kelompok rentan belum jelas",
+        "Empati dan kepekaan terhadap kondisi sosial warga masih kurang",
+        "Orientasi pelayanan publik belum menonjol sebagai prioritas tugas"
       ]
     };
 
@@ -795,28 +880,27 @@
     let pinCheckTimer = null;
     let lastCheckedPin = '';
 
-    let statePenilaian = {};
+    // State per Slide Bar: { checkedTrigger: bool, pages: { [0..6]: 'sesuai' | 'kurang' | null }, keterangan: '' }
+    let slideBarStates = {};
+    let activeLookupSlideId = null;
+    let activeLookupPageIdx = 0;
     let fotoPenampilanData = null;
 
-    let slideNavState = {};
-    let pendingModalResolver = null;
-    let isHandlingCheckboxNotify = false;
-
-    function getActiveIndicatorsForCurrentSlot() {
+    function getActiveSlideBarsForCurrentSlot() {
       const slotKey = String(globalSlot || document.getElementById('selectSlotLogin')?.value || "1");
-      const cfg = SLOT_INDICATOR_MAP[slotKey] || SLOT_INDICATOR_MAP["1"];
-      const allowedIds = new Set(cfg.indicatorIds);
-      const filtered = indicatorsList.filter(ind => allowedIds.has(ind.id));
-      return filtered.length > 0 ? filtered : indicatorsList;
+      const cfg = SLOT_SLIDE_MAP[slotKey] || SLOT_SLIDE_MAP["1"];
+      const allowed = new Set(cfg.slideIds);
+      const list = sevenSlideBarsList.filter(s => allowed.has(s.id));
+      return list.length > 0 ? list : sevenSlideBarsList;
     }
 
     function updateSlotHeaderBanner() {
       const slotKey = String(globalSlot || document.getElementById('selectSlotLogin')?.value || "1");
-      const cfg = SLOT_INDICATOR_MAP[slotKey] || SLOT_INDICATOR_MAP["1"];
+      const cfg = SLOT_SLIDE_MAP[slotKey] || SLOT_SLIDE_MAP["1"];
       const badgeEl = document.getElementById('slotScopeBadge');
       const hintEl = document.getElementById('slotBidangHint');
-      const activeList = getActiveIndicatorsForCurrentSlot();
-      if (badgeEl) badgeEl.innerText = `Indikator Khusus Slot ${slotKey} (${activeList.length} Aspek)`;
+      const list = getActiveSlideBarsForCurrentSlot();
+      if (badgeEl) badgeEl.innerText = `7 Slide Bar Utama — Slot ${slotKey} (${list.length} Slide Bar Aktif)`;
       if (hintEl) hintEl.innerText = cfg.bidangLabel;
     }
 
@@ -829,435 +913,396 @@
         .replace(/'/g, "&#39;");
     }
 
-    function resetIndicatorBoxesForPage(indId) {
-      statePenilaian[indId] = {
-        predikat: "",
-        skor: null,
-        alasanPilihan: [],
-        catatanKurangSesuai: [],
-        kekuranganTercentang: [],
-        konfirmasiButir: [],
-        keteranganTambahan: ""
-      };
-      slideNavState[indId] = {
-        activeIndex: 0,
-        programmaticScroll: false,
-        promptedIndices: new Set(),
-        modalOpen: false
+    function createEmptySlideBarState() {
+      return {
+        checkedTrigger: false,
+        pages: { 0: null, 1: null, 2: null, 3: null, 4: null, 5: null, 6: null },
+        keterangan: ""
       };
     }
 
-    // Mengosongkan centang pada slide bar tertentu (misalnya saat berpindah ke slide bar ke-2 s/d ke-7)
-    function clearSlideSlotState(indId, slotIdx) {
-      const st = statePenilaian[indId];
-      if (!st) return;
-      const reasons = getReasonsForIndicator(indId);
-      const defs = getDeficienciesForIndicator(indId);
-      const rText = reasons[slotIdx];
-      const dText = defs[slotIdx];
-      const key = String(slotIdx);
-
-      if (rText) {
-        st.alasanPilihan = st.alasanPilihan.filter(item => item !== rText);
-        st.catatanKurangSesuai = st.catatanKurangSesuai.filter(item => item !== rText);
-        const rCb = document.getElementById(`reason_${indId}_${slotIdx}`);
-        if (rCb) {
-          rCb.checked = false;
-          rCb.disabled = false;
-        }
-      }
-
-      st.konfirmasiButir = st.konfirmasiButir.filter(item => item !== key);
-      const confCb = document.getElementById(`conf_${indId}_${slotIdx}`);
-      if (confCb) {
-        confCb.checked = false;
-        confCb.disabled = false;
-      }
-
-      if (dText) {
-        st.kekuranganTercentang = st.kekuranganTercentang.filter(item => item !== dText);
-      }
-      const defCb = document.getElementById(`def_${indId}_${slotIdx}`);
-      if (defCb) {
-        defCb.checked = false;
-        defCb.disabled = false;
-      }
-
-      syncPairedMutualLockUI(indId, slotIdx);
+    function resetSlideBarToBlank(slideId) {
+      slideBarStates[slideId] = createEmptySlideBarState();
     }
 
-    // Mengunci pasangan: jika sesuai/konfirmasi aktif maka kekurangan terkunci, dan sebaliknya
-    function syncPairedMutualLockUI(indId, idx) {
-      const st = statePenilaian[indId];
-      if (!st) return;
-      const reasons = getReasonsForIndicator(indId);
-      const defs = getDeficienciesForIndicator(indId);
-      const rText = reasons[idx] || "";
-      const dText = defs[idx] || "";
-      const key = String(idx);
-
-      const hasPositive = (rText && st.alasanPilihan.includes(rText)) || st.konfirmasiButir.includes(key);
-      const hasDeficiency = Boolean(dText && st.kekuranganTercentang.includes(dText));
-
-      const confCb = document.getElementById(`conf_${indId}_${idx}`);
-      const rCb = document.getElementById(`reason_${indId}_${idx}`);
-      const defCb = document.getElementById(`def_${indId}_${idx}`);
-      const confLbl = confCb ? confCb.closest("label") : null;
-      const defLbl = defCb ? defCb.closest("label") : null;
-
-      if (confCb) {
-        confCb.checked = st.konfirmasiButir.includes(key);
-        confCb.disabled = hasDeficiency;
-      }
-      if (rCb && rText) {
-        rCb.checked = st.alasanPilihan.includes(rText);
-        rCb.disabled = hasDeficiency;
-      }
-      if (defCb && dText) {
-        defCb.checked = hasDeficiency;
-        defCb.disabled = hasPositive;
-      }
-
-      if (confLbl) confLbl.classList.toggle("paired-locked", hasDeficiency);
-      if (defLbl) defLbl.classList.toggle("paired-locked", hasPositive);
-    }
-
-    function initStatePenilaian() {
-      statePenilaian = {};
-      slideNavState = {};
-      indicatorsList.forEach(ind => {
-        resetIndicatorBoxesForPage(ind.id);
+    function initAllSlideBarStates() {
+      slideBarStates = {};
+      sevenSlideBarsList.forEach(s => {
+        slideBarStates[s.id] = createEmptySlideBarState();
       });
+      activeLookupSlideId = null;
+      activeLookupPageIdx = 0;
       fotoPenampilanData = null;
     }
 
-    initStatePenilaian();
+    initAllSlideBarStates();
 
-    function getReasonsForIndicator(indId) {
-      const list = BANK_7_URAIAN_GABUNGAN[indId];
-      return Array.isArray(list) ? list : [];
-    }
+    function hitungSkorSlide(slideId) {
+      const st = slideBarStates[slideId];
+      if (!st) return { skor: null, predikat: "", sesuaiCount: 0, kurangCount: 0 };
 
-    function getDeficienciesForIndicator(indId) {
-      const list = BANK_7_KEKURANGAN_PER_INDIKATOR[indId];
-      return Array.isArray(list) ? list : [];
-    }
-
-    function hitungSkorIndikator(jumlahCentang, jumlahKekurangan, adaPenandaKurang, jumlahKonfirmasi) {
-      const c = Math.max(0, Math.min(7, Number(jumlahCentang) || 0));
-      const k = Math.max(0, Math.min(7, Number(jumlahKekurangan) || 0));
-      const f = Math.max(0, Math.min(7, Number(jumlahKonfirmasi) || 0));
-
-      if (c === 0 && f === 0) {
-        if (k === 0) return adaPenandaKurang ? 67 : 68;
-        const mapKurangMurni = { 1: 67, 2: 66, 3: 65, 4: 63, 5: 62, 6: 61, 7: 60 };
-        return mapKurangMurni[k] ?? 60;
-      }
-
-      const skorPositif = 68 + (c * 3) + (f * 1);
-      const pengurang = k > 0 ? Math.round(k * 1.5) : (adaPenandaKurang ? 1 : 0);
-      const skorAkhir = skorPositif - pengurang;
-      return Math.min(100, Math.max(60, skorAkhir));
-    }
-
-    function tentukanPredikatDariSkor(skor) {
-      const s = Number(skor);
-      if (isNaN(s)) return "";
-      if (s <= 67) return "Kurang";
-      if (s <= 75) return "Cukup";
-      if (s <= 83) return "Baik";
-      if (s <= 90) return "Sangat Baik";
-      return "Luar Biasa";
-    }
-
-    function recalculateIndicator(indId) {
-      const st = statePenilaian[indId];
-      if (!st) return;
-
+      let sesuaiCount = 0;
+      let kurangCount = 0;
       for (let i = 0; i < 7; i++) {
-        syncPairedMutualLockUI(indId, i);
+        if (st.pages[i] === "sesuai") sesuaiCount++;
+        if (st.pages[i] === "kurang") kurangCount++;
       }
 
-      const jumlahCentang = Array.isArray(st.alasanPilihan) ? st.alasanPilihan.length : 0;
-      const jumlahKurang = Array.isArray(st.catatanKurangSesuai) ? st.catatanKurangSesuai.length : 0;
-      const jumlahKekurangan = Array.isArray(st.kekuranganTercentang) ? st.kekuranganTercentang.length : 0;
-      const jumlahKonfirmasi = Array.isArray(st.konfirmasiButir) ? st.konfirmasiButir.length : 0;
-      const ketAda = String(st.keteranganTambahan || "").trim().length > 0;
-      const adaInteraksi = jumlahCentang > 0 || jumlahKurang > 0 || jumlahKekurangan > 0 || jumlahKonfirmasi > 0 || ketAda;
-
-      if (!adaInteraksi) {
-        st.skor = null;
-        st.predikat = "";
-      } else {
-        const skorBaru = hitungSkorIndikator(jumlahCentang, jumlahKekurangan, jumlahKurang > 0, jumlahKonfirmasi);
-        st.skor = skorBaru;
-        st.predikat = tentukanPredikatDariSkor(skorBaru);
+      const adaPilihan = sesuaiCount > 0 || kurangCount > 0 || String(st.keterangan || "").trim().length > 0;
+      if (!adaPilihan) {
+        return { skor: null, predikat: "", sesuaiCount: 0, kurangCount: 0 };
       }
 
-      const skorBox = document.getElementById(`skorBox_${indId}`);
-      const labelBox = document.getElementById(`labelPredikatBox_${indId}`);
-      const countBox = document.getElementById(`countCentang_${indId}`);
-      const pairCountBox = document.getElementById(`pairedCount_${indId}`);
-
-      if (skorBox) skorBox.innerText = st.skor !== null ? String(st.skor) : "-";
-      if (labelBox) labelBox.innerText = st.predikat ? st.predikat : "Belum dinilai";
-      if (countBox) {
-        countBox.innerText = `${jumlahCentang} sesuai • ${jumlahKonfirmasi}/7 konfirmasi • ${jumlahKekurangan}/7 kekurangan`;
+      let skor = 68 + (sesuaiCount * 4) - Math.round(kurangCount * 2.5);
+      if (kurangCount > sesuaiCount && sesuaiCount === 0) {
+        const mapKurang = { 1: 67, 2: 66, 3: 65, 4: 63, 5: 62, 6: 61, 7: 60 };
+        skor = mapKurang[kurangCount] ?? 60;
       }
-      if (pairCountBox) {
-        pairCountBox.innerText = `${jumlahKonfirmasi}/7 sesuai • ${jumlahKekurangan}/7 kekurangan`;
-      }
+      skor = Math.min(100, Math.max(60, skor));
 
-      updateReasonStatusBadge(indId);
+      let predikat = "Cukup";
+      if (skor <= 67) predikat = "Kurang";
+      else if (skor <= 75) predikat = "Cukup";
+      else if (skor <= 83) predikat = "Baik";
+      else if (skor <= 90) predikat = "Sangat Baik";
+      else predikat = "Luar Biasa";
+
+      return { skor, predikat, sesuaiCount, kurangCount };
+    }
+
+    function calculateAverage() {
+      const activeSlides = getActiveSlideBarsForCurrentSlot();
+      let sum = 0;
+      let count = 0;
+      activeSlides.forEach(s => {
+        const calc = hitungSkorSlide(s.id);
+        if (typeof calc.skor === "number" && !isNaN(calc.skor)) {
+          sum += calc.skor;
+          count++;
+        }
+      });
+      const avg = count > 0 ? (sum / count).toFixed(2) : "0.00";
+      const maxSlotScore = activeSlides.length * 100;
+      const avgEl = document.getElementById('liveAverage');
+      const totEl = document.getElementById('liveTotalScore');
+      if (avgEl) avgEl.innerText = avg;
+      if (totEl) totEl.innerText = `Total: ${sum} / ${maxSlotScore}`;
+      return { total: sum, average: parseFloat(avg) };
+    }
+
+    // Merender 7 Slide Bar Utama di halaman penilaian
+    function renderSlideBars() {
+      updateSlotHeaderBanner();
+      const container = document.getElementById('slideBarsContainer');
+      if (!container) return;
+      const activeSlides = getActiveSlideBarsForCurrentSlot();
+      let html = '';
+
+      activeSlides.forEach((slide, idx) => {
+        const st = slideBarStates[slide.id] || createEmptySlideBarState();
+        const calc = hitungSkorSlide(slide.id);
+
+        const fotoUploadHtml = slide.hasPhotoUpload ? `
+          <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="inputFotoPenampilan" class="text-xs font-bold uppercase tracking-wider" style="color: var(--highlight-text);">
+                📷 Unggah Foto Penampilan Calon Kadus (Opsional)
+              </label>
+              <span class="text-[11px] text-slate-400">Maks. 20 MB (JPG/PNG/WEBP)</span>
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <input type="file" id="inputFotoPenampilan" accept="image/*"
+                onchange="handleFotoPenampilanChange(this)"
+                class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-amber-300 hover:file:bg-slate-700 cursor-pointer">
+              <button type="button" onclick="unggahFotoPenampilanKeServer()" id="btnUploadFotoPenampilan"
+                class="glossy-btn glossy-panel-link px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">
+                ⬆️ Unggah Foto
+              </button>
+              <button type="button" onclick="hapusFotoPenampilan()"
+                class="glossy-btn glossy-panel-link px-3 py-2 rounded-xl text-xs font-bold transition shrink-0">
+                Hapus
+              </button>
+            </div>
+            <p id="statusFotoPenampilan" class="text-[11px] text-slate-400">
+              ${fotoPenampilanData ? `✅ Foto terpilih: ${escapeHtml(fotoPenampilanData.name)}${fotoPenampilanData.fileUrl ? ' (Tersimpan di server)' : ' (Siap diunggah)'}` : 'Belum ada foto penampilan yang dipilih (opsional).'}
+            </p>
+            <img id="previewFotoPenampilan" src="${fotoPenampilanData && fotoPenampilanData.dataUrl ? fotoPenampilanData.dataUrl : ''}"
+              alt="Preview Foto Penampilan"
+              class="${fotoPenampilanData && fotoPenampilanData.dataUrl ? '' : 'hidden'} max-h-44 rounded-xl border border-slate-700 object-contain bg-slate-900 p-1">
+          </div>
+        ` : "";
+
+        html += `
+          <div id="card-slide-${idx}" class="bg-slate-900/95 border-2 border-slate-800 p-4 sm:p-5 rounded-2xl space-y-3.5 shadow-xl transition">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <label for="triggerSlide_${escapeHtml(slide.id)}" class="flex items-start gap-3.5 cursor-pointer flex-1 select-none">
+                <input type="checkbox" id="triggerSlide_${escapeHtml(slide.id)}"
+                  ${st.checkedTrigger ? "checked" : ""}
+                  onchange="onSlideBarCheckboxChange('${escapeHtml(slide.id)}', this.checked)"
+                  class="mt-1 w-5 h-5 rounded accent-amber-500 cursor-pointer shrink-0">
+                <div class="space-y-1">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                    Slide Bar ${slide.number} dari 7 &bull; Slot ${escapeHtml(slide.slotAssigned)}
+                  </span>
+                  <span class="text-sm sm:text-base font-extrabold leading-snug block" style="color: var(--highlight-text);">
+                    ${escapeHtml(slide.title)}
+                  </span>
+                  <span class="text-[11px] text-slate-400 block">
+                    ${calc.skor !== null
+                      ? `7 Halaman: ${calc.sesuaiCount} Sesuai • ${calc.kurangCount} Kekurangan`
+                      : 'Centang slide bar untuk membuka lookup 7 halaman penilaian (1/7 → 7/7)'}
+                  </span>
+                </div>
+              </label>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="bukaLookupSlide('${escapeHtml(slide.id)}', 0, false)"
+                  class="glossy-btn glossy-panel-link px-3 py-2 rounded-xl text-xs font-bold transition">
+                  🔍 Buka Lookup (1/7)
+                </button>
+                <div class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-right min-w-[92px]">
+                  <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Skor</span>
+                  <span class="text-xl font-black text-white">${calc.skor !== null ? calc.skor : '-'}</span>
+                  <span class="text-[10px] font-bold block" style="color: var(--highlight-text);">
+                    ${calc.predikat ? escapeHtml(calc.predikat) : 'Menunggu'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            ${fotoUploadHtml}
+
+            <div>
+              <label for="ketSlide_${escapeHtml(slide.id)}" class="block text-[11px] font-semibold text-slate-400 mb-1">
+                Catatan Tambahan (Opsional):
+              </label>
+              <input type="text" id="ketSlide_${escapeHtml(slide.id)}"
+                value="${escapeHtml(st.keterangan)}"
+                oninput="onSlideKeteranganInput('${escapeHtml(slide.id)}', this.value)"
+                placeholder="Catatan singkat penguji untuk Slide Bar ${slide.number}..."
+                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
       calculateAverage();
     }
 
-    function openConfirmDialogCustom(titleText, questionText, excerptText) {
-      return new Promise((resolve) => {
-        const modal = document.getElementById('uncheckedSlideModal');
-        const tEl = document.getElementById('uncheckedModalTitle');
-        const qEl = document.getElementById('uncheckedModalQuestion');
-        const exEl = document.getElementById('uncheckedModalExcerpt');
-
-        if (tEl) tEl.innerText = titleText || "Pemberitahuan & Konfirmasi Centang Nilai";
-        if (qEl) qEl.innerText = questionText || "Konfirmasikan centang nilai yang diberikan.";
-        if (exEl) exEl.innerText = excerptText || "-";
-
-        pendingModalResolver = resolve;
-        if (modal) modal.classList.remove("hidden");
-      });
-    }
-
-    function resolveUncheckedSlideModal(actionChoice) {
-      const modal = document.getElementById('uncheckedSlideModal');
-      if (modal) modal.classList.add("hidden");
-      const resolver = pendingModalResolver;
-      pendingModalResolver = null;
-      if (typeof resolver === "function") {
-        resolver(actionChoice || "cancel");
+    // Ketika slide bar dicentang: belum langsung menetapkan nilai final, langsung buka lookup 7 halaman
+    function onSlideBarCheckboxChange(slideId, isChecked) {
+      if (!slideBarStates[slideId]) {
+        slideBarStates[slideId] = createEmptySlideBarState();
       }
-    }
-
-    async function toggleKekuranganItem(indId, checkboxEl, dIdx) {
-      if (isHandlingCheckboxNotify) return;
-      const st = statePenilaian[indId];
-      const indObj = indicatorsList.find(item => item.id === indId);
-      if (!st) return;
-
-      const idx = dIdx ?? 0;
-      const reasons = getReasonsForIndicator(indId);
-      const rText = reasons[idx] || "";
-      const key = String(idx);
-      const hasPositive = (rText && st.alasanPilihan.includes(rText)) || st.konfirmasiButir.includes(key);
-
-      if (hasPositive) {
-        checkboxEl.checked = false;
-        syncPairedMutualLockUI(indId, idx);
+      if (!isChecked) {
+        slideBarStates[slideId].checkedTrigger = false;
+        renderSlideBars();
         return;
       }
 
-      const defText = checkboxEl.getAttribute("data-deficiency") || "";
-      const wantCheck = checkboxEl.checked;
-
-      isHandlingCheckboxNotify = true;
-      checkboxEl.checked = !wantCheck;
-      const choice = await openConfirmDialogCustom(
-        `Konfirmasi Pasangan #${idx + 1} — ${indObj ? indObj.title : indId}`,
-        wantCheck
-          ? `Anda mencentang Kekurangan #${idx + 1} (Sesuai #${idx + 1} otomatis terkunci tidak bisa dicentang). Konfirmasikan sebelum lanjut.`
-          : `Anda melepas centang Kekurangan #${idx + 1}. Konfirmasikan perubahan ini.`,
-        defText
-      );
-      isHandlingCheckboxNotify = false;
-
-      if (choice === "cancel") return;
-
-      if (!Array.isArray(st.kekuranganTercentang)) st.kekuranganTercentang = [];
-      if (wantCheck && (choice === "confirm_plus" || choice === "mark_deficiency")) {
-        st.alasanPilihan = st.alasanPilihan.filter(item => item !== rText);
-        st.konfirmasiButir = st.konfirmasiButir.filter(item => item !== key);
-        if (defText && !st.kekuranganTercentang.includes(defText)) {
-          st.kekuranganTercentang.push(defText);
-        }
-      } else if (!wantCheck && choice === "confirm_plus") {
-        st.kekuranganTercentang = st.kekuranganTercentang.filter(item => item !== defText);
-      }
-      recalculateIndicator(indId);
+      slideBarStates[slideId].checkedTrigger = true;
+      bukaLookupSlide(slideId, 0, true);
     }
 
-    async function toggleKonfirmasiButir(indId, idx, checkboxEl) {
-      if (isHandlingCheckboxNotify) return;
-      const st = statePenilaian[indId];
-      const indObj = indicatorsList.find(item => item.id === indId);
-      const reasons = getReasonsForIndicator(indId);
-      const defs = getDeficienciesForIndicator(indId);
-      if (!st) return;
-
-      const dText = defs[idx] || "";
-      if (dText && st.kekuranganTercentang.includes(dText)) {
-        checkboxEl.checked = false;
-        syncPairedMutualLockUI(indId, idx);
-        return;
-      }
-
-      const wantCheck = checkboxEl ? checkboxEl.checked : true;
-      const reasonText = reasons[idx] || `Konfirmasi butir ke-${idx + 1}`;
-      const key = String(idx);
-
-      if (checkboxEl) {
-        isHandlingCheckboxNotify = true;
-        checkboxEl.checked = !wantCheck;
-        const choice = await openConfirmDialogCustom(
-          `Konfirmasi Pasangan #${idx + 1}/7 — ${indObj ? indObj.title : indId}`,
-          wantCheck
-            ? `Konfirmasikan centang Sesuai/Konfirmasi #${idx + 1} (Kekurangan #${idx + 1} otomatis terkunci tidak bisa dicentang) sebelum lanjut.`
-            : `Konfirmasikan pembatalan centang Sesuai/Konfirmasi #${idx + 1}.`,
-          reasonText
-        );
-        isHandlingCheckboxNotify = false;
-
-        if (choice === "cancel") return;
-
-        if (!Array.isArray(st.konfirmasiButir)) st.konfirmasiButir = [];
-        if (wantCheck && choice === "confirm_plus") {
-          st.kekuranganTercentang = st.kekuranganTercentang.filter(item => item !== dText);
-          if (!st.konfirmasiButir.includes(key)) st.konfirmasiButir.push(key);
-        } else if (!wantCheck && choice === "confirm_plus") {
-          st.konfirmasiButir = st.konfirmasiButir.filter(item => item !== key);
-        } else if (choice === "mark_deficiency") {
-          st.konfirmasiButir = st.konfirmasiButir.filter(item => item !== key);
-          st.alasanPilihan = st.alasanPilihan.filter(item => item !== reasonText);
-          if (dText && !st.kekuranganTercentang.includes(dText)) {
-            st.kekuranganTercentang.push(dText);
-          }
-        }
-        recalculateIndicator(indId);
-      }
+    function onSlideKeteranganInput(slideId, val) {
+      if (!slideBarStates[slideId]) slideBarStates[slideId] = createEmptySlideBarState();
+      slideBarStates[slideId].keterangan = val;
+      calculateAverage();
     }
 
-    function scrollTrackToItem(indId, itemIdx) {
-      const track = document.getElementById(`reasonsTrack_${indId}`);
-      if (!track) return;
-      const reasons = getReasonsForIndicator(indId);
-      const clamped = Math.max(0, Math.min(reasons.length - 1, itemIdx));
-      const child = track.children[clamped];
-      const nav = slideNavState[indId];
-      if (nav) nav.programmaticScroll = true;
+    // Membuka lookup layar penuh untuk slide bar tertentu (mulai halaman 1/7)
+    // freshBlank = true saat berpindah ke aspek/slide baru agar kotak centang dalam keadaan kosong
+    function bukaLookupSlide(slideId, startPageIdx = 0, freshBlank = false) {
+      const slideObj = sevenSlideBarsList.find(s => s.id === slideId);
+      if (!slideObj) return;
 
-      if (child) {
-        track.scrollTo({ left: child.offsetLeft - track.offsetLeft, behavior: "smooth" });
+      if (!slideBarStates[slideId] || freshBlank) {
+        resetSlideBarToBlank(slideId);
+        slideBarStates[slideId].checkedTrigger = true;
+      }
+
+      activeLookupSlideId = slideId;
+      activeLookupPageIdx = Math.max(0, Math.min(6, Number(startPageIdx) || 0));
+
+      const modal = document.getElementById('lookupSevenPagesModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.scrollTop = 0;
+      }
+      renderLookupPageContent();
+    }
+
+    function renderLookupPageContent() {
+      const slideObj = sevenSlideBarsList.find(s => s.id === activeLookupSlideId);
+      if (!slideObj) return;
+      const st = slideBarStates[slideObj.id] || createEmptySlideBarState();
+      const pageIdx = activeLookupPageIdx;
+
+      const sesuaiList = BANK_7_SESUAI_PER_SLIDE[slideObj.id] || [];
+      const kurangList = BANK_7_KEKURANGAN_PER_SLIDE[slideObj.id] || [];
+
+      const textSesuai = sesuaiList[pageIdx] || `Indikator sesuai halaman ${pageIdx + 1}`;
+      const textKurang = kurangList[pageIdx] || `Indikator kekurangan halaman ${pageIdx + 1}`;
+      const pilihanSaatIni = st.pages[pageIdx] || null;
+
+      document.getElementById('lookupSlideBadge').innerText = `Slide Bar ${slideObj.number} / 7`;
+      document.getElementById('lookupPageCounter').innerText = `Halaman ${pageIdx + 1} / 7`;
+      document.getElementById('lookupSlideTitle').innerText = slideObj.title;
+      document.getElementById('lookupStepLabel').innerText = `Penilaian Halaman ke-${pageIdx + 1} dari 7`;
+      document.getElementById('lookupAspectPrompt').innerText =
+        `Fokus penilaian aspek "${slideObj.title}" — Halaman ${pageIdx + 1} dari 7. Pilih Sesuai atau Kekurangan (saling mengunci).`;
+
+      document.getElementById('lookupTextSesuai').innerText = textSesuai;
+      document.getElementById('lookupTextKurang').innerText = textKurang;
+
+      const cbSesuai = document.getElementById('lookupCbSesuai');
+      const cbKurang = document.getElementById('lookupCbKurang');
+      const cardSesuai = document.getElementById('lookupCardSesuai');
+      const cardKurang = document.getElementById('lookupCardKurang');
+      const summaryEl = document.getElementById('lookupSelectionSummary');
+
+      cbSesuai.checked = pilihanSaatIni === "sesuai";
+      cbKurang.checked = pilihanSaatIni === "kurang";
+
+      // Saling mengunci otomatis: jika Sesuai dipilih, Kekurangan terkunci; jika Kekurangan dipilih, Sesuai terkunci
+      cbSesuai.disabled = pilihanSaatIni === "kurang";
+      cbKurang.disabled = pilihanSaatIni === "sesuai";
+
+      cardSesuai.classList.toggle("paired-locked", pilihanSaatIni === "kurang");
+      cardKurang.classList.toggle("paired-locked", pilihanSaatIni === "sesuai");
+
+      cardSesuai.classList.toggle("border-emerald-400", pilihanSaatIni === "sesuai");
+      cardKurang.classList.toggle("border-amber-400", pilihanSaatIni === "kurang");
+
+      if (pilihanSaatIni === "sesuai") {
+        summaryEl.innerText = "Terpilih: Sesuai (Kekurangan terkunci)";
+        summaryEl.className = "text-[11px] font-extrabold text-emerald-300";
+      } else if (pilihanSaatIni === "kurang") {
+        summaryEl.innerText = "Terpilih: Kekurangan (Sesuai terkunci)";
+        summaryEl.className = "text-[11px] font-extrabold text-amber-300";
       } else {
-        const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-        track.scrollTo({ left: (clamped / Math.max(1, reasons.length - 1)) * maxScroll, behavior: "smooth" });
+        summaryEl.innerText = "Kosong — Belum dipilih";
+        summaryEl.className = "text-[11px] font-bold text-slate-400";
       }
 
-      setTimeout(() => {
-        if (slideNavState[indId]) slideNavState[indId].programmaticScroll = false;
-      }, 420);
-    }
+      // Indikator 7 titik langkah
+      const dotsWrap = document.getElementById('lookupStepDots');
+      let dotsHtml = '';
+      for (let i = 0; i < 7; i++) {
+        const pVal = st.pages[i];
+        const isCurrent = i === pageIdx;
+        let bgClass = "bg-slate-900 border-slate-700 text-slate-400";
+        if (pVal === "sesuai") bgClass = "bg-emerald-500/25 border-emerald-400 text-emerald-200";
+        if (pVal === "kurang") bgClass = "bg-amber-500/25 border-amber-400 text-amber-200";
+        if (isCurrent) bgClass += " ring-2 ring-white";
 
-    async function handleSlideTransition(indId, targetIdx) {
-      const nav = slideNavState[indId];
-      const st = statePenilaian[indId];
-      const indObj = indicatorsList.find(item => item.id === indId);
-      const reasons = getReasonsForIndicator(indId);
-      if (!nav || !st || reasons.length === 0) return;
-
-      const clampedTarget = Math.max(0, Math.min(reasons.length - 1, targetIdx));
-      const prevIdx = nav.activeIndex;
-      const sliderEl = document.getElementById(`slideRange_${indId}`);
-
-      if (clampedTarget === prevIdx) {
-        if (sliderEl) sliderEl.value = String(clampedTarget + 1);
-        return;
+        dotsHtml += `
+          <button type="button" onclick="lompatHalamanLookup(${i})"
+            class="py-2 rounded-xl border text-xs font-extrabold transition ${bgClass}">
+            ${i + 1}/7
+          </button>
+        `;
       }
+      dotsWrap.innerHTML = dotsHtml;
 
-      if (nav.modalOpen) return;
+      // Tombol Prev / Next & Konfirmasi Pindah ke Aspek Berikutnya di halaman 7/7
+      const btnPrev = document.getElementById('btnLookupPrev');
+      const btnNext = document.getElementById('btnLookupNext');
+      const confirmBox = document.getElementById('lookupNextAspectConfirmBox');
+      const nextTextEl = document.getElementById('lookupNextAspectText');
+      const btnConfirmNext = document.getElementById('btnConfirmNextAspect');
+      const progressNote = document.getElementById('lookupProgressNote');
 
-      const prevReasonText = reasons[prevIdx];
-      const isChecked = Array.isArray(st.alasanPilihan) && st.alasanPilihan.includes(prevReasonText);
-      const alreadyPrompted = nav.promptedIndices.has(prevIdx);
+      btnPrev.disabled = pageIdx === 0;
+      btnPrev.classList.toggle("opacity-40", pageIdx === 0);
 
-      if (!alreadyPrompted && clampedTarget > prevIdx) {
-        nav.modalOpen = true;
-        nav.promptedIndices.add(prevIdx);
-        if (sliderEl) sliderEl.value = String(prevIdx + 1);
+      const activeSlides = getActiveSlideBarsForCurrentSlot();
+      const currentPosInSlot = activeSlides.findIndex(s => s.id === slideObj.id);
+      const nextSlide = currentPosInSlot >= 0 && currentPosInSlot < activeSlides.length - 1
+        ? activeSlides[currentPosInSlot + 1]
+        : null;
 
-        const choice = await openConfirmDialogCustom(
-          `Konfirmasi Sebelum Ke Slide Bar Ke-${clampedTarget + 1}`,
-          isChecked
-            ? `Butir ke-${prevIdx + 1} sudah tercentang pada "${indObj ? indObj.title : indId}". Konfirmasi & lanjut ke slide bar ke-${clampedTarget + 1} (dalam keadaan kosong).`
-            : `Konfirmasi pada "${indObj ? indObj.title : indId}" sebelum berpindah ke slide bar ke-${clampedTarget + 1} (dalam keadaan kosong).`,
-          prevReasonText
-        );
-        nav.modalOpen = false;
+      if (pageIdx < 6) {
+        btnNext.classList.remove("hidden");
+        btnNext.innerText = `Lanjut Halaman ${pageIdx + 2}/7 →`;
+        confirmBox.classList.add("hidden");
+        progressNote.innerText = `Halaman ${pageIdx + 1} dari 7 pada "${slideObj.title}"`;
+      } else {
+        // Halaman 7/7: tampilkan konfirmasi siap berpindah ke aspek penilaian berikutnya
+        btnNext.classList.add("hidden");
+        confirmBox.classList.remove("hidden");
+        progressNote.innerText = `Halaman terakhir (7/7) selesai dipilih — Konfirmasi langkah berikutnya`;
 
-        if (choice === "cancel") {
-          scrollTrackToItem(indId, prevIdx);
-          return;
-        }
-
-        const defs = getDeficienciesForIndicator(indId);
-        const prevDefText = defs[prevIdx] || "";
-        if (choice === "confirm_plus") {
-          st.kekuranganTercentang = st.kekuranganTercentang.filter(item => item !== prevDefText);
-          if (!st.alasanPilihan.includes(prevReasonText)) st.alasanPilihan.push(prevReasonText);
-          if (!st.konfirmasiButir.includes(String(prevIdx))) st.konfirmasiButir.push(String(prevIdx));
-        } else if (choice === "mark_deficiency") {
-          st.alasanPilihan = st.alasanPilihan.filter(item => item !== prevReasonText);
-          st.konfirmasiButir = st.konfirmasiButir.filter(item => item !== String(prevIdx));
-          if (prevDefText && !st.kekuranganTercentang.includes(prevDefText)) st.kekuranganTercentang.push(prevDefText);
-        }
-
-        recalculateIndicator(indId);
-      }
-
-      // Pastikan slide bar tujuan (ke-2 s/d ke-7) tersedia dalam keadaan kosong saat berpindah
-      if (clampedTarget > prevIdx) {
-        clearSlideSlotState(indId, clampedTarget);
-        recalculateIndicator(indId);
-      }
-
-      nav.activeIndex = clampedTarget;
-      if (sliderEl) sliderEl.value = String(clampedTarget + 1);
-      scrollTrackToItem(indId, clampedTarget);
-    }
-
-    async function slideReasonsTrack(indId, step) {
-      const nav = slideNavState[indId];
-      const reasons = getReasonsForIndicator(indId);
-      if (!nav || reasons.length === 0) return;
-      const nextIdx = Math.max(0, Math.min(reasons.length - 1, nav.activeIndex + step));
-      await handleSlideTransition(indId, nextIdx);
-    }
-
-    async function handleSliderJump(indId, val) {
-      const num = Math.max(1, Math.min(7, Number(val) || 1));
-      await handleSlideTransition(indId, num - 1);
-    }
-
-    async function syncSliderFromTrack(indId) {
-      const nav = slideNavState[indId];
-      const track = document.getElementById(`reasonsTrack_${indId}`);
-      if (!nav || !track || nav.programmaticScroll || nav.modalOpen) return;
-
-      const reasons = getReasonsForIndicator(indId);
-      if (reasons.length <= 1) return;
-
-      let closestIdx = 0;
-      let minDist = Infinity;
-      for (let i = 0; i < track.children.length; i++) {
-        const child = track.children[i];
-        const dist = Math.abs((child.offsetLeft - track.offsetLeft) - track.scrollLeft);
-        if (dist < minDist) {
-          minDist = dist;
-          closestIdx = i;
+        if (nextSlide) {
+          nextTextEl.innerText =
+            `Penilaian 7 halaman untuk "${slideObj.title}" sudah dipilih. Apakah Anda siap berpindah ke aspek berikutnya: "${nextSlide.title}"? Kotak centang & materi aspek baru akan tampil dalam keadaan kosong.`;
+          btnConfirmNext.innerText = `✓ Siap, Buka Slide Bar ${nextSlide.number}: ${nextSlide.title}`;
+        } else {
+          nextTextEl.innerText =
+            `Ini adalah aspek penilaian terakhir pada slot Anda (${slideObj.title}). Klik tombol di bawah untuk menutup lookup dan kembali ke ringkasan slide bar.`;
+          btnConfirmNext.innerText = `✓ Selesai & Kembali ke Daftar Slide Bar`;
         }
       }
+    }
 
-      if (closestIdx !== nav.activeIndex) {
-        await handleSlideTransition(indId, closestIdx);
+    function onLookupChoiceChange(type, checked) {
+      if (!activeLookupSlideId) return;
+      if (!slideBarStates[activeLookupSlideId]) {
+        slideBarStates[activeLookupSlideId] = createEmptySlideBarState();
       }
+      const st = slideBarStates[activeLookupSlideId];
+      const pageIdx = activeLookupPageIdx;
+
+      if (type === "sesuai") {
+        st.pages[pageIdx] = checked ? "sesuai" : null;
+      } else if (type === "kurang") {
+        st.pages[pageIdx] = checked ? "kurang" : null;
+      }
+
+      renderLookupPageContent();
+      calculateAverage();
+    }
+
+    function lompatHalamanLookup(targetIdx) {
+      activeLookupPageIdx = Math.max(0, Math.min(6, Number(targetIdx) || 0));
+      renderLookupPageContent();
+    }
+
+    function navigasiHalamanLookup(step) {
+      const nextIdx = activeLookupPageIdx + step;
+      if (nextIdx < 0 || nextIdx > 6) return;
+      activeLookupPageIdx = nextIdx;
+      renderLookupPageContent();
+    }
+
+    function konfirmasiPindahKeAspekBerikutnya() {
+      const activeSlides = getActiveSlideBarsForCurrentSlot();
+      const currentPos = activeSlides.findIndex(s => s.id === activeLookupSlideId);
+      const nextSlide = currentPos >= 0 && currentPos < activeSlides.length - 1
+        ? activeSlides[currentPos + 1]
+        : null;
+
+      renderSlideBars();
+
+      if (nextSlide) {
+        // Buka aspek berikutnya dengan kotak centang & materi baru dalam keadaan kosong
+        bukaLookupSlide(nextSlide.id, 0, true);
+      } else {
+        tutupLookupTanpaPindah();
+      }
+    }
+
+    function selesaikanSlideTanpaPindah() {
+      renderSlideBars();
+      tutupLookupTanpaPindah();
+    }
+
+    function tutupLookupTanpaPindah() {
+      activeLookupSlideId = null;
+      const modal = document.getElementById('lookupSevenPagesModal');
+      if (modal) modal.classList.add('hidden');
+      renderSlideBars();
     }
 
     function deteksiScopeToken(res) {
@@ -1558,300 +1603,21 @@
         btnHp.className = "glossy-btn glossy-panel-link flex items-center justify-center p-3 rounded-xl cursor-pointer text-xs font-bold opacity-80 transition";
         document.getElementById('floatingNav').classList.add('hidden');
       }
-      renderIndicators();
+      renderSlideBars();
     }
 
-    function renderSevenReasonsSlideHtml(indId) {
-      const st = statePenilaian[indId] || { alasanPilihan: [], catatanKurangSesuai: [] };
-      const reasons = getReasonsForIndicator(indId);
-
-      return reasons.map((reasonText, rIdx) => {
-        const checked = st.alasanPilihan.includes(reasonText) ? "checked" : "";
-        const isLess = Array.isArray(st.catatanKurangSesuai) && st.catatanKurangSesuai.includes(reasonText);
-        const cbId = `reason_${indId}_${rIdx}`;
-        return `
-          <label for="${cbId}" class="slide-item-7 flex items-start gap-3 bg-slate-950/85 hover:bg-slate-900 border border-slate-800 rounded-xl p-3.5 cursor-pointer transition min-h-[104px]">
-            <input type="checkbox" id="${cbId}" ${checked}
-              onchange="toggleAlasanPilihan('${escapeHtml(indId)}', this, ${rIdx})"
-              data-reason="${escapeHtml(reasonText)}"
-              class="mt-1 w-4 h-4 rounded accent-amber-500 cursor-pointer shrink-0">
-            <span class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-              <b>Slide ${rIdx + 1}:</b> ${escapeHtml(reasonText)}${isLess && !checked ? ' (Ditandai kurang)' : ''}
-            </span>
-          </label>
-        `;
-      }).join("");
-    }
-
-    // Merender 7 pasangan bersebelahan (Sesuai/Konfirmasi & Kekurangan saling mengunci)
-    function renderPairedSevenRowsHtml(indId) {
-      const st = statePenilaian[indId] || { konfirmasiButir: [], kekuranganTercentang: [], alasanPilihan: [] };
-      const reasons = getReasonsForIndicator(indId);
-      const deficiencies = getDeficienciesForIndicator(indId);
-
-      return reasons.map((reasonText, idx) => {
-        const defText = deficiencies[idx] || "";
-        const key = String(idx);
-        const isPos = st.konfirmasiButir.includes(key) || st.alasanPilihan.includes(reasonText);
-        const isDef = Boolean(defText && st.kekuranganTercentang.includes(defText));
-
-        const confId = `conf_${indId}_${idx}`;
-        const defId = `def_${indId}_${idx}`;
-
-        return `
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
-            <label for="${confId}" class="flex items-start gap-2 bg-slate-900/90 hover:bg-slate-800/90 border border-slate-700/80 rounded-lg p-2.5 cursor-pointer transition ${isDef ? 'paired-locked' : ''}">
-              <input type="checkbox" id="${confId}" ${isPos && !isDef ? "checked" : ""} ${isDef ? "disabled" : ""}
-                onchange="toggleKonfirmasiButir('${escapeHtml(indId)}', ${idx}, this)"
-                class="mt-0.5 w-4 h-4 rounded accent-amber-400 cursor-pointer shrink-0">
-              <span class="text-[11px] text-slate-200 leading-snug">
-                <b>#${idx + 1} Sesuai/Konfirmasi:</b> ${escapeHtml(reasonText)}
-              </span>
-            </label>
-
-            <label for="${defId}" class="flex items-start gap-2 bg-slate-900/90 hover:bg-slate-800/90 border border-slate-700/80 rounded-lg p-2.5 cursor-pointer transition ${isPos ? 'paired-locked' : ''}">
-              <input type="checkbox" id="${defId}" ${isDef ? "checked" : ""} ${isPos ? "disabled" : ""}
-                onchange="toggleKekuranganItem('${escapeHtml(indId)}', this, ${idx})"
-                data-deficiency="${escapeHtml(defText)}"
-                class="mt-0.5 w-4 h-4 rounded accent-amber-400 cursor-pointer shrink-0">
-              <span class="text-[11px] text-slate-200 leading-snug">
-                <b>#${idx + 1} Kekurangan:</b> ${escapeHtml(defText)}
-              </span>
-            </label>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderIndicators() {
-      updateSlotHeaderBanner();
-      const container = document.getElementById('indicatorsContainer');
-      if (!container) return;
-      const activeIndicators = getActiveIndicatorsForCurrentSlot();
-      let html = '';
-
-      activeIndicators.forEach((ind, index) => {
-        const st = statePenilaian[ind.id] || {
-          predikat: "",
-          skor: null,
-          alasanPilihan: [],
-          catatanKurangSesuai: [],
-          kekuranganTercentang: [],
-          konfirmasiButir: [],
-          keteranganTambahan: ""
-        };
-        const nav = slideNavState[ind.id] || { activeIndex: 0 };
-        const jumlahCentang = Array.isArray(st.alasanPilihan) ? st.alasanPilihan.length : 0;
-        const jumlahKekurangan = Array.isArray(st.kekuranganTercentang) ? st.kekuranganTercentang.length : 0;
-        const jumlahKonfirmasi = Array.isArray(st.konfirmasiButir) ? st.konfirmasiButir.length : 0;
-        const reasonsSlideHtml = renderSevenReasonsSlideHtml(ind.id);
-        const pairedRowsHtml = renderPairedSevenRowsHtml(ind.id);
-
-        const fotoUploadHtml = ind.hasPhotoUpload ? `
-          <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label for="inputFotoPenampilan" class="text-xs font-bold uppercase tracking-wider" style="color: var(--highlight-text);">
-                📷 Unggah Foto Penampilan Calon Kadus (Opsional)
-              </label>
-              <span class="text-[11px] text-slate-400">Maks. 20 MB (JPG/PNG/WEBP)</span>
-            </div>
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-              <input type="file" id="inputFotoPenampilan" accept="image/*"
-                onchange="handleFotoPenampilanChange(this)"
-                class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-amber-300 hover:file:bg-slate-700 cursor-pointer">
-              <button type="button" onclick="unggahFotoPenampilanKeServer()" id="btnUploadFotoPenampilan"
-                class="glossy-btn glossy-panel-link px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">
-                ⬆️ Unggah Foto
-              </button>
-              <button type="button" onclick="hapusFotoPenampilan()"
-                class="glossy-btn glossy-panel-link px-3 py-2 rounded-xl text-xs font-bold transition shrink-0">
-                Hapus
-              </button>
-            </div>
-            <p id="statusFotoPenampilan" class="text-[11px] text-slate-400">
-              ${fotoPenampilanData ? `✅ Foto terpilih: ${escapeHtml(fotoPenampilanData.name)}${fotoPenampilanData.fileUrl ? ' (Tersimpan di server)' : ' (Siap diunggah)'}` : 'Belum ada foto penampilan yang dipilih (opsional).'}
-            </p>
-            <img id="previewFotoPenampilan" src="${fotoPenampilanData && fotoPenampilanData.dataUrl ? fotoPenampilanData.dataUrl : ''}"
-              alt="Preview Foto Penampilan"
-              class="${fotoPenampilanData && fotoPenampilanData.dataUrl ? '' : 'hidden'} max-h-44 rounded-xl border border-slate-700 object-contain bg-slate-900 p-1">
-          </div>
-        ` : "";
-
-        html += `
-          <div id="card-ind-${index}" class="bg-slate-900/95 border-2 border-slate-800 p-4 sm:p-5 rounded-2xl space-y-4 shadow-xl transition">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
-              <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Halaman Aspek Slot ${escapeHtml(ind.slotAssigned)} (${index + 1} dari ${activeIndicators.length})
-                </span>
-                <h4 class="text-sm sm:text-base font-extrabold leading-snug" style="color: var(--highlight-text);">
-                  ${escapeHtml(ind.title)}
-                </h4>
-              </div>
-              <div class="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2 text-right shrink-0">
-                <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Skor Otomatis</span>
-                <span id="skorBox_${escapeHtml(ind.id)}" class="text-2xl font-black text-white">${st.skor !== null ? st.skor : '-'}</span>
-                <span id="labelPredikatBox_${escapeHtml(ind.id)}" class="text-[11px] font-bold block" style="color: var(--highlight-text);">
-                  ${st.predikat ? escapeHtml(st.predikat) : 'Belum dinilai'}
-                </span>
-                <span id="countCentang_${escapeHtml(ind.id)}" class="text-[10px] text-slate-400 block">
-                  ${jumlahCentang} sesuai • ${jumlahKonfirmasi}/7 konfirmasi • ${jumlahKekurangan}/7 kekurangan
-                </span>
-              </div>
-            </div>
-
-            ${fotoUploadHtml}
-
-            <div class="space-y-2.5 pt-1">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span id="statusAlasan_${escapeHtml(ind.id)}" class="text-[11px] font-semibold ${hasReasonForIndicator(ind.id) ? 'text-emerald-400' : 'text-amber-300'}">
-                  ${hasReasonForIndicator(ind.id) ? '✓ Keterangan terisi' : '! Centang pasangan butir atau konfirmasi nilai'}
-                </span>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="slideReasonsTrack('${escapeHtml(ind.id)}', -1)"
-                    class="glossy-btn glossy-panel-link px-2.5 py-1 rounded-lg text-xs font-bold transition">
-                    ‹ Geser
-                  </button>
-                  <button type="button" onclick="slideReasonsTrack('${escapeHtml(ind.id)}', 1)"
-                    class="glossy-btn glossy-panel-link px-2.5 py-1 rounded-lg text-xs font-bold transition">
-                    Geser ›
-                  </button>
-                </div>
-              </div>
-
-              <div id="reasonsTrack_${escapeHtml(ind.id)}" onscroll="syncSliderFromTrack('${escapeHtml(ind.id)}')" class="slide-track-7">
-                ${reasonsSlideHtml}
-              </div>
-
-              <div class="flex items-center gap-3 px-1">
-                <span class="text-[10px] font-bold text-slate-400 shrink-0">Slide Bar (1–7)</span>
-                <input id="slideRange_${escapeHtml(ind.id)}" type="range" min="1" max="7" step="1" value="${(nav.activeIndex || 0) + 1}"
-                  onchange="handleSliderJump('${escapeHtml(ind.id)}', this.value)"
-                  class="w-full accent-amber-500 cursor-pointer">
-              </div>
-
-              <!-- 7 PASANGAN KONFIRMASI BUTIR & KEKURANGAN (SALING MENGUNCI OTOMATIS) -->
-              <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <span class="text-xs font-extrabold uppercase tracking-wider block" style="color: var(--highlight-text);">
-                      7 Pasangan Konfirmasi &amp; Kekurangan — ${escapeHtml(ind.title)}
-                    </span>
-                    <span class="text-[11px] text-slate-400">
-                      Dipasangkan per nomor (#1–#7): mencentang Kekurangan otomatis mengunci Sesuai/Konfirmasi, dan sebaliknya.
-                    </span>
-                  </div>
-                  <span id="pairedCount_${escapeHtml(ind.id)}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-200">
-                    ${jumlahKonfirmasi}/7 sesuai • ${jumlahKekurangan}/7 kekurangan
-                  </span>
-                </div>
-                <div class="space-y-2">
-                  ${pairedRowsHtml}
-                </div>
-              </div>
-
-              <div class="pt-1">
-                <label for="ketTambahan_${escapeHtml(ind.id)}" class="block text-[11px] font-semibold text-slate-400 mb-1">
-                  Keterangan Tambahan:
-                </label>
-                <textarea id="ketTambahan_${escapeHtml(ind.id)}" rows="2"
-                  oninput="handleKeteranganTambahanInput('${escapeHtml(ind.id)}', this.value)"
-                  placeholder="Tuliskan keterangan tambahan bila diperlukan..."
-                  class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">${escapeHtml(st.keteranganTambahan)}</textarea>
-              </div>
-            </div>
-          </div>
-        `;
-      });
-
-      container.innerHTML = html;
-      activeIndicators.forEach(ind => {
-        for (let i = 0; i < 7; i++) syncPairedMutualLockUI(ind.id, i);
-      });
-      calculateAverage();
-    }
-
-    function hasReasonForIndicator(indId) {
-      const st = statePenilaian[indId];
-      if (!st) return false;
-      const adaPilihan = Array.isArray(st.alasanPilihan) && st.alasanPilihan.length > 0;
-      const adaKurang = Array.isArray(st.catatanKurangSesuai) && st.catatanKurangSesuai.length > 0;
-      const adaKekurangan = Array.isArray(st.kekuranganTercentang) && st.kekuranganTercentang.length > 0;
-      const adaKonfirmasi = Array.isArray(st.konfirmasiButir) && st.konfirmasiButir.length > 0;
-      const adaKet = String(st.keteranganTambahan || "").trim().length > 0;
-      return adaPilihan || adaKurang || adaKekurangan || adaKonfirmasi || adaKet;
-    }
-
-    function updateReasonStatusBadge(indId) {
-      const badge = document.getElementById(`statusAlasan_${indId}`);
-      if (!badge) return;
-      const valid = hasReasonForIndicator(indId);
-      badge.className = `text-[11px] font-semibold ${valid ? 'text-emerald-400' : 'text-amber-300'}`;
-      badge.innerText = valid ? '✓ Keterangan terisi' : '! Centang pasangan butir atau konfirmasi nilai';
-    }
-
-    async function toggleAlasanPilihan(indId, checkboxEl, rIdx) {
-      if (isHandlingCheckboxNotify) return;
-      if (!statePenilaian[indId]) {
-        resetIndicatorBoxesForPage(indId);
+    function scrollCard(direction) {
+      const activeSlides = getActiveSlideBarsForCurrentSlot();
+      const nextIdx = Math.max(0, Math.min(activeSlides.length - 1, currentCardIndex + direction));
+      currentCardIndex = nextIdx;
+      const targetCard = document.getElementById(`card-slide-${currentCardIndex}`);
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetCard.classList.add('border-amber-400', 'ring-2', 'ring-amber-400/50');
+        setTimeout(() => {
+          targetCard.classList.remove('border-amber-400', 'ring-2', 'ring-amber-400/50');
+        }, 1000);
       }
-
-      const idx = rIdx ?? 0;
-      const st = statePenilaian[indId];
-      const indObj = indicatorsList.find(item => item.id === indId);
-      const defs = getDeficienciesForIndicator(indId);
-      const dText = defs[idx] || "";
-
-      if (dText && st.kekuranganTercentang.includes(dText)) {
-        checkboxEl.checked = false;
-        syncPairedMutualLockUI(indId, idx);
-        return;
-      }
-
-      const reasonText = checkboxEl.getAttribute("data-reason") || "";
-      const wantCheck = checkboxEl.checked;
-
-      isHandlingCheckboxNotify = true;
-      checkboxEl.checked = !wantCheck;
-      const choice = await openConfirmDialogCustom(
-        `Notifikasi Centang Nilai — ${indObj ? indObj.title : indId}`,
-        wantCheck
-          ? `Anda mencentang butir ke-${idx + 1} (+3 poin) pada "${indObj ? indObj.title : indId}". Konfirmasikan nilai centang ini sebelum berpindah slide.`
-          : `Anda melepas centang butir ke-${idx + 1} pada "${indObj ? indObj.title : indId}". Konfirmasikan perubahan nilai ini.`,
-        reasonText
-      );
-      isHandlingCheckboxNotify = false;
-
-      if (choice === "cancel") return;
-
-      if (choice === "confirm_plus") {
-        checkboxEl.checked = wantCheck;
-        if (wantCheck) {
-          st.kekuranganTercentang = st.kekuranganTercentang.filter(item => item !== dText);
-          if (reasonText && !st.alasanPilihan.includes(reasonText)) st.alasanPilihan.push(reasonText);
-          st.catatanKurangSesuai = st.catatanKurangSesuai.filter(item => item !== reasonText);
-        } else {
-          st.alasanPilihan = st.alasanPilihan.filter(item => item !== reasonText);
-        }
-      } else if (choice === "mark_deficiency") {
-        checkboxEl.checked = false;
-        st.alasanPilihan = st.alasanPilihan.filter(item => item !== reasonText);
-        st.konfirmasiButir = st.konfirmasiButir.filter(item => item !== String(idx));
-        if (reasonText && !st.catatanKurangSesuai.includes(reasonText)) st.catatanKurangSesuai.push(reasonText);
-        if (dText && !st.kekuranganTercentang.includes(dText)) {
-          st.kekuranganTercentang.push(dText);
-        }
-      }
-
-      recalculateIndicator(indId);
-    }
-
-    function handleKeteranganTambahanInput(indId, val) {
-      if (!statePenilaian[indId]) {
-        resetIndicatorBoxesForPage(indId);
-      }
-      statePenilaian[indId].keteranganTambahan = val;
-      recalculateIndicator(indId);
     }
 
     function handleFotoPenampilanChange(input) {
@@ -1961,48 +1727,6 @@
       }
     }
 
-    function scrollCard(direction) {
-      const activeIndicators = getActiveIndicatorsForCurrentSlot();
-      const nextIdx = Math.max(0, Math.min(activeIndicators.length - 1, currentCardIndex + direction));
-      if (nextIdx !== currentCardIndex) {
-        const targetInd = activeIndicators[nextIdx];
-        if (targetInd) {
-          resetIndicatorBoxesForPage(targetInd.id);
-          renderIndicators();
-        }
-        currentCardIndex = nextIdx;
-      }
-
-      const targetCard = document.getElementById(`card-ind-${currentCardIndex}`);
-      if (targetCard) {
-        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        targetCard.classList.add('border-amber-400', 'ring-2', 'ring-amber-400/50');
-        setTimeout(() => {
-          targetCard.classList.remove('border-amber-400', 'ring-2', 'ring-amber-400/50');
-        }, 1000);
-      }
-    }
-
-    function calculateAverage() {
-      const activeIndicators = getActiveIndicatorsForCurrentSlot();
-      let sum = 0;
-      let count = 0;
-      activeIndicators.forEach(ind => {
-        const st = statePenilaian[ind.id];
-        if (st && typeof st.skor === "number" && !isNaN(st.skor)) {
-          sum += st.skor;
-          count++;
-        }
-      });
-      const avg = count > 0 ? (sum / count).toFixed(2) : "0.00";
-      const maxSlotScore = activeIndicators.length * 100;
-      const avgEl = document.getElementById('liveAverage');
-      const totEl = document.getElementById('liveTotalScore');
-      if (avgEl) avgEl.innerText = avg;
-      if (totEl) totEl.innerText = `Total: ${sum} / ${maxSlotScore}`;
-      return { total: sum, average: parseFloat(avg) };
-    }
-
     async function setupLoginSlotChecker() {
       updateSlotHeaderBanner();
       const loginSection = document.getElementById('loginSection');
@@ -2109,8 +1833,8 @@
         document.getElementById('loginSection').classList.add('hidden');
         document.getElementById('scoringSection').classList.remove('hidden');
 
-        initStatePenilaian();
-        renderIndicators();
+        initAllSlideBarStates();
+        renderSlideBars();
         if (selectedDevice === 'mobile') {
           document.getElementById('floatingNav').classList.remove('hidden');
         }
@@ -2178,8 +1902,8 @@
       const nik = document.getElementById('selectPeserta').value;
       const infoEl = document.getElementById('infoSlotStatus');
 
-      initStatePenilaian();
-      renderIndicators();
+      initAllSlideBarStates();
+      renderSlideBars();
 
       if (!nik) {
         infoEl.innerText = "";
@@ -2235,61 +1959,51 @@
         return;
       }
 
-      const activeIndicators = getActiveIndicatorsForCurrentSlot();
+      const activeSlides = getActiveSlideBarsForCurrentSlot();
 
-      for (let i = 0; i < activeIndicators.length; i++) {
-        const ind = activeIndicators[i];
-        recalculateIndicator(ind.id);
-        const st = statePenilaian[ind.id];
-        const cardEl = document.getElementById(`card-ind-${i}`);
-
-        if (!hasReasonForIndicator(ind.id) || typeof st.skor !== "number" || isNaN(st.skor)) {
-          alert(`⚠️ Pada "${ind.title}", juri wajib mencentang pasangan butir atau mengisi konfirmasi/keterangan tambahan.`);
+      for (let i = 0; i < activeSlides.length; i++) {
+        const s = activeSlides[i];
+        const calc = hitungSkorSlide(s.id);
+        const cardEl = document.getElementById(`card-slide-${i}`);
+        if (typeof calc.skor !== "number" || isNaN(calc.skor)) {
+          alert(`⚠️ Pada "${s.title}", silakan lengkapi penilaian pada lookup 7 halaman terlebih dahulu.`);
           if (cardEl) cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
           return;
         }
       }
 
-      const calc = calculateAverage();
-      const totalSkor = calc.total;
-      const avg = calc.average;
+      const calcAvg = calculateAverage();
+      const totalSkor = calcAvg.total;
+      const avg = calcAvg.average;
       const pesertaObj = daftarSemuaPeserta.find(p => String(p.nik) === String(nik));
       const namaPeserta = pesertaObj ? pesertaObj.nama : nik;
       const jabatanPeserta = pesertaObj ? pesertaObj.jabatan : "Kepala Dusun";
 
-      const scores = indicatorsList.map(ind => {
-        const st = statePenilaian[ind.id];
-        return st && typeof st.skor === "number" && !isNaN(st.skor) ? st.skor : 0;
+      const scores = sevenSlideBarsList.map(s => {
+        const c = hitungSkorSlide(s.id);
+        return typeof c.skor === "number" && !isNaN(c.skor) ? c.skor : 0;
       });
 
-      const rincianIndikator = activeIndicators.map(ind => {
-        const st = statePenilaian[ind.id];
-        const ketBersih = String(st.keteranganTambahan || "").trim();
-        const gabunganAlasan = [];
-        if (st.alasanPilihan.length > 0) gabunganAlasan.push(st.alasanPilihan.join("; "));
-        if (st.konfirmasiButir.length > 0) gabunganAlasan.push(`Konfirmasi (${st.konfirmasiButir.length}/7)`);
-        if (st.kekuranganTercentang.length > 0) {
-          gabunganAlasan.push(`Kekurangan (${st.kekuranganTercentang.length}/7): ` + st.kekuranganTercentang.join("; "));
-        } else if (st.catatanKurangSesuai.length > 0) {
-          gabunganAlasan.push("Kurang sesuai: " + st.catatanKurangSesuai.join("; "));
-        }
-        if (ketBersih) gabunganAlasan.push("Keterangan: " + ketBersih);
+      const rincianIndikator = activeSlides.map(s => {
+        const st = slideBarStates[s.id] || createEmptySlideBarState();
+        const c = hitungSkorSlide(s.id);
+        const ket = String(st.keterangan || "").trim();
+        const ringkasan = [
+          `Sesuai: ${c.sesuaiCount}/7`,
+          `Kekurangan: ${c.kurangCount}/7`,
+          ket ? `Catatan: ${ket}` : ""
+        ].filter(Boolean).join(" | ");
+
         return {
-          id: ind.id,
-          slotAssigned: ind.slotAssigned,
-          indikator: ind.title,
-          predikat: st.predikat,
-          skor: st.skor,
-          jumlahCentang: st.alasanPilihan.length,
-          jumlahKurangSesuai: st.catatanKurangSesuai.length,
-          jumlahKekurangan: st.kekuranganTercentang.length,
-          jumlahKonfirmasi: st.konfirmasiButir.length,
-          alasanPilihan: st.alasanPilihan,
-          catatanKurangSesuai: st.catatanKurangSesuai,
-          kekuranganTercentang: st.kekuranganTercentang,
-          konfirmasiButir: st.konfirmasiButir,
-          keteranganTambahan: ketBersih,
-          alasanGabungan: gabunganAlasan.join(" | ")
+          id: s.id,
+          slotAssigned: s.slotAssigned,
+          indikator: s.title,
+          predikat: c.predikat,
+          skor: c.skor,
+          jumlahCentang: c.sesuaiCount,
+          jumlahKekurangan: c.kurangCount,
+          keteranganTambahan: ket,
+          alasanGabungan: ringkasan
         };
       });
 
@@ -2419,8 +2133,8 @@
       document.getElementById('infoSlotStatus').innerText = "";
       currentCardIndex = 0;
 
-      initStatePenilaian();
-      renderIndicators();
+      initAllSlideBarStates();
+      renderSlideBars();
       loadPesertaKadus();
 
       if (selectedDevice === 'mobile') {
@@ -2448,7 +2162,7 @@
 
     window.onload = async function () {
       bersihkanIdentitasTerkunci();
-      renderIndicators();
+      renderSlideBars();
 
       let pinAwal = "";
       try {
