@@ -265,7 +265,7 @@
       </div>
     </div>
 
-    <!-- NAVIGASI CEPAT PANEL PENILAIAN (WAWANCARA, KOMPUTER, PIM KADUS) -->
+    <!-- NAVIGASI CEPAT PANEL PENILAIAN -->
     <div class="glass-card rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2 no-print">
       <span class="text-xs font-extrabold uppercase tracking-wider">🧭 Panel Penilaian:</span>
       <div class="flex flex-wrap gap-2">
@@ -304,7 +304,12 @@
     <header style="background: var(--header-bg); border-color: var(--header-border); color: var(--header-text);"
       class="glass-card p-4 sm:p-6 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-4 border-l-4 border-l-amber-500 no-print">
       <div>
-        <h1 id="headerTitle" class="font-display-theme text-base sm:text-xl font-extrabold">Panel Penguji Penilaian PIM (Kadus)</h1>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 id="headerTitle" class="font-display-theme text-base sm:text-xl font-extrabold">Panel Penguji Penilaian PIM (Kadus)</h1>
+          <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
+            v2.5 Konfirmasi Centang
+          </span>
+        </div>
         <p style="color: var(--highlight-text);" class="text-xs font-medium mt-0.5">Program Inovasi Tes Ujian Aparatur Desa (PITUA DESA)</p>
       </div>
       <div class="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
@@ -431,14 +436,13 @@
           <span id="slotBidangHint" class="text-[11px] font-semibold text-emerald-300"></span>
         </div>
         <div class="flex flex-wrap gap-2">
-          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Kurang (7 Kekurangan) = <b>60–67</b></span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Cukup (Dasar 68 + Centang) = <b>68–75</b></span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Baik = <b>76–83</b></span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Sangat Baik = <b>84–90</b></span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Luar Biasa = <b>91–100</b></span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Dasar = <b>68</b></span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Centang Positif = <b>+3 poin/butir</b></span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Konfirmasi Butir = <b>+1 poin/butir</b></span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Kekurangan = <b>-1.5 poin/butir (60–67 bila dominan kurang)</b></span>
         </div>
         <p class="text-[11px] text-slate-400">
-          Jika kotak yang tampil tidak dicentang saat menggeser <i>slide</i>, jendela konfirmasi akan muncul; setelah dikonfirmasi kurang sesuai, halaman <b>7 centang kekurangan</b> pada aspek tersebut langsung dibuka untuk diisi sebelum berpindah ke alasan berikutnya.
+          Setiap centang akan menampilkan pemberitahuan konfirmasi nilai sebelum berpindah *slide* atau halaman aspek. Saat berpindah ke judul halaman/aspek baru, 7 kotak khusus sesuai judul aspek tersebut otomatis muncul dan bersih/kosong kembali.
         </p>
       </div>
 
@@ -539,34 +543,38 @@
     </div>
   </div>
 
-  <!-- MODAL KONFIRMASI SAAT BERGESER TANPA CENTANG -->
+  <!-- MODAL KONFIRMASI TIAP CENTANG & SEBELUM BERPINDAH SLIDE -->
   <div id="uncheckedSlideModal" class="hidden fixed inset-0 z-[10000] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
     <div class="glass-card max-w-md w-full rounded-2xl p-5 sm:p-6 space-y-4 border border-amber-400/50 shadow-2xl">
       <div class="flex items-start gap-3">
-        <span class="text-2xl shrink-0">⚠️</span>
+        <span class="text-2xl shrink-0">🔔</span>
         <div class="space-y-1">
-          <h3 class="text-sm sm:text-base font-extrabold" style="color: var(--highlight-text);">
-            Konfirmasi Kotak Tidak Dicentang
+          <h3 id="uncheckedModalTitle" class="text-sm sm:text-base font-extrabold" style="color: var(--highlight-text);">
+            Pemberitahuan &amp; Konfirmasi Centang Nilai
           </h3>
           <p id="uncheckedModalQuestion" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-            Anda tidak memberi tanda centang pada uraian di atas. Apakah penyampaian peserta kurang sesuai?
+            Konfirmasikan centang nilai yang diberikan sebelum melanjutkan ke slide berikutnya.
           </p>
         </div>
       </div>
 
-      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-300">
-        <span class="font-bold text-amber-300 block mb-0.5">Uraian yang dilewati:</span>
-        <span id="uncheckedModalExcerpt">-</span>
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-300 space-y-1">
+        <span class="font-bold text-amber-300 block">Butir &amp; Dampak Skor Saat Ini:</span>
+        <span id="uncheckedModalExcerpt" class="block">-</span>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
-        <button type="button" onclick="resolveUncheckedSlideModal(false)"
-          class="glossy-btn glossy-panel-link flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition">
-          ↩️ Kembali &amp; Centang
+        <button type="button" onclick="resolveUncheckedSlideModal('confirm_plus')"
+          class="glossy-btn glossy-highlight flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold transition">
+          ✓ Konfirmasi Centang &amp; Lanjut
         </button>
-        <button type="button" onclick="resolveUncheckedSlideModal(true)"
+        <button type="button" onclick="resolveUncheckedSlideModal('mark_deficiency')"
           class="glossy-btn glossy-accent flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold transition">
-          ✓ Ya, Isi 7 Centang Kekurangan
+          ! Tandai Kekurangan (1 Poin)
+        </button>
+        <button type="button" onclick="resolveUncheckedSlideModal('cancel')"
+          class="glossy-btn glossy-panel-link py-2.5 px-3 rounded-xl text-xs font-bold transition">
+          Batal
         </button>
       </div>
     </div>
@@ -615,42 +623,42 @@
         title: "1. Penguasaan Materi yang dibawakan",
         slotAssigned: "1",
         hasPhotoUpload: false,
-        uncheckedPrompt: "Anda tidak memberi tanda centang pada uraian di atas. Apakah penyampaian materi peserta kurang sesuai dengan judul dan pembahasan yang dibawakan?"
+        uncheckedPrompt: "Konfirmasi centang nilai pada aspek Penguasaan Materi yang dibawakan sebelum ke slide berikutnya."
       },
       {
         id: "kondisi_desa",
         title: "2. Penguasaan tentang kondisi desa saat ini",
         slotAssigned: "1",
         hasPhotoUpload: false,
-        uncheckedPrompt: "Anda tidak memberi tanda centang pada uraian di atas. Apakah pemahaman peserta tentang kondisi, potensi, dan permasalahan desa saat ini kurang sesuai atau kurang mendalam?"
+        uncheckedPrompt: "Konfirmasi centang nilai pada aspek Penguasaan tentang kondisi desa saat ini sebelum ke slide berikutnya."
       },
       {
         id: "public_speaking",
         title: "3. Kemampuan public speaking",
         slotAssigned: "2",
         hasPhotoUpload: false,
-        uncheckedPrompt: "Anda tidak memberi tanda centang pada uraian di atas. Apakah aspek public speaking peserta kurang sesuai pada alur berbicara lancar, kejelasan suara, atau penguasaan forum?"
+        uncheckedPrompt: "Konfirmasi centang nilai pada aspek Kemampuan public speaking sebelum ke slide berikutnya."
       },
       {
         id: "penampilan",
         title: "4. Penampilan calon kadus (Pakaian, Sikap, Salam Pembuka & Penutup)",
         slotAssigned: "2",
         hasPhotoUpload: true,
-        uncheckedPrompt: "Anda tidak memberi tanda centang pada uraian di atas. Apakah penampilan, sikap, atau salam pembuka dan salam penutup presentasi peserta kurang sesuai dengan ketentuan?"
+        uncheckedPrompt: "Konfirmasi centang nilai pada aspek Penampilan calon kadus sebelum ke slide berikutnya."
       },
       {
         id: "komitmen",
         title: "5. Komitmen Pengabdian untuk menjadi Aparat desa",
         slotAssigned: "3",
         hasPhotoUpload: false,
-        uncheckedPrompt: "Anda tidak memberi tanda centang pada uraian di atas. Apakah komitmen pengabdian dan kesiapan peserta sebagai aparat desa kurang sesuai dengan yang diharapkan?"
+        uncheckedPrompt: "Konfirmasi centang nilai pada aspek Komitmen Pengabdian sebelum ke slide berikutnya."
       },
       {
         id: "kepemimpinan_konflik",
         title: "6. Kemampuan Kepemimpinan & Manajemen Konflik",
         slotAssigned: "3",
         hasPhotoUpload: false,
-        uncheckedPrompt: "Anda tidak memberi tanda centang pada uraian di atas. Apakah kemampuan kepemimpinan dan penyelesaian konflik warga peserta kurang sesuai dengan peran Kepala Dusun?"
+        uncheckedPrompt: "Konfirmasi centang nilai pada aspek Kemampuan Kepemimpinan & Manajemen Konflik sebelum ke slide berikutnya."
       }
     ];
 
@@ -711,7 +719,6 @@
       ]
     };
 
-    // 7 butir kekurangan per indikator (bisa dicentang saat halaman 7 kekurangan terbuka)
     const BANK_7_KEKURANGAN_PER_INDIKATOR = {
       materi: [
         "Pokok bahasan materi kurang terarah pada peran Kepala Dusun",
@@ -788,6 +795,7 @@
 
     let slideNavState = {};
     let pendingModalResolver = null;
+    let isHandlingCheckboxNotify = false;
 
     function getActiveIndicatorsForCurrentSlot() {
       const slotKey = String(globalSlot || document.getElementById('selectSlotLogin')?.value || "1");
@@ -816,25 +824,30 @@
         .replace(/'/g, "&#39;");
     }
 
+    // Mengosongkan/mereset 7 kotak & centang saat berpindah aspek atau kandidat
+    function resetIndicatorBoxesForPage(indId) {
+      statePenilaian[indId] = {
+        predikat: "",
+        skor: null,
+        alasanPilihan: [],
+        catatanKurangSesuai: [],
+        kekuranganTercentang: [],
+        konfirmasiButir: [],
+        keteranganTambahan: ""
+      };
+      slideNavState[indId] = {
+        activeIndex: 0,
+        programmaticScroll: false,
+        promptedIndices: new Set(),
+        modalOpen: false
+      };
+    }
+
     function initStatePenilaian() {
       statePenilaian = {};
       slideNavState = {};
       indicatorsList.forEach(ind => {
-        statePenilaian[ind.id] = {
-          predikat: "",
-          skor: null,
-          alasanPilihan: [],
-          catatanKurangSesuai: [],
-          kekuranganTercentang: [],
-          panelKekuranganTerbuka: false,
-          keteranganTambahan: ""
-        };
-        slideNavState[ind.id] = {
-          activeIndex: 0,
-          programmaticScroll: false,
-          promptedIndices: new Set(),
-          modalOpen: false
-        };
+        resetIndicatorBoxesForPage(ind.id);
       });
       fotoPenampilanData = null;
     }
@@ -851,35 +864,21 @@
       return Array.isArray(list) ? list : [];
     }
 
-    // Pemetaan jumlah kekurangan tercentang (0..7) -> skor Kurang (60..67), sedangkan 0 kekurangan = dasar 68 (Cukup)
-    function skorDariKekurangan(jumlahKekurangan) {
-      const k = Math.max(0, Math.min(7, Number(jumlahKekurangan) || 0));
-      const mapKurang = {
-        7: 60,
-        6: 61,
-        5: 62,
-        4: 63,
-        3: 65,
-        2: 66,
-        1: 67,
-        0: 68
-      };
-      return mapKurang[k];
-    }
-
-    // Jika mencentang aspek kesesuaian (c = 0..7): 0 -> 68, 2 -> 70, 7 -> 75; bila ada kekurangan, dikurangi sesuai kekurangan
-    function hitungSkorIndikator(jumlahCentang, jumlahKekurangan, adaPenandaKurang) {
+    function hitungSkorIndikator(jumlahCentang, jumlahKekurangan, adaPenandaKurang, jumlahKonfirmasi) {
       const c = Math.max(0, Math.min(7, Number(jumlahCentang) || 0));
       const k = Math.max(0, Math.min(7, Number(jumlahKekurangan) || 0));
+      const f = Math.max(0, Math.min(7, Number(jumlahKonfirmasi) || 0));
 
-      if (k > 0) {
-        const dasarKurang = skorDariKekurangan(k);
-        return Math.min(75, Math.max(60, dasarKurang + Math.floor(c * 0.5)));
+      if (c === 0 && f === 0) {
+        if (k === 0) return adaPenandaKurang ? 67 : 68;
+        const mapKurangMurni = { 1: 67, 2: 66, 3: 65, 4: 63, 5: 62, 6: 61, 7: 60 };
+        return mapKurangMurni[k] ?? 60;
       }
-      if (adaPenandaKurang && c === 0) {
-        return 67;
-      }
-      return Math.min(75, 68 + c);
+
+      const skorPositif = 68 + (c * 3) + (f * 1);
+      const pengurang = k > 0 ? Math.round(k * 1.5) : (adaPenandaKurang ? 1 : 0);
+      const skorAkhir = skorPositif - pengurang;
+      return Math.min(100, Math.max(60, skorAkhir));
     }
 
     function tentukanPredikatDariSkor(skor) {
@@ -899,14 +898,15 @@
       const jumlahCentang = Array.isArray(st.alasanPilihan) ? st.alasanPilihan.length : 0;
       const jumlahKurang = Array.isArray(st.catatanKurangSesuai) ? st.catatanKurangSesuai.length : 0;
       const jumlahKekurangan = Array.isArray(st.kekuranganTercentang) ? st.kekuranganTercentang.length : 0;
+      const jumlahKonfirmasi = Array.isArray(st.konfirmasiButir) ? st.konfirmasiButir.length : 0;
       const ketAda = String(st.keteranganTambahan || "").trim().length > 0;
-      const adaInteraksi = jumlahCentang > 0 || jumlahKurang > 0 || jumlahKekurangan > 0 || st.panelKekuranganTerbuka || ketAda;
+      const adaInteraksi = jumlahCentang > 0 || jumlahKurang > 0 || jumlahKekurangan > 0 || jumlahKonfirmasi > 0 || ketAda;
 
       if (!adaInteraksi) {
         st.skor = null;
         st.predikat = "";
       } else {
-        const skorBaru = hitungSkorIndikator(jumlahCentang, jumlahKekurangan, jumlahKurang > 0);
+        const skorBaru = hitungSkorIndikator(jumlahCentang, jumlahKekurangan, jumlahKurang > 0, jumlahKonfirmasi);
         st.skor = skorBaru;
         st.predikat = tentukanPredikatDariSkor(skorBaru);
       }
@@ -915,45 +915,133 @@
       const labelBox = document.getElementById(`labelPredikatBox_${indId}`);
       const countBox = document.getElementById(`countCentang_${indId}`);
       const defCountBox = document.getElementById(`deficiencyCount_${indId}`);
+      const confCountBox = document.getElementById(`confirmCount_${indId}`);
 
       if (skorBox) skorBox.innerText = st.skor !== null ? String(st.skor) : "-";
       if (labelBox) labelBox.innerText = st.predikat ? st.predikat : "Belum dinilai";
       if (countBox) {
-        countBox.innerText = `${jumlahCentang} centang • ${jumlahKekurangan} kekurangan (${jumlahKekurangan}/7)`;
+        countBox.innerText = `${jumlahCentang} positif • ${jumlahKonfirmasi}/7 konfirmasi • ${jumlahKekurangan}/7 kekurangan`;
       }
       if (defCountBox) {
         defCountBox.innerText = `${jumlahKekurangan} / 7 kekurangan tercentang`;
+      }
+      if (confCountBox) {
+        confCountBox.innerText = `${jumlahKonfirmasi} / 7 konfirmasi terisi`;
       }
 
       updateReasonStatusBadge(indId);
       calculateAverage();
     }
 
-    function openSevenDeficienciesPanel(indId) {
-      const st = statePenilaian[indId];
-      if (!st) return;
-      st.panelKekuranganTerbuka = true;
-      recalculateIndicator(indId);
-      const wrap = document.getElementById(`deficiencyPanel_${indId}`);
-      if (wrap) {
-        wrap.classList.remove("hidden");
-        wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    function openConfirmDialogCustom(titleText, questionText, excerptText) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('uncheckedSlideModal');
+        const tEl = document.getElementById('uncheckedModalTitle');
+        const qEl = document.getElementById('uncheckedModalQuestion');
+        const exEl = document.getElementById('uncheckedModalExcerpt');
+
+        if (tEl) tEl.innerText = titleText || "Pemberitahuan & Konfirmasi Centang Nilai";
+        if (qEl) qEl.innerText = questionText || "Konfirmasikan centang nilai yang diberikan.";
+        if (exEl) exEl.innerText = excerptText || "-";
+
+        pendingModalResolver = resolve;
+        if (modal) modal.classList.remove("hidden");
+      });
+    }
+
+    function resolveUncheckedSlideModal(actionChoice) {
+      const modal = document.getElementById('uncheckedSlideModal');
+      if (modal) modal.classList.add("hidden");
+      const resolver = pendingModalResolver;
+      pendingModalResolver = null;
+      if (typeof resolver === "function") {
+        resolver(actionChoice || "cancel");
       }
     }
 
-    function toggleKekuranganItem(indId, checkboxEl) {
+    async function toggleKekuranganItem(indId, checkboxEl, dIdx) {
+      if (isHandlingCheckboxNotify) return;
       const st = statePenilaian[indId];
+      const indObj = indicatorsList.find(item => item.id === indId);
       if (!st) return;
-      if (!Array.isArray(st.kekuranganTercentang)) st.kekuranganTercentang = [];
+
       const defText = checkboxEl.getAttribute("data-deficiency") || "";
-      if (checkboxEl.checked) {
+      const wantCheck = checkboxEl.checked;
+
+      isHandlingCheckboxNotify = true;
+      checkboxEl.checked = !wantCheck;
+      const choice = await openConfirmDialogCustom(
+        `Konfirmasi 7 Kotak Kekurangan — ${indObj ? indObj.title : indId}`,
+        wantCheck
+          ? `Anda mencentang poin kekurangan ke-${(dIdx ?? 0) + 1} pada halaman "${indObj ? indObj.title : indId}". Konfirmasikan nilai kekurangan ini sebelum melanjutkan.`
+          : `Anda akan melepas centang kekurangan ke-${(dIdx ?? 0) + 1} pada halaman "${indObj ? indObj.title : indId}". Konfirmasikan perubahan ini.`,
+        defText
+      );
+      isHandlingCheckboxNotify = false;
+
+      if (choice === "cancel") return;
+
+      if (!Array.isArray(st.kekuranganTercentang)) st.kekuranganTercentang = [];
+      if (wantCheck && choice === "confirm_plus") {
+        checkboxEl.checked = true;
         if (defText && !st.kekuranganTercentang.includes(defText)) {
           st.kekuranganTercentang.push(defText);
         }
-      } else {
+      } else if (!wantCheck && choice === "confirm_plus") {
+        checkboxEl.checked = false;
         st.kekuranganTercentang = st.kekuranganTercentang.filter(item => item !== defText);
+      } else if (choice === "mark_deficiency") {
+        checkboxEl.checked = true;
+        if (defText && !st.kekuranganTercentang.includes(defText)) {
+          st.kekuranganTercentang.push(defText);
+        }
       }
       recalculateIndicator(indId);
+    }
+
+    async function toggleKonfirmasiButir(indId, idx, checkboxEl) {
+      if (isHandlingCheckboxNotify) return;
+      const st = statePenilaian[indId];
+      const indObj = indicatorsList.find(item => item.id === indId);
+      const reasons = getReasonsForIndicator(indId);
+      if (!st) return;
+
+      const wantCheck = checkboxEl ? checkboxEl.checked : true;
+      const reasonText = reasons[idx] || `Konfirmasi butir ke-${idx + 1}`;
+      const key = String(idx);
+
+      if (checkboxEl) {
+        isHandlingCheckboxNotify = true;
+        checkboxEl.checked = !wantCheck;
+        const choice = await openConfirmDialogCustom(
+          `Konfirmasi Butir (${idx + 1}/7) — ${indObj ? indObj.title : indId}`,
+          wantCheck
+            ? `Konfirmasikan centang nilai untuk butir ke-${idx + 1} pada halaman "${indObj ? indObj.title : indId}" sebelum ke slide berikutnya.`
+            : `Konfirmasikan pembatalan centang butir ke-${idx + 1} pada halaman "${indObj ? indObj.title : indId}".`,
+          reasonText
+        );
+        isHandlingCheckboxNotify = false;
+
+        if (choice === "cancel") return;
+
+        if (!Array.isArray(st.konfirmasiButir)) st.konfirmasiButir = [];
+        if (wantCheck && choice === "confirm_plus") {
+          checkboxEl.checked = true;
+          if (!st.konfirmasiButir.includes(key)) st.konfirmasiButir.push(key);
+        } else if (!wantCheck && choice === "confirm_plus") {
+          checkboxEl.checked = false;
+          st.konfirmasiButir = st.konfirmasiButir.filter(item => item !== key);
+        } else if (choice === "mark_deficiency") {
+          checkboxEl.checked = false;
+          st.konfirmasiButir = st.konfirmasiButir.filter(item => item !== key);
+          const defs = getDeficienciesForIndicator(indId);
+          const defText = defs[idx];
+          if (defText && !st.kekuranganTercentang.includes(defText)) {
+            st.kekuranganTercentang.push(defText);
+          }
+        }
+        recalculateIndicator(indId);
+      }
     }
 
     function scrollTrackToItem(indId, itemIdx) {
@@ -977,40 +1065,10 @@
       }, 420);
     }
 
-    function openUncheckedSlideModal(indId, itemIdx, reasonText) {
-      return new Promise((resolve) => {
-        const indObj = indicatorsList.find(item => item.id === indId);
-        const modal = document.getElementById('uncheckedSlideModal');
-        const qEl = document.getElementById('uncheckedModalQuestion');
-        const exEl = document.getElementById('uncheckedModalExcerpt');
-
-        if (qEl) {
-          qEl.innerText = (indObj && indObj.uncheckedPrompt)
-            ? indObj.uncheckedPrompt
-            : "Anda tidak memberi tanda centang pada uraian di atas. Apakah penyampaian peserta kurang sesuai dengan judul dan pembahasan?";
-        }
-        if (exEl) {
-          exEl.innerText = reasonText || "-";
-        }
-
-        pendingModalResolver = resolve;
-        if (modal) modal.classList.remove("hidden");
-      });
-    }
-
-    function resolveUncheckedSlideModal(confirmedLessSuitable) {
-      const modal = document.getElementById('uncheckedSlideModal');
-      if (modal) modal.classList.add("hidden");
-      const resolver = pendingModalResolver;
-      pendingModalResolver = null;
-      if (typeof resolver === "function") {
-        resolver(Boolean(confirmedLessSuitable));
-      }
-    }
-
     async function handleSlideTransition(indId, targetIdx) {
       const nav = slideNavState[indId];
       const st = statePenilaian[indId];
+      const indObj = indicatorsList.find(item => item.id === indId);
       const reasons = getReasonsForIndicator(indId);
       if (!nav || !st || reasons.length === 0) return;
 
@@ -1027,31 +1085,52 @@
 
       const prevReasonText = reasons[prevIdx];
       const isChecked = Array.isArray(st.alasanPilihan) && st.alasanPilihan.includes(prevReasonText);
-      const alreadyMarkedLess = Array.isArray(st.catatanKurangSesuai) && st.catatanKurangSesuai.includes(prevReasonText);
       const alreadyPrompted = nav.promptedIndices.has(prevIdx);
 
-      if (!isChecked && !alreadyMarkedLess && !alreadyPrompted && clampedTarget > prevIdx) {
+      if (!alreadyPrompted && clampedTarget > prevIdx) {
         nav.modalOpen = true;
         nav.promptedIndices.add(prevIdx);
         if (sliderEl) sliderEl.value = String(prevIdx + 1);
 
-        const confirmedLess = await openUncheckedSlideModal(indId, prevIdx, prevReasonText);
+        const choice = await openConfirmDialogCustom(
+          `Konfirmasi Sebelum Ke Slide Berikutnya (${prevIdx + 1} → ${clampedTarget + 1})`,
+          isChecked
+            ? `Butir ke-${prevIdx + 1} sudah tercentang pada "${indObj ? indObj.title : indId}". Konfirmasikan nilai centang sebelum lanjut ke slide berikutnya.`
+            : `${indObj ? indObj.uncheckedPrompt : "Konfirmasi butir ini sebelum lanjut."} (Butir ke-${prevIdx + 1} dari 7)`,
+          prevReasonText
+        );
         nav.modalOpen = false;
 
-        if (!confirmedLess) {
+        if (choice === "cancel") {
           scrollTrackToItem(indId, prevIdx);
           return;
         }
 
-        if (!st.catatanKurangSesuai.includes(prevReasonText)) {
-          st.catatanKurangSesuai.push(prevReasonText);
+        if (choice === "confirm_plus") {
+          if (!st.alasanPilihan.includes(prevReasonText)) {
+            st.alasanPilihan.push(prevReasonText);
+          }
+          const cb = document.getElementById(`reason_${indId}_${prevIdx}`);
+          if (cb) cb.checked = true;
+          if (!st.konfirmasiButir.includes(String(prevIdx))) {
+            st.konfirmasiButir.push(String(prevIdx));
+          }
+          const confCb = document.getElementById(`conf_${indId}_${prevIdx}`);
+          if (confCb) confCb.checked = true;
+        } else if (choice === "mark_deficiency") {
+          if (!st.catatanKurangSesuai.includes(prevReasonText)) {
+            st.catatanKurangSesuai.push(prevReasonText);
+          }
+          const defs = getDeficienciesForIndicator(indId);
+          const defText = defs[prevIdx];
+          if (defText && !st.kekuranganTercentang.includes(defText)) {
+            st.kekuranganTercentang.push(defText);
+          }
+          const defCb = document.getElementById(`def_${indId}_${prevIdx}`);
+          if (defCb) defCb.checked = true;
         }
-        openSevenDeficienciesPanel(indId);
+
         recalculateIndicator(indId);
-        nav.activeIndex = prevIdx;
-        if (sliderEl) sliderEl.value = String(prevIdx + 1);
-        scrollTrackToItem(indId, prevIdx);
-        return;
       }
 
       nav.activeIndex = clampedTarget;
@@ -1408,7 +1487,7 @@
         return `
           <label for="${cbId}" class="slide-item-7 flex items-start gap-3 ${isLess && !checked ? 'bg-rose-950/35 border-rose-500/40' : 'bg-slate-950/85 border-slate-800'} hover:bg-slate-900 border rounded-xl p-3.5 cursor-pointer transition min-h-[104px]">
             <input type="checkbox" id="${cbId}" ${checked}
-              onchange="toggleAlasanPilihan('${escapeHtml(indId)}', this)"
+              onchange="toggleAlasanPilihan('${escapeHtml(indId)}', this, ${rIdx})"
               data-reason="${escapeHtml(reasonText)}"
               class="mt-1 w-4 h-4 rounded accent-amber-500 cursor-pointer shrink-0">
             <span class="text-xs sm:text-sm text-slate-200 leading-relaxed">${escapeHtml(reasonText)}</span>
@@ -1428,10 +1507,33 @@
         return `
           <label for="${defId}" class="flex items-start gap-2.5 bg-slate-900/90 hover:bg-slate-800/90 border border-rose-500/25 rounded-xl p-3 cursor-pointer transition">
             <input type="checkbox" id="${defId}" ${checked}
-              onchange="toggleKekuranganItem('${escapeHtml(indId)}', this)"
+              onchange="toggleKekuranganItem('${escapeHtml(indId)}', this, ${dIdx})"
               data-deficiency="${escapeHtml(defText)}"
               class="mt-0.5 w-4 h-4 rounded accent-rose-500 cursor-pointer shrink-0">
-            <span class="text-xs text-rose-100 leading-snug">${escapeHtml(defText)}</span>
+            <span class="text-xs text-rose-100 leading-snug">
+              <b class="text-rose-300">Kotak ${dIdx + 1}:</b> ${escapeHtml(defText)}
+            </span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function renderSevenConfirmationsHtml(indId) {
+      const st = statePenilaian[indId] || { konfirmasiButir: [] };
+      const reasons = getReasonsForIndicator(indId);
+      const confirmedList = Array.isArray(st.konfirmasiButir) ? st.konfirmasiButir : [];
+
+      return reasons.map((reasonText, cIdx) => {
+        const checked = confirmedList.includes(String(cIdx)) ? "checked" : "";
+        const confId = `conf_${indId}_${cIdx}`;
+        return `
+          <label for="${confId}" class="flex items-start gap-2 bg-slate-900/90 hover:bg-slate-800/90 border border-amber-500/25 rounded-xl p-2.5 cursor-pointer transition">
+            <input type="checkbox" id="${confId}" ${checked}
+              onchange="toggleKonfirmasiButir('${escapeHtml(indId)}', ${cIdx}, this)"
+              class="mt-0.5 w-4 h-4 rounded accent-amber-400 cursor-pointer shrink-0">
+            <span class="text-[11px] text-slate-200 leading-snug">
+              <b class="text-amber-300">Konfirmasi ${cIdx + 1}:</b> ${escapeHtml(reasonText)}
+            </span>
           </label>
         `;
       }).join("");
@@ -1451,16 +1553,16 @@
           alasanPilihan: [],
           catatanKurangSesuai: [],
           kekuranganTercentang: [],
-          panelKekuranganTerbuka: false,
+          konfirmasiButir: [],
           keteranganTambahan: ""
         };
         const nav = slideNavState[ind.id] || { activeIndex: 0 };
         const jumlahCentang = Array.isArray(st.alasanPilihan) ? st.alasanPilihan.length : 0;
-        const jumlahKurang = Array.isArray(st.catatanKurangSesuai) ? st.catatanKurangSesuai.length : 0;
         const jumlahKekurangan = Array.isArray(st.kekuranganTercentang) ? st.kekuranganTercentang.length : 0;
+        const jumlahKonfirmasi = Array.isArray(st.konfirmasiButir) ? st.konfirmasiButir.length : 0;
         const reasonsSlideHtml = renderSevenReasonsSlideHtml(ind.id);
         const deficienciesHtml = renderSevenDeficienciesHtml(ind.id);
-        const showDefPanel = Boolean(st.panelKekuranganTerbuka || jumlahKekurangan > 0);
+        const confirmationsHtml = renderSevenConfirmationsHtml(ind.id);
 
         const fotoUploadHtml = ind.hasPhotoUpload ? `
           <div class="bg-slate-950/85 border border-amber-500/35 rounded-xl p-3.5 space-y-2.5">
@@ -1497,7 +1599,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
               <div>
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Aspek Slot ${escapeHtml(ind.slotAssigned)} (${index + 1} dari ${activeIndicators.length})
+                  Halaman Aspek Slot ${escapeHtml(ind.slotAssigned)} (${index + 1} dari ${activeIndicators.length})
                 </span>
                 <h4 class="text-sm sm:text-base font-extrabold leading-snug" style="color: var(--highlight-text);">
                   ${escapeHtml(ind.title)}
@@ -1510,7 +1612,7 @@
                   ${st.predikat ? escapeHtml(st.predikat) : 'Belum dinilai'}
                 </span>
                 <span id="countCentang_${escapeHtml(ind.id)}" class="text-[10px] text-slate-400 block">
-                  ${jumlahCentang} centang • ${jumlahKurang} kekurangan (${jumlahKekurangan}/7)
+                  ${jumlahCentang} positif • ${jumlahKonfirmasi}/7 konfirmasi • ${jumlahKekurangan}/7 kekurangan
                 </span>
               </div>
             </div>
@@ -1520,7 +1622,7 @@
             <div class="space-y-2.5 pt-1">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span id="statusAlasan_${escapeHtml(ind.id)}" class="text-[11px] font-semibold ${hasReasonForIndicator(ind.id) ? 'text-emerald-400' : 'text-amber-300'}">
-                  ${hasReasonForIndicator(ind.id) ? '✓ Keterangan terisi' : '! Centang keterangan atau isi catatan tambahan'}
+                  ${hasReasonForIndicator(ind.id) ? '✓ Keterangan terisi' : '! Centang keterangan, 7 kotak aspek, atau konfirmasi nilai'}
                 </span>
                 <div class="flex items-center gap-1.5">
                   <button type="button" onclick="slideReasonsTrack('${escapeHtml(ind.id)}', -1)"
@@ -1545,15 +1647,30 @@
                   class="w-full accent-amber-500 cursor-pointer">
               </div>
 
-              <!-- PANEL 7 CENTANG KEKURANGAN (MUNCUL SAAT KONFIRMASI KURANG SESUAI DISETUJUI) -->
-              <div id="deficiencyPanel_${escapeHtml(ind.id)}" class="${showDefPanel ? '' : 'hidden'} bg-rose-950/35 border border-rose-500/40 rounded-xl p-3.5 space-y-2.5">
+              <!-- 7 KONFIRMASI BUTIR PENILAIAN (KHUSUS JUDUL ASPEK) -->
+              <div class="bg-slate-950/75 border border-amber-500/30 rounded-xl p-3.5 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--highlight-text);">
+                    7 Konfirmasi Butir — ${escapeHtml(ind.title)}
+                  </span>
+                  <span id="confirmCount_${escapeHtml(ind.id)}" class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-slate-900 border border-amber-500/30 text-amber-300">
+                    ${jumlahKonfirmasi} / 7 konfirmasi terisi
+                  </span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${confirmationsHtml}
+                </div>
+              </div>
+
+              <!-- HALAMAN 7 KOTAK KEKURANGAN (KHUSUS JUDUL ASPEK & TER-RESET TIAP GANTI HALAMAN) -->
+              <div id="deficiencyPanel_${escapeHtml(ind.id)}" class="bg-rose-950/35 border border-rose-500/40 rounded-xl p-3.5 space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span class="text-xs font-extrabold uppercase tracking-wider text-rose-300 block">
-                      Halaman 7 Centang Kekurangan — ${escapeHtml(ind.title)}
+                      Halaman 7 Kotak Kekurangan — ${escapeHtml(ind.title)}
                     </span>
                     <span class="text-[11px] text-rose-100/85">
-                      Centang poin kekurangan yang ditemukan (semua 7 tercentang = 60, 4 tercentang = 63, tanpa centang kekurangan = dasar 68).
+                      Isi 7 kotak khusus untuk judul "${escapeHtml(ind.title)}"; otomatis bersih/kosong saat berpindah ke judul halaman aspek lain.
                     </span>
                   </div>
                   <span id="deficiencyCount_${escapeHtml(ind.id)}" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-950 border border-rose-500/40 text-rose-300">
@@ -1589,8 +1706,9 @@
       const adaPilihan = Array.isArray(st.alasanPilihan) && st.alasanPilihan.length > 0;
       const adaKurang = Array.isArray(st.catatanKurangSesuai) && st.catatanKurangSesuai.length > 0;
       const adaKekurangan = Array.isArray(st.kekuranganTercentang) && st.kekuranganTercentang.length > 0;
+      const adaKonfirmasi = Array.isArray(st.konfirmasiButir) && st.konfirmasiButir.length > 0;
       const adaKet = String(st.keteranganTambahan || "").trim().length > 0;
-      return adaPilihan || adaKurang || adaKekurangan || adaKet;
+      return adaPilihan || adaKurang || adaKekurangan || adaKonfirmasi || adaKet;
     }
 
     function updateReasonStatusBadge(indId) {
@@ -1598,45 +1716,60 @@
       if (!badge) return;
       const valid = hasReasonForIndicator(indId);
       badge.className = `text-[11px] font-semibold ${valid ? 'text-emerald-400' : 'text-amber-300'}`;
-      badge.innerText = valid ? '✓ Keterangan terisi' : '! Centang keterangan atau isi catatan tambahan';
+      badge.innerText = valid ? '✓ Keterangan terisi' : '! Centang keterangan, 7 kotak aspek, atau konfirmasi nilai';
     }
 
-    function toggleAlasanPilihan(indId, checkboxEl) {
+    async function toggleAlasanPilihan(indId, checkboxEl, rIdx) {
+      if (isHandlingCheckboxNotify) return;
       if (!statePenilaian[indId]) {
-        statePenilaian[indId] = {
-          predikat: "",
-          skor: null,
-          alasanPilihan: [],
-          catatanKurangSesuai: [],
-          kekuranganTercentang: [],
-          panelKekuranganTerbuka: false,
-          keteranganTambahan: ""
-        };
+        resetIndicatorBoxesForPage(indId);
       }
+
+      const st = statePenilaian[indId];
+      const indObj = indicatorsList.find(item => item.id === indId);
       const reasonText = checkboxEl.getAttribute("data-reason") || "";
-      const arr = statePenilaian[indId].alasanPilihan;
-      if (checkboxEl.checked) {
-        if (reasonText && !arr.includes(reasonText)) arr.push(reasonText);
-        if (Array.isArray(statePenilaian[indId].catatanKurangSesuai)) {
-          statePenilaian[indId].catatanKurangSesuai = statePenilaian[indId].catatanKurangSesuai.filter(item => item !== reasonText);
+      const wantCheck = checkboxEl.checked;
+
+      isHandlingCheckboxNotify = true;
+      checkboxEl.checked = !wantCheck;
+      const choice = await openConfirmDialogCustom(
+        `Notifikasi Centang Nilai — ${indObj ? indObj.title : indId}`,
+        wantCheck
+          ? `Anda mencentang butir ke-${(rIdx ?? 0) + 1} (+3 poin) pada "${indObj ? indObj.title : indId}". Konfirmasikan nilai centang ini sebelum berpindah slide.`
+          : `Anda melepas centang butir ke-${(rIdx ?? 0) + 1} pada "${indObj ? indObj.title : indId}". Konfirmasikan perubahan nilai ini.`,
+        reasonText
+      );
+      isHandlingCheckboxNotify = false;
+
+      if (choice === "cancel") return;
+
+      if (choice === "confirm_plus") {
+        checkboxEl.checked = wantCheck;
+        if (wantCheck) {
+          if (reasonText && !st.alasanPilihan.includes(reasonText)) st.alasanPilihan.push(reasonText);
+          st.catatanKurangSesuai = st.catatanKurangSesuai.filter(item => item !== reasonText);
+        } else {
+          st.alasanPilihan = st.alasanPilihan.filter(item => item !== reasonText);
         }
-      } else {
-        statePenilaian[indId].alasanPilihan = arr.filter(item => item !== reasonText);
+      } else if (choice === "mark_deficiency") {
+        checkboxEl.checked = false;
+        st.alasanPilihan = st.alasanPilihan.filter(item => item !== reasonText);
+        if (reasonText && !st.catatanKurangSesuai.includes(reasonText)) st.catatanKurangSesuai.push(reasonText);
+        const defs = getDeficienciesForIndicator(indId);
+        const defText = defs[rIdx ?? 0];
+        if (defText && !st.kekuranganTercentang.includes(defText)) {
+          st.kekuranganTercentang.push(defText);
+          const defCb = document.getElementById(`def_${indId}_${rIdx ?? 0}`);
+          if (defCb) defCb.checked = true;
+        }
       }
+
       recalculateIndicator(indId);
     }
 
     function handleKeteranganTambahanInput(indId, val) {
       if (!statePenilaian[indId]) {
-        statePenilaian[indId] = {
-          predikat: "",
-          skor: null,
-          alasanPilihan: [],
-          catatanKurangSesuai: [],
-          kekuranganTercentang: [],
-          panelKekuranganTerbuka: false,
-          keteranganTambahan: ""
-        };
+        resetIndicatorBoxesForPage(indId);
       }
       statePenilaian[indId].keteranganTambahan = val;
       recalculateIndicator(indId);
@@ -1751,9 +1884,16 @@
 
     function scrollCard(direction) {
       const activeIndicators = getActiveIndicatorsForCurrentSlot();
-      currentCardIndex += direction;
-      if (currentCardIndex < 0) currentCardIndex = 0;
-      if (currentCardIndex >= activeIndicators.length) currentCardIndex = activeIndicators.length - 1;
+      const nextIdx = Math.max(0, Math.min(activeIndicators.length - 1, currentCardIndex + direction));
+      if (nextIdx !== currentCardIndex) {
+        // Reset 7 kotak pada aspek target saat berpindah halaman aspek agar selalu bersih/kosong
+        const targetInd = activeIndicators[nextIdx];
+        if (targetInd) {
+          resetIndicatorBoxesForPage(targetInd.id);
+          renderIndicators();
+        }
+        currentCardIndex = nextIdx;
+      }
 
       const targetCard = document.getElementById(`card-ind-${currentCardIndex}`);
       if (targetCard) {
@@ -1891,6 +2031,7 @@
         document.getElementById('loginSection').classList.add('hidden');
         document.getElementById('scoringSection').classList.remove('hidden');
 
+        initStatePenilaian();
         renderIndicators();
         if (selectedDevice === 'mobile') {
           document.getElementById('floatingNav').classList.remove('hidden');
@@ -1959,6 +2100,10 @@
       const nik = document.getElementById('selectPeserta').value;
       const infoEl = document.getElementById('infoSlotStatus');
 
+      // Reset semua kotak centang saat berpindah kandidat
+      initStatePenilaian();
+      renderIndicators();
+
       if (!nik) {
         infoEl.innerText = "";
         return;
@@ -2022,7 +2167,7 @@
         const cardEl = document.getElementById(`card-ind-${i}`);
 
         if (!hasReasonForIndicator(ind.id) || typeof st.skor !== "number" || isNaN(st.skor)) {
-          alert(`⚠️ Pada "${ind.title}", juri wajib mencentang keterangan, mengisi 7 centang kekurangan bila kurang sesuai, atau mengisi keterangan tambahan.`);
+          alert(`⚠️ Pada "${ind.title}", juri wajib mencentang keterangan, mengisi 7 kotak aspek, atau mengisi konfirmasi/keterangan tambahan.`);
           if (cardEl) cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
           return;
         }
@@ -2045,6 +2190,7 @@
         const ketBersih = String(st.keteranganTambahan || "").trim();
         const gabunganAlasan = [];
         if (st.alasanPilihan.length > 0) gabunganAlasan.push(st.alasanPilihan.join("; "));
+        if (st.konfirmasiButir.length > 0) gabunganAlasan.push(`Konfirmasi (${st.konfirmasiButir.length}/7)`);
         if (st.kekuranganTercentang.length > 0) {
           gabunganAlasan.push(`Kekurangan (${st.kekuranganTercentang.length}/7): ` + st.kekuranganTercentang.join("; "));
         } else if (st.catatanKurangSesuai.length > 0) {
@@ -2060,9 +2206,11 @@
           jumlahCentang: st.alasanPilihan.length,
           jumlahKurangSesuai: st.catatanKurangSesuai.length,
           jumlahKekurangan: st.kekuranganTercentang.length,
+          jumlahKonfirmasi: st.konfirmasiButir.length,
           alasanPilihan: st.alasanPilihan,
           catatanKurangSesuai: st.catatanKurangSesuai,
           kekuranganTercentang: st.kekuranganTercentang,
+          konfirmasiButir: st.konfirmasiButir,
           keteranganTambahan: ketBersih,
           alasanGabungan: gabunganAlasan.join(" | ")
         };
