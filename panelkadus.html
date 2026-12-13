@@ -192,18 +192,29 @@
       border-color: var(--highlight-text);
     }
 
-    .predikat-badge.is-active-predikat {
-      background: linear-gradient(180deg, var(--accent) 0%, var(--accent-hover) 100%);
-      color: var(--accent-text);
-      border-color: var(--highlight-text);
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--highlight-text) 45%, transparent);
-    }
-
     .locked-field {
       background-color: rgba(2, 6, 23, 0.72) !important;
       color: #e2e8f0 !important;
       border-color: rgba(148, 163, 184, 0.35) !important;
       cursor: not-allowed !important;
+    }
+
+    .slide-track-7 {
+      display: flex;
+      gap: 0.75rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding-bottom: 0.5rem;
+    }
+    .slide-item-7 {
+      flex: 0 0 84%;
+      scroll-snap-align: start;
+    }
+    @media (min-width: 640px) {
+      .slide-item-7 {
+        flex: 0 0 48%;
+      }
     }
 
     @media print {
@@ -384,7 +395,7 @@
       </button>
     </div>
 
-    <!-- TAHAP 2: FORM PENILAIAN (5 INDIKATOR + CENTANG OTOMATIS SKOR & PREDIKAT) -->
+    <!-- TAHAP 2: FORM PENILAIAN (5 INDIKATOR + 7 CENTANG URAIAN GABUNGAN + SLIDE BAR) -->
     <div id="scoringSection" class="hidden glass-card p-3 sm:p-8 rounded-2xl space-y-5 no-print">
       <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4">
         <div class="w-full sm:w-2/3">
@@ -414,7 +425,7 @@
       <!-- REFERENSI RENTANG PREDIKAT OTOMATIS (OPSI A) -->
       <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-3.5 text-xs space-y-2">
         <div class="font-bold uppercase tracking-wider" style="color: var(--highlight-text);">
-          📌 Skor &amp; Predikat Otomatis dari Centang Alasan (Opsi A)
+          📌 Skor &amp; Predikat Otomatis dari 7 Kotak Centang per Indikator
         </div>
         <div class="flex flex-wrap gap-2">
           <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Kurang = <b>60–67</b></span>
@@ -424,7 +435,7 @@
           <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Luar Biasa = <b>91–100</b></span>
         </div>
         <p class="text-[11px] text-slate-400">
-          Centang langsung alasan penilaian pada tiap indikator (contoh: 4 centang = basis <b>76 + 4 = 80</b> &rarr; predikat otomatis <b>Baik</b>). Keunggulan atau kelemahan di indikator tertentu otomatis menaikkan atau menurunkan total nilai akhir peserta.
+          Geser <i>slide bar</i> tiap indikator untuk berpindah layar uraian, lalu centang keterangan yang sesuai (misalnya 4 centang = basis <b>76 + 4 = 80</b> &rarr; predikat otomatis <b>Baik</b>).
         </p>
       </div>
 
@@ -547,8 +558,6 @@
       PIM_KADUS: "./panelkadus.html"
     };
 
-    const PREDIKAT_LABELS = ["Kurang", "Cukup", "Baik", "Sangat Baik", "Luar Biasa"];
-
     const indicatorsList = [
       {
         id: "penampilan",
@@ -577,242 +586,53 @@
       }
     ];
 
-    const BANK_ALASAN_PER_PREDIKAT = {
-      penampilan: {
-        "Kurang": [
-          "Pakaian kurang rapi atau tidak sesuai ketentuan formal seleksi",
-          "Penampilan terkesan kurang siap atau kurang tertib",
-          "Sikap berdiri/duduk kurang tegap dan kurang terjaga",
-          "Ekspresi wajah tegang atau kurang ramah sepanjang tampil",
-          "Kerapian rambut, atribut, atau alas kaki kurang diperhatikan",
-          "Keselarasan busana dengan tugas jabatan Kadus masih kurang",
-          "Kesan awal penampilan belum mencerminkan kesiapan aparat"
-        ],
-        "Cukup": [
-          "Pakaian cukup sopan namun masih ada bagian yang kurang rapi",
-          "Penampilan cukup memadai namun sikap tubuh masih kaku",
-          "Kerapian diri cukup terjaga meski masih perlu penyesuaian",
-          "Sikap tampil cukup wajar namun belum terlihat meyakinkan",
-          "Kesesuaian busana cukup baik namun kurang proporsional",
-          "Ekspresi wajah cukup terkendali meski sesekali terlihat ragu",
-          "Penampilan dasar sudah terpenuhi namun belum menonjol"
-        ],
-        "Baik": [
-          "Peserta menggunakan pakaian sopan/rapi dan sesuai aturan",
-          "Peserta tampil dengan percaya diri dan sikap yang wajar",
-          "Kerapian diri dan postur tubuh terjaga dengan baik",
-          "Busana serasi dan mencerminkan kesungguhan mengikuti seleksi",
-          "Sikap di depan penguji tertib, sopan, dan menghargai forum",
-          "Ekspresi wajah tenang dan komunikatif saat berhadapan dengan juri",
-          "Penampilan sudah mendukung citra calon perangkat desa"
-        ],
-        "Sangat Baik": [
-          "Penampilan sangat rapi, bersih, sopan, dan berwibawa",
-          "Sikap tubuh dan gestur sangat terjaga serta meyakinkan",
-          "Peserta tampil sangat percaya diri sejak awal hingga akhir",
-          "Pilihan pakaian sangat sesuai dan mencerminkan kematangan diri",
-          "Kontak mata dan ekspresi sangat positif serta proporsional",
-          "Kerapian detail penampilan sangat diperhatikan dengan baik",
-          "Menampilkan wibawa yang selaras dengan peran Kepala Dusun"
-        ],
-        "Luar Biasa": [
-          "Penampilan sangat prima, berwibawa, rapi, dan memancarkan keteladanan",
-          "Kepercayaan diri sangat tinggi namun tetap santun dan rendah hati",
-          "Sikap tubuh, gestur, dan ekspresi sangat serasi dan meyakinkan",
-          "Kesesuaian busana dan kerapian detail melampaui ekspektasi umum",
-          "Memancarkan aura kepemimpinan yang kuat dan siap terjun ke warga",
-          "Ketenangan dan kewibawaan tampil konsisten sepanjang sesi",
-          "Menjadi teladan visual yang sangat kuat sebagai calon Kepala Dusun"
-        ]
-      },
-      materi: {
-        "Kurang": [
-          "Materi yang dibawakan belum terarah atau keluar dari pokok bahasan",
-          "Pemahaman terhadap tupoksi Kepala Dusun masih sangat minim",
-          "Struktur penyampaian materi tidak runtut dan sulit diikuti",
-          "Tidak disertai contoh nyata yang relevan dengan tugas dusun",
-          "Istilah atau konsep pemerintahan desa belum dipahami dengan tepat",
-          "Materi terkesan dihafal seadanya tanpa pendalaman substansi",
-          "Substansi materi belum menjawab kebutuhan peran Kadus"
-        ],
-        "Cukup": [
-          "Materi cukup sesuai topik namun masih bersifat umum",
-          "Pemahaman tupoksi Kadus baru mencakup hal-hal mendasar",
-          "Alur penyampaian cukup jelas meski beberapa bagian melompat",
-          "Contoh yang diberikan masih terbatas dan kurang spesifik",
-          "Sebagian substansi sudah tepat namun perlu pendalaman lagi",
-          "Keterkaitan antara materi dan tugas lapangan masih cukup sederhana",
-          "Materi layak disampaikan namun belum menggali potensi lebih dalam"
-        ],
-        "Baik": [
-          "Materi tersusun runtut, jelas, dan mudah dipahami",
-          "Memahami tugas pokok dan fungsi (tupoksi) Kepala Dusun dengan tepat",
-          "Mampu memberikan contoh konkret program kerja yang relevan",
-          "Isi materi selaras dengan arah pembangunan dan pelayanan desa",
-          "Penjelasan antarbagian mengalir logis dan terstruktur",
-          "Menggambarkan pemahaman yang baik atas peran penghubung warga",
-          "Substansi materi tepat sasaran dan aplikatif di tingkat dusun"
-        ],
-        "Sangat Baik": [
-          "Penguasaan materi sangat mendalam, terstruktur, dan tajam",
-          "Memahami tupoksi Kadus serta keterkaitannya dengan perangkat lain secara komprehensif",
-          "Program dan gagasan yang dibawa sangat relevan dan terukur",
-          "Mampu menguraikan langkah teknis pelaksanaan dengan sangat jelas",
-          "Argumen didukung contoh riil yang kuat dan kontekstual",
-          "Menunjukkan wawasan yang matang atas tugas pelayanan dan pembinaan",
-          "Penyajian materi sangat meyakinkan dan bernilai strategis"
-        ],
-        "Luar Biasa": [
-          "Penguasaan materi luar biasa komprehensif, visioner, dan sangat terstruktur",
-          "Menguasai tupoksi Kadus secara menyeluruh dan mengaitkannya dengan tata kelola desa modern",
-          "Gagasan program sangat inovatif, realistis, dan berdampak langsung bagi warga",
-          "Mampu merumuskan solusi bertahap dari perencanaan hingga evaluasi",
-          "Ketajaman substansi dan ketepatan data/contoh sangat menonjol",
-          "Menunjukkan pemahaman mendalam tentang pemberdayaan dan ketertiban dusun",
-          "Kualitas materi sangat matang dan siap diterapkan di lapangan"
-        ]
-      },
-      kondisi_desa: {
-        "Kurang": [
-          "Kurang mengenali kondisi geografis, sosial, dan demografi desa/dusun",
-          "Belum mampu mengidentifikasi permasalahan aktual di lingkungan sekitar",
-          "Gambaran kondisi desa yang disampaikan kurang akurat",
-          "Kurang peka terhadap dinamika dan kebutuhan dasar masyarakat",
-          "Tidak mengaitkan kondisi desa dengan potensi yang dimiliki",
-          "Informasi kondisi desa terkesan samar atau tidak mutakhir",
-          "Kepekaan terhadap realitas lapangan desa masih sangat rendah"
-        ],
-        "Cukup": [
-          "Mengenal kondisi umum desa namun detail kewilayahan masih terbatas",
-          "Menyebutkan beberapa isu desa namun belum mendalami akar masalah",
-          "Pemahaman demografi dan sosial warga masih pada tingkat permukaan",
-          "Sudah mengenali sebagian potensi desa namun belum memetakannya",
-          "Kaitan antara kondisi warga dan layanan desa cukup dipahami",
-          "Pengamatan kondisi sekitar cukup ada namun belum menyeluruh",
-          "Cukup memahami situasi desa namun perlu pengamatan lebih tajam"
-        ],
-        "Baik": [
-          "Mengenali potensi, geografis, dan karakter sosial warga dusun/desa",
-          "Memahami isu aktual atau permasalahan di tingkat dusun/desa secara objektif",
-          "Mengaitkan kondisi desa dengan kebutuhan pelayanan masyarakat",
-          "Mengetahui dinamika sosial kemasyarakatan yang berkembang saat ini",
-          "Mampu membedakan kebutuhan prioritas dan kebutuhan pendukung warga",
-          "Menunjukkan kepedulian nyata terhadap situasi keseharian masyarakat",
-          "Pemahaman kondisi desa objektif dan berpijak pada fakta lapangan"
-        ],
-        "Sangat Baik": [
-          "Pemahaman sangat kuat atas kondisi sosial, ekonomi, dan wilayah desa/dusun",
-          "Mampu memetakan masalah prioritas dan potensi unggulan secara tepat",
-          "Sangat peka terhadap aspirasi, keluhan, dan kebutuhan warga",
-          "Mampu mengaitkan kondisi desa dengan kebijakan dan program desa",
-          "Analisis situasi lapangan tajam, berimbang, dan tidak emosional",
-          "Memahami karakteristik kelompok masyarakat secara rinci",
-          "Menunjukkan kedekatan dan keakraban nyata dengan realitas desa"
-        ],
-        "Luar Biasa": [
-          "Menguasai kondisi desa/dusun secara menyeluruh, akurat, dan mendalam",
-          "Mampu membaca tantangan serta peluang desa secara strategis dan tajam",
-          "Memiliki kepekaan tinggi terhadap persoalan sosial dan pelayanan publik",
-          "Menghubungkan kondisi riil warga dengan solusi tepat guna secara brilian",
-          "Memahami dinamika antarwarga dan lembaga desa dengan sangat matang",
-          "Data dan fakta lapangan yang disampaikan sangat relevan dan terkini",
-          "Menunjukkan kesiapan penuh menjadi mata, telinga, dan penggerak di dusun"
-        ]
-      },
-      komitmen: {
-        "Kurang": [
-          "Komitmen pengabdian sebagai aparat desa belum terlihat meyakinkan",
-          "Kesiapan waktu dan keterlibatan penuh dalam tugas masih meragukan",
-          "Kurang menunjukkan semangat pelayanan kepada masyarakat",
-          "Sikap terhadap aturan dan kedisiplinan aparat belum tampak kuat",
-          "Motivasi mendaftar terkesan kurang berorientasi pada pengabdian",
-          "Kesiapan bekerja sama dalam tim pemerintahan desa masih kurang",
-          "Komitmen jangka panjang untuk mengabdi di desa belum jelas"
-        ],
-        "Cukup": [
-          "Menunjukkan niat mengabdi namun masih perlu penguatan komitmen",
-          "Kesiapan waktu cukup baik namun perlu penyesuaian prioritas",
-          "Semangat melayani warga cukup ada namun belum terlihat menonjol",
-          "Sikap kooperatif cukup baik namun perlu konsistensi lebih tinggi",
-          "Memahami kewajiban aparat namun komitmennya masih normatif",
-          "Kesediaan mengikuti arahan pimpinan dan aturan desa cukup memadai",
-          "Komitmen dasar sudah ada namun perlu diuji dalam praktik"
-        ],
-        "Baik": [
-          "Menunjukkan kesiapan waktu, tenaga, dan loyalitas melayani warga",
-          "Komitmen kuat bekerja sama dengan Pemerintah Desa, BPD, dan lembaga dusun",
-          "Memiliki motivasi pengabdian yang tulus untuk kemajuan desa",
-          "Siap mematuhi ketentuan, etika, dan tata tertib pemerintahan desa",
-          "Menempatkan kepentingan pelayanan masyarakat secara wajar dan positif",
-          "Sikap terbuka terhadap pembinaan dan evaluasi kerja",
-          "Menunjukkan integritas dan tanggung jawab yang dapat diandalkan"
-        ],
-        "Sangat Baik": [
-          "Komitmen pengabdian sangat kuat, tulus, dan berorientasi pelayanan",
-          "Siap mendedikasikan waktu dan energi secara konsisten untuk warga",
-          "Semangat kolaborasi dan loyalitas terhadap institusi desa sangat tinggi",
-          "Menunjukkan keteguhan sikap dalam menjaga etika dan integritas aparat",
-          "Siap bekerja di lapangan dalam berbagai situasi pelayanan warga",
-          "Motivasi mengabdi sangat jelas dan dilandasi tanggung jawab moral",
-          "Menumbuhkan keyakinan bahwa peserta akan bekerja penuh dedikasi"
-        ],
-        "Luar Biasa": [
-          "Komitmen pengabdian luar biasa tinggi, tulus, dan penuh dedikasi",
-          "Menunjukkan integritas, loyalitas, dan etos kerja yang sangat menonjol",
-          "Siap menjadi penggerak pelayanan dan persatuan warga tanpa pamrih",
-          "Memiliki semangat pengabdian jangka panjang yang sangat meyakinkan",
-          "Menjunjung tinggi disiplin, transparansi, dan tanggung jawab publik",
-          "Kesiapan berkolaborasi lintas unsur desa sangat solid dan konstruktif",
-          "Mencerminkan karakter sejati pelayan masyarakat di tingkat dusun"
-        ]
-      },
-      public_speaking: {
-        "Kurang": [
-          "Suara kurang jelas, pelan, atau artikulasi sulit dipahami",
-          "Penyampaian terbata-bata, terputus-putus, atau kurang lancar",
-          "Kontak mata kurang dan bahasa tubuh terlihat canggung",
-          "Alur berbicara kurang terarah sehingga pesan tidak tersampaikan utuh",
-          "Tempo berbicara terlalu cepat atau terlalu lambat",
-          "Rasa gugup cukup memengaruhi kejelasan komunikasi",
-          "Kemampuan berbicara di depan umum masih perlu banyak latihan"
-        ],
-        "Cukup": [
-          "Suara cukup terdengar namun artikulasi beberapa kata kurang jelas",
-          "Alur bicara cukup lancar meski sesekali terjeda mencari kata",
-          "Kontak mata dan gestur cukup ada namun masih terbatas",
-          "Penyampaian cukup dimengerti namun kurang memberi penekanan",
-          "Intonasi masih cenderung datar sepanjang penyampaian",
-          "Ketenangan berbicara cukup baik namun belum sepenuhnya luwes",
-          "Kemampuan public speaking sudah memenuhi batas dasar komunikasi"
-        ],
-        "Baik": [
-          "Suara jelas, artikulasi tegas, dan intonasi terjaga dengan baik",
-          "Kontak mata dan bahasa tubuh mendukung penyampaian pesan",
-          "Mampu menyampaikan gagasan secara persuasif dan terarah",
-          "Tempo berbicara pas sehingga mudah dicerna pendengar",
-          "Sikap berbicara sopan, tenang, dan penuh kendali",
-          "Penekanan pada poin penting membantu audiens memahami inti pesan",
-          "Komunikasi berjalan lancar dan efektif dari awal hingga akhir"
-        ],
-        "Sangat Baik": [
-          "Kefasihan, artikulasi, dan intonasi berbicara sangat baik dan meyakinkan",
-          "Bahasa tubuh, gestur, dan kontak mata sangat hidup serta alami",
-          "Mampu menarik perhatian dan mengarahkan fokus audiens dengan baik",
-          "Pilihan kata tepat, lugas, dan mudah dipahami berbagai kalangan",
-          "Penguasaan ritme dan jeda bicara sangat matang",
-          "Menjawab dan menanggapi dengan tenang, jelas, dan terukur",
-          "Kemampuan public speaking sangat mendukung peran pemimpin di dusun"
-        ],
-        "Luar Biasa": [
-          "Kemampuan public speaking sangat memukau, tegas, luwes, dan berwibawa",
-          "Menguasai forum dengan sangat baik serta membangun koneksi kuat dengan audiens",
-          "Artikulasi, intonasi, dan dinamika vokal sangat terjaga dan menggugah",
-          "Mampu menyederhanakan gagasan kompleks menjadi bahasa yang mudah dipahami",
-          "Gestur, ekspresi, dan kontak mata sangat selaras dengan isi pesan",
-          "Ketenangan dan ketepatan bertutur tetap prima hingga akhir sesi",
-          "Sangat mampu berbicara meyakinkan di hadapan warga maupun forum resmi"
-        ]
-      }
+    // 7 butir uraian gabungan per indikator (tanpa label kategori/nomor predikat di lembar centang)
+    const BANK_7_URAIAN_GABUNGAN = {
+      penampilan: [
+        "Kerapian pakaian, atribut, dan kerapian diri terjaga serta selaras dengan ketentuan formal dan citra calon Kepala Dusun",
+        "Sikap berdiri atau duduk tertib, sopan, dan menghargai forum seleksi dari awal hingga akhir",
+        "Kepercayaan diri tampak wajar dan meyakinkan tanpa terkesan kaku, tegang, maupun berlebihan",
+        "Ekspresi wajah tenang, ramah, dan komunikatif saat berhadapan dengan penguji",
+        "Kontak mata dan gestur tubuh mendukung kewibawaan serta kedekatan dengan masyarakat",
+        "Kesesuaian busana dan postur tubuh mencerminkan kematangan diri serta kesiapan bertugas di lapangan",
+        "Kesan keseluruhan menampilkan wibawa, keteladanan, dan kesiapan mengemban peran pemimpin dusun"
+      ],
+      materi: [
+        "Materi yang dibawakan terarah pada pokok bahasan dan relevan dengan peran Kepala Dusun",
+        "Pemahaman terhadap tugas pokok dan fungsi (tupoksi) serta keterkaitannya dengan perangkat desa tersampaikan jelas",
+        "Struktur penyampaian runtut dan logis sehingga alur gagasan mudah diikuti",
+        "Didukung contoh nyata dan program kerja yang aplikatif sesuai kebutuhan warga dusun",
+        "Penggunaan istilah dan konsep pemerintahan desa tepat serta sesuai substansi",
+        "Langkah pelaksanaan dan keterkaitan materi dengan pelayanan serta pembangunan desa terurai terukur",
+        "Penguasaan substansi matang, mendalam, dan bernilai strategis untuk diterapkan di tingkat dusun"
+      ],
+      kondisi_desa: [
+        "Mengenali kondisi geografis, demografi, dan karakter sosial warga dusun maupun desa secara faktual",
+        "Mampu mengidentifikasi isu aktual dan permasalahan yang benar-benar terjadi di lingkungan warga",
+        "Memahami potensi wilayah dan sumber daya yang dapat dikembangkan untuk kepentingan masyarakat",
+        "Mengaitkan kondisi sosial kemasyarakatan saat ini dengan kebutuhan pelayanan dasar warga",
+        "Mampu membedakan kebutuhan prioritas dan pendukung secara objektif serta berimbang",
+        "Menunjukkan kepekaan terhadap aspirasi, dinamika, dan keseharian masyarakat desa",
+        "Membaca tantangan dan peluang lapangan secara tajam untuk merumuskan langkah yang tepat sasaran"
+      ],
+      komitmen: [
+        "Menunjukkan niat dan motivasi pengabdian yang tulus untuk melayani masyarakat desa",
+        "Kesiapan waktu, tenaga, dan keterlibatan penuh dalam menjalankan tugas dusun tergambar jelas",
+        "Sikap patuh terhadap aturan, etika, dan tata tertib pemerintahan desa terjaga dengan baik",
+        "Semangat bekerja sama dan berkolaborasi dengan Pemerintah Desa, BPD, serta lembaga dusun tampak solid",
+        "Mengutamakan kepentingan pelayanan publik secara proporsional, disiplin, dan bertanggung jawab",
+        "Sikap terbuka terhadap arahan, pembinaan, dan evaluasi kinerja dalam bekerja",
+        "Menunjukkan integritas, loyalitas, dan komitmen jangka panjang sebagai pelayan warga"
+      ],
+      public_speaking: [
+        "Suara terdengar jelas dengan artikulasi yang tegas sehingga mudah ditangkap pendengar",
+        "Alur berbicara lancar, terarah, dan tidak berbelit dalam menyampaikan inti pesan",
+        "Intonasi, ritme, dan jeda bicara terjaga sehingga penekanan poin penting terasa jelas",
+        "Pilihan kata lugas, santun, dan mudah dipahami oleh berbagai lapisan masyarakat",
+        "Kontak mata, ekspresi, dan bahasa tubuh selaras serta mendukung penyampaian gagasan",
+        "Ketenangan dan pengendalian diri terjaga saat menjawab maupun menanggapi pertanyaan",
+        "Kemampuan berbicara di depan umum meyakinkan dan mendukung peran komunikasi pemimpin dusun"
+      ]
     };
 
     let globalPin = '';
@@ -856,34 +676,21 @@
 
     initStatePenilaian();
 
-    function getAllReasonsForIndicator(indId) {
-      const indBank = BANK_ALASAN_PER_PREDIKAT[indId];
-      if (!indBank) return [];
-      const result = [];
-      PREDIKAT_LABELS.forEach(pred => {
-        const list = indBank[pred];
-        if (Array.isArray(list)) {
-          list.forEach((text, idx) => {
-            result.push({
-              key: `${pred}::${idx}::${text}`,
-              predikat: pred,
-              nomor: idx + 1,
-              text: text
-            });
-          });
-        }
-      });
-      return result;
+    function getReasonsForIndicator(indId) {
+      const list = BANK_7_URAIAN_GABUNGAN[indId];
+      return Array.isArray(list) ? list : [];
     }
 
+    // Opsi A untuk 7 centang:
+    // 0 -> 60, 1 -> 61, 2 -> 68+2=70, 3 -> 76+3=79, 4 -> 76+4=80, 5 -> 84+5=89, 6 -> 91+6=97, 7 -> min(100, 91+7)=98
     function hitungSkorOpsiA(jumlahCentang) {
       const n = Math.max(0, Number(jumlahCentang) || 0);
       if (n === 0) return 60;
       if (n === 1) return 61;
-      if (n === 2) return 68 + n; // 70
-      if (n === 3 || n === 4) return 76 + n; // 79, 80
-      if (n === 5) return 84 + n; // 89
-      return Math.min(100, 91 + n); // 6 centang -> 97, 7 centang -> 98, maks 100
+      if (n === 2) return 68 + n;
+      if (n === 3 || n === 4) return 76 + n;
+      if (n === 5) return 84 + n;
+      return Math.min(100, 91 + n);
     }
 
     function tentukanPredikatDariSkor(skor) {
@@ -916,24 +723,44 @@
       const skorBox = document.getElementById(`skorBox_${indId}`);
       const labelBox = document.getElementById(`labelPredikatBox_${indId}`);
       const countBox = document.getElementById(`countCentang_${indId}`);
+      const sliderEl = document.getElementById(`slideRange_${indId}`);
 
       if (skorBox) skorBox.innerText = st.skor !== null ? String(st.skor) : "-";
       if (labelBox) labelBox.innerText = st.predikat ? st.predikat : "Belum dinilai";
-      if (countBox) countBox.innerText = `${jumlahCentang} centang`;
-
-      const idx = indicatorsList.findIndex(item => item.id === indId);
-      if (idx >= 0) {
-        const card = document.getElementById(`card-ind-${idx}`);
-        if (card) {
-          card.querySelectorAll('.predikat-badge').forEach(badge => {
-            const match = badge.getAttribute('data-predikat') === st.predikat;
-            badge.classList.toggle('is-active-predikat', match);
-          });
-        }
+      if (countBox) countBox.innerText = `${jumlahCentang} / 7 centang`;
+      if (sliderEl && !sliderEl.dataset.userDragging) {
+        sliderEl.value = String(jumlahCentang);
       }
 
       updateReasonStatusBadge(indId);
       calculateAverage();
+    }
+
+    function slideReasonsTrack(indId, step) {
+      const track = document.getElementById(`reasonsTrack_${indId}`);
+      if (!track) return;
+      const delta = track.clientWidth * 0.85 * step;
+      track.scrollBy({ left: delta, behavior: "smooth" });
+    }
+
+    function handleSliderJump(indId, val) {
+      const track = document.getElementById(`reasonsTrack_${indId}`);
+      if (!track) return;
+      const num = Math.max(0, Math.min(7, Number(val) || 0));
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      track.scrollTo({
+        left: (num / 7) * maxScroll,
+        behavior: "smooth"
+      });
+    }
+
+    function syncSliderFromTrack(indId) {
+      const track = document.getElementById(`reasonsTrack_${indId}`);
+      const sliderEl = document.getElementById(`slideRange_${indId}`);
+      if (!track || !sliderEl) return;
+      const maxScroll = Math.max(1, track.scrollWidth - track.clientWidth);
+      const ratio = Math.max(0, Math.min(1, track.scrollLeft / maxScroll));
+      sliderEl.value = String(Math.round(ratio * 7));
     }
 
     function deteksiScopeToken(res) {
@@ -1237,23 +1064,20 @@
       renderIndicators();
     }
 
-    function renderAllReasonsListHtml(indId) {
+    function renderSevenReasonsSlideHtml(indId) {
       const st = statePenilaian[indId] || { alasanPilihan: [] };
-      const allReasons = getAllReasonsForIndicator(indId);
+      const reasons = getReasonsForIndicator(indId);
 
-      return allReasons.map((item, rIdx) => {
-        const checked = st.alasanPilihan.includes(item.key) ? "checked" : "";
+      return reasons.map((reasonText, rIdx) => {
+        const checked = st.alasanPilihan.includes(reasonText) ? "checked" : "";
         const cbId = `reason_${indId}_${rIdx}`;
         return `
-          <label for="${cbId}" class="flex items-start gap-2.5 bg-slate-950/75 hover:bg-slate-900 border border-slate-800 rounded-xl p-2.5 cursor-pointer transition">
+          <label for="${cbId}" class="slide-item-7 flex items-start gap-3 bg-slate-950/85 hover:bg-slate-900 border border-slate-800 rounded-xl p-3.5 cursor-pointer transition min-h-[104px]">
             <input type="checkbox" id="${cbId}" ${checked}
               onchange="toggleAlasanPilihan('${escapeHtml(indId)}', this)"
-              data-reason-key="${escapeHtml(item.key)}"
-              class="mt-0.5 w-4 h-4 rounded accent-amber-500 cursor-pointer shrink-0">
-            <span class="text-xs text-slate-200 leading-snug">
-              <span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 mr-1">${escapeHtml(item.predikat)} #${item.nomor}</span>
-              ${escapeHtml(item.text)}
-            </span>
+              data-reason="${escapeHtml(reasonText)}"
+              class="mt-1 w-4 h-4 rounded accent-amber-500 cursor-pointer shrink-0">
+            <span class="text-xs sm:text-sm text-slate-200 leading-relaxed">${escapeHtml(reasonText)}</span>
           </label>
         `;
       }).join("");
@@ -1267,18 +1091,7 @@
       indicatorsList.forEach((ind, index) => {
         const st = statePenilaian[ind.id] || { predikat: "", skor: null, alasanPilihan: [], keteranganTambahan: "" };
         const jumlahCentang = Array.isArray(st.alasanPilihan) ? st.alasanPilihan.length : 0;
-
-        const predikatIndikatorHtml = PREDIKAT_LABELS.map(label => {
-          const isAct = st.predikat === label;
-          return `
-            <span data-predikat="${escapeHtml(label)}"
-              class="predikat-badge ${isAct ? 'is-active-predikat' : 'bg-slate-950/80 text-slate-300 border-slate-700'} border px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition">
-              ${escapeHtml(label)}
-            </span>
-          `;
-        }).join("");
-
-        const reasonsHtml = renderAllReasonsListHtml(ind.id);
+        const reasonsSlideHtml = renderSevenReasonsSlideHtml(ind.id);
 
         const fotoUploadHtml = ind.hasPhotoUpload ? `
           <div class="bg-slate-950/85 border border-amber-500/35 rounded-xl p-3.5 space-y-2.5">
@@ -1325,42 +1138,47 @@
                 <span id="labelPredikatBox_${escapeHtml(ind.id)}" class="text-[11px] font-bold block" style="color: var(--highlight-text);">
                   ${st.predikat ? escapeHtml(st.predikat) : 'Belum dinilai'}
                 </span>
-                <span id="countCentang_${escapeHtml(ind.id)}" class="text-[10px] text-slate-400 block">${jumlahCentang} centang</span>
-              </div>
-            </div>
-
-            <div class="space-y-1.5">
-              <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Predikat Otomatis (Menyesuaikan Skor Centang):
-              </span>
-              <div class="flex flex-wrap gap-1.5">
-                ${predikatIndikatorHtml}
+                <span id="countCentang_${escapeHtml(ind.id)}" class="text-[10px] text-slate-400 block">${jumlahCentang} / 7 centang</span>
               </div>
             </div>
 
             ${fotoUploadHtml}
 
             <div class="space-y-2.5 pt-1">
-              <div class="flex flex-wrap items-center justify-between gap-1">
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">
-                  Centang Alasan Penilaian (Semua Kategori Tersedia) <span class="text-rose-400">*</span>
-                </label>
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <span id="statusAlasan_${escapeHtml(ind.id)}" class="text-[11px] font-semibold ${hasReasonForIndicator(ind.id) ? 'text-emerald-400' : 'text-amber-300'}">
-                  ${hasReasonForIndicator(ind.id) ? '✓ Alasan/keterangan terisi' : '! Wajib centang alasan atau isi keterangan'}
+                  ${hasReasonForIndicator(ind.id) ? '✓ Keterangan terisi' : '! Centang keterangan atau isi catatan tambahan'}
                 </span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="slideReasonsTrack('${escapeHtml(ind.id)}', -1)"
+                    class="glossy-btn glossy-panel-link px-2.5 py-1 rounded-lg text-xs font-bold transition">
+                    ‹ Geser
+                  </button>
+                  <button type="button" onclick="slideReasonsTrack('${escapeHtml(ind.id)}', 1)"
+                    class="glossy-btn glossy-panel-link px-2.5 py-1 rounded-lg text-xs font-bold transition">
+                    Geser ›
+                  </button>
+                </div>
               </div>
 
-              <div id="reasonsContainer_${escapeHtml(ind.id)}" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-96 overflow-y-auto pr-1">
-                ${reasonsHtml}
+              <div id="reasonsTrack_${escapeHtml(ind.id)}" onscroll="syncSliderFromTrack('${escapeHtml(ind.id)}')" class="slide-track-7">
+                ${reasonsSlideHtml}
+              </div>
+
+              <div class="flex items-center gap-3 px-1">
+                <span class="text-[10px] font-bold text-slate-400 shrink-0">Slide Layar</span>
+                <input id="slideRange_${escapeHtml(ind.id)}" type="range" min="0" max="7" step="1" value="${jumlahCentang}"
+                  oninput="handleSliderJump('${escapeHtml(ind.id)}', this.value)"
+                  class="w-full accent-amber-500 cursor-pointer">
               </div>
 
               <div class="pt-1">
                 <label for="ketTambahan_${escapeHtml(ind.id)}" class="block text-[11px] font-semibold text-slate-400 mb-1">
-                  Keterangan Tambahan (di luar pilihan di atas / catatan khusus penguji):
+                  Keterangan Tambahan:
                 </label>
                 <textarea id="ketTambahan_${escapeHtml(ind.id)}" rows="2"
                   oninput="handleKeteranganTambahanInput('${escapeHtml(ind.id)}', this.value)"
-                  placeholder="Tuliskan keterangan tersendiri atau catatan spesifik untuk indikator ini..."
+                  placeholder="Tuliskan keterangan tambahan bila diperlukan..."
                   class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">${escapeHtml(st.keteranganTambahan)}</textarea>
               </div>
             </div>
@@ -1385,19 +1203,19 @@
       if (!badge) return;
       const valid = hasReasonForIndicator(indId);
       badge.className = `text-[11px] font-semibold ${valid ? 'text-emerald-400' : 'text-amber-300'}`;
-      badge.innerText = valid ? '✓ Alasan/keterangan terisi' : '! Wajib centang alasan atau isi keterangan';
+      badge.innerText = valid ? '✓ Keterangan terisi' : '! Centang keterangan atau isi catatan tambahan';
     }
 
     function toggleAlasanPilihan(indId, checkboxEl) {
       if (!statePenilaian[indId]) {
         statePenilaian[indId] = { predikat: "", skor: null, alasanPilihan: [], keteranganTambahan: "" };
       }
-      const reasonKey = checkboxEl.getAttribute("data-reason-key") || "";
+      const reasonText = checkboxEl.getAttribute("data-reason") || "";
       const arr = statePenilaian[indId].alasanPilihan;
       if (checkboxEl.checked) {
-        if (reasonKey && !arr.includes(reasonKey)) arr.push(reasonKey);
+        if (reasonText && !arr.includes(reasonText)) arr.push(reasonText);
       } else {
-        statePenilaian[indId].alasanPilihan = arr.filter(item => item !== reasonKey);
+        statePenilaian[indId].alasanPilihan = arr.filter(item => item !== reasonText);
       }
       recalculateIndicator(indId);
     }
@@ -1769,12 +1587,6 @@
       alert("Kunci lokal slot peserta dibuka. Anda dapat menginput ulang nilai Penilaian PIM (Kadus) untuk peserta ini.");
     }
 
-    function formatAlasanTeks(indId, alasanKeys) {
-      const bank = getAllReasonsForIndicator(indId);
-      const map = new Map(bank.map(item => [item.key, `${item.text} [${item.predikat}]`]));
-      return (alasanKeys || []).map(k => map.get(k) || k);
-    }
-
     async function submitNilai(autoPrintAfterSave = false) {
       const nik = document.getElementById('selectPeserta').value;
       if (!nik) {
@@ -1789,7 +1601,7 @@
         const cardEl = document.getElementById(`card-ind-${i}`);
 
         if (!hasReasonForIndicator(ind.id) || typeof st.skor !== "number" || isNaN(st.skor)) {
-          alert(`⚠️ Pada "${ind.title}", juri wajib mencentang minimal satu alasan penilaian atau mengisi keterangan tambahan.`);
+          alert(`⚠️ Pada "${ind.title}", juri wajib mencentang minimal satu keterangan atau mengisi keterangan tambahan.`);
           if (cardEl) cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
           return;
         }
@@ -1806,9 +1618,8 @@
       const rincianIndikator = indicatorsList.map(ind => {
         const st = statePenilaian[ind.id];
         const ketBersih = String(st.keteranganTambahan || "").trim();
-        const daftarAlasanFormatted = formatAlasanTeks(ind.id, st.alasanPilihan);
         const gabunganAlasan = [];
-        if (daftarAlasanFormatted.length > 0) gabunganAlasan.push(daftarAlasanFormatted.join("; "));
+        if (st.alasanPilihan.length > 0) gabunganAlasan.push(st.alasanPilihan.join("; "));
         if (ketBersih) gabunganAlasan.push("Keterangan: " + ketBersih);
         return {
           id: ind.id,
@@ -1816,7 +1627,7 @@
           predikat: st.predikat,
           skor: st.skor,
           jumlahCentang: st.alasanPilihan.length,
-          alasanPilihan: daftarAlasanFormatted,
+          alasanPilihan: st.alasanPilihan,
           keteranganTambahan: ketBersih,
           alasanGabungan: gabunganAlasan.join(" | ")
         };
