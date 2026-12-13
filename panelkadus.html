@@ -395,7 +395,7 @@
       </button>
     </div>
 
-    <!-- TAHAP 2: FORM PENILAIAN (INDIKATOR SESUAI SLOT + 7 CENTANG + SLIDE BAR + KONFIRMASI TANPA CENTANG) -->
+    <!-- TAHAP 2: FORM PENILAIAN -->
     <div id="scoringSection" class="hidden glass-card p-3 sm:p-8 rounded-2xl space-y-5 no-print">
       <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4">
         <div class="w-full sm:w-2/3">
@@ -422,7 +422,7 @@
         </div>
       </div>
 
-      <!-- INFO PEMBAGIAN SLOT & RENTANG PREDIKAT -->
+      <!-- INFO PEMBAGIAN SLOT & SKALA NILAI -->
       <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-3.5 text-xs space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="font-bold uppercase tracking-wider" style="color: var(--highlight-text);">
@@ -431,14 +431,14 @@
           <span id="slotBidangHint" class="text-[11px] font-semibold text-emerald-300"></span>
         </div>
         <div class="flex flex-wrap gap-2">
-          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Kurang = <b>60–67</b></span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Cukup = <b>68–75</b></span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Kurang (7 Kekurangan) = <b>60–67</b></span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Cukup (Dasar 68 + Centang) = <b>68–75</b></span>
           <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Baik = <b>76–83</b></span>
           <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Sangat Baik = <b>84–90</b></span>
           <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 font-semibold">Luar Biasa = <b>91–100</b></span>
         </div>
         <p class="text-[11px] text-slate-400">
-          Setiap slot penguji hanya menampilkan indikator sesuai bidangnya agar penilaian lebih objektif. Geser <i>slide bar</i> tiap indikator untuk berpindah layar uraian; jika kotak yang tampil tidak dicentang saat bergeser, aplikasi akan menampilkan konfirmasi.
+          Jika kotak yang tampil tidak dicentang saat menggeser <i>slide</i>, jendela konfirmasi akan muncul; setelah dikonfirmasi kurang sesuai, halaman <b>7 centang kekurangan</b> pada aspek tersebut langsung dibuka untuk diisi sebelum berpindah ke alasan berikutnya.
         </p>
       </div>
 
@@ -566,7 +566,7 @@
         </button>
         <button type="button" onclick="resolveUncheckedSlideModal(true)"
           class="glossy-btn glossy-accent flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold transition">
-          ✓ Ya, Memang Kurang Sesuai
+          ✓ Ya, Isi 7 Centang Kekurangan
         </button>
       </div>
     </div>
@@ -594,7 +594,6 @@
       PIM_KADUS: "./panelkadus.html"
     };
 
-    // 6 Indikator dibagi ke 3 Slot Penguji (masing-masing 2 indikator sesuai bidang)
     const SLOT_INDICATOR_MAP = {
       "1": {
         bidangLabel: "Slot 1 — Pemerintahan Desa (Materi & Kondisi Desa)",
@@ -630,7 +629,7 @@
         title: "3. Kemampuan public speaking",
         slotAssigned: "2",
         hasPhotoUpload: false,
-        uncheckedPrompt: "Anda tidak memberi tanda centang pada uraian di atas. Apakah cara berbicara, artikulasi, atau penguasaan forum peserta kurang sesuai dengan kebutuhan public speaking?"
+        uncheckedPrompt: "Anda tidak memberi tanda centang pada uraian di atas. Apakah aspek public speaking peserta kurang sesuai pada alur berbicara lancar, kejelasan suara, atau penguasaan forum?"
       },
       {
         id: "penampilan",
@@ -712,6 +711,64 @@
       ]
     };
 
+    // 7 butir kekurangan per indikator (bisa dicentang saat halaman 7 kekurangan terbuka)
+    const BANK_7_KEKURANGAN_PER_INDIKATOR = {
+      materi: [
+        "Pokok bahasan materi kurang terarah pada peran Kepala Dusun",
+        "Pemahaman tupoksi dan keterkaitannya dengan perangkat desa masih kurang jelas",
+        "Struktur penyampaian kurang runtut dan alur gagasan melompat-lompat",
+        "Contoh nyata dan program kerja dusun kurang aplikatif",
+        "Penggunaan istilah dan konsep pemerintahan desa kurang tepat",
+        "Langkah pelaksanaan dan keterkaitan dengan pelayanan desa belum terukur",
+        "Penguasaan substansi materi masih dangkal dan kurang siap diterapkan"
+      ],
+      kondisi_desa: [
+        "Pengenalan kondisi geografis, demografi, dan sosial warga masih kurang faktual",
+        "Identifikasi isu aktual dan masalah nyata di lingkungan warga belum tepat",
+        "Pemahaman potensi wilayah dan sumber daya desa masih terbatas",
+        "Keterkaitan kondisi sosial saat ini dengan kebutuhan layanan dasar kurang terlihat",
+        "Pembedaan kebutuhan prioritas dan pendukung belum objektif",
+        "Kepekaan terhadap aspirasi dan keseharian masyarakat desa masih kurang",
+        "Pembacaan tantangan dan peluang lapangan belum tajam"
+      ],
+      public_speaking: [
+        "Suara kurang terdengar jelas atau artikulasi kurang tegas",
+        "Alur berbicara kurang lancar, tersendat, atau berbelit dalam menyampaikan inti pesan",
+        "Intonasi, ritme, dan jeda bicara monoton sehingga penekanan kurang terasa",
+        "Pilihan kata kurang lugas atau kurang santun bagi pendengar",
+        "Kontak mata, ekspresi, dan bahasa tubuh kurang mendukung penyampaian",
+        "Ketenangan dan pengendalian diri menurun saat menjawab atau ditanya",
+        "Kemampuan berbicara di depan forum belum meyakinkan"
+      ],
+      penampilan: [
+        "Kerapian pakaian, atribut, atau kerapian diri kurang sesuai ketentuan formal",
+        "Sikap berdiri atau duduk kurang tertib atau kurang menghargai forum",
+        "Salam pembuka tidak diucapkan atau kurang jelas dan kurang sopan",
+        "Salam penutup tidak diucapkan atau kurang tuntas dan kurang santun",
+        "Kepercayaan diri, ekspresi wajah, atau gestur tubuh tampak kaku/tegang",
+        "Kesesuaian busana dan postur tubuh belum mencerminkan kesiapan bertugas",
+        "Kesan penampilan keseluruhan belum menampilkan keteladanan calon Kadus"
+      ],
+      komitmen: [
+        "Niat dan motivasi pengabdian untuk melayani warga belum tampak kuat",
+        "Kesiapan waktu, tenaga, dan keterlibatan penuh dalam tugas belum jelas",
+        "Sikap patuh terhadap aturan, etika, dan tata tertib pemerintahan desa kurang",
+        "Semangat kerja sama dengan Pemerintah Desa, BPD, dan lembaga dusun lemah",
+        "Orientasi pelayanan publik belum disiplin atau belum proporsional",
+        "Sikap terbuka terhadap arahan, pembinaan, dan evaluasi masih kurang",
+        "Komitmen jangka panjang sebagai pelayan masyarakat belum meyakinkan"
+      ],
+      kepemimpinan_konflik: [
+        "Sikap belum netral atau terkesan memihak dalam menyikapi gesekan warga",
+        "Akar masalah konflik belum teridentifikasi secara jernih",
+        "Pendekatan dialog, musyawarah, dan kekeluargaan belum dikedepankan",
+        "Kemampuan mengarahkan dan menggerakkan warga atau unsur dusun masih lemah",
+        "Batas kewenangan Kadus dan koordinasi dengan pemdes/pihak terkait belum jelas",
+        "Pengambilan keputusan kurang adil, ragu-ragu, atau tidak solutif",
+        "Pengelolaan konflik belum mampu menjaga kerukunan dan ketertiban dusun"
+      ]
+    };
+
     let globalPin = '';
     let globalNama = '';
     let globalUnsur = '';
@@ -768,6 +825,8 @@
           skor: null,
           alasanPilihan: [],
           catatanKurangSesuai: [],
+          kekuranganTercentang: [],
+          panelKekuranganTerbuka: false,
           keteranganTambahan: ""
         };
         slideNavState[ind.id] = {
@@ -787,14 +846,40 @@
       return Array.isArray(list) ? list : [];
     }
 
-    function hitungSkorOpsiA(jumlahCentang) {
-      const n = Math.max(0, Number(jumlahCentang) || 0);
-      if (n === 0) return 60;
-      if (n === 1) return 61;
-      if (n === 2) return 68 + n;
-      if (n === 3 || n === 4) return 76 + n;
-      if (n === 5) return 84 + n;
-      return Math.min(100, 91 + n);
+    function getDeficienciesForIndicator(indId) {
+      const list = BANK_7_KEKURANGAN_PER_INDIKATOR[indId];
+      return Array.isArray(list) ? list : [];
+    }
+
+    // Pemetaan jumlah kekurangan tercentang (0..7) -> skor Kurang (60..67), sedangkan 0 kekurangan = dasar 68 (Cukup)
+    function skorDariKekurangan(jumlahKekurangan) {
+      const k = Math.max(0, Math.min(7, Number(jumlahKekurangan) || 0));
+      const mapKurang = {
+        7: 60,
+        6: 61,
+        5: 62,
+        4: 63,
+        3: 65,
+        2: 66,
+        1: 67,
+        0: 68
+      };
+      return mapKurang[k];
+    }
+
+    // Jika mencentang aspek kesesuaian (c = 0..7): 0 -> 68, 2 -> 70, 7 -> 75; bila ada kekurangan, dikurangi sesuai kekurangan
+    function hitungSkorIndikator(jumlahCentang, jumlahKekurangan, adaPenandaKurang) {
+      const c = Math.max(0, Math.min(7, Number(jumlahCentang) || 0));
+      const k = Math.max(0, Math.min(7, Number(jumlahKekurangan) || 0));
+
+      if (k > 0) {
+        const dasarKurang = skorDariKekurangan(k);
+        return Math.min(75, Math.max(60, dasarKurang + Math.floor(c * 0.5)));
+      }
+      if (adaPenandaKurang && c === 0) {
+        return 67;
+      }
+      return Math.min(75, 68 + c);
     }
 
     function tentukanPredikatDariSkor(skor) {
@@ -813,14 +898,15 @@
 
       const jumlahCentang = Array.isArray(st.alasanPilihan) ? st.alasanPilihan.length : 0;
       const jumlahKurang = Array.isArray(st.catatanKurangSesuai) ? st.catatanKurangSesuai.length : 0;
+      const jumlahKekurangan = Array.isArray(st.kekuranganTercentang) ? st.kekuranganTercentang.length : 0;
       const ketAda = String(st.keteranganTambahan || "").trim().length > 0;
-      const adaInteraksi = jumlahCentang > 0 || jumlahKurang > 0 || ketAda;
+      const adaInteraksi = jumlahCentang > 0 || jumlahKurang > 0 || jumlahKekurangan > 0 || st.panelKekuranganTerbuka || ketAda;
 
       if (!adaInteraksi) {
         st.skor = null;
         st.predikat = "";
       } else {
-        const skorBaru = hitungSkorOpsiA(jumlahCentang);
+        const skorBaru = hitungSkorIndikator(jumlahCentang, jumlahKekurangan, jumlahKurang > 0);
         st.skor = skorBaru;
         st.predikat = tentukanPredikatDariSkor(skorBaru);
       }
@@ -828,17 +914,46 @@
       const skorBox = document.getElementById(`skorBox_${indId}`);
       const labelBox = document.getElementById(`labelPredikatBox_${indId}`);
       const countBox = document.getElementById(`countCentang_${indId}`);
+      const defCountBox = document.getElementById(`deficiencyCount_${indId}`);
 
       if (skorBox) skorBox.innerText = st.skor !== null ? String(st.skor) : "-";
       if (labelBox) labelBox.innerText = st.predikat ? st.predikat : "Belum dinilai";
       if (countBox) {
-        countBox.innerText = jumlahKurang > 0
-          ? `${jumlahCentang} centang • ${jumlahKurang} kurang sesuai`
-          : `${jumlahCentang} / 7 centang`;
+        countBox.innerText = `${jumlahCentang} centang • ${jumlahKekurangan} kekurangan (${jumlahKekurangan}/7)`;
+      }
+      if (defCountBox) {
+        defCountBox.innerText = `${jumlahKekurangan} / 7 kekurangan tercentang`;
       }
 
       updateReasonStatusBadge(indId);
       calculateAverage();
+    }
+
+    function openSevenDeficienciesPanel(indId) {
+      const st = statePenilaian[indId];
+      if (!st) return;
+      st.panelKekuranganTerbuka = true;
+      recalculateIndicator(indId);
+      const wrap = document.getElementById(`deficiencyPanel_${indId}`);
+      if (wrap) {
+        wrap.classList.remove("hidden");
+        wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function toggleKekuranganItem(indId, checkboxEl) {
+      const st = statePenilaian[indId];
+      if (!st) return;
+      if (!Array.isArray(st.kekuranganTercentang)) st.kekuranganTercentang = [];
+      const defText = checkboxEl.getAttribute("data-deficiency") || "";
+      if (checkboxEl.checked) {
+        if (defText && !st.kekuranganTercentang.includes(defText)) {
+          st.kekuranganTercentang.push(defText);
+        }
+      } else {
+        st.kekuranganTercentang = st.kekuranganTercentang.filter(item => item !== defText);
+      }
+      recalculateIndicator(indId);
     }
 
     function scrollTrackToItem(indId, itemIdx) {
@@ -931,7 +1046,12 @@
         if (!st.catatanKurangSesuai.includes(prevReasonText)) {
           st.catatanKurangSesuai.push(prevReasonText);
         }
+        openSevenDeficienciesPanel(indId);
         recalculateIndicator(indId);
+        nav.activeIndex = prevIdx;
+        if (sliderEl) sliderEl.value = String(prevIdx + 1);
+        scrollTrackToItem(indId, prevIdx);
+        return;
       }
 
       nav.activeIndex = clampedTarget;
@@ -1297,6 +1417,26 @@
       }).join("");
     }
 
+    function renderSevenDeficienciesHtml(indId) {
+      const st = statePenilaian[indId] || { kekuranganTercentang: [] };
+      const deficiencies = getDeficienciesForIndicator(indId);
+      const selectedDefs = Array.isArray(st.kekuranganTercentang) ? st.kekuranganTercentang : [];
+
+      return deficiencies.map((defText, dIdx) => {
+        const checked = selectedDefs.includes(defText) ? "checked" : "";
+        const defId = `def_${indId}_${dIdx}`;
+        return `
+          <label for="${defId}" class="flex items-start gap-2.5 bg-slate-900/90 hover:bg-slate-800/90 border border-rose-500/25 rounded-xl p-3 cursor-pointer transition">
+            <input type="checkbox" id="${defId}" ${checked}
+              onchange="toggleKekuranganItem('${escapeHtml(indId)}', this)"
+              data-deficiency="${escapeHtml(defText)}"
+              class="mt-0.5 w-4 h-4 rounded accent-rose-500 cursor-pointer shrink-0">
+            <span class="text-xs text-rose-100 leading-snug">${escapeHtml(defText)}</span>
+          </label>
+        `;
+      }).join("");
+    }
+
     function renderIndicators() {
       updateSlotHeaderBanner();
       const container = document.getElementById('indicatorsContainer');
@@ -1305,11 +1445,22 @@
       let html = '';
 
       activeIndicators.forEach((ind, index) => {
-        const st = statePenilaian[ind.id] || { predikat: "", skor: null, alasanPilihan: [], catatanKurangSesuai: [], keteranganTambahan: "" };
+        const st = statePenilaian[ind.id] || {
+          predikat: "",
+          skor: null,
+          alasanPilihan: [],
+          catatanKurangSesuai: [],
+          kekuranganTercentang: [],
+          panelKekuranganTerbuka: false,
+          keteranganTambahan: ""
+        };
         const nav = slideNavState[ind.id] || { activeIndex: 0 };
         const jumlahCentang = Array.isArray(st.alasanPilihan) ? st.alasanPilihan.length : 0;
         const jumlahKurang = Array.isArray(st.catatanKurangSesuai) ? st.catatanKurangSesuai.length : 0;
+        const jumlahKekurangan = Array.isArray(st.kekuranganTercentang) ? st.kekuranganTercentang.length : 0;
         const reasonsSlideHtml = renderSevenReasonsSlideHtml(ind.id);
+        const deficienciesHtml = renderSevenDeficienciesHtml(ind.id);
+        const showDefPanel = Boolean(st.panelKekuranganTerbuka || jumlahKekurangan > 0);
 
         const fotoUploadHtml = ind.hasPhotoUpload ? `
           <div class="bg-slate-950/85 border border-amber-500/35 rounded-xl p-3.5 space-y-2.5">
@@ -1359,7 +1510,7 @@
                   ${st.predikat ? escapeHtml(st.predikat) : 'Belum dinilai'}
                 </span>
                 <span id="countCentang_${escapeHtml(ind.id)}" class="text-[10px] text-slate-400 block">
-                  ${jumlahKurang > 0 ? `${jumlahCentang} centang • ${jumlahKurang} kurang sesuai` : `${jumlahCentang} / 7 centang`}
+                  ${jumlahCentang} centang • ${jumlahKurang} kekurangan (${jumlahKekurangan}/7)
                 </span>
               </div>
             </div>
@@ -1394,6 +1545,26 @@
                   class="w-full accent-amber-500 cursor-pointer">
               </div>
 
+              <!-- PANEL 7 CENTANG KEKURANGAN (MUNCUL SAAT KONFIRMASI KURANG SESUAI DISETUJUI) -->
+              <div id="deficiencyPanel_${escapeHtml(ind.id)}" class="${showDefPanel ? '' : 'hidden'} bg-rose-950/35 border border-rose-500/40 rounded-xl p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-rose-300 block">
+                      Halaman 7 Centang Kekurangan — ${escapeHtml(ind.title)}
+                    </span>
+                    <span class="text-[11px] text-rose-100/85">
+                      Centang poin kekurangan yang ditemukan (semua 7 tercentang = 60, 4 tercentang = 63, tanpa centang kekurangan = dasar 68).
+                    </span>
+                  </div>
+                  <span id="deficiencyCount_${escapeHtml(ind.id)}" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-950 border border-rose-500/40 text-rose-300">
+                    ${jumlahKekurangan} / 7 kekurangan tercentang
+                  </span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${deficienciesHtml}
+                </div>
+              </div>
+
               <div class="pt-1">
                 <label for="ketTambahan_${escapeHtml(ind.id)}" class="block text-[11px] font-semibold text-slate-400 mb-1">
                   Keterangan Tambahan:
@@ -1417,8 +1588,9 @@
       if (!st) return false;
       const adaPilihan = Array.isArray(st.alasanPilihan) && st.alasanPilihan.length > 0;
       const adaKurang = Array.isArray(st.catatanKurangSesuai) && st.catatanKurangSesuai.length > 0;
+      const adaKekurangan = Array.isArray(st.kekuranganTercentang) && st.kekuranganTercentang.length > 0;
       const adaKet = String(st.keteranganTambahan || "").trim().length > 0;
-      return adaPilihan || adaKurang || adaKet;
+      return adaPilihan || adaKurang || adaKekurangan || adaKet;
     }
 
     function updateReasonStatusBadge(indId) {
@@ -1431,7 +1603,15 @@
 
     function toggleAlasanPilihan(indId, checkboxEl) {
       if (!statePenilaian[indId]) {
-        statePenilaian[indId] = { predikat: "", skor: null, alasanPilihan: [], catatanKurangSesuai: [], keteranganTambahan: "" };
+        statePenilaian[indId] = {
+          predikat: "",
+          skor: null,
+          alasanPilihan: [],
+          catatanKurangSesuai: [],
+          kekuranganTercentang: [],
+          panelKekuranganTerbuka: false,
+          keteranganTambahan: ""
+        };
       }
       const reasonText = checkboxEl.getAttribute("data-reason") || "";
       const arr = statePenilaian[indId].alasanPilihan;
@@ -1448,7 +1628,15 @@
 
     function handleKeteranganTambahanInput(indId, val) {
       if (!statePenilaian[indId]) {
-        statePenilaian[indId] = { predikat: "", skor: null, alasanPilihan: [], catatanKurangSesuai: [], keteranganTambahan: "" };
+        statePenilaian[indId] = {
+          predikat: "",
+          skor: null,
+          alasanPilihan: [],
+          catatanKurangSesuai: [],
+          kekuranganTercentang: [],
+          panelKekuranganTerbuka: false,
+          keteranganTambahan: ""
+        };
       }
       statePenilaian[indId].keteranganTambahan = val;
       recalculateIndicator(indId);
@@ -1834,7 +2022,7 @@
         const cardEl = document.getElementById(`card-ind-${i}`);
 
         if (!hasReasonForIndicator(ind.id) || typeof st.skor !== "number" || isNaN(st.skor)) {
-          alert(`⚠️ Pada "${ind.title}", juri wajib mencentang keterangan, mengonfirmasi bagian yang kurang sesuai, atau mengisi keterangan tambahan.`);
+          alert(`⚠️ Pada "${ind.title}", juri wajib mencentang keterangan, mengisi 7 centang kekurangan bila kurang sesuai, atau mengisi keterangan tambahan.`);
           if (cardEl) cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
           return;
         }
@@ -1857,7 +2045,9 @@
         const ketBersih = String(st.keteranganTambahan || "").trim();
         const gabunganAlasan = [];
         if (st.alasanPilihan.length > 0) gabunganAlasan.push(st.alasanPilihan.join("; "));
-        if (st.catatanKurangSesuai.length > 0) {
+        if (st.kekuranganTercentang.length > 0) {
+          gabunganAlasan.push(`Kekurangan (${st.kekuranganTercentang.length}/7): ` + st.kekuranganTercentang.join("; "));
+        } else if (st.catatanKurangSesuai.length > 0) {
           gabunganAlasan.push("Kurang sesuai: " + st.catatanKurangSesuai.join("; "));
         }
         if (ketBersih) gabunganAlasan.push("Keterangan: " + ketBersih);
@@ -1869,8 +2059,10 @@
           skor: st.skor,
           jumlahCentang: st.alasanPilihan.length,
           jumlahKurangSesuai: st.catatanKurangSesuai.length,
+          jumlahKekurangan: st.kekuranganTercentang.length,
           alasanPilihan: st.alasanPilihan,
           catatanKurangSesuai: st.catatanKurangSesuai,
+          kekuranganTercentang: st.kekuranganTercentang,
           keteranganTambahan: ketBersih,
           alasanGabungan: gabunganAlasan.join(" | ")
         };
