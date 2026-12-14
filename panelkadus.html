@@ -26,25 +26,6 @@
       --font-body: 'Inter', sans-serif;
     }
 
-    body[data-theme="midnight-command"] {
-      --bg-base: #020617;
-      --bg-overlay: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 42%),
-                    radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.22), transparent 45%);
-      --header-bg: rgba(15, 23, 42, 0.95);
-      --header-border: rgba(99, 102, 241, 0.4);
-      --header-text: #ffffff;
-      --card-bg: rgba(15, 23, 42, 0.95);
-      --card-border: rgba(255, 255, 255, 0.08);
-      --card-text: #f1f5f9;
-      --muted-text: #94a3b8;
-      --accent: #d97706;
-      --accent-hover: #f59e0b;
-      --accent-text: #09090b;
-      --highlight-text: #fbbf24;
-      --font-display: 'Inter', sans-serif;
-      --font-body: 'Inter', sans-serif;
-    }
-
     body[data-theme="solaris-obsidian"] {
       --bg-base: #1c1008;
       --bg-overlay: linear-gradient(135deg, rgba(254, 240, 138, 0.16) 0%, rgba(251, 146, 60, 0.16) 50%, rgba(234, 88, 12, 0.22) 100%);
@@ -133,9 +114,7 @@
       overflow-y: auto;
     }
 
-    .font-display-theme {
-      font-family: var(--font-display);
-    }
+    .font-display-theme { font-family: var(--font-display); }
 
     .glass-card {
       background: var(--card-bg);
@@ -204,7 +183,6 @@
       cursor: not-allowed !important;
     }
 
-    /* Nama wajib satu baris tanpa pecah kata atau gelar */
     .single-line-name {
       white-space: nowrap !important;
       display: inline-block;
@@ -273,7 +251,8 @@
           class="glossy-btn glossy-panel-link px-3 py-1.5 rounded-xl text-xs font-bold transition">
           💻 Komputer
         </a>
-        <a href="./panelkadus.html" class="glossy-btn glossy-panel-link is-active-panel px-3 py-1.5 rounded-xl text-xs font-extrabold transition">
+        <a href="./panelkadus.html" onclick="mulaiPengumumanBandaraKadus()"
+          class="glossy-btn glossy-panel-link is-active-panel px-3 py-1.5 rounded-xl text-xs font-extrabold transition">
           🏛️ PIM Kadus
         </a>
       </div>
@@ -312,11 +291,15 @@
         <div id="userInfoBadge" class="hidden text-xs bg-slate-900 border border-slate-700 px-3 py-2 rounded-xl text-slate-300">
           Penguji: <span id="lblNamaJuri" class="font-bold text-white single-line-name"></span> (<span id="lblUnsurJuri" style="color: var(--highlight-text);" class="font-bold"></span>) | <span id="lblSlotJuri" class="text-emerald-400 font-bold"></span>
         </div>
+        <button type="button" onclick="mulaiPengumumanBandaraKadus()"
+          class="glossy-btn glossy-panel-link font-bold text-xs px-3 py-2 rounded-xl transition">
+          🔔 Info Bandara
+        </button>
         <button type="button" onclick="toggleFullscreenPanel()"
           class="btn-fullscreen glossy-btn glossy-highlight font-bold text-xs px-3 py-2 rounded-xl transition">
           ⛶ Fullscreen
         </button>
-        <a href="./index.html" class="glossy-btn glossy-panel-link font-bold text-xs px-3 py-2 rounded-xl transition">
+        <a href="./index.html" onclick="hentikanPengumumanBandaraKadus()" class="glossy-btn glossy-panel-link font-bold text-xs px-3 py-2 rounded-xl transition">
           ← Gerbang Utama
         </a>
         <button type="button" onclick="keluarPanel()" id="btnKeluar" class="hidden glossy-btn bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs px-3 py-2 rounded-xl transition">
@@ -423,7 +406,6 @@
         </div>
       </div>
 
-      <!-- INFO BOBOT & ALUR KLIK ASPEK -->
       <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-3.5 text-xs space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="font-bold uppercase tracking-wider" style="color: var(--highlight-text);">
@@ -432,14 +414,12 @@
           <span id="slotBidangHint" class="text-[11px] font-semibold text-emerald-300"></span>
         </div>
         <p class="text-[11px] text-slate-300 leading-relaxed">
-          Klik langsung pada judul aspek untuk membuka <b>7 kriteria penilaian</b>. Predikat &amp; skor per aspek: <b>0–2 centang</b> = <b>Kurang (60–67)</b>, <b>3–4 centang</b> = <b>Cukup (71–75)</b>, <b>5 centang</b> = <b>Baik (80)</b>, <b>6 centang</b> = <b>Sangat Baik (89)</b>, dan <b>7 centang penuh</b> = <b>Luar Biasa (98)</b>. Rincian lengkap tiap kriteria akan ikut tercetak pada lembar hasil.
+          Klik langsung pada judul aspek untuk membuka <b>7 kriteria penilaian</b>. Rincian lengkap tiap kriteria akan ikut tercetak pada lembar hasil.
         </p>
       </div>
 
-      <!-- DAFTAR ASPEK PENILAIAN -->
       <div id="aspectsContainer" class="space-y-4"></div>
 
-      <!-- TOMBOL SIMPAN & CETAK -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
         <button type="button" id="btnSubmitNilai" onclick="submitNilai(false)"
           class="glossy-btn glossy-panel-link w-full font-extrabold py-4 rounded-xl text-sm sm:text-base transition transform active:scale-95">
@@ -480,7 +460,6 @@
         <div class="sm:col-span-2"><b>Tanggal:</b> <span id="printTgl">-</span></div>
       </div>
 
-      <!-- TABEL RINGKASAN ASPEK & RINCIAN 7 KRITERIA -->
       <div class="space-y-4">
         <table class="w-full text-xs border-collapse border border-slate-400">
           <thead>
@@ -501,7 +480,6 @@
           </tfoot>
         </table>
 
-        <!-- RINCIAN NILAI TIAP SLOT / PENGUJI + NILAI AKHIR -->
         <div class="border border-slate-300 rounded-xl p-3.5 bg-slate-50 space-y-2 text-xs">
           <div class="font-extrabold uppercase tracking-wide text-slate-900 border-b border-slate-300 pb-1">
             Rincian Nilai per Penguji / Slot &amp; Nilai Akhir
@@ -509,7 +487,6 @@
           <div id="printRincianPengujiBox" class="space-y-1 text-slate-800"></div>
         </div>
 
-        <!-- RINCIAN LENGKAP 7 KRITERIA PER ASPEK -->
         <div class="border border-slate-300 rounded-xl p-3.5 bg-slate-50 space-y-3">
           <div class="text-xs font-extrabold uppercase tracking-wide text-slate-900 border-b border-slate-300 pb-1.5">
             Rincian Penilaian 7 Kriteria per Aspek
@@ -524,7 +501,6 @@
         <img id="printFotoPreview" src="" alt="Foto Penampilan Calon Kadus" class="hidden max-h-56 rounded-lg border border-slate-300 object-contain">
       </div>
 
-      <!-- BLOK TANDA TANGAN PENGUJI & TIM PANITIA + KEPALA DESA -->
       <div class="pt-4 space-y-6 text-xs">
         <div class="flex justify-between items-end gap-6 px-2">
           <div class="text-center w-44">
@@ -546,7 +522,6 @@
             TIM PANITIA PENYELENGGARA &amp; PENGUJI SELEKSI:
           </p>
 
-          <!-- Baris 1: Ketua Panitia & Sekretaris sejajar -->
           <div class="grid grid-cols-2 gap-6 text-center">
             <div class="space-y-12">
               <p class="font-bold uppercase">1. KETUA PANITIA</p>
@@ -558,7 +533,6 @@
             </div>
           </div>
 
-          <!-- Baris 2: 3 Anggota Panitia sejajar -->
           <div class="grid grid-cols-3 gap-4 text-center">
             <div class="space-y-12">
               <p class="font-bold uppercase">3. ANGGOTA</p>
@@ -574,7 +548,6 @@
             </div>
           </div>
 
-          <!-- Baris 3: Kepala Desa tersendiri di bagian bawah -->
           <div class="pt-2 text-center space-y-12">
             <p class="font-bold uppercase">KEPALA DESA</p>
             <p id="printNamaKepalaDesa" class="single-line-name font-bold border-b border-slate-900 pb-0.5 px-4">AMIRUDIN SUNGE</p>
@@ -595,7 +568,7 @@
     </div>
   </div>
 
-  <!-- LOOKUP 7 KRITERIA PER ASPEK (1/7 -> 7/7) -->
+  <!-- LOOKUP 7 KRITERIA PER ASPEK -->
   <div id="lookupSevenPagesModal" class="hidden fixed inset-0 z-[10000] bg-slate-950/95 backdrop-blur-md overflow-y-auto p-3 sm:p-6 no-print">
     <div class="max-w-3xl mx-auto glass-card rounded-2xl p-4 sm:p-7 space-y-5 border border-amber-400/50 shadow-2xl my-auto">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
@@ -605,7 +578,7 @@
               Aspek 1 / 6
             </span>
             <span id="lookupPageCounter" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300">
-              Kriteria 1 / 7 (Sesuai: 0/7)
+              Kriteria 1 / 7
             </span>
           </div>
           <h3 id="lookupAspectTitle" class="font-display-theme text-base sm:text-xl font-extrabold" style="color: var(--highlight-text);">
@@ -618,14 +591,12 @@
         </button>
       </div>
 
-      <!-- Indikator 7 Kriteria -->
       <div class="grid grid-cols-7 gap-1.5" id="lookupStepDots"></div>
 
-      <!-- Isi Kriteria Aktif (1 dari 7) -->
       <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex items-center justify-between gap-2">
           <span id="lookupStepLabel" class="text-xs font-extrabold uppercase tracking-wider text-slate-300">
-            Kriteria ke-1 dari 7 (Maks. Skor 98)
+            Kriteria ke-1 dari 7
           </span>
           <span id="lookupSelectionSummary" class="text-[11px] font-bold text-slate-400">
             Kosong
@@ -636,7 +607,6 @@
           -
         </p>
 
-        <!-- Kotak Centang Sesuai & Kurang (Saling Mengunci Otomatis) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label id="lookupCardSesuai" for="lookupCbSesuai"
             class="flex items-start gap-3 bg-slate-900 hover:bg-slate-800/90 border border-slate-700 rounded-xl p-4 cursor-pointer transition">
@@ -666,22 +636,12 @@
             </div>
           </label>
         </div>
-
-        <p class="text-[11px] text-slate-400">
-          Memilih <b>Sesuai</b> otomatis mengunci <b>Kurang</b> agar tidak bisa dicentang bersamaan, begitu juga sebaliknya.
-        </p>
       </div>
 
-      <!-- Konfirmasi Pindah ke Aspek Berikutnya (Setelah Kriteria 7/7) -->
       <div id="lookupNextAspectConfirmBox" class="hidden bg-amber-500/10 border border-amber-400/60 rounded-2xl p-4 space-y-3">
-        <div class="space-y-1">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
-            🔔 Konfirmasi Berpindah ke Aspek Penilaian Selanjutnya
-          </div>
-          <p id="lookupNextAspectText" class="text-xs sm:text-sm text-slate-100 leading-relaxed">
-            7 kriteria pada aspek ini telah diperiksa. Siap berpindah ke aspek penilaian berikutnya?
-          </p>
-        </div>
+        <p id="lookupNextAspectText" class="text-xs sm:text-sm text-slate-100 leading-relaxed">
+          7 kriteria pada aspek ini telah diperiksa.
+        </p>
         <div class="flex flex-col sm:flex-row gap-2.5">
           <button type="button" id="btnConfirmNextAspect" onclick="konfirmasiPindahKeAspekBerikutnya()"
             class="glossy-btn glossy-highlight flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition">
@@ -694,17 +654,14 @@
         </div>
       </div>
 
-      <!-- Tombol Navigasi Kriteria 1/7 -> 7/7 -->
       <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
         <button type="button" id="btnLookupPrev" onclick="navigasiHalamanLookup(-1)"
           class="glossy-btn glossy-panel-link px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">
           ← Sebelumnya
         </button>
-
         <div class="text-xs text-slate-300 font-semibold" id="lookupProgressNote">
           Kriteria 1 dari 7
         </div>
-
         <button type="button" id="btnLookupNext" onclick="navigasiHalamanLookup(1)"
           class="glossy-btn glossy-accent px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition">
           Lanjut Kriteria Berikutnya →
@@ -713,14 +670,14 @@
     </div>
   </div>
 
-  <!-- TOMBOL NAVIGASI MENGAMBANG DI KIRI & KANAN BAWAH (KHUSUS HP) -->
+  <!-- NAVIGASI MENGAMBANG HP -->
   <div id="floatingNav" class="hidden fixed bottom-3 left-3 right-3 z-50 flex justify-between items-center pointer-events-none no-print">
     <button type="button" onclick="scrollCard(-1)"
-      class="glossy-btn glossy-accent pointer-events-auto font-extrabold p-4 rounded-full shadow-2xl backdrop-blur transition transform active:scale-95 flex items-center justify-center w-14 h-14 text-xl">
+      class="glossy-btn glossy-accent pointer-events-auto font-extrabold p-4 rounded-full shadow-2xl w-14 h-14 text-xl">
       ⬆️
     </button>
     <button type="button" onclick="scrollCard(1)"
-      class="glossy-btn glossy-accent pointer-events-auto font-extrabold p-4 rounded-full shadow-2xl backdrop-blur transition transform active:scale-95 flex items-center justify-center w-14 h-14 text-xl">
+      class="glossy-btn glossy-accent pointer-events-auto font-extrabold p-4 rounded-full shadow-2xl w-14 h-14 text-xl">
       ⬇️
     </button>
   </div>
@@ -735,6 +692,189 @@
       KOMPUTER: "./praktik.html",
       PIM_KADUS: "./panelkadus.html"
     };
+
+    const TEKS_PENGUMUMAN_BANDARA_KADUS =
+      "Hadirin yang kami hormati, selamat datang di sesi Penilaian PIM Kepala Dusun, " +
+      "Program Inovasi Tes Ujian Aparatur Desa, PITUA DESA. " +
+      "Kami informasikan bahwa penilaian enam aspek—meliputi penguasaan kondisi desa, " +
+      "komitmen pengabdian, penampilan calon kadus, kemampuan public speaking, " +
+      "penguasaan materi, serta kemampuan kepemimpinan dan manajemen konflik—telah siap dilaksanakan. " +
+      "Kepada para penguji dan peserta, dimohon memperhatikan alur penilaian dengan tertib dan saksama. " +
+      "Atas perhatian dan kerja samanya, kami ucapkan terima kasih.";
+
+    let bandaraAudioCtx = null;
+    let bandaraAudioFallbackEl = null;
+    let sedangMengumumkanBandara = false;
+
+    function getBandaraAudioContext_() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!bandaraAudioCtx) bandaraAudioCtx = new AudioCtx();
+      if (bandaraAudioCtx.state === "suspended") {
+        bandaraAudioCtx.resume().catch(() => {});
+      }
+      return bandaraAudioCtx;
+    }
+
+    function mainkanBelBandara(tipe = "buka") {
+      return new Promise((resolve) => {
+        const ctx = getBandaraAudioContext_();
+        if (!ctx) {
+          setTimeout(resolve, 750);
+          return;
+        }
+        const now = ctx.currentTime;
+        const polaNada = tipe === "tutup"
+          ? [
+              { freq: 659.25, start: 0.00, dur: 0.35 },
+              { freq: 587.33, start: 0.24, dur: 0.35 },
+              { freq: 523.25, start: 0.48, dur: 0.65 }
+            ]
+          : [
+              { freq: 523.25, start: 0.00, dur: 0.34 },
+              { freq: 659.25, start: 0.24, dur: 0.34 },
+              { freq: 783.99, start: 0.48, dur: 0.70 }
+            ];
+
+        let maxMs = 900;
+        polaNada.forEach((n) => {
+          const osc = ctx.createOscillator();
+          const overtone = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const overtoneGain = ctx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(n.freq, now + n.start);
+          overtone.type = "triangle";
+          overtone.frequency.setValueAtTime(n.freq * 2, now + n.start);
+
+          const tStart = now + n.start;
+          const tEnd = tStart + n.dur;
+          maxMs = Math.max(maxMs, (n.start + n.dur) * 1000);
+
+          gain.gain.setValueAtTime(0.0001, tStart);
+          gain.gain.exponentialRampToValueAtTime(0.16, tStart + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+          overtoneGain.gain.setValueAtTime(0.0001, tStart);
+          overtoneGain.gain.exponentialRampToValueAtTime(0.04, tStart + 0.02);
+          overtoneGain.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+          osc.connect(gain);
+          overtone.connect(overtoneGain);
+          gain.connect(ctx.destination);
+          overtoneGain.connect(ctx.destination);
+
+          osc.start(tStart);
+          overtone.start(tStart);
+          osc.stop(tEnd + 0.03);
+          overtone.stop(tEnd + 0.03);
+        });
+
+        setTimeout(resolve, maxMs + 120);
+      });
+    }
+
+    function pilihSuaraTerbaikBandara_() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      const idVoices = voices.filter(v => String(v.lang || "").toLowerCase().startsWith("id"));
+      if (idVoices.length > 0) {
+        return idVoices.find(v => /google|damayanti|gadisa|natural|neural|ardiansyah/i.test(v.name)) || idVoices[0];
+      }
+      return voices[0];
+    }
+
+    function ucapkanTeksAlaBandara_(teks) {
+      return new Promise((resolve) => {
+        const pakaiSpeechApi = ("speechSynthesis" in window) && typeof SpeechSynthesisUtterance !== "undefined";
+        const fallbackTts = () => {
+          try {
+            if (bandaraAudioFallbackEl) bandaraAudioFallbackEl.pause();
+            const q = encodeURIComponent(teks.slice(0, 195));
+            bandaraAudioFallbackEl = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&tl=id&client=tw-ob&q=${q}`);
+            bandaraAudioFallbackEl.onended = () => resolve();
+            bandaraAudioFallbackEl.onerror = () => resolve();
+            bandaraAudioFallbackEl.play().catch(() => resolve());
+          } catch (e) {
+            resolve();
+          }
+        };
+
+        if (!pakaiSpeechApi) {
+          fallbackTts();
+          return;
+        }
+
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(teks);
+          utter.lang = "id-ID";
+          utter.rate = 0.92;
+          utter.pitch = 1.02;
+          utter.volume = 1.0;
+
+          const voice = pilihSuaraTerbaikBandara_();
+          if (voice) utter.voice = voice;
+
+          let done = false;
+          const finishOnce = () => {
+            if (!done) {
+              done = true;
+              resolve();
+            }
+          };
+
+          utter.onend = finishOnce;
+          utter.onerror = () => {
+            if (!done) {
+              done = true;
+              fallbackTts();
+            }
+          };
+
+          setTimeout(finishOnce, Math.max(4500, teks.length * 75));
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          fallbackTts();
+        }
+      });
+    }
+
+    async function mulaiPengumumanBandaraKadus(teksCustom) {
+      if (sedangMengumumkanBandara) hentikanPengumumanBandaraKadus();
+      sedangMengumumkanBandara = true;
+      try {
+        await mainkanBelBandara("buka");
+        await new Promise((r) => setTimeout(r, 220));
+        await ucapkanTeksAlaBandara_(teksCustom || TEKS_PENGUMUMAN_BANDARA_KADUS);
+        await new Promise((r) => setTimeout(r, 250));
+        await mainkanBelBandara("tutup");
+      } finally {
+        sedangMengumumkanBandara = false;
+      }
+    }
+
+    function hentikanPengumumanBandaraKadus() {
+      sedangMengumumkanBandara = false;
+      try {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+      try {
+        if (bandaraAudioFallbackEl) {
+          bandaraAudioFallbackEl.pause();
+          bandaraAudioFallbackEl.currentTime = 0;
+        }
+      } catch (e) {}
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+      if (typeof window.speechSynthesis.addEventListener === "function") {
+        window.speechSynthesis.addEventListener("voiceschanged", () => window.speechSynthesis.getVoices());
+      }
+    }
 
     const SLOT_ASPEK_MAP = {
       "1": {
@@ -795,7 +935,7 @@
       {
         id: "kepemimpinan_konflik",
         number: 6,
-        title: "6. Kepemimpinan & Manajemen Konflik",
+        title: "6. Kemampuan Kepemimpinan & Manajemen Konflik",
         desc: "Keteladanan, kenetralan, kemampuan mengurai akar konflik warga, mediasi musyawarah, serta ketegasan menjaga kerukunan dusun.",
         slotAssigned: "3",
         hasPhotoUpload: false
@@ -930,29 +1070,10 @@
     let pituaPseudoFullscreen = false;
     let pinCheckTimer = null;
     let lastCheckedPin = '';
-
     let aspectStates = {};
     let activeLookupAspectId = null;
     let activeLookupPageIdx = 0;
     let fotoPenampilanData = null;
-
-    function getActiveAspectsForCurrentSlot() {
-      const slotKey = String(globalSlot || document.getElementById('selectSlotLogin')?.value || "1");
-      const cfg = SLOT_ASPEK_MAP[slotKey] || SLOT_ASPEK_MAP["1"];
-      const allowed = new Set(cfg.aspectIds);
-      const list = sixAspectsList.filter(a => allowed.has(a.id));
-      return list.length > 0 ? list : sixAspectsList.slice(0, 2);
-    }
-
-    function updateSlotHeaderBanner() {
-      const slotKey = String(globalSlot || document.getElementById('selectSlotLogin')?.value || "1");
-      const cfg = SLOT_ASPEK_MAP[slotKey] || SLOT_ASPEK_MAP["1"];
-      const badgeEl = document.getElementById('slotScopeBadge');
-      const hintEl = document.getElementById('slotBidangHint');
-      const list = getActiveAspectsForCurrentSlot();
-      if (badgeEl) badgeEl.innerText = `Aspek Penilaian — Slot ${slotKey} (${list.length} dari 6 Aspek)`;
-      if (hintEl) hintEl.innerText = cfg.bidangLabel;
-    }
 
     function escapeHtml(val) {
       return String(val ?? "")
@@ -971,21 +1092,32 @@
       };
     }
 
-    function resetAspectToBlank(aspectId) {
-      aspectStates[aspectId] = createEmptyAspectState();
-    }
-
     function initAllAspectStates() {
       aspectStates = {};
-      sixAspectsList.forEach(a => {
-        aspectStates[a.id] = createEmptyAspectState();
-      });
+      sixAspectsList.forEach(a => { aspectStates[a.id] = createEmptyAspectState(); });
       activeLookupAspectId = null;
       activeLookupPageIdx = 0;
       fotoPenampilanData = null;
     }
 
     initAllAspectStates();
+
+    function getActiveAspectsForCurrentSlot() {
+      const slotKey = String(globalSlot || document.getElementById('selectSlotLogin')?.value || "1");
+      const cfg = SLOT_ASPEK_MAP[slotKey] || SLOT_ASPEK_MAP["1"];
+      const allowed = new Set(cfg.aspectIds);
+      return sixAspectsList.filter(a => allowed.has(a.id));
+    }
+
+    function updateSlotHeaderBanner() {
+      const slotKey = String(globalSlot || document.getElementById('selectSlotLogin')?.value || "1");
+      const cfg = SLOT_ASPEK_MAP[slotKey] || SLOT_ASPEK_MAP["1"];
+      const list = getActiveAspectsForCurrentSlot();
+      const badgeEl = document.getElementById('slotScopeBadge');
+      const hintEl = document.getElementById('slotBidangHint');
+      if (badgeEl) badgeEl.innerText = `Aspek Penilaian — Slot ${slotKey} (${list.length} dari 6 Aspek)`;
+      if (hintEl) hintEl.innerText = cfg.bidangLabel;
+    }
 
     const SKOR_DASAR_PER_CENTANG = [60, 64, 67, 71, 75, 80, 89, 98];
 
@@ -999,32 +1131,20 @@
 
     function hitungSkorAspek(aspectId) {
       const st = aspectStates[aspectId];
-      if (!st) return { skor: null, predikat: "", sesuaiCount: 0, kurangCount: 0, selisihSkor: 0 };
-
+      if (!st) return { skor: null, predikat: "", sesuaiCount: 0, kurangCount: 0 };
       let sesuaiCount = 0;
       let kurangCount = 0;
       for (let i = 0; i < 7; i++) {
         if (st.pages[i] === "sesuai") sesuaiCount++;
         if (st.pages[i] === "kurang") kurangCount++;
       }
-
       const adaPilihan = sesuaiCount > 0 || kurangCount > 0 || String(st.keterangan || "").trim().length > 0;
-      if (!adaPilihan) {
-        return { skor: null, predikat: "", sesuaiCount: 0, kurangCount: 0, selisihSkor: 0 };
-      }
+      if (!adaPilihan) return { skor: null, predikat: "", sesuaiCount: 0, kurangCount: 0 };
 
-      const idxCentang = Math.max(0, Math.min(7, sesuaiCount));
-      let skor = SKOR_DASAR_PER_CENTANG[idxCentang];
-
-      if (kurangCount > 0) {
-        skor -= kurangCount * 2;
-      }
-
+      let skor = SKOR_DASAR_PER_CENTANG[Math.max(0, Math.min(7, sesuaiCount))];
+      if (kurangCount > 0) skor -= kurangCount * 2;
       skor = Math.min(98, Math.max(60, skor));
-      const predikat = tentukanPredikatDariSkor(skor);
-      const selisihSkor = skor - 60;
-
-      return { skor, predikat, sesuaiCount, kurangCount, selisihSkor };
+      return { skor, predikat: tentukanPredikatDariSkor(skor), sesuaiCount, kurangCount };
     }
 
     function buildDetailKriteriaAspek(aspectId) {
@@ -1032,19 +1152,15 @@
       const sesuaiBank = BANK_7_SESUAI_PER_ASPEK[aspectId] || [];
       const kurangBank = BANK_7_KURANG_PER_ASPEK[aspectId] || [];
       const items = [];
-
       for (let i = 0; i < 7; i++) {
         const status = st.pages[i] || "kosong";
         const labelSesuai = sesuaiBank[i] || `Kriteria ke-${i + 1} (Sesuai)`;
         const labelKurang = kurangBank[i] || `Kriteria ke-${i + 1} (Kurang)`;
-
-        if (status === "sesuai") {
-          items.push({ no: i + 1, status: "Sesuai", teks: labelSesuai });
-        } else if (status === "kurang") {
-          items.push({ no: i + 1, status: "Kurang", teks: labelKurang });
-        } else {
-          items.push({ no: i + 1, status: "Belum Dinilai", teks: labelSesuai });
-        }
+        items.push({
+          no: i + 1,
+          status: status === "sesuai" ? "Sesuai" : status === "kurang" ? "Kurang" : "Belum Dinilai",
+          teks: status === "kurang" ? labelKurang : labelSesuai
+        });
       }
       return items;
     }
@@ -1054,25 +1170,21 @@
       let sum = 0;
       let count = 0;
       activeAspects.forEach(a => {
-        const calc = hitungSkorAspek(a.id);
-        if (typeof calc.skor === "number" && !isNaN(calc.skor)) {
-          sum += calc.skor;
+        const c = hitungSkorAspek(a.id);
+        if (typeof c.skor === "number" && !isNaN(c.skor)) {
+          sum += c.skor;
           count++;
         }
       });
       const avg = count > 0 ? (sum / count).toFixed(2) : "0.00";
-      const maxSlotScore = activeAspects.length * 98;
-      const avgEl = document.getElementById('liveAverage');
-      const totEl = document.getElementById('liveTotalScore');
-      if (avgEl) avgEl.innerText = avg;
-      if (totEl) totEl.innerText = `Total: ${sum} / ${maxSlotScore}`;
+      document.getElementById('liveAverage').innerText = avg;
+      document.getElementById('liveTotalScore').innerText = `Total: ${sum} / ${activeAspects.length * 98}`;
       return { total: sum, average: parseFloat(avg) };
     }
 
     function renderAspects() {
       updateSlotHeaderBanner();
       const container = document.getElementById('aspectsContainer');
-      if (!container) return;
       const activeAspects = getActiveAspectsForCurrentSlot();
       let html = '';
 
@@ -1089,23 +1201,18 @@
               <label for="inputFotoPenampilan" class="text-xs font-bold uppercase tracking-wider" style="color: var(--highlight-text);">
                 📷 Unggah Foto Penampilan Calon Kadus (Opsional)
               </label>
-              <span class="text-[11px] text-slate-400">Maks. 20 MB (JPG/PNG/WEBP)</span>
+              <span class="text-[11px] text-slate-400">Maks. 20 MB</span>
             </div>
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-              <input type="file" id="inputFotoPenampilan" accept="image/*"
-                onchange="handleFotoPenampilanChange(this)"
-                class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-amber-300 hover:file:bg-slate-700 cursor-pointer">
+              <input type="file" id="inputFotoPenampilan" accept="image/*" onchange="handleFotoPenampilanChange(this)"
+                class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-amber-300 cursor-pointer">
               <button type="button" onclick="unggahFotoPenampilanKeServer()" id="btnUploadFotoPenampilan"
-                class="glossy-btn glossy-panel-link px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">
-                ⬆️ Unggah Foto
-              </button>
+                class="glossy-btn glossy-panel-link px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">⬆️ Unggah Foto</button>
               <button type="button" onclick="hapusFotoPenampilan()"
-                class="glossy-btn glossy-panel-link px-3 py-2 rounded-xl text-xs font-bold transition shrink-0">
-                Hapus
-              </button>
+                class="glossy-btn glossy-panel-link px-3 py-2 rounded-xl text-xs font-bold transition shrink-0">Hapus</button>
             </div>
             <p id="statusFotoPenampilan" class="text-[11px] text-slate-400">
-              ${fotoPenampilanData ? `✅ Foto terpilih: ${escapeHtml(fotoPenampilanData.name)}${fotoPenampilanData.fileUrl ? ' (Tersimpan di server)' : ' (Siap diunggah)'}` : 'Belum ada foto penampilan yang dipilih (opsional).'}
+              ${fotoPenampilanData ? `✅ Foto siap: ${escapeHtml(fotoPenampilanData.name)}` : 'Belum ada foto penampilan yang dipilih (opsional).'}
             </p>
             <img id="previewFotoPenampilan" src="${fotoPenampilanData && fotoPenampilanData.dataUrl ? fotoPenampilanData.dataUrl : ''}"
               alt="Preview Foto Penampilan"
@@ -1117,8 +1224,7 @@
           <div id="card-aspect-${idx}" class="bg-slate-900/95 border-2 border-slate-800 p-4 sm:p-5 rounded-2xl space-y-3.5 shadow-xl transition">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-start gap-3.5 flex-1">
-                <input type="checkbox" id="cbAspect_${escapeHtml(asp.id)}"
-                  ${st.checked ? "checked" : ""}
+                <input type="checkbox" id="cbAspect_${escapeHtml(asp.id)}" ${st.checked ? "checked" : ""}
                   onchange="onAspectCheckboxToggle('${escapeHtml(asp.id)}', this.checked)"
                   class="mt-1 w-5 h-5 rounded accent-amber-500 cursor-pointer shrink-0">
                 <div onclick="bukaLookupAspek('${escapeHtml(asp.id)}', 0, false)" class="space-y-1 cursor-pointer flex-1">
@@ -1128,33 +1234,21 @@
                   <span class="text-sm sm:text-base font-extrabold leading-snug hover:underline block" style="color: var(--highlight-text);">
                     ${escapeHtml(asp.title)}
                   </span>
-                  <span class="text-xs text-slate-300 leading-relaxed block">
-                    ${escapeHtml(asp.desc)}
-                  </span>
-                  <span class="text-[11px] text-slate-400 block pt-0.5">
-                    ${escapeHtml(infoCentang)}
-                  </span>
+                  <span class="text-xs text-slate-300 leading-relaxed block">${escapeHtml(asp.desc)}</span>
+                  <span class="text-[11px] text-slate-400 block pt-0.5">${escapeHtml(infoCentang)}</span>
                 </div>
               </div>
-
               <div onclick="bukaLookupAspek('${escapeHtml(asp.id)}', 0, false)"
                 class="bg-slate-950 border border-slate-700 hover:border-amber-400 rounded-xl px-3.5 py-2 text-right min-w-[96px] cursor-pointer shrink-0 transition">
                 <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Skor</span>
                 <span class="text-xl font-black text-white">${calc.skor !== null ? calc.skor : '-'}</span>
-                <span class="text-[10px] font-bold block" style="color: var(--highlight-text);">
-                  ${calc.predikat ? escapeHtml(calc.predikat) : 'Belum dinilai'}
-                </span>
+                <span class="text-[10px] font-bold block" style="color: var(--highlight-text);">${calc.predikat ? escapeHtml(calc.predikat) : 'Belum dinilai'}</span>
               </div>
             </div>
-
             ${fotoUploadHtml}
-
             <div>
-              <label for="ketAspect_${escapeHtml(asp.id)}" class="block text-[11px] font-semibold text-slate-400 mb-1">
-                Catatan Tambahan (Opsional):
-              </label>
-              <input type="text" id="ketAspect_${escapeHtml(asp.id)}"
-                value="${escapeHtml(st.keterangan)}"
+              <label for="ketAspect_${escapeHtml(asp.id)}" class="block text-[11px] font-semibold text-slate-400 mb-1">Catatan Tambahan (Opsional):</label>
+              <input type="text" id="ketAspect_${escapeHtml(asp.id)}" value="${escapeHtml(st.keterangan)}"
                 oninput="onAspectKeteranganInput('${escapeHtml(asp.id)}', this.value)"
                 placeholder="Catatan singkat penguji untuk ${escapeHtml(asp.title)}..."
                 class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
@@ -1187,20 +1281,13 @@
     function bukaLookupAspek(aspectId, startPageIdx = 0, freshBlank = false) {
       const aspObj = sixAspectsList.find(a => a.id === aspectId);
       if (!aspObj) return;
-
       if (!aspectStates[aspectId] || freshBlank) {
-        resetAspectToBlank(aspectId);
+        aspectStates[aspectId] = createEmptyAspectState();
         aspectStates[aspectId].checked = true;
       }
-
       activeLookupAspectId = aspectId;
       activeLookupPageIdx = Math.max(0, Math.min(6, Number(startPageIdx) || 0));
-
-      const modal = document.getElementById('lookupSevenPagesModal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.scrollTop = 0;
-      }
+      document.getElementById('lookupSevenPagesModal').classList.remove('hidden');
       renderLookupPageContent();
     }
 
@@ -1209,159 +1296,93 @@
       if (!aspObj) return;
       const st = aspectStates[aspObj.id] || createEmptyAspectState();
       const pageIdx = activeLookupPageIdx;
-
-      const sesuaiList = BANK_7_SESUAI_PER_ASPEK[aspObj.id] || [];
-      const kurangList = BANK_7_KURANG_PER_ASPEK[aspObj.id] || [];
-
-      const textSesuai = sesuaiList[pageIdx] || `Kriteria sesuai ke-${pageIdx + 1}`;
-      const textKurang = kurangList[pageIdx] || `Kriteria kurang ke-${pageIdx + 1}`;
-      const pilihanSaatIni = st.pages[pageIdx] || null;
-
-      const calcPreview = hitungSkorAspek(aspObj.id);
-      const totalSesuai = calcPreview.sesuaiCount;
-      const skorPreview = calcPreview.skor !== null ? calcPreview.skor : SKOR_DASAR_PER_CENTANG[0];
-      const predikatPreview = calcPreview.predikat || tentukanPredikatDariSkor(skorPreview);
+      const pilihan = st.pages[pageIdx] || null;
+      const calc = hitungSkorAspek(aspObj.id);
+      const skorPreview = calc.skor !== null ? calc.skor : SKOR_DASAR_PER_CENTANG[0];
+      const predikatPreview = calc.predikat || tentukanPredikatDariSkor(skorPreview);
 
       document.getElementById('lookupAspectBadge').innerText = `Aspek ${aspObj.number} / 6`;
-      document.getElementById('lookupPageCounter').innerText = `Kriteria ${pageIdx + 1} / 7 (Sesuai: ${totalSesuai}/7 • Skor: ${skorPreview} [${predikatPreview}])`;
+      document.getElementById('lookupPageCounter').innerText = `Kriteria ${pageIdx + 1} / 7 (Sesuai: ${calc.sesuaiCount}/7 • Skor: ${skorPreview} [${predikatPreview}])`;
       document.getElementById('lookupAspectTitle').innerText = aspObj.title;
-      document.getElementById('lookupStepLabel').innerText = `Kriteria ke-${pageIdx + 1} dari 7 (Skor Maks. 98 — Luar Biasa)`;
-      document.getElementById('lookupAspectPrompt').innerText =
-        `${aspObj.title} — ${aspObj.desc} (Kriteria ${pageIdx + 1} dari 7).`;
-
-      document.getElementById('lookupTextSesuai').innerText = textSesuai;
-      document.getElementById('lookupTextKurang').innerText = textKurang;
+      document.getElementById('lookupStepLabel').innerText = `Kriteria ke-${pageIdx + 1} dari 7 (Skor Maks. 98)`;
+      document.getElementById('lookupAspectPrompt').innerText = `${aspObj.title} — ${aspObj.desc}`;
+      document.getElementById('lookupTextSesuai').innerText = (BANK_7_SESUAI_PER_ASPEK[aspObj.id] || [])[pageIdx] || "";
+      document.getElementById('lookupTextKurang').innerText = (BANK_7_KURANG_PER_ASPEK[aspObj.id] || [])[pageIdx] || "";
 
       const cbSesuai = document.getElementById('lookupCbSesuai');
       const cbKurang = document.getElementById('lookupCbKurang');
-      const cardSesuai = document.getElementById('lookupCardSesuai');
-      const cardKurang = document.getElementById('lookupCardKurang');
-      const summaryEl = document.getElementById('lookupSelectionSummary');
+      cbSesuai.checked = pilihan === "sesuai";
+      cbKurang.checked = pilihan === "kurang";
+      cbSesuai.disabled = pilihan === "kurang";
+      cbKurang.disabled = pilihan === "sesuai";
+      document.getElementById('lookupCardSesuai').classList.toggle("paired-locked", pilihan === "kurang");
+      document.getElementById('lookupCardKurang').classList.toggle("paired-locked", pilihan === "sesuai");
 
-      cbSesuai.checked = pilihanSaatIni === "sesuai";
-      cbKurang.checked = pilihanSaatIni === "kurang";
+      const sumEl = document.getElementById('lookupSelectionSummary');
+      sumEl.innerText = pilihan === "sesuai" ? "Sesuai" : pilihan === "kurang" ? "Kurang" : "Kosong";
 
-      cbSesuai.disabled = pilihanSaatIni === "kurang";
-      cbKurang.disabled = pilihanSaatIni === "sesuai";
-
-      cardSesuai.classList.toggle("paired-locked", pilihanSaatIni === "kurang");
-      cardKurang.classList.toggle("paired-locked", pilihanSaatIni === "sesuai");
-
-      cardSesuai.classList.toggle("border-emerald-400", pilihanSaatIni === "sesuai");
-      cardKurang.classList.toggle("border-amber-400", pilihanSaatIni === "kurang");
-
-      if (pilihanSaatIni === "sesuai") {
-        summaryEl.innerText = "Sesuai — Kurang terkunci";
-        summaryEl.className = "text-[11px] font-extrabold text-emerald-300";
-      } else if (pilihanSaatIni === "kurang") {
-        summaryEl.innerText = "Kurang — Sesuai terkunci";
-        summaryEl.className = "text-[11px] font-extrabold text-amber-300";
-      } else {
-        summaryEl.innerText = "Kosong";
-        summaryEl.className = "text-[11px] font-bold text-slate-400";
-      }
-
-      const dotsWrap = document.getElementById('lookupStepDots');
       let dotsHtml = '';
       for (let i = 0; i < 7; i++) {
         const pVal = st.pages[i];
-        const isCurrent = i === pageIdx;
-        let bgClass = "bg-slate-900 border-slate-700 text-slate-400";
-        if (pVal === "sesuai") bgClass = "bg-emerald-500/25 border-emerald-400 text-emerald-200";
-        if (pVal === "kurang") bgClass = "bg-amber-500/25 border-amber-400 text-amber-200";
-        if (isCurrent) bgClass += " ring-2 ring-white";
-
-        dotsHtml += `
-          <button type="button" onclick="lompatHalamanLookup(${i})"
-            class="py-2 rounded-xl border text-xs font-extrabold transition ${bgClass}">
-            ${i + 1}/7
-          </button>
-        `;
+        let cls = "bg-slate-900 border-slate-700 text-slate-400";
+        if (pVal === "sesuai") cls = "bg-emerald-500/25 border-emerald-400 text-emerald-200";
+        if (pVal === "kurang") cls = "bg-amber-500/25 border-amber-400 text-amber-200";
+        if (i === pageIdx) cls += " ring-2 ring-white";
+        dotsHtml += `<button type="button" onclick="lompatHalamanLookup(${i})" class="py-2 rounded-xl border text-xs font-extrabold ${cls}">${i + 1}/7</button>`;
       }
-      dotsWrap.innerHTML = dotsHtml;
+      document.getElementById('lookupStepDots').innerHTML = dotsHtml;
 
       const btnPrev = document.getElementById('btnLookupPrev');
       const btnNext = document.getElementById('btnLookupNext');
       const confirmBox = document.getElementById('lookupNextAspectConfirmBox');
-      const nextTextEl = document.getElementById('lookupNextAspectText');
-      const btnConfirmNext = document.getElementById('btnConfirmNextAspect');
-      const progressNote = document.getElementById('lookupProgressNote');
-
       btnPrev.disabled = pageIdx === 0;
       btnPrev.classList.toggle("opacity-40", pageIdx === 0);
 
       const activeAspects = getActiveAspectsForCurrentSlot();
-      const currentPosInSlot = activeAspects.findIndex(a => a.id === aspObj.id);
-      const nextAspect = currentPosInSlot >= 0 && currentPosInSlot < activeAspects.length - 1
-        ? activeAspects[currentPosInSlot + 1]
-        : null;
+      const pos = activeAspects.findIndex(a => a.id === aspObj.id);
+      const nextAspect = pos >= 0 && pos < activeAspects.length - 1 ? activeAspects[pos + 1] : null;
 
       if (pageIdx < 6) {
         btnNext.classList.remove("hidden");
         btnNext.innerText = `Lanjut Kriteria ${pageIdx + 2}/7 →`;
         confirmBox.classList.add("hidden");
-        progressNote.innerText = `Kriteria ${pageIdx + 1} dari 7 — ${aspObj.title}`;
       } else {
         btnNext.classList.add("hidden");
         confirmBox.classList.remove("hidden");
-        progressNote.innerText = `Kriteria 7/7 selesai — Konfirmasi aspek berikutnya`;
-
-        if (nextAspect) {
-          nextTextEl.innerText =
-            `7 kriteria pada "${aspObj.title}" diperiksa (${totalSesuai}/7 sesuai • Skor ${skorPreview} [${predikatPreview}]). Siap berpindah ke aspek kedua pada slot ini: "${nextAspect.title}" dengan 7 kriteria baru dalam keadaan kosong?`;
-          btnConfirmNext.innerText = `✓ Lanjut ke ${nextAspect.title}`;
-        } else {
-          nextTextEl.innerText =
-            `Ini adalah aspek ke-2 (terakhir) pada slot Anda (${aspObj.title}, ${totalSesuai}/7 sesuai • Skor ${skorPreview} [${predikatPreview}]). Klik tombol di bawah untuk kembali ke daftar aspek.`;
-          btnConfirmNext.innerText = `✓ Selesai & Kembali ke Daftar Aspek`;
-        }
+        document.getElementById('lookupNextAspectText').innerText = nextAspect
+          ? `7 kriteria pada "${aspObj.title}" telah diperiksa. Lanjut ke "${nextAspect.title}"?`
+          : `7 kriteria pada aspek terakhir di slot ini telah diperiksa.`;
       }
     }
 
     function onLookupChoiceChange(type, checked) {
       if (!activeLookupAspectId) return;
-      if (!aspectStates[activeLookupAspectId]) {
-        aspectStates[activeLookupAspectId] = createEmptyAspectState();
-      }
-      const st = aspectStates[activeLookupAspectId];
-      const pageIdx = activeLookupPageIdx;
-
-      if (type === "sesuai") {
-        st.pages[pageIdx] = checked ? "sesuai" : null;
-      } else if (type === "kurang") {
-        st.pages[pageIdx] = checked ? "kurang" : null;
-      }
-
+      if (!aspectStates[activeLookupAspectId]) aspectStates[activeLookupAspectId] = createEmptyAspectState();
+      aspectStates[activeLookupAspectId].pages[activeLookupPageIdx] = checked ? type : null;
       renderLookupPageContent();
       calculateAverage();
     }
 
-    function lompatHalamanLookup(targetIdx) {
-      activeLookupPageIdx = Math.max(0, Math.min(6, Number(targetIdx) || 0));
+    function lompatHalamanLookup(i) {
+      activeLookupPageIdx = Math.max(0, Math.min(6, Number(i) || 0));
       renderLookupPageContent();
     }
 
     function navigasiHalamanLookup(step) {
       const nextIdx = activeLookupPageIdx + step;
-      if (nextIdx < 0 || nextIdx > 6) return;
-      activeLookupPageIdx = nextIdx;
-      renderLookupPageContent();
+      if (nextIdx >= 0 && nextIdx <= 6) {
+        activeLookupPageIdx = nextIdx;
+        renderLookupPageContent();
+      }
     }
 
     function konfirmasiPindahKeAspekBerikutnya() {
       const activeAspects = getActiveAspectsForCurrentSlot();
-      const currentPos = activeAspects.findIndex(a => a.id === activeLookupAspectId);
-      const nextAspect = currentPos >= 0 && currentPos < activeAspects.length - 1
-        ? activeAspects[currentPos + 1]
-        : null;
-
+      const pos = activeAspects.findIndex(a => a.id === activeLookupAspectId);
+      const nextAspect = pos >= 0 && pos < activeAspects.length - 1 ? activeAspects[pos + 1] : null;
       renderAspects();
-
-      if (nextAspect) {
-        bukaLookupAspek(nextAspect.id, 0, true);
-      } else {
-        tutupLookupTanpaPindah();
-      }
+      if (nextAspect) bukaLookupAspek(nextAspect.id, 0, true);
+      else tutupLookupTanpaPindah();
     }
 
     function selesaikanAspekTanpaPindah() {
@@ -1371,268 +1392,49 @@
 
     function tutupLookupTanpaPindah() {
       activeLookupAspectId = null;
-      const modal = document.getElementById('lookupSevenPagesModal');
-      if (modal) modal.classList.add('hidden');
+      document.getElementById('lookupSevenPagesModal').classList.add('hidden');
       renderAspects();
     }
 
     function deteksiScopeToken(res) {
       const peranNorm = String((res && (res.peran || res.peranAsli)) || "").toUpperCase();
-      if (peranNorm.includes("PANITIA") || peranNorm.includes("ADMIN")) {
-        return "PANITIA";
-      }
-      const raw = [
-        res && res.scope,
-        res && res.jenisUjian,
-        res && res.modul,
-        res && res.peran,
-        res && res.peranAsli,
-        res && res.unsur,
-        res && res.jabatan
-      ].join(" ").toUpperCase();
-
+      if (peranNorm.includes("PANITIA") || peranNorm.includes("ADMIN")) return "PANITIA";
+      const raw = [res?.scope, res?.jenisUjian, res?.modul, res?.peran, res?.peranAsli, res?.unsur, res?.jabatan].join(" ").toUpperCase();
       if (raw.includes("WAWANCARA") || raw.includes("PEWAWANCARA")) return "WAWANCARA";
       if (raw.includes("KOMPUTER") || raw.includes("PRAKTIK") || raw.includes("TIK")) return "KOMPUTER";
       if (raw.includes("PIM") || raw.includes("KADUS") || raw.includes("KEPALA DUSUN")) return "PIM_KADUS";
       return "UMUM_PENGUJI";
     }
 
-    function isScopeDiizinkanDiHalamanIni(scopeToken) {
-      return scopeToken === HALAMAN_SCOPE || scopeToken === "PANITIA";
-    }
-
     function bersihkanIdentitasTerkunci() {
-      const namaEl = document.getElementById('inputNama');
-      const unsurEl = document.getElementById('inputUnsur');
-      if (namaEl) {
-        namaEl.value = "";
-        namaEl.readOnly = true;
-        namaEl.classList.add("locked-field");
-      }
-      if (unsurEl) {
-        unsurEl.value = "";
-        unsurEl.readOnly = true;
-        unsurEl.classList.add("locked-field");
-      }
+      ['inputNama', 'inputUnsur'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.value = "";
+          el.readOnly = true;
+          el.classList.add("locked-field");
+        }
+      });
       globalScope = "";
     }
 
     function terapkanIdentitasTerkunci(nama, unsur) {
-      const namaEl = document.getElementById('inputNama');
-      const unsurEl = document.getElementById('inputUnsur');
-      if (namaEl) {
-        namaEl.value = String(nama || "").trim();
-        namaEl.readOnly = true;
-        namaEl.classList.add("locked-field");
-      }
-      if (unsurEl) {
-        unsurEl.value = String(unsur || "").trim();
-        unsurEl.readOnly = true;
-        unsurEl.classList.add("locked-field");
-      }
+      const nEl = document.getElementById('inputNama');
+      const uEl = document.getElementById('inputUnsur');
+      if (nEl) nEl.value = String(nama || "").trim();
+      if (uEl) uEl.value = String(unsur || "").trim();
     }
 
     function handlePinInputChange() {
       const pinVal = document.getElementById('inputPinPenguji').value.trim();
-      const statusEl = document.getElementById('tokenStatusInfo');
-
       if (!pinVal) {
         lastCheckedPin = "";
         bersihkanIdentitasTerkunci();
-        if (statusEl) {
-          statusEl.className = "text-[11px] mt-1 font-medium text-slate-400";
-          statusEl.innerText = "Identitas penguji akan otomatis terisi dan dikunci setelah token terverifikasi.";
-        }
         return;
       }
-
-      if (pinVal !== lastCheckedPin) {
-        bersihkanIdentitasTerkunci();
-      }
-
+      if (pinVal !== lastCheckedPin) bersihkanIdentitasTerkunci();
       if (pinCheckTimer) clearTimeout(pinCheckTimer);
-      pinCheckTimer = setTimeout(() => {
-        verifikasiTokenOtomatis();
-      }, 350);
-    }
-
-    async function verifikasiTokenOtomatis(pinOverride) {
-      const pinVal = String(pinOverride || document.getElementById('inputPinPenguji').value || "").trim();
-      const statusEl = document.getElementById('tokenStatusInfo');
-      if (!pinVal) return null;
-
-      if (statusEl) {
-        statusEl.className = "text-[11px] mt-1 font-medium text-amber-300";
-        statusEl.innerText = "⏳ Memverifikasi token & mengunci identitas...";
-      }
-
-      try {
-        const res = await callDesaApi({ action: "loginPin", pin: pinVal });
-        lastCheckedPin = pinVal;
-
-        if (!res || !res.success) {
-          bersihkanIdentitasTerkunci();
-          if (statusEl) {
-            statusEl.className = "text-[11px] mt-1 font-bold text-rose-400";
-            statusEl.innerText = res && res.message ? res.message : "PIN / Token tidak valid.";
-          }
-          return null;
-        }
-
-        const kadesFromLogin = res.namaKepalaDesa || res.kepalaDesa || res.kades || "";
-        if (String(kadesFromLogin).trim()) {
-          globalNamaKepalaDesa = String(kadesFromLogin).trim();
-        }
-
-        const scopeToken = deteksiScopeToken(res);
-        globalScope = scopeToken;
-
-        if (!isScopeDiizinkanDiHalamanIni(scopeToken)) {
-          const tujuan = RUTE_PANEL_BY_SCOPE[scopeToken] || "./index.html";
-          if (statusEl) {
-            statusEl.className = "text-[11px] mt-1 font-bold text-rose-400";
-            statusEl.innerText = `Token ini khusus untuk ${scopeToken}. Mengalihkan ke panel yang sesuai...`;
-          }
-          alert(`Token ini dikhususkan untuk pengujian ${scopeToken} dan tidak dapat dipakai di Panel Penilaian PIM (Kadus).`);
-          sessionStorage.setItem("PITUA_TOKEN_TRANSFER", JSON.stringify({
-            pin: pinVal,
-            scope: scopeToken,
-            nama: res.nama || "",
-            unsur: res.unsur || res.jabatan || ""
-          }));
-          window.location.href = tujuan;
-          return null;
-        }
-
-        const namaResmi = String(res.nama || "").trim();
-        const unsurResmi = String(res.unsur || res.jabatan || "").trim();
-        terapkanIdentitasTerkunci(namaResmi, unsurResmi);
-
-        if (statusEl) {
-          statusEl.className = "text-[11px] mt-1 font-bold text-emerald-400";
-          statusEl.innerText = `🔒 Terkunci: ${namaResmi || "-"} (${unsurResmi || "-"}) • Akses PIM_KADUS`;
-        }
-        setupLoginSlotChecker();
-        return res;
-      } catch (e) {
-        if (statusEl) {
-          statusEl.className = "text-[11px] mt-1 font-medium text-amber-300";
-          statusEl.innerText = "Gagal memeriksa token otomatis. Silakan coba lagi saat masuk.";
-        }
-        return null;
-      }
-    }
-
-    function navigasiPanelKhusus(event, targetUrl, targetScope) {
-      const pinAktif = (document.getElementById('inputPinPenguji').value || globalPin || "").trim();
-      if (globalScope && globalScope !== "PANITIA" && globalScope !== targetScope) {
-        event.preventDefault();
-        alert(`Token Anda saat ini dikhususkan untuk ${globalScope}, sehingga tidak dapat membuka panel ${targetScope}.`);
-        return false;
-      }
-      if (pinAktif) {
-        sessionStorage.setItem("PITUA_TOKEN_TRANSFER", JSON.stringify({
-          pin: pinAktif,
-          nama: document.getElementById('inputNama').value.trim() || globalNama,
-          unsur: document.getElementById('inputUnsur').value.trim() || globalUnsur
-        }));
-      }
-      return true;
-    }
-
-    function isAnyFullscreenActive() {
-      return Boolean(
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        pituaPseudoFullscreen
-      );
-    }
-
-    function updateAllFullscreenButtons() {
-      const active = isAnyFullscreenActive();
-      document.querySelectorAll(".btn-fullscreen").forEach((btn) => {
-        btn.innerText = active ? "🗗 Keluar Fullscreen" : "⛶ Fullscreen";
-        btn.setAttribute("aria-pressed", active ? "true" : "false");
-      });
-    }
-
-    async function toggleFullscreenPanel() {
-      const docEl = document.documentElement;
-      try {
-        if (!isAnyFullscreenActive()) {
-          if (docEl.requestFullscreen) {
-            await docEl.requestFullscreen();
-          } else if (docEl.webkitRequestFullscreen) {
-            await docEl.webkitRequestFullscreen();
-          } else {
-            pituaPseudoFullscreen = true;
-            document.body.classList.add("pitua-pseudo-fullscreen");
-          }
-        } else {
-          if (document.fullscreenElement && document.exitFullscreen) {
-            await document.exitFullscreen();
-          } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
-            await document.webkitExitFullscreen();
-          } else {
-            pituaPseudoFullscreen = false;
-            document.body.classList.remove("pitua-pseudo-fullscreen");
-          }
-        }
-      } catch (err) {
-        pituaPseudoFullscreen = !pituaPseudoFullscreen;
-        document.body.classList.toggle("pitua-pseudo-fullscreen", pituaPseudoFullscreen);
-      } finally {
-        updateAllFullscreenButtons();
-      }
-    }
-
-    document.addEventListener("fullscreenchange", () => {
-      if (!document.fullscreenElement) {
-        pituaPseudoFullscreen = false;
-        document.body.classList.remove("pitua-pseudo-fullscreen");
-      }
-      updateAllFullscreenButtons();
-    });
-
-    document.addEventListener("webkitfullscreenchange", updateAllFullscreenButtons);
-
-    function applyTheme(themeName) {
-      const validThemes = [
-        "midnight-command",
-        "solaris-obsidian",
-        "crimson-heritage",
-        "emerald-cascade",
-        "mocha-chrome-neon"
-      ];
-      const chosen = validThemes.includes(themeName) ? themeName : "midnight-command";
-      document.body.setAttribute("data-theme", chosen);
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, chosen);
-      } catch (e) {}
-
-      document.querySelectorAll("[data-theme-btn]").forEach(btn => {
-        const active = btn.getAttribute("data-theme-btn") === chosen;
-        btn.className = active
-          ? "glossy-btn glossy-highlight px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition"
-          : "glossy-btn glossy-panel-link px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition";
-      });
-    }
-
-    (function initSavedTheme() {
-      let saved = "midnight-command";
-      try {
-        saved = localStorage.getItem(THEME_STORAGE_KEY) || "midnight-command";
-      } catch (e) {}
-      applyTheme(saved);
-    })();
-
-    function isPeranPenguji_(peranText) {
-      const norm = String(peranText || "")
-        .replace(/[_-]+/g, " ")
-        .replace(/\s+/g, " ")
-        .trim()
-        .toUpperCase();
-      return norm.includes("PENGUJI") || norm.includes("JURI") || norm.includes("KADUS") || norm.includes("PANITIA") || norm.includes("ADMIN");
+      pinCheckTimer = setTimeout(() => verifikasiTokenOtomatis(), 350);
     }
 
     async function callDesaApi(payload) {
@@ -1645,209 +1447,188 @@
       return await res.json();
     }
 
-    window.addEventListener('beforeunload', function (e) {
-      if (!document.getElementById('scoringSection').classList.contains('hidden')) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
-    });
+    async function verifikasiTokenOtomatis(pinOverride) {
+      const pinVal = String(pinOverride || document.getElementById('inputPinPenguji').value || "").trim();
+      const statusEl = document.getElementById('tokenStatusInfo');
+      if (!pinVal) return null;
 
-    history.pushState(null, null, location.href);
-    window.addEventListener('popstate', function () {
-      if (!document.getElementById('scoringSection').classList.contains('hidden')) {
-        const konfirmasi = confirm("⚠️ Perhatian! Anda menekan tombol kembali (back) pada perangkat. Apakah Anda yakin ingin keluar dari lembar Penilaian PIM (Kadus)?");
-        if (konfirmasi) {
-          history.back();
-        } else {
-          history.pushState(null, null, location.href);
+      try {
+        const res = await callDesaApi({ action: "loginPin", pin: pinVal });
+        lastCheckedPin = pinVal;
+        if (!res || !res.success) {
+          bersihkanIdentitasTerkunci();
+          if (statusEl) statusEl.innerText = res?.message || "PIN / Token tidak valid.";
+          return null;
         }
+        const kades = res.namaKepalaDesa || res.kepalaDesa || res.kades || "";
+        if (String(kades).trim()) globalNamaKepalaDesa = String(kades).trim();
+
+        const scopeToken = deteksiScopeToken(res);
+        globalScope = scopeToken;
+        if (scopeToken !== HALAMAN_SCOPE && scopeToken !== "PANITIA") {
+          sessionStorage.setItem("PITUA_TOKEN_TRANSFER", JSON.stringify({ pin: pinVal, scope: scopeToken, nama: res.nama || "", unsur: res.unsur || res.jabatan || "" }));
+          window.location.href = RUTE_PANEL_BY_SCOPE[scopeToken] || "./index.html";
+          return null;
+        }
+
+        terapkanIdentitasTerkunci(res.nama || "", res.unsur || res.jabatan || "");
+        if (statusEl) statusEl.innerText = `🔒 Terkunci: ${res.nama || "-"} (${res.unsur || res.jabatan || "-"})`;
+        setupLoginSlotChecker();
+        return res;
+      } catch (e) {
+        return null;
       }
-    });
+    }
+
+    function navigasiPanelKhusus(event, targetUrl, targetScope) {
+      const pinAktif = (document.getElementById('inputPinPenguji').value || globalPin || "").trim();
+      if (globalScope && globalScope !== "PANITIA" && globalScope !== targetScope) {
+        event.preventDefault();
+        return false;
+      }
+      if (pinAktif) {
+        sessionStorage.setItem("PITUA_TOKEN_TRANSFER", JSON.stringify({ pin: pinAktif }));
+      }
+      return true;
+    }
+
+    function isAnyFullscreenActive() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement || pituaPseudoFullscreen);
+    }
+
+    function updateAllFullscreenButtons() {
+      const active = isAnyFullscreenActive();
+      document.querySelectorAll(".btn-fullscreen").forEach(btn => {
+        btn.innerText = active ? "🗗 Keluar Fullscreen" : "⛶ Fullscreen";
+      });
+    }
+
+    async function toggleFullscreenPanel() {
+      const docEl = document.documentElement;
+      try {
+        if (!isAnyFullscreenActive()) {
+          if (docEl.requestFullscreen) await docEl.requestFullscreen();
+          else {
+            pituaPseudoFullscreen = true;
+            document.body.classList.add("pitua-pseudo-fullscreen");
+          }
+        } else {
+          if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+          else {
+            pituaPseudoFullscreen = false;
+            document.body.classList.remove("pitua-pseudo-fullscreen");
+          }
+        }
+      } catch (e) {
+        pituaPseudoFullscreen = !pituaPseudoFullscreen;
+        document.body.classList.toggle("pitua-pseudo-fullscreen", pituaPseudoFullscreen);
+      } finally {
+        updateAllFullscreenButtons();
+      }
+    }
+
+    function applyTheme(themeName) {
+      const valid = ["midnight-command", "solaris-obsidian", "crimson-heritage", "emerald-cascade", "mocha-chrome-neon"];
+      const chosen = valid.includes(themeName) ? themeName : "midnight-command";
+      document.body.setAttribute("data-theme", chosen);
+      try { localStorage.setItem(THEME_STORAGE_KEY, chosen); } catch (e) {}
+      document.querySelectorAll("[data-theme-btn]").forEach(btn => {
+        const active = btn.getAttribute("data-theme-btn") === chosen;
+        btn.className = active
+          ? "glossy-btn glossy-highlight px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition"
+          : "glossy-btn glossy-panel-link px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition";
+      });
+    }
+
+    (function initSavedTheme() {
+      let saved = "midnight-command";
+      try { saved = localStorage.getItem(THEME_STORAGE_KEY) || "midnight-command"; } catch (e) {}
+      applyTheme(saved);
+    })();
 
     function setDevice(type) {
       selectedDevice = type;
-      const btnHp = document.getElementById('btnHp');
-      const btnLaptop = document.getElementById('btnLaptop');
-      if (type === 'mobile') {
-        btnHp.className = "glossy-btn glossy-accent flex items-center justify-center p-3 rounded-xl cursor-pointer text-xs font-bold transition shadow-sm";
-        btnLaptop.className = "glossy-btn glossy-panel-link flex items-center justify-center p-3 rounded-xl cursor-pointer text-xs font-bold opacity-80 transition";
-        if (!document.getElementById('scoringSection').classList.contains('hidden')) {
-          document.getElementById('floatingNav').classList.remove('hidden');
-        }
-      } else {
-        btnLaptop.className = "glossy-btn glossy-accent flex items-center justify-center p-3 rounded-xl cursor-pointer text-xs font-bold transition shadow-sm";
-        btnHp.className = "glossy-btn glossy-panel-link flex items-center justify-center p-3 rounded-xl cursor-pointer text-xs font-bold opacity-80 transition";
-        document.getElementById('floatingNav').classList.add('hidden');
+      document.getElementById('btnHp').className = type === 'mobile'
+        ? "glossy-btn glossy-accent flex items-center justify-center p-3 rounded-xl cursor-pointer text-xs font-bold transition shadow-sm"
+        : "glossy-btn glossy-panel-link flex items-center justify-center p-3 rounded-xl cursor-pointer text-xs font-bold opacity-80 transition";
+      document.getElementById('btnLaptop').className = type === 'desktop'
+        ? "glossy-btn glossy-accent flex items-center justify-center p-3 rounded-xl cursor-pointer text-xs font-bold transition shadow-sm"
+        : "glossy-btn glossy-panel-link flex items-center justify-center p-3 rounded-xl cursor-pointer text-xs font-bold opacity-80 transition";
+      if (!document.getElementById('scoringSection').classList.contains('hidden')) {
+        document.getElementById('floatingNav').classList.toggle('hidden', type !== 'mobile');
       }
       renderAspects();
     }
 
     function scrollCard(direction) {
       const activeAspects = getActiveAspectsForCurrentSlot();
-      const nextIdx = Math.max(0, Math.min(activeAspects.length - 1, currentCardIndex + direction));
-      currentCardIndex = nextIdx;
-      const targetCard = document.getElementById(`card-aspect-${currentCardIndex}`);
-      if (targetCard) {
-        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        targetCard.classList.add('border-amber-400', 'ring-2', 'ring-amber-400/50');
-        setTimeout(() => {
-          targetCard.classList.remove('border-amber-400', 'ring-2', 'ring-amber-400/50');
-        }, 1000);
-      }
+      currentCardIndex = Math.max(0, Math.min(activeAspects.length - 1, currentCardIndex + direction));
+      const el = document.getElementById(`card-aspect-${currentCardIndex}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function handleFotoPenampilanChange(input) {
-      const statusEl = document.getElementById('statusFotoPenampilan');
-      const previewEl = document.getElementById('previewFotoPenampilan');
-
-      if (!input.files || input.files.length === 0) {
+      if (!input.files || !input.files.length) {
         fotoPenampilanData = null;
-        if (statusEl) statusEl.innerText = "Belum ada foto penampilan yang dipilih (opsional).";
-        if (previewEl) {
-          previewEl.src = "";
-          previewEl.classList.add("hidden");
-        }
         return;
       }
-
       const file = input.files[0];
-      const sizeMb = file.size / (1024 * 1024);
-      if (sizeMb > 20) {
-        alert(`⚠️ Ukuran file terlalu besar (${sizeMb.toFixed(1)} MB). Maksimal ukuran foto adalah 20 MB.`);
-        input.value = "";
-        fotoPenampilanData = null;
-        if (previewEl) {
-          previewEl.src = "";
-          previewEl.classList.add("hidden");
-        }
-        return;
-      }
-
       const reader = new FileReader();
-      reader.onload = function (ev) {
-        const dataUrl = String((ev && ev.target && ev.target.result) || "");
-        const base64Bytes = dataUrl.includes(",") ? dataUrl.split(",")[1] : "";
+      reader.onload = ev => {
+        const dataUrl = String(ev?.target?.result || "");
         fotoPenampilanData = {
           name: file.name,
           mimeType: file.type || "image/jpeg",
-          bytes: base64Bytes,
-          dataUrl: dataUrl,
+          bytes: dataUrl.includes(",") ? dataUrl.split(",")[1] : "",
+          dataUrl,
           fileUrl: ""
         };
-        if (statusEl) statusEl.innerText = `✅ Foto siap: ${file.name} (${sizeMb.toFixed(2)} MB)`;
-        if (previewEl) {
-          previewEl.src = dataUrl;
-          previewEl.classList.remove("hidden");
-        }
+        renderAspects();
       };
       reader.readAsDataURL(file);
     }
 
     async function unggahFotoPenampilanKeServer() {
-      const statusEl = document.getElementById('statusFotoPenampilan');
-      const btn = document.getElementById('btnUploadFotoPenampilan');
-      if (!fotoPenampilanData || !fotoPenampilanData.bytes) {
-        alert("Pilih file foto penampilan terlebih dahulu.");
-        return;
-      }
-      if (!globalPin) {
-        alert("Silakan masuk ke panel penguji terlebih dahulu untuk mengunggah foto.");
-        return;
-      }
-
-      if (btn) {
-        btn.disabled = true;
-        btn.innerText = "Mengunggah...";
-      }
-      if (statusEl) statusEl.innerText = "⏳ Mengunggah foto penampilan...";
-
-      try {
-        const res = await callDesaApi({
-          action: "uploadFotoKadus",
-          pin: globalPin,
-          slotNum: globalSlot,
-          namaJuri: globalNama,
-          kategori: "Penampilan calon kadus",
-          fileData: {
-            name: fotoPenampilanData.name,
-            mimeType: fotoPenampilanData.mimeType,
-            bytes: fotoPenampilanData.bytes
-          }
-        });
-        if (res && res.success) {
-          fotoPenampilanData.fileUrl = res.fileUrl || "";
-          if (statusEl) statusEl.innerText = `✅ Foto penampilan terunggah: ${fotoPenampilanData.name}`;
-        } else {
-          if (statusEl) statusEl.innerText = `⚠️ Gagal unggah foto: ${res && res.message ? res.message : "Respon tidak valid"}`;
-        }
-      } catch (err) {
-        if (statusEl) statusEl.innerText = `⚠️ Error unggah foto: ${err.message}`;
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerText = "⬆️ Unggah Foto";
-        }
-      }
+      if (!fotoPenampilanData?.bytes || !globalPin) return;
+      const res = await callDesaApi({
+        action: "uploadFotoKadus",
+        pin: globalPin,
+        slotNum: globalSlot,
+        namaJuri: globalNama,
+        fileData: { name: fotoPenampilanData.name, mimeType: fotoPenampilanData.mimeType, bytes: fotoPenampilanData.bytes }
+      });
+      if (res?.success && res.fileUrl) fotoPenampilanData.fileUrl = res.fileUrl;
     }
 
     function hapusFotoPenampilan() {
-      const input = document.getElementById('inputFotoPenampilan');
-      const statusEl = document.getElementById('statusFotoPenampilan');
-      const previewEl = document.getElementById('previewFotoPenampilan');
-      if (input) input.value = "";
       fotoPenampilanData = null;
-      if (statusEl) statusEl.innerText = "Belum ada foto penampilan yang dipilih (opsional).";
-      if (previewEl) {
-        previewEl.src = "";
-        previewEl.classList.add("hidden");
-      }
+      renderAspects();
     }
 
     async function setupLoginSlotChecker() {
       updateSlotHeaderBanner();
-      const loginSection = document.getElementById('loginSection');
-      if (!loginSection || loginSection.classList.contains('hidden')) return;
-
-      const pinCurrent = document.getElementById('inputPinPenguji').value.trim() || globalPin;
       const slotPilihan = document.getElementById('selectSlotLogin').value;
       const warningEl = document.getElementById('loginSlotWarning');
-      warningEl.innerHTML = `⏳ Memeriksa status Slot Juri ${escapeHtml(slotPilihan)}...`;
-
-      if (!pinCurrent || DESA_WEBAPP_URL.indexOf("TEMPEL_") === 0) {
-        warningEl.innerHTML = `✅ Slot Juri ${escapeHtml(slotPilihan)} siap dipilih (2 aspek).`;
+      const pinCurrent = document.getElementById('inputPinPenguji').value.trim() || globalPin;
+      if (!pinCurrent) {
+        warningEl.innerText = `Slot Juri ${slotPilihan} siap dipilih (2 aspek).`;
         return;
       }
-
       try {
         const res = await callDesaApi({ action: "getDataPenguji", pin: pinCurrent, scope: HALAMAN_SCOPE });
-        const kadesRes = (res && (res.namaKepalaDesa || res.kepalaDesa || res.kades)) || "";
-        if (String(kadesRes).trim()) {
-          globalNamaKepalaDesa = String(kadesRes).trim();
-        }
-        const slots = res && res.slotKadus ? res.slotKadus : null;
-        if (!slots) {
-          warningEl.innerHTML = `✅ Slot Juri ${escapeHtml(slotPilihan)} siap digunakan (2 aspek).`;
-          return;
-        }
-        const occupant = slots['slot' + slotPilihan];
-        if (occupant) {
-          warningEl.innerHTML = `⚠️ <span class="text-rose-400 font-bold">Slot Juri ${escapeHtml(slotPilihan)} sudah digunakan oleh: ${escapeHtml(occupant)}</span>. Pilih slot lain yang masih tersedia.`;
-        } else {
-          warningEl.innerHTML = `✅ Slot Juri ${escapeHtml(slotPilihan)} tersedia dan kosong (2 aspek).`;
-        }
-      } catch (err) {
-        warningEl.innerHTML = `⚠️ Error koneksi slot: ${escapeHtml(err.message)}`;
+        const occ = res?.slotKadus?.['slot' + slotPilihan];
+        warningEl.innerHTML = occ
+          ? `⚠️ Slot Juri ${escapeHtml(slotPilihan)} digunakan oleh: <b>${escapeHtml(occ)}</b>`
+          : `✅ Slot Juri ${escapeHtml(slotPilihan)} tersedia (2 aspek).`;
+      } catch (e) {
+        warningEl.innerText = `Slot Juri ${slotPilihan} siap digunakan.`;
       }
     }
 
     async function masukPanel() {
       const pinInput = document.getElementById('inputPinPenguji').value.trim();
       const slot = document.getElementById('selectSlotLogin').value;
-
-      if (!pinInput) {
-        alert("Harap masukkan PIN / Token Penguji PIM (Kadus) terlebih dahulu!");
-        return;
-      }
+      if (!pinInput) return alert("Masukkan PIN / Token Penguji terlebih dahulu!");
 
       const btn = document.getElementById('btnMasukPanel');
       btn.disabled = true;
@@ -1855,56 +1636,22 @@
 
       try {
         const loginRes = await verifikasiTokenOtomatis(pinInput);
-        if (!loginRes || !loginRes.success || !isPeranPenguji_(loginRes.peran)) {
-          if (loginRes && !isPeranPenguji_(loginRes.peran)) {
-            alert("PIN tidak valid untuk peran PENGUJI.");
-          }
-          return;
-        }
-
-        const scopeToken = deteksiScopeToken(loginRes);
-        if (!isScopeDiizinkanDiHalamanIni(scopeToken)) {
-          return;
-        }
+        if (!loginRes || !loginRes.success) return;
 
         const nama = String(loginRes.nama || document.getElementById('inputNama').value || "").trim();
         const unsur = String(loginRes.unsur || loginRes.jabatan || document.getElementById('inputUnsur').value || "").trim();
+        if (!nama || !unsur) return alert("Data Nama atau Unsur belum terdaftar pada token ini.");
 
-        if (!nama || !unsur) {
-          alert("Data Nama atau Unsur/Instansi pada token ini belum terdaftar di konfigurasi/PIN. Hubungi panitia.");
-          return;
-        }
-
-        terapkanIdentitasTerkunci(nama, unsur);
-
-        const slotRes = await callDesaApi({
-          action: "pilihSlotJuri",
-          pin: pinInput,
-          slotNum: slot,
-          nama: nama,
-          unsur: unsur
-        });
-        if (!slotRes || !slotRes.success) {
-          alert(slotRes && slotRes.message ? slotRes.message : "Slot juri tidak dapat digunakan.");
-          return;
-        }
+        const slotRes = await callDesaApi({ action: "pilihSlotJuri", pin: pinInput, slotNum: slot, nama, unsur });
+        if (!slotRes || !slotRes.success) return alert(slotRes?.message || "Slot tidak tersedia.");
 
         globalPin = pinInput;
         globalNama = nama;
         globalUnsur = unsur;
         globalSlot = slot;
-        globalScope = scopeToken;
-        currentCardIndex = 0;
+        globalScope = deteksiScopeToken(loginRes);
 
-        sessionStorage.setItem("PITUA_SESI", JSON.stringify({
-          pin: globalPin,
-          peran: loginRes.peran || "PENGUJI",
-          scope: globalScope,
-          nama: globalNama,
-          unsur: globalUnsur,
-          jabatan: globalUnsur
-        }));
-
+        sessionStorage.setItem("PITUA_SESI", JSON.stringify({ pin: globalPin, peran: "PENGUJI", scope: globalScope, nama: globalNama, unsur: globalUnsur }));
         document.getElementById('lblNamaJuri').innerText = globalNama;
         document.getElementById('lblUnsurJuri').innerText = globalUnsur;
         document.getElementById('lblSlotJuri').innerText = `Slot Juri ${globalSlot}`;
@@ -1915,177 +1662,80 @@
 
         initAllAspectStates();
         renderAspects();
-        if (selectedDevice === 'mobile') {
-          document.getElementById('floatingNav').classList.remove('hidden');
-        }
-
+        if (selectedDevice === 'mobile') document.getElementById('floatingNav').classList.remove('hidden');
         await loadPesertaKadus();
+        mulaiPengumumanBandaraKadus();
       } catch (err) {
-        alert("Gagal masuk ke panel Penilaian PIM (Kadus): " + err.message);
+        alert("Gagal masuk: " + err.message);
       } finally {
         btn.disabled = false;
         btn.innerText = "Mulai Sesi Penilaian PIM (Kadus)";
       }
     }
 
-    function isJabatanKadus_(jabatanText) {
-      const jab = String(jabatanText || "").toLowerCase();
-      return jab.includes('kadus') || jab.includes('kepala dusun') || jab.includes('dusun');
-    }
-
     async function loadPesertaKadus() {
       const select = document.getElementById('selectPeserta');
-      const currentVal = select.value;
-      select.innerHTML = '<option value="">-- Memuat kandidat Penilaian PIM (Kadus)... --</option>';
-
+      select.innerHTML = '<option value="">-- Memuat kandidat PIM (Kadus)... --</option>';
       try {
         const res = await callDesaApi({ action: "getDataPenguji", pin: globalPin, scope: HALAMAN_SCOPE });
-        if (res && res.success === false) {
-          alert(res.message || "Akses data peserta ditolak.");
-          return;
-        }
-        const kadesFromApi = res && (res.namaKepalaDesa || res.kepalaDesa || res.kades || "");
-        if (String(kadesFromApi).trim()) {
-          globalNamaKepalaDesa = String(kadesFromApi).trim();
-        }
-        const list = res && Array.isArray(res.peserta) ? res.peserta : [];
-        let html = '<option value="">-- Pilih Peserta Penilaian PIM (Kadus) --</option>';
-        daftarSemuaPeserta = [];
+        const kades = res?.namaKepalaDesa || res?.kepalaDesa || res?.kades || "";
+        if (String(kades).trim()) globalNamaKepalaDesa = String(kades).trim();
 
-        list.forEach(p => {
-          if (isJabatanKadus_(p.jabatan)) {
-            daftarSemuaPeserta.push(p);
-            const tanda = pesertaSudahDinilai.has(String(p.nik)) ? " ✓" : "";
-            html += `<option value="${escapeHtml(p.nik)}">${escapeHtml(p.nama)} [${escapeHtml(p.jabatan)}]${tanda}</option>`;
-          }
+        daftarSemuaPeserta = (res?.peserta || []).filter(p => {
+          const j = String(p.jabatan || "").toLowerCase();
+          return j.includes("kadus") || j.includes("kepala dusun") || j.includes("dusun");
         });
 
-        select.innerHTML = html;
-        if (currentVal && daftarSemuaPeserta.some(p => String(p.nik) === String(currentVal))) {
-          select.value = currentVal;
-        }
-      } catch (err) {
-        select.innerHTML = '<option value="">-- Gagal memuat kandidat Penilaian PIM (Kadus) --</option>';
-        alert("Gagal memuat data peserta Penilaian PIM (Kadus): " + err.message);
+        select.innerHTML = '<option value="">-- Pilih Peserta Penilaian PIM (Kadus) --</option>' +
+          daftarSemuaPeserta.map(p => `<option value="${escapeHtml(p.nik)}">${escapeHtml(p.nama)} [${escapeHtml(p.jabatan)}]${pesertaSudahDinilai.has(String(p.nik)) ? " ✓" : ""}</option>`).join("");
+      } catch (e) {
+        select.innerHTML = '<option value="">-- Gagal memuat kandidat --</option>';
       }
-    }
-
-    function isSlotTerpakai_(stObj, slotNum) {
-      if (!stObj) return false;
-      if (stObj["j" + slotNum]) return true;
-      if (Array.isArray(stObj.slots)) {
-        return stObj.slots.some(s => String(s && s.slotNum) === String(slotNum));
-      }
-      if (Array.isArray(stObj.usedSlots)) {
-        return stObj.usedSlots.map(String).includes(String(slotNum));
-      }
-      return false;
     }
 
     async function pilihPesertaHandler() {
       const nik = document.getElementById('selectPeserta').value;
-      const infoEl = document.getElementById('infoSlotStatus');
-
       initAllAspectStates();
       renderAspects();
-
-      if (!nik) {
-        infoEl.innerText = "";
-        return;
-      }
-
-      const pesertaObj = daftarSemuaPeserta.find(p => String(p.nik) === String(nik));
-      if (pesertaObj && pesertaObj.namaKepalaDesa) {
-        globalNamaKepalaDesa = String(pesertaObj.namaKepalaDesa).trim();
-      }
-
-      if (pesertaSudahDinilai.has(String(nik)) || pesertaTerkunciSlot.has(String(nik))) {
-        alert(`⛔ Peserta "${pesertaObj ? pesertaObj.nama : nik}" sudah dinilai pada Penilaian PIM (Kadus) di slot Anda. Gunakan "Buka Kunci Slot Peserta" jika ingin mengubah.`);
-        document.getElementById('selectPeserta').value = "";
-        infoEl.innerText = "";
-        return;
-      }
-
-      try {
-        const st = await callDesaApi({ action: "getStatusJuriPeserta", nik: nik, pin: globalPin });
-        if (st && st.namaKepalaDesa) {
-          globalNamaKepalaDesa = String(st.namaKepalaDesa).trim();
-        }
-        if (isSlotTerpakai_(st, globalSlot)) {
-          pesertaTerkunciSlot.add(String(nik));
-          alert(`⛔ Slot Juri ${globalSlot} untuk peserta "${pesertaObj ? pesertaObj.nama : nik}" sudah tercatat di database.`);
-          document.getElementById('selectPeserta').value = "";
-          infoEl.innerText = "";
-          return;
-        }
-
-        const ringkasSlot = [
-          `Slot 1: ${isSlotTerpakai_(st, 1) ? "Sudah" : "Belum"}`,
-          `Slot 2: ${isSlotTerpakai_(st, 2) ? "Sudah" : "Belum"}`,
-          `Slot 3: ${isSlotTerpakai_(st, 3) ? "Sudah" : "Belum"}`
-        ].join(" | ");
-        infoEl.innerText = `✅ Kandidat: ${pesertaObj ? pesertaObj.nama : nik} (${ringkasSlot})`;
-        infoEl.className = "text-xs text-emerald-400 mt-1.5 font-medium";
-      } catch (err) {
-        infoEl.innerText = "⚠️ Gagal memeriksa status slot peserta.";
-        infoEl.className = "text-xs text-amber-400 mt-1.5 font-medium";
-      }
+      if (!nik) return;
+      const p = daftarSemuaPeserta.find(x => String(x.nik) === String(nik));
+      if (p?.namaKepalaDesa) globalNamaKepalaDesa = String(p.namaKepalaDesa).trim();
+      document.getElementById('infoSlotStatus').innerText = `✅ Kandidat: ${p ? p.nama : nik}`;
     }
 
     function bukaKunciKadusDialog() {
       const nik = document.getElementById('selectPeserta').value;
-      if (!nik) {
-        alert("Pilih peserta terlebih dahulu untuk membuka kunci slot.");
-        return;
-      }
+      if (!nik) return alert("Pilih peserta terlebih dahulu.");
       pesertaTerkunciSlot.delete(String(nik));
       pesertaSudahDinilai.delete(String(nik));
-      alert("Kunci lokal slot peserta dibuka. Anda dapat menginput ulang nilai Penilaian PIM (Kadus) untuk peserta ini.");
+      alert("Kunci lokal slot dibuka.");
     }
 
     async function submitNilai(autoPrintAfterSave = false) {
       const nik = document.getElementById('selectPeserta').value;
-      if (!nik) {
-        alert("Silakan pilih kandidat peserta Penilaian PIM (Kadus) terlebih dahulu!");
-        return;
-      }
-
+      if (!nik) return alert("Pilih peserta terlebih dahulu!");
       const activeAspects = getActiveAspectsForCurrentSlot();
 
       for (let i = 0; i < activeAspects.length; i++) {
-        const a = activeAspects[i];
-        const calc = hitungSkorAspek(a.id);
-        const cardEl = document.getElementById(`card-aspect-${i}`);
+        const calc = hitungSkorAspek(activeAspects[i].id);
         if (typeof calc.skor !== "number" || isNaN(calc.skor)) {
-          alert(`⚠️ Klik aspek "${a.title}" untuk mengisi kriteria penilaian terlebih dahulu.`);
-          if (cardEl) cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
-          return;
+          return alert(`Klik aspek "${activeAspects[i].title}" untuk menilai terlebih dahulu.`);
         }
       }
 
-      const calcAvg = calculateAverage();
-      const totalSkor = calcAvg.total;
-      const avg = calcAvg.average;
-      const pesertaObj = daftarSemuaPeserta.find(p => String(p.nik) === String(nik));
-      const namaPeserta = pesertaObj ? pesertaObj.nama : nik;
-      const jabatanPeserta = pesertaObj ? pesertaObj.jabatan : "Kepala Dusun";
-      const namaKades = (pesertaObj && pesertaObj.namaKepalaDesa) || globalNamaKepalaDesa || NAMA_KEPALA_DESA_RESMI;
+      const { total: totalSkor, average: avg } = calculateAverage();
+      const p = daftarSemuaPeserta.find(x => String(x.nik) === String(nik));
+      const namaPeserta = p ? p.nama : nik;
+      const jabatanPeserta = p ? p.jabatan : "Kepala Dusun";
+      const namaKades = p?.namaKepalaDesa || globalNamaKepalaDesa || NAMA_KEPALA_DESA_RESMI;
 
-      const scores = sixAspectsList.map(a => {
-        const c = hitungSkorAspek(a.id);
-        return typeof c.skor === "number" && !isNaN(c.skor) ? c.skor : 0;
-      });
-
+      const scores = sixAspectsList.map(a => hitungSkorAspek(a.id).skor ?? 0);
       const rincianIndikator = activeAspects.map(a => {
         const st = aspectStates[a.id] || createEmptyAspectState();
         const c = hitungSkorAspek(a.id);
         const ket = String(st.keterangan || "").trim();
         const detailKriteria = buildDetailKriteriaAspek(a.id);
-
-        const ringkasanTeks = detailKriteria
-          .map(dk => `${dk.no}. [${dk.status}] ${dk.teks}`)
-          .join(" ; ");
-
+        const ringkasanTeks = detailKriteria.map(dk => `${dk.no}. [${dk.status}] ${dk.teks}`).join(" ; ");
         const alasanGabungan = [
           `Sesuai: ${c.sesuaiCount}/7 | Kurang: ${c.kurangCount}/7`,
           `Rincian: ${ringkasanTeks}`,
@@ -2101,85 +1751,39 @@
           jumlahCentang: c.sesuaiCount,
           jumlahKekurangan: c.kurangCount,
           keteranganTambahan: ket,
-          detailKriteria: detailKriteria,
-          alasanGabungan: alasanGabungan
+          detailKriteria,
+          alasanGabungan
         };
       });
 
-      const rincianSlotPenguji = [
-        {
-          slotNum: globalSlot,
-          namaJuri: globalNama,
-          unsurJuri: globalUnsur,
-          totalSkor: totalSkor,
-          rataRata: avg
-        }
-      ];
-
-      const btnSimpan = document.getElementById('btnSubmitNilai');
-      const btnSimpanCetak = document.getElementById('btnSubmitAndPrint');
-      if (btnSimpan) {
-        btnSimpan.disabled = true;
-        btnSimpan.innerText = "Menyimpan Nilai...";
-      }
-      if (btnSimpanCetak) {
-        btnSimpanCetak.disabled = true;
-        btnSimpanCetak.innerText = "Menyimpan...";
-      }
+      const rincianSlotPenguji = [{ slotNum: globalSlot, namaJuri: globalNama, unsurJuri: globalUnsur, totalSkor, rataRata: avg }];
 
       try {
-        const payloadFoto = fotoPenampilanData && (fotoPenampilanData.bytes || fotoPenampilanData.fileUrl)
-          ? {
-              name: fotoPenampilanData.name,
-              mimeType: fotoPenampilanData.mimeType,
-              bytes: fotoPenampilanData.bytes || "",
-              fileUrl: fotoPenampilanData.fileUrl || ""
-            }
-          : null;
-
         const res = await callDesaApi({
           action: "simpanNilaiKadus",
           pin: globalPin,
           data: {
-            nik: nik,
-            nama: namaPeserta,
-            jabatan: jabatanPeserta,
-            namaKepalaDesa: namaKades,
-            slotNum: globalSlot,
-            namaJuri: globalNama,
-            unsurJuri: globalUnsur,
-            totalSkor: totalSkor,
-            rataRata: avg,
-            rincianSlotPenguji: rincianSlotPenguji,
-            scores: scores,
-            rincianIndikator: rincianIndikator,
-            fotoPenampilan: payloadFoto,
-            buktiUrl: (fotoPenampilanData && fotoPenampilanData.fileUrl) || ""
+            nik, nama: namaPeserta, jabatan: jabatanPeserta, namaKepalaDesa: namaKades,
+            slotNum: globalSlot, namaJuri: globalNama, unsurJuri: globalUnsur,
+            totalSkor, rataRata: avg, rincianSlotPenguji, scores, rincianIndikator,
+            fotoPenampilan: fotoPenampilanData ? {
+              name: fotoPenampilanData.name,
+              mimeType: fotoPenampilanData.mimeType,
+              bytes: fotoPenampilanData.bytes || "",
+              fileUrl: fotoPenampilanData.fileUrl || ""
+            } : null
           }
         });
 
-        if (res && res.success) {
-          if (res.fileUrl && fotoPenampilanData) {
-            fotoPenampilanData.fileUrl = res.fileUrl;
-          }
+        if (res?.success) {
           pesertaSudahDinilai.add(String(nik));
           pesertaTerkunciSlot.add(String(nik));
-          alert(`✅ Penilaian PIM (Kadus) Slot ${globalSlot} untuk ${namaPeserta} berhasil disimpan!\nTotal Skor Slot: ${totalSkor} | Rata-rata: ${avg.toFixed(2)}`);
           tampilkanLembarCetak(namaPeserta, nik, jabatanPeserta, namaKades, rincianIndikator, rincianSlotPenguji, totalSkor, avg, autoPrintAfterSave);
         } else {
-          alert("Gagal menyimpan nilai: " + (res && res.message ? res.message : "Respon tidak valid."));
+          alert(res?.message || "Gagal menyimpan nilai.");
         }
-      } catch (err) {
-        alert("Gagal menyimpan nilai: " + err.message);
-      } finally {
-        if (btnSimpan) {
-          btnSimpan.disabled = false;
-          btnSimpan.innerText = "💾 Simpan Nilai PIM (Kadus)";
-        }
-        if (btnSimpanCetak) {
-          btnSimpanCetak.disabled = false;
-          btnSimpanCetak.innerText = "💾🖨️ Simpan & Cetak Hasil";
-        }
+      } catch (e) {
+        alert("Gagal menyimpan nilai: " + e.message);
       }
     }
 
@@ -2200,141 +1804,59 @@
       document.getElementById('printTgl').innerText = new Date().toLocaleDateString('id-ID');
       document.getElementById('printGrandTotal').innerText = avg.toFixed(2);
 
-      const perPengujiHtml = (rincianSlotPenguji || []).map(sp =>
-        `<div>• <b>Slot ${escapeHtml(sp.slotNum)} — <span class="single-line-name">${escapeHtml(sp.namaJuri)}</span></b> (${escapeHtml(sp.unsurJuri)}): Total Skor <b>${escapeHtml(sp.totalSkor)}</b> | Rata-Rata <b>${Number(sp.rataRata || 0).toFixed(2)}</b></div>`
-      ).join("") + `<div class="pt-1 border-t border-slate-300 font-bold text-slate-900">Nilai Akhir / Rata-Rata Tercatat: ${avg.toFixed(2)} / 100</div>`;
-      document.getElementById('printRincianPengujiBox').innerHTML = perPengujiHtml;
+      document.getElementById('printRincianPengujiBox').innerHTML = rincianSlotPenguji.map(sp =>
+        `<div>• <b>Slot ${escapeHtml(sp.slotNum)} — <span class="single-line-name">${escapeHtml(sp.namaJuri)}</span></b> (${escapeHtml(sp.unsurJuri)}): Total <b>${escapeHtml(sp.totalSkor)}</b> | Rata-Rata <b>${Number(sp.rataRata || 0).toFixed(2)}</b></div>`
+      ).join("");
 
-      let tbody = '';
-      let rincianBoxHtml = '';
+      document.getElementById('printTabelBody').innerHTML = rincianIndikator.map(item => `
+        <tr>
+          <td class="border border-slate-400 p-2 font-semibold">${escapeHtml(item.indikator)}</td>
+          <td class="border border-slate-400 p-2 text-center">${escapeHtml(item.predikat)}</td>
+          <td class="border border-slate-400 p-2 text-center font-bold">${escapeHtml(item.skor)}</td>
+          <td class="border border-slate-400 p-2">${escapeHtml(item.alasanGabungan)}</td>
+        </tr>
+      `).join("");
 
-      rincianIndikator.forEach(item => {
-        const ringkasAtas = `Sesuai: ${item.jumlahCentang}/7 | Kurang: ${item.jumlahKekurangan}/7${item.keteranganTambahan ? ` | Catatan: ${item.keteranganTambahan}` : ''}`;
-        tbody += `
-          <tr>
-            <td class="border border-slate-400 p-2 font-semibold">${escapeHtml(item.indikator)}</td>
-            <td class="border border-slate-400 p-2 text-center">${escapeHtml(item.predikat)}</td>
-            <td class="border border-slate-400 p-2 text-center font-bold">${escapeHtml(item.skor)}</td>
-            <td class="border border-slate-400 p-2">${escapeHtml(ringkasAtas)}</td>
-          </tr>
-        `;
-
-        const listKriteriaHtml = (item.detailKriteria || []).map(dk => {
-          const badgeStyle = dk.status === "Sesuai"
-            ? "text-emerald-800 bg-emerald-100 border-emerald-300"
-            : dk.status === "Kurang"
-              ? "text-amber-900 bg-amber-100 border-amber-300"
-              : "text-slate-600 bg-slate-100 border-slate-300";
-
-          return `
-            <li class="flex items-start justify-between gap-2 py-1 border-b border-slate-200 last:border-b-0">
-              <span><b>${dk.no}.</b> ${escapeHtml(dk.teks)}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 ${badgeStyle}">${escapeHtml(dk.status)}</span>
-            </li>
-          `;
-        }).join("");
-
-        rincianBoxHtml += `
-          <div class="bg-white border border-slate-300 rounded-lg p-3 space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-2 font-bold text-slate-900">
-              <span>${escapeHtml(item.indikator)}</span>
-              <span>Skor: ${escapeHtml(item.skor)} (${escapeHtml(item.predikat)})</span>
-            </div>
-            <ul class="space-y-0.5 text-slate-700">${listKriteriaHtml}</ul>
-            ${item.keteranganTambahan ? `<p class="text-slate-800 pt-1"><b>Catatan Penguji:</b> ${escapeHtml(item.keteranganTambahan)}</p>` : ""}
-          </div>
-        `;
-      });
-
-      document.getElementById('printTabelBody').innerHTML = tbody;
-      document.getElementById('printRincianKriteriaBox').innerHTML = rincianBoxHtml;
-
-      const fotoWrap = document.getElementById('printFotoPenampilanWrap');
-      const fotoStatus = document.getElementById('printFotoStatus');
-      const fotoImg = document.getElementById('printFotoPreview');
-      if (fotoPenampilanData && (fotoPenampilanData.dataUrl || fotoPenampilanData.fileUrl)) {
-        fotoWrap.classList.remove('hidden');
-        fotoStatus.innerText = `File: ${fotoPenampilanData.name}${fotoPenampilanData.fileUrl ? ' • ' + fotoPenampilanData.fileUrl : ''}`;
-        if (fotoPenampilanData.dataUrl) {
-          fotoImg.src = fotoPenampilanData.dataUrl;
-          fotoImg.classList.remove('hidden');
-        } else {
-          fotoImg.classList.add('hidden');
-        }
-      } else {
-        fotoWrap.classList.add('hidden');
-        fotoImg.classList.add('hidden');
-      }
+      document.getElementById('printRincianKriteriaBox').innerHTML = rincianIndikator.map(item => `
+        <div class="bg-white border border-slate-300 rounded-lg p-3 space-y-1">
+          <div class="font-bold text-slate-900">${escapeHtml(item.indikator)} — Skor ${escapeHtml(item.skor)} (${escapeHtml(item.predikat)})</div>
+          <ul class="space-y-0.5 text-slate-700">
+            ${(item.detailKriteria || []).map(dk => `<li><b>${dk.no}.</b> [${escapeHtml(dk.status)}] ${escapeHtml(dk.teks)}</li>`).join("")}
+          </ul>
+        </div>
+      `).join("");
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (autoPrintAfterSave) {
-        setTimeout(() => {
-          window.print();
-        }, 250);
-      }
+      if (autoPrintAfterSave) setTimeout(() => window.print(), 250);
     }
 
     function lanjutNilaiBerikutnya() {
       document.getElementById('printSection').classList.add('hidden');
       document.getElementById('scoringSection').classList.remove('hidden');
       document.getElementById('selectPeserta').value = "";
-      document.getElementById('infoSlotStatus').innerText = "";
-      currentCardIndex = 0;
-
       initAllAspectStates();
       renderAspects();
       loadPesertaKadus();
-
-      if (selectedDevice === 'mobile') {
-        document.getElementById('floatingNav').classList.remove('hidden');
-      }
+      if (selectedDevice === 'mobile') document.getElementById('floatingNav').classList.remove('hidden');
     }
 
     function keluarPanel() {
-      const belumDinilai = daftarSemuaPeserta
-        .filter(p => !pesertaSudahDinilai.has(String(p.nik)))
-        .map(p => `${p.nama} [${p.jabatan}]`);
-
-      if (belumDinilai.length > 0) {
-        const lanjut = confirm(
-          `⚠️ Masih ada ${belumDinilai.length} kandidat Penilaian PIM (Kadus) yang belum Anda nilai:\n- ${belumDinilai.join("\n- ")}\n\nApakah Anda tetap ingin keluar dari panel?`
-        );
-        if (!lanjut) return;
-      }
-
+      hentikanPengumumanBandaraKadus();
       sessionStorage.removeItem("PITUA_SESI");
-      sessionStorage.removeItem("PITUA_TOKEN_TRANSFER");
-      bersihkanIdentitasTerkunci();
       window.location.href = "./index.html";
     }
 
     window.onload = async function () {
       bersihkanIdentitasTerkunci();
       renderAspects();
-
-      let pinAwal = "";
       try {
         const transfer = JSON.parse(sessionStorage.getItem("PITUA_TOKEN_TRANSFER") || "null");
-        if (transfer && transfer.pin) {
-          pinAwal = String(transfer.pin).trim();
+        if (transfer?.pin) {
           sessionStorage.removeItem("PITUA_TOKEN_TRANSFER");
+          document.getElementById('inputPinPenguji').value = String(transfer.pin).trim();
+          await verifikasiTokenOtomatis(String(transfer.pin).trim());
         }
       } catch (e) {}
-
-      if (!pinAwal) {
-        try {
-          const saved = JSON.parse(sessionStorage.getItem("PITUA_SESI") || "null");
-          if (saved && isPeranPenguji_(saved.peran) && saved.pin) {
-            pinAwal = String(saved.pin).trim();
-          }
-        } catch (e) {}
-      }
-
-      if (pinAwal) {
-        document.getElementById('inputPinPenguji').value = pinAwal;
-        await verifikasiTokenOtomatis(pinAwal);
-      }
-
       setupLoginSlotChecker();
       updateAllFullscreenButtons();
     };
