@@ -204,11 +204,12 @@
       cursor: not-allowed !important;
     }
 
-    /* Nama satu baris rapi tanpa pecah kata/gelar */
+    /* Nama satu baris rapi di layar maupun saat cetak */
     .single-line-name {
       white-space: nowrap;
       display: inline-block;
       line-height: 1.25;
+      font-size: 11px;
     }
 
     @media print {
@@ -216,6 +217,7 @@
       body.pitua-pseudo-fullscreen { position: static !important; overflow: visible !important; }
       .no-print { display: none !important; }
       .print-area { display: block !important; width: 100%; max-width: 100% !important; background: white; color: black; padding: 12px !important; }
+      .single-line-name { font-size: 10.5px; }
     }
   </style>
 </head>
@@ -308,7 +310,7 @@
       </div>
       <div class="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
         <div id="userInfoBadge" class="hidden text-xs bg-slate-900 border border-slate-700 px-3 py-2 rounded-xl text-slate-300">
-          Penguji: <span id="lblNamaJuri" class="font-bold text-white"></span> (<span id="lblUnsurJuri" style="color: var(--highlight-text);" class="font-bold"></span>) | <span id="lblSlotJuri" class="text-emerald-400 font-bold"></span>
+          Penguji: <span id="lblNamaJuri" class="font-bold text-white single-line-name"></span> (<span id="lblUnsurJuri" style="color: var(--highlight-text);" class="font-bold"></span>) | <span id="lblSlotJuri" class="text-emerald-400 font-bold"></span>
         </div>
         <button type="button" onclick="toggleFullscreenPanel()"
           class="btn-fullscreen glossy-btn glossy-highlight font-bold text-xs px-3 py-2 rounded-xl transition">
@@ -499,7 +501,15 @@
           </tfoot>
         </table>
 
-        <!-- RINCIAN LENGKAP 7 KRITERIA PER ASPEK (SEPERTI RINCIAN Q&A WAWANCARA) -->
+        <!-- RINCIAN NILAI TIAP SLOT / PENGUJI + NILAI AKHIR -->
+        <div class="border border-slate-300 rounded-xl p-3.5 bg-slate-50 space-y-2 text-xs">
+          <div class="font-extrabold uppercase tracking-wide text-slate-900 border-b border-slate-300 pb-1">
+            Rincian Nilai per Penguji / Slot &amp; Nilai Akhir
+          </div>
+          <div id="printRincianPengujiBox" class="space-y-1 text-slate-800"></div>
+        </div>
+
+        <!-- RINCIAN LENGKAP 7 KRITERIA PER ASPEK -->
         <div class="border border-slate-300 rounded-xl p-3.5 bg-slate-50 space-y-3">
           <div class="text-xs font-extrabold uppercase tracking-wide text-slate-900 border-b border-slate-300 pb-1.5">
             Rincian Penilaian 7 Kriteria per Aspek
@@ -540,11 +550,11 @@
           <div class="grid grid-cols-2 gap-6 text-center">
             <div class="space-y-12">
               <p class="font-bold uppercase">1. KETUA PANITIA</p>
-              <p class="border-b border-slate-900 w-48 mx-auto font-semibold">RAHMAD ALI, S.IP</p>
+              <p class="single-line-name font-semibold border-b border-slate-900 pb-0.5 px-2">RAHMAD ALI, S.IP</p>
             </div>
             <div class="space-y-12">
               <p class="font-bold uppercase">2. SEKRETARIS</p>
-              <p class="border-b border-slate-900 w-48 mx-auto font-semibold">SULTAN TARMIZI KOROMPOT, S.PD</p>
+              <p class="single-line-name font-semibold border-b border-slate-900 pb-0.5 px-2">SULTAN TARMIZI KOROMPOT, S.PD</p>
             </div>
           </div>
 
@@ -552,22 +562,22 @@
           <div class="grid grid-cols-3 gap-4 text-center">
             <div class="space-y-12">
               <p class="font-bold uppercase">3. ANGGOTA</p>
-              <p class="border-b border-slate-900 w-40 mx-auto font-semibold">MAHMUD KOROMPOT, S.PD</p>
+              <p class="single-line-name font-semibold border-b border-slate-900 pb-0.5 px-2">MAHMUD KOROMPOT, S.PD</p>
             </div>
             <div class="space-y-12">
               <p class="font-bold uppercase">4. ANGGOTA</p>
-              <p class="border-b border-slate-900 w-40 mx-auto font-semibold">MIRNA BAHU</p>
+              <p class="single-line-name font-semibold border-b border-slate-900 pb-0.5 px-2">MIRNA BAHU</p>
             </div>
             <div class="space-y-12">
               <p class="font-bold uppercase">5. ANGGOTA</p>
-              <p class="border-b border-slate-900 w-40 mx-auto font-semibold">ILMA AYULA</p>
+              <p class="single-line-name font-semibold border-b border-slate-900 pb-0.5 px-2">ILMA AYULA</p>
             </div>
           </div>
 
           <!-- Baris 3: Kepala Desa tersendiri di bagian bawah -->
           <div class="pt-2 text-center space-y-12">
             <p class="font-bold uppercase">KEPALA DESA</p>
-            <p class="border-b border-slate-900 w-52 mx-auto font-semibold">__________________________</p>
+            <p id="printNamaKepalaDesa" class="single-line-name font-bold border-b border-slate-900 pb-0.5 px-4">KEPALA DESA KOTajin</p>
           </div>
         </div>
       </div>
@@ -910,6 +920,7 @@
     let globalUnsur = '';
     let globalSlot = '';
     let globalScope = '';
+    let globalNamaKepalaDesa = 'KEPALA DESA KOTajin';
     let selectedDevice = 'mobile';
     let daftarSemuaPeserta = [];
     let pesertaSudahDinilai = new Set();
@@ -1027,23 +1038,11 @@
         const labelKurang = kurangBank[i] || `Kriteria ke-${i + 1} (Kurang)`;
 
         if (status === "sesuai") {
-          items.push({
-            no: i + 1,
-            status: "Sesuai",
-            teks: labelSesuai
-          });
+          items.push({ no: i + 1, status: "Sesuai", teks: labelSesuai });
         } else if (status === "kurang") {
-          items.push({
-            no: i + 1,
-            status: "Kurang",
-            teks: labelKurang
-          });
+          items.push({ no: i + 1, status: "Kurang", teks: labelKurang });
         } else {
-          items.push({
-            no: i + 1,
-            status: "Belum Dinilai",
-            teks: labelSesuai
-          });
+          items.push({ no: i + 1, status: "Belum Dinilai", teks: labelSesuai });
         }
       }
       return items;
@@ -1479,6 +1478,11 @@
           return null;
         }
 
+        const kadesFromLogin = res.namaKepalaDesa || res.kepalaDesa || res.kades || "";
+        if (String(kadesFromLogin).trim()) {
+          globalNamaKepalaDesa = String(kadesFromLogin).trim();
+        }
+
         const scopeToken = deteksiScopeToken(res);
         globalScope = scopeToken;
 
@@ -1815,6 +1819,10 @@
 
       try {
         const res = await callDesaApi({ action: "getDataPenguji", pin: pinCurrent, scope: HALAMAN_SCOPE });
+        const kadesRes = (res && (res.namaKepalaDesa || res.kepalaDesa || res.kades)) || "";
+        if (String(kadesRes).trim()) {
+          globalNamaKepalaDesa = String(kadesRes).trim();
+        }
         const slots = res && res.slotKadus ? res.slotKadus : null;
         if (!slots) {
           warningEl.innerHTML = `✅ Slot Juri ${escapeHtml(slotPilihan)} siap digunakan (2 aspek).`;
@@ -1935,6 +1943,10 @@
           alert(res.message || "Akses data peserta ditolak.");
           return;
         }
+        const kadesFromApi = res && (res.namaKepalaDesa || res.kepalaDesa || res.kades || "");
+        if (String(kadesFromApi).trim()) {
+          globalNamaKepalaDesa = String(kadesFromApi).trim();
+        }
         const list = res && Array.isArray(res.peserta) ? res.peserta : [];
         let html = '<option value="">-- Pilih Peserta Penilaian PIM (Kadus) --</option>';
         daftarSemuaPeserta = [];
@@ -1982,6 +1994,10 @@
       }
 
       const pesertaObj = daftarSemuaPeserta.find(p => String(p.nik) === String(nik));
+      if (pesertaObj && pesertaObj.namaKepalaDesa) {
+        globalNamaKepalaDesa = String(pesertaObj.namaKepalaDesa).trim();
+      }
+
       if (pesertaSudahDinilai.has(String(nik)) || pesertaTerkunciSlot.has(String(nik))) {
         alert(`⛔ Peserta "${pesertaObj ? pesertaObj.nama : nik}" sudah dinilai pada Penilaian PIM (Kadus) di slot Anda. Gunakan "Buka Kunci Slot Peserta" jika ingin mengubah.`);
         document.getElementById('selectPeserta').value = "";
@@ -1991,6 +2007,9 @@
 
       try {
         const st = await callDesaApi({ action: "getStatusJuriPeserta", nik: nik, pin: globalPin });
+        if (st && st.namaKepalaDesa) {
+          globalNamaKepalaDesa = String(st.namaKepalaDesa).trim();
+        }
         if (isSlotTerpakai_(st, globalSlot)) {
           pesertaTerkunciSlot.add(String(nik));
           alert(`⛔ Slot Juri ${globalSlot} untuk peserta "${pesertaObj ? pesertaObj.nama : nik}" sudah tercatat di database.`);
@@ -2049,6 +2068,7 @@
       const pesertaObj = daftarSemuaPeserta.find(p => String(p.nik) === String(nik));
       const namaPeserta = pesertaObj ? pesertaObj.nama : nik;
       const jabatanPeserta = pesertaObj ? pesertaObj.jabatan : "Kepala Dusun";
+      const namaKades = (pesertaObj && pesertaObj.namaKepalaDesa) || globalNamaKepalaDesa || "KEPALA DESA KOTajin";
 
       const scores = sixAspectsList.map(a => {
         const c = hitungSkorAspek(a.id);
@@ -2085,6 +2105,16 @@
         };
       });
 
+      const rincianSlotPenguji = [
+        {
+          slotNum: globalSlot,
+          namaJuri: globalNama,
+          unsurJuri: globalUnsur,
+          totalSkor: totalSkor,
+          rataRata: avg
+        }
+      ];
+
       const btnSimpan = document.getElementById('btnSubmitNilai');
       const btnSimpanCetak = document.getElementById('btnSubmitAndPrint');
       if (btnSimpan) {
@@ -2113,11 +2143,13 @@
             nik: nik,
             nama: namaPeserta,
             jabatan: jabatanPeserta,
+            namaKepalaDesa: namaKades,
             slotNum: globalSlot,
             namaJuri: globalNama,
             unsurJuri: globalUnsur,
             totalSkor: totalSkor,
             rataRata: avg,
+            rincianSlotPenguji: rincianSlotPenguji,
             scores: scores,
             rincianIndikator: rincianIndikator,
             fotoPenampilan: payloadFoto,
@@ -2132,7 +2164,7 @@
           pesertaSudahDinilai.add(String(nik));
           pesertaTerkunciSlot.add(String(nik));
           alert(`✅ Penilaian PIM (Kadus) Slot ${globalSlot} untuk ${namaPeserta} berhasil disimpan!\nTotal Skor Slot: ${totalSkor} | Rata-rata: ${avg.toFixed(2)}`);
-          tampilkanLembarCetak(namaPeserta, nik, jabatanPeserta, rincianIndikator, totalSkor, avg, autoPrintAfterSave);
+          tampilkanLembarCetak(namaPeserta, nik, jabatanPeserta, namaKades, rincianIndikator, rincianSlotPenguji, totalSkor, avg, autoPrintAfterSave);
         } else {
           alert("Gagal menyimpan nilai: " + (res && res.message ? res.message : "Respon tidak valid."));
         }
@@ -2150,7 +2182,7 @@
       }
     }
 
-    function tampilkanLembarCetak(nama, nik, jabatan, rincianIndikator, totalSkor, avg, autoPrintAfterSave = false) {
+    function tampilkanLembarCetak(nama, nik, jabatan, namaKades, rincianIndikator, rincianSlotPenguji, totalSkor, avg, autoPrintAfterSave = false) {
       document.getElementById('scoringSection').classList.add('hidden');
       document.getElementById('printSection').classList.remove('hidden');
       document.getElementById('floatingNav').classList.add('hidden');
@@ -2162,9 +2194,15 @@
       document.getElementById('printPenguji').innerText = `${globalNama} (${globalUnsur})`;
       document.getElementById('printSignSlot').innerText = globalSlot;
       document.getElementById('printSignNama').innerText = globalNama;
+      document.getElementById('printNamaKepalaDesa').innerText = namaKades || "KEPALA DESA KOTajin";
       document.getElementById('printTotalScore').innerText = String(totalSkor);
       document.getElementById('printTgl').innerText = new Date().toLocaleDateString('id-ID');
       document.getElementById('printGrandTotal').innerText = avg.toFixed(2);
+
+      const perPengujiHtml = (rincianSlotPenguji || []).map(sp =>
+        `<div>• <b>Slot ${escapeHtml(sp.slotNum)} — <span class="single-line-name">${escapeHtml(sp.namaJuri)}</span></b> (${escapeHtml(sp.unsurJuri)}): Total Skor <b>${escapeHtml(sp.totalSkor)}</b> | Rata-Rata <b>${Number(sp.rataRata || 0).toFixed(2)}</b></div>`
+      ).join("") + `<div class="pt-1 border-t border-slate-300 font-bold text-slate-900">Nilai Akhir / Rata-Rata Tercatat: ${avg.toFixed(2)} / 100</div>`;
+      document.getElementById('printRincianPengujiBox').innerHTML = perPengujiHtml;
 
       let tbody = '';
       let rincianBoxHtml = '';
