@@ -204,12 +204,12 @@
       cursor: not-allowed !important;
     }
 
-    /* Nama satu baris rapi di layar maupun saat cetak */
+    /* Nama wajib satu baris tanpa pecah kata atau gelar */
     .single-line-name {
-      white-space: nowrap;
+      white-space: nowrap !important;
       display: inline-block;
       line-height: 1.25;
-      font-size: 11px;
+      font-size: 10.5px;
     }
 
     @media print {
@@ -217,7 +217,7 @@
       body.pitua-pseudo-fullscreen { position: static !important; overflow: visible !important; }
       .no-print { display: none !important; }
       .print-area { display: block !important; width: 100%; max-width: 100% !important; background: white; color: black; padding: 12px !important; }
-      .single-line-name { font-size: 10.5px; }
+      .single-line-name { font-size: 10px; }
     }
   </style>
 </head>
@@ -577,7 +577,7 @@
           <!-- Baris 3: Kepala Desa tersendiri di bagian bawah -->
           <div class="pt-2 text-center space-y-12">
             <p class="font-bold uppercase">KEPALA DESA</p>
-            <p id="printNamaKepalaDesa" class="single-line-name font-bold border-b border-slate-900 pb-0.5 px-4">KEPALA DESA KOTajin</p>
+            <p id="printNamaKepalaDesa" class="single-line-name font-bold border-b border-slate-900 pb-0.5 px-4">AMIRUDIN SUNGE</p>
           </div>
         </div>
       </div>
@@ -729,6 +729,7 @@
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
     const THEME_STORAGE_KEY = "PITUA_LOGIN_THEME";
     const HALAMAN_SCOPE = "PIM_KADUS";
+    const NAMA_KEPALA_DESA_RESMI = "AMIRUDIN SUNGE";
     const RUTE_PANEL_BY_SCOPE = {
       WAWANCARA: "./wawancara.html",
       KOMPUTER: "./praktik.html",
@@ -920,7 +921,7 @@
     let globalUnsur = '';
     let globalSlot = '';
     let globalScope = '';
-    let globalNamaKepalaDesa = 'KEPALA DESA KOTajin';
+    let globalNamaKepalaDesa = NAMA_KEPALA_DESA_RESMI;
     let selectedDevice = 'mobile';
     let daftarSemuaPeserta = [];
     let pesertaSudahDinilai = new Set();
@@ -2068,7 +2069,7 @@
       const pesertaObj = daftarSemuaPeserta.find(p => String(p.nik) === String(nik));
       const namaPeserta = pesertaObj ? pesertaObj.nama : nik;
       const jabatanPeserta = pesertaObj ? pesertaObj.jabatan : "Kepala Dusun";
-      const namaKades = (pesertaObj && pesertaObj.namaKepalaDesa) || globalNamaKepalaDesa || "KEPALA DESA KOTajin";
+      const namaKades = (pesertaObj && pesertaObj.namaKepalaDesa) || globalNamaKepalaDesa || NAMA_KEPALA_DESA_RESMI;
 
       const scores = sixAspectsList.map(a => {
         const c = hitungSkorAspek(a.id);
@@ -2194,7 +2195,7 @@
       document.getElementById('printPenguji').innerText = `${globalNama} (${globalUnsur})`;
       document.getElementById('printSignSlot').innerText = globalSlot;
       document.getElementById('printSignNama').innerText = globalNama;
-      document.getElementById('printNamaKepalaDesa').innerText = namaKades || "KEPALA DESA KOTajin";
+      document.getElementById('printNamaKepalaDesa').innerText = namaKades || NAMA_KEPALA_DESA_RESMI;
       document.getElementById('printTotalScore').innerText = String(totalSkor);
       document.getElementById('printTgl').innerText = new Date().toLocaleDateString('id-ID');
       document.getElementById('printGrandTotal').innerText = avg.toFixed(2);
