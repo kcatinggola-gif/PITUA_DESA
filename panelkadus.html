@@ -204,11 +204,18 @@
       cursor: not-allowed !important;
     }
 
+    /* Nama satu baris rapi tanpa pecah kata/gelar */
+    .single-line-name {
+      white-space: nowrap;
+      display: inline-block;
+      line-height: 1.25;
+    }
+
     @media print {
       body { background: white !important; background-image: none !important; color: black !important; }
       body.pitua-pseudo-fullscreen { position: static !important; overflow: visible !important; }
       .no-print { display: none !important; }
-      .print-area { display: block !important; width: 100%; background: white; color: black; }
+      .print-area { display: block !important; width: 100%; max-width: 100% !important; background: white; color: black; padding: 12px !important; }
     }
   </style>
 </head>
@@ -423,7 +430,7 @@
           <span id="slotBidangHint" class="text-[11px] font-semibold text-emerald-300"></span>
         </div>
         <p class="text-[11px] text-slate-300 leading-relaxed">
-          Klik langsung pada judul aspek untuk membuka <b>7 kriteria penilaian</b>. Predikat &amp; skor per aspek: <b>0–2 centang</b> = <b>Kurang (60–67)</b>, <b>3–4 centang</b> = <b>Cukup (71–75)</b>, <b>5 centang</b> = <b>Baik (80)</b>, <b>6 centang</b> = <b>Sangat Baik (89)</b>, dan <b>7 centang penuh</b> = <b>Luar Biasa (98)</b>.
+          Klik langsung pada judul aspek untuk membuka <b>7 kriteria penilaian</b>. Predikat &amp; skor per aspek: <b>0–2 centang</b> = <b>Kurang (60–67)</b>, <b>3–4 centang</b> = <b>Cukup (71–75)</b>, <b>5 centang</b> = <b>Baik (80)</b>, <b>6 centang</b> = <b>Sangat Baik (89)</b>, dan <b>7 centang penuh</b> = <b>Luar Biasa (98)</b>. Rincian lengkap tiap kriteria akan ikut tercetak pada lembar hasil.
         </p>
       </div>
 
@@ -444,7 +451,7 @@
     </div>
 
     <!-- CONTAINER CETAK HASIL -->
-    <div id="printSection" class="hidden bg-white text-slate-900 p-8 rounded-2xl shadow-2xl max-w-3xl mx-auto space-y-6 print-area">
+    <div id="printSection" class="hidden bg-white text-slate-900 p-6 sm:p-8 rounded-2xl shadow-2xl max-w-4xl mx-auto space-y-6 print-area">
       <div class="flex items-center justify-between gap-4 border-b-2 border-slate-900 pb-4">
         <img src="./logo-gorut.png"
           data-fallback-src="https://lh3.googleusercontent.com/d/1CmHQ0AYoSwC3cuyiV97AMyu1KFvEeQM9"
@@ -463,32 +470,43 @@
           class="h-14 w-14 object-contain shrink-0">
       </div>
 
-      <div class="grid grid-cols-2 text-xs gap-2 bg-slate-100 p-3 rounded-lg border border-slate-300">
+      <div class="grid grid-cols-1 sm:grid-cols-2 text-xs gap-2.5 bg-slate-100 p-3.5 rounded-lg border border-slate-300">
         <div><b>Nama Peserta:</b> <span id="printNama">-</span></div>
         <div><b>NIK:</b> <span id="printNik">-</span></div>
         <div><b>Jabatan:</b> <span id="printJabatan">-</span></div>
-        <div><b>Penguji / Juri:</b> <span id="printPenguji">-</span></div>
-        <div class="col-span-2"><b>Tanggal:</b> <span id="printTgl">-</span></div>
+        <div><b>Penguji / Juri:</b> <span id="printPenguji" class="single-line-name font-semibold">-</span></div>
+        <div class="sm:col-span-2"><b>Tanggal:</b> <span id="printTgl">-</span></div>
       </div>
 
-      <table class="w-full text-xs border-collapse border border-slate-400">
-        <thead>
-          <tr class="bg-slate-200 text-slate-900">
-            <th class="border border-slate-400 p-2 text-left">Aspek Penilaian PIM (Kadus)</th>
-            <th class="border border-slate-400 p-2 text-center w-28">Predikat</th>
-            <th class="border border-slate-400 p-2 text-center w-20">Skor</th>
-            <th class="border border-slate-400 p-2 text-left">Ringkasan Kriteria (Sesuai / Kurang)</th>
-          </tr>
-        </thead>
-        <tbody id="printTabelBody"></tbody>
-        <tfoot>
-          <tr class="bg-slate-100 font-bold">
-            <td colspan="2" class="border border-slate-400 p-2 text-right">TOTAL SKOR SLOT:</td>
-            <td class="border border-slate-400 p-2 text-center text-slate-900 text-sm" id="printTotalScore">0</td>
-            <td class="border border-slate-400 p-2 text-left text-amber-800">Rata-Rata: <span id="printGrandTotal">0.00</span></td>
-          </tr>
-        </tfoot>
-      </table>
+      <!-- TABEL RINGKASAN ASPEK & RINCIAN 7 KRITERIA -->
+      <div class="space-y-4">
+        <table class="w-full text-xs border-collapse border border-slate-400">
+          <thead>
+            <tr class="bg-slate-200 text-slate-900">
+              <th class="border border-slate-400 p-2 text-left">Aspek Penilaian PIM (Kadus)</th>
+              <th class="border border-slate-400 p-2 text-center w-24">Predikat</th>
+              <th class="border border-slate-400 p-2 text-center w-16">Skor</th>
+              <th class="border border-slate-400 p-2 text-left">Ringkasan Kriteria &amp; Catatan</th>
+            </tr>
+          </thead>
+          <tbody id="printTabelBody"></tbody>
+          <tfoot>
+            <tr class="bg-slate-100 font-bold">
+              <td colspan="2" class="border border-slate-400 p-2 text-right">TOTAL SKOR SLOT:</td>
+              <td class="border border-slate-400 p-2 text-center text-slate-900 text-sm" id="printTotalScore">0</td>
+              <td class="border border-slate-400 p-2 text-left text-amber-800">Rata-Rata: <span id="printGrandTotal">0.00</span></td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <!-- RINCIAN LENGKAP 7 KRITERIA PER ASPEK (SEPERTI RINCIAN Q&A WAWANCARA) -->
+        <div class="border border-slate-300 rounded-xl p-3.5 bg-slate-50 space-y-3">
+          <div class="text-xs font-extrabold uppercase tracking-wide text-slate-900 border-b border-slate-300 pb-1.5">
+            Rincian Penilaian 7 Kriteria per Aspek
+          </div>
+          <div id="printRincianKriteriaBox" class="space-y-3 text-xs"></div>
+        </div>
+      </div>
 
       <div id="printFotoPenampilanWrap" class="hidden text-xs bg-slate-50 p-3 rounded-lg border border-slate-300 space-y-2">
         <p class="font-bold">Lampiran Foto Penampilan Calon Kadus (Opsional):</p>
@@ -496,18 +514,61 @@
         <img id="printFotoPreview" src="" alt="Foto Penampilan Calon Kadus" class="hidden max-h-56 rounded-lg border border-slate-300 object-contain">
       </div>
 
-      <div class="flex justify-between pt-8 text-xs">
-        <div class="text-center">
-          <p>Mengetahui,</p>
-          <p class="font-bold">Panitia Seleksi</p>
-          <br><br><br>
-          <p class="border-b border-slate-900 w-36 mx-auto"></p>
+      <!-- BLOK TANDA TANGAN PENGUJI & TIM PANITIA + KEPALA DESA -->
+      <div class="pt-4 space-y-6 text-xs">
+        <div class="flex justify-between items-end gap-6 px-2">
+          <div class="text-center w-44">
+            <p>Mengetahui,</p>
+            <p class="font-bold">Panitia Seleksi</p>
+            <br><br>
+            <p class="border-b border-slate-900 w-full mx-auto"></p>
+          </div>
+          <div class="text-center">
+            <p>Atinggola, 2026</p>
+            <p class="font-bold">Juri / Penguji Slot <span id="printSignSlot">1</span></p>
+            <br><br>
+            <p id="printSignNama" class="single-line-name font-bold border-b border-slate-900 pb-0.5 px-2">-</p>
+          </div>
         </div>
-        <div class="text-center">
-          <p>Atinggola, 2026</p>
-          <p class="font-bold">Juri / Penguji Slot <span id="printSignSlot">1</span></p>
-          <br><br><br>
-          <p class="border-b border-slate-900 w-36 mx-auto font-bold" id="printSignNama">-</p>
+
+        <div class="border-t border-slate-300 pt-4 space-y-5">
+          <p class="text-center font-extrabold uppercase tracking-wide text-slate-800">
+            TIM PANITIA PENYELENGGARA &amp; PENGUJI SELEKSI:
+          </p>
+
+          <!-- Baris 1: Ketua Panitia & Sekretaris sejajar -->
+          <div class="grid grid-cols-2 gap-6 text-center">
+            <div class="space-y-12">
+              <p class="font-bold uppercase">1. KETUA PANITIA</p>
+              <p class="border-b border-slate-900 w-48 mx-auto font-semibold">RAHMAD ALI, S.IP</p>
+            </div>
+            <div class="space-y-12">
+              <p class="font-bold uppercase">2. SEKRETARIS</p>
+              <p class="border-b border-slate-900 w-48 mx-auto font-semibold">SULTAN TARMIZI KOROMPOT, S.PD</p>
+            </div>
+          </div>
+
+          <!-- Baris 2: 3 Anggota Panitia sejajar -->
+          <div class="grid grid-cols-3 gap-4 text-center">
+            <div class="space-y-12">
+              <p class="font-bold uppercase">3. ANGGOTA</p>
+              <p class="border-b border-slate-900 w-40 mx-auto font-semibold">MAHMUD KOROMPOT, S.PD</p>
+            </div>
+            <div class="space-y-12">
+              <p class="font-bold uppercase">4. ANGGOTA</p>
+              <p class="border-b border-slate-900 w-40 mx-auto font-semibold">MIRNA BAHU</p>
+            </div>
+            <div class="space-y-12">
+              <p class="font-bold uppercase">5. ANGGOTA</p>
+              <p class="border-b border-slate-900 w-40 mx-auto font-semibold">ILMA AYULA</p>
+            </div>
+          </div>
+
+          <!-- Baris 3: Kepala Desa tersendiri di bagian bawah -->
+          <div class="pt-2 text-center space-y-12">
+            <p class="font-bold uppercase">KEPALA DESA</p>
+            <p class="border-b border-slate-900 w-52 mx-auto font-semibold">__________________________</p>
+          </div>
         </div>
       </div>
 
@@ -914,10 +975,6 @@
 
     initAllAspectStates();
 
-    // Pemetaan centang Sesuai (0..7) ke rentang 60..98:
-    // 0 -> 60 (Kurang), 1 -> 64 (Kurang), 2 -> 67 (Kurang),
-    // 3 -> 71 (Cukup), 4 -> 75 (Cukup), 5 -> 80 (Baik),
-    // 6 -> 89 (Sangat Baik), 7 -> 98 (Luar Biasa)
     const SKOR_DASAR_PER_CENTANG = [60, 64, 67, 71, 75, 80, 89, 98];
 
     function tentukanPredikatDariSkor(skor) {
@@ -947,7 +1004,6 @@
       const idxCentang = Math.max(0, Math.min(7, sesuaiCount));
       let skor = SKOR_DASAR_PER_CENTANG[idxCentang];
 
-      // Penyesuaian jika ada butir yang ditandai 'Kurang'
       if (kurangCount > 0) {
         skor -= kurangCount * 2;
       }
@@ -957,6 +1013,40 @@
       const selisihSkor = skor - 60;
 
       return { skor, predikat, sesuaiCount, kurangCount, selisihSkor };
+    }
+
+    function buildDetailKriteriaAspek(aspectId) {
+      const st = aspectStates[aspectId] || createEmptyAspectState();
+      const sesuaiBank = BANK_7_SESUAI_PER_ASPEK[aspectId] || [];
+      const kurangBank = BANK_7_KURANG_PER_ASPEK[aspectId] || [];
+      const items = [];
+
+      for (let i = 0; i < 7; i++) {
+        const status = st.pages[i] || "kosong";
+        const labelSesuai = sesuaiBank[i] || `Kriteria ke-${i + 1} (Sesuai)`;
+        const labelKurang = kurangBank[i] || `Kriteria ke-${i + 1} (Kurang)`;
+
+        if (status === "sesuai") {
+          items.push({
+            no: i + 1,
+            status: "Sesuai",
+            teks: labelSesuai
+          });
+        } else if (status === "kurang") {
+          items.push({
+            no: i + 1,
+            status: "Kurang",
+            teks: labelKurang
+          });
+        } else {
+          items.push({
+            no: i + 1,
+            status: "Belum Dinilai",
+            teks: labelSesuai
+          });
+        }
+      }
+      return items;
     }
 
     function calculateAverage() {
@@ -1969,11 +2059,17 @@
         const st = aspectStates[a.id] || createEmptyAspectState();
         const c = hitungSkorAspek(a.id);
         const ket = String(st.keterangan || "").trim();
-        const ringkasan = [
-          `Sesuai: ${c.sesuaiCount}/7`,
-          `Kurang: ${c.kurangCount}/7`,
+        const detailKriteria = buildDetailKriteriaAspek(a.id);
+
+        const ringkasanTeks = detailKriteria
+          .map(dk => `${dk.no}. [${dk.status}] ${dk.teks}`)
+          .join(" ; ");
+
+        const alasanGabungan = [
+          `Sesuai: ${c.sesuaiCount}/7 | Kurang: ${c.kurangCount}/7`,
+          `Rincian: ${ringkasanTeks}`,
           ket ? `Catatan: ${ket}` : ""
-        ].filter(Boolean).join(" | ");
+        ].filter(Boolean).join(" • ");
 
         return {
           id: a.id,
@@ -1984,7 +2080,8 @@
           jumlahCentang: c.sesuaiCount,
           jumlahKekurangan: c.kurangCount,
           keteranganTambahan: ket,
-          alasanGabungan: ringkasan
+          detailKriteria: detailKriteria,
+          alasanGabungan: alasanGabungan
         };
       });
 
@@ -2070,17 +2167,48 @@
       document.getElementById('printGrandTotal').innerText = avg.toFixed(2);
 
       let tbody = '';
+      let rincianBoxHtml = '';
+
       rincianIndikator.forEach(item => {
+        const ringkasAtas = `Sesuai: ${item.jumlahCentang}/7 | Kurang: ${item.jumlahKekurangan}/7${item.keteranganTambahan ? ` | Catatan: ${item.keteranganTambahan}` : ''}`;
         tbody += `
           <tr>
-            <td class="border border-slate-400 p-1.5 font-semibold">${escapeHtml(item.indikator)}</td>
-            <td class="border border-slate-400 p-1.5 text-center">${escapeHtml(item.predikat)}</td>
-            <td class="border border-slate-400 p-1.5 text-center font-bold">${escapeHtml(item.skor)}</td>
-            <td class="border border-slate-400 p-1.5">${escapeHtml(item.alasanGabungan)}</td>
+            <td class="border border-slate-400 p-2 font-semibold">${escapeHtml(item.indikator)}</td>
+            <td class="border border-slate-400 p-2 text-center">${escapeHtml(item.predikat)}</td>
+            <td class="border border-slate-400 p-2 text-center font-bold">${escapeHtml(item.skor)}</td>
+            <td class="border border-slate-400 p-2">${escapeHtml(ringkasAtas)}</td>
           </tr>
         `;
+
+        const listKriteriaHtml = (item.detailKriteria || []).map(dk => {
+          const badgeStyle = dk.status === "Sesuai"
+            ? "text-emerald-800 bg-emerald-100 border-emerald-300"
+            : dk.status === "Kurang"
+              ? "text-amber-900 bg-amber-100 border-amber-300"
+              : "text-slate-600 bg-slate-100 border-slate-300";
+
+          return `
+            <li class="flex items-start justify-between gap-2 py-1 border-b border-slate-200 last:border-b-0">
+              <span><b>${dk.no}.</b> ${escapeHtml(dk.teks)}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 ${badgeStyle}">${escapeHtml(dk.status)}</span>
+            </li>
+          `;
+        }).join("");
+
+        rincianBoxHtml += `
+          <div class="bg-white border border-slate-300 rounded-lg p-3 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 font-bold text-slate-900">
+              <span>${escapeHtml(item.indikator)}</span>
+              <span>Skor: ${escapeHtml(item.skor)} (${escapeHtml(item.predikat)})</span>
+            </div>
+            <ul class="space-y-0.5 text-slate-700">${listKriteriaHtml}</ul>
+            ${item.keteranganTambahan ? `<p class="text-slate-800 pt-1"><b>Catatan Penguji:</b> ${escapeHtml(item.keteranganTambahan)}</p>` : ""}
+          </div>
+        `;
       });
+
       document.getElementById('printTabelBody').innerHTML = tbody;
+      document.getElementById('printRincianKriteriaBox').innerHTML = rincianBoxHtml;
 
       const fotoWrap = document.getElementById('printFotoPenampilanWrap');
       const fotoStatus = document.getElementById('printFotoStatus');
