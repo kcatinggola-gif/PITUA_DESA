@@ -8,95 +8,121 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-base: #020617;
-      --bg-overlay: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 42%),
-                    radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.2), transparent 45%);
-      --header-bg: rgba(15, 23, 42, 0.95);
-      --header-border: rgba(255, 255, 255, 0.08);
+      --bg-base: #060b19;
+      --bg-overlay: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.16), transparent 42%),
+                    radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.22), transparent 45%);
+      --header-bg: rgba(2, 6, 23, 0.92);
+      --header-border: rgba(99, 102, 241, 0.35);
       --header-text: #ffffff;
-      --card-bg: rgba(15, 23, 42, 0.95);
-      --card-border: rgba(255, 255, 255, 0.08);
-      --card-text: #f1f5f9;
-      --muted-text: #94a3b8;
-      --accent: #d97706;
-      --accent-hover: #f59e0b;
-      --accent-text: #09090b;
+      --card-bg: rgba(15, 23, 42, 0.88);
+      --card-border: rgba(148, 163, 184, 0.22);
+      --card-text: #f8fafc;
+      --muted-text: #cbd5e1;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-text: #090d16;
       --highlight-text: #fbbf24;
       --font-display: 'Inter', sans-serif;
       --font-body: 'Inter', sans-serif;
+      --text-glow: none;
+    }
+
+    body[data-theme="midnight-command"] {
+      --bg-base: #060b19;
+      --bg-overlay: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.16), transparent 42%),
+                    radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.22), transparent 45%);
+      --header-bg: rgba(2, 6, 23, 0.92);
+      --header-border: rgba(99, 102, 241, 0.35);
+      --header-text: #ffffff;
+      --card-bg: rgba(15, 23, 42, 0.88);
+      --card-border: rgba(148, 163, 184, 0.22);
+      --card-text: #f8fafc;
+      --muted-text: #cbd5e1;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-text: #090d16;
+      --highlight-text: #fbbf24;
+      --font-display: 'Inter', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --text-glow: none;
     }
 
     body[data-theme="solaris-obsidian"] {
-      --bg-base: #1c1008;
-      --bg-overlay: linear-gradient(135deg, rgba(254, 240, 138, 0.16) 0%, rgba(251, 146, 60, 0.16) 50%, rgba(234, 88, 12, 0.22) 100%);
-      --header-bg: rgba(24, 14, 7, 0.95);
+      --bg-base: #ea580c;
+      --bg-overlay: linear-gradient(135deg, rgba(254, 240, 138, 0.92) 0%, rgba(251, 146, 60, 0.88) 52%, rgba(234, 88, 12, 0.94) 100%);
+      --header-bg: rgba(24, 14, 7, 0.92);
       --header-border: rgba(251, 191, 36, 0.45);
       --header-text: #fef08a;
-      --card-bg: rgba(24, 16, 12, 0.95);
+      --card-bg: rgba(15, 15, 18, 0.9);
       --card-border: rgba(251, 191, 36, 0.35);
       --card-text: #fffbeb;
       --muted-text: #fde68a;
       --accent: #f59e0b;
-      --accent-hover: #fbbf24;
+      --accent-hover: #d97706;
       --accent-text: #09090b;
       --highlight-text: #fde047;
       --font-display: 'Space Grotesk', sans-serif;
       --font-body: 'Plus Jakarta Sans', sans-serif;
+      --text-glow: 0 2px 14px rgba(251, 191, 36, 0.28);
     }
 
     body[data-theme="crimson-heritage"] {
-      --bg-base: #2a0a0a;
-      --bg-overlay: linear-gradient(180deg, rgba(185, 28, 28, 0.35) 0%, rgba(127, 29, 29, 0.25) 55%, rgba(15, 23, 42, 0.92) 100%);
+      --bg-base: #991b1b;
+      --bg-overlay: linear-gradient(180deg, rgba(220, 38, 38, 0.95) 0%, rgba(185, 28, 28, 0.92) 48%, rgba(255, 255, 255, 0.96) 52%, rgba(248, 250, 252, 0.98) 100%);
       --header-bg: rgba(127, 29, 29, 0.95);
-      --header-border: rgba(254, 202, 202, 0.35);
+      --header-border: rgba(254, 202, 202, 0.4);
       --header-text: #ffffff;
-      --card-bg: rgba(69, 10, 10, 0.92);
-      --card-border: rgba(254, 202, 202, 0.25);
+      --card-bg: rgba(127, 29, 29, 0.88);
+      --card-border: rgba(255, 255, 255, 0.35);
       --card-text: #ffffff;
-      --muted-text: #fecaca;
-      --accent: #dc2626;
-      --accent-hover: #ef4444;
-      --accent-text: #ffffff;
+      --muted-text: #fee2e2;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-text: #090d16;
       --highlight-text: #fde047;
       --font-display: 'Cinzel', serif;
       --font-body: 'Inter', sans-serif;
+      --text-glow: 0 1px 8px rgba(0, 0, 0, 0.25);
     }
 
     body[data-theme="emerald-cascade"] {
-      --bg-base: #062825;
-      --bg-overlay: linear-gradient(135deg, rgba(13, 148, 136, 0.25) 0%, rgba(20, 184, 166, 0.18) 55%, rgba(254, 243, 199, 0.12) 100%);
-      --header-bg: rgba(17, 94, 89, 0.95);
-      --header-border: rgba(153, 246, 228, 0.35);
+      --bg-base: #0f766e;
+      --bg-overlay: linear-gradient(135deg, rgba(13, 148, 136, 0.92) 0%, rgba(20, 184, 166, 0.85) 55%, rgba(254, 243, 199, 0.92) 100%);
+      --header-bg: rgba(17, 94, 89, 0.94);
+      --header-border: rgba(153, 246, 228, 0.4);
       --header-text: #fefce8;
-      --card-bg: rgba(19, 78, 74, 0.92);
-      --card-border: rgba(153, 246, 228, 0.28);
+      --card-bg: rgba(19, 78, 74, 0.88);
+      --card-border: rgba(254, 243, 199, 0.35);
       --card-text: #fefce8;
       --muted-text: #ccfbf1;
-      --accent: #0d9488;
-      --accent-hover: #14b8a6;
-      --accent-text: #ffffff;
+      --accent: #fbbf24;
+      --accent-hover: #f59e0b;
+      --accent-text: #042f2e;
       --highlight-text: #fef08a;
       --font-display: 'Plus Jakarta Sans', sans-serif;
       --font-body: 'Plus Jakarta Sans', sans-serif;
+      --text-glow: none;
     }
 
     body[data-theme="mocha-chrome-neon"] {
-      --bg-base: #1c1009;
-      --bg-overlay: radial-gradient(circle at 20% 20%, rgba(120, 68, 33, 0.45), transparent 48%),
-                    radial-gradient(circle at 80% 75%, rgba(34, 211, 238, 0.14), transparent 45%);
-      --header-bg: rgba(28, 15, 9, 0.95);
-      --header-border: rgba(103, 232, 249, 0.35);
+      --bg-base: #29180e;
+      --bg-overlay: radial-gradient(circle at 20% 20%, rgba(120, 68, 33, 0.7), transparent 48%),
+                    radial-gradient(circle at 80% 75%, rgba(34, 211, 238, 0.16), transparent 45%),
+                    linear-gradient(145deg, #29180e 0%, #3e2723 55%, #1e293b 100%);
+      --header-bg: rgba(28, 15, 9, 0.94);
+      --header-border: rgba(226, 232, 240, 0.4);
       --header-text: #e2e8f0;
-      --card-bg: rgba(38, 22, 14, 0.94);
-      --card-border: rgba(103, 232, 249, 0.28);
+      --card-bg: rgba(38, 22, 14, 0.9);
+      --card-border: rgba(203, 213, 225, 0.35);
       --card-text: #f8fafc;
       --muted-text: #cbd5e1;
       --accent: #06b6d4;
-      --accent-hover: #22d3ee;
+      --accent-hover: #0891b2;
       --accent-text: #090d16;
       --highlight-text: #67e8f9;
       --font-display: 'Orbitron', sans-serif;
       --font-body: 'Space Grotesk', sans-serif;
+      --text-glow: 0 0 12px rgba(103, 232, 249, 0.45);
     }
 
     body {
@@ -104,7 +130,8 @@
       background-color: var(--bg-base);
       background-image: var(--bg-overlay);
       color: var(--card-text);
-      transition: background 0.35s ease, color 0.25s ease;
+      transition: background 0.45s ease, color 0.35s ease;
+      overflow-x: hidden;
     }
 
     body.pitua-pseudo-fullscreen {
@@ -114,11 +141,113 @@
       overflow-y: auto;
     }
 
-    .font-display-theme { font-family: var(--font-display); }
+    .font-display-theme {
+      font-family: var(--font-display);
+      text-shadow: var(--text-glow);
+    }
+
+    .living-scene {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .cloud-drift {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(18px);
+      opacity: 0.22;
+      animation: driftCloud linear infinite;
+    }
+
+    @keyframes driftCloud {
+      0% { transform: translateX(-25vw) translateY(0px); }
+      50% { transform: translateX(50vw) translateY(-10px); }
+      100% { transform: translateX(125vw) translateY(0px); }
+    }
+
+    .waterfall-curtain {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    body[data-theme="emerald-cascade"] .waterfall-curtain {
+      opacity: 0.55;
+    }
+
+    .waterfall-stream {
+      position: absolute;
+      inset: -100% 0 0 0;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.08) 0px,
+        rgba(204, 251, 241, 0.34) 10px,
+        rgba(255, 255, 255, 0.14) 22px,
+        rgba(94, 234, 212, 0.22) 36px
+      );
+      animation: waterfallFall 1.35s linear infinite;
+    }
+
+    @keyframes waterfallFall {
+      0% { transform: translateY(0%); }
+      100% { transform: translateY(50%); }
+    }
+
+    .water-wave-layer {
+      position: absolute;
+      left: -20%;
+      right: -20%;
+      bottom: -30px;
+      height: 155px;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.14) 0px,
+        rgba(255, 255, 255, 0.32) 60px,
+        rgba(255, 255, 255, 0.08) 120px
+      );
+      border-top: 2px solid rgba(255, 255, 255, 0.42);
+      border-radius: 45% 55% 0 0 / 28px 28px 0 0;
+      animation: waveMove 6s ease-in-out infinite alternate;
+    }
+
+    body[data-theme="emerald-cascade"] .water-wave-layer {
+      opacity: 0.85;
+    }
+
+    @keyframes waveMove {
+      0% { transform: translateX(-5%) translateY(4px) scaleY(0.95); }
+      100% { transform: translateX(5%) translateY(-6px) scaleY(1.06); }
+    }
+
+    .flying-bird {
+      position: absolute;
+      font-size: 16px;
+      opacity: 0.55;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+      animation: birdFly linear infinite;
+    }
+
+    @keyframes birdFly {
+      0% { transform: translateX(-12vw) translateY(0px) scale(0.95); }
+      25% { transform: translateX(22vw) translateY(-14px) scale(1); }
+      50% { transform: translateX(55vw) translateY(6px) scale(1.03); }
+      75% { transform: translateX(85vw) translateY(-10px) scale(0.98); }
+      100% { transform: translateX(115vw) translateY(2px) scale(0.95); }
+    }
 
     .glass-card {
       background: var(--card-bg);
       backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--card-border);
       color: var(--card-text);
       box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
@@ -193,7 +322,7 @@
     @media print {
       body { background: white !important; background-image: none !important; color: black !important; }
       body.pitua-pseudo-fullscreen { position: static !important; overflow: visible !important; }
-      .no-print { display: none !important; }
+      .no-print, .living-scene { display: none !important; }
       .print-area { display: block !important; width: 100%; max-width: 100% !important; background: white; color: black; padding: 12px !important; }
       .single-line-name { font-size: 10px; }
     }
@@ -201,7 +330,27 @@
 </head>
 <body data-theme="midnight-command" class="min-h-screen p-2 sm:p-8 flex flex-col justify-between pb-24">
 
-  <div class="max-w-4xl mx-auto w-full space-y-4 sm:space-y-6">
+  <!-- ANIMASI HIDUP: AWAN, AIR TERJUN & AIR MENGALIR, BURUNG TERBANG -->
+  <div class="living-scene" aria-hidden="true">
+    <div class="cloud-drift w-72 h-24 bg-white top-14" style="animation-duration: 38s; animation-delay: -6s;"></div>
+    <div class="cloud-drift w-96 h-28 bg-amber-100 top-36" style="animation-duration: 52s; animation-delay: -22s;"></div>
+    <div class="cloud-drift w-80 h-24 bg-cyan-100 top-64" style="animation-duration: 45s; animation-delay: -14s;"></div>
+
+    <div class="waterfall-curtain left-6 w-24 sm:w-36 rounded-b-3xl">
+      <div class="waterfall-stream"></div>
+    </div>
+    <div class="waterfall-curtain right-8 w-28 sm:w-44 rounded-b-3xl">
+      <div class="waterfall-stream" style="animation-duration: 1.05s;"></div>
+    </div>
+
+    <div class="flying-bird top-20 text-white" style="animation-duration: 24s; animation-delay: -2s;">🕊️</div>
+    <div class="flying-bird top-32 text-amber-200 text-sm" style="animation-duration: 29s; animation-delay: -11s;">🦅</div>
+    <div class="flying-bird top-48 text-cyan-100 text-xs" style="animation-duration: 33s; animation-delay: -18s;">🕊️</div>
+
+    <div class="water-wave-layer"></div>
+  </div>
+
+  <div class="max-w-4xl mx-auto w-full space-y-4 sm:space-y-6 relative z-10">
     <!-- BAR LOGO DAERAH & LOGO PITUA -->
     <div class="glass-card rounded-2xl px-4 py-3 flex items-center justify-between gap-3 no-print">
       <div class="flex items-center gap-3 min-w-0">
@@ -323,7 +472,9 @@
 
       <div>
         <label style="color: var(--muted-text);" class="block text-xs font-semibold uppercase mb-1">PIN / Token Penguji PIM (Kadus)</label>
-        <input type="password" id="inputPinPenguji" autocomplete="off"
+        <input type="text" id="inputPinPenguji" autocomplete="one-time-code"
+          autocorrect="off" autocapitalize="off" spellcheck="false"
+          style="-webkit-text-security: disc;"
           oninput="handlePinInputChange()" onchange="verifikasiTokenOtomatis()"
           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500 font-semibold"
           placeholder="Masukkan PIN Penguji PIM (Kadus)...">
@@ -429,6 +580,49 @@
           class="glossy-btn glossy-accent w-full font-extrabold py-4 rounded-xl text-sm sm:text-base transition transform active:scale-95">
           💾🖨️ Simpan &amp; Cetak Hasil
         </button>
+      </div>
+
+      <!-- BAGIAN BAWAH PANEL: 5 PERTANYAAN KRUSIAL AUDIENS / JURI PER BOX -->
+      <div id="bankPertanyaanJuriSection" class="bg-slate-950/90 border border-amber-400/40 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+          <div>
+            <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 mb-1">
+              Audiens &amp; Pendalaman Materi Juri
+            </span>
+            <h3 id="judulBankPertanyaanBox" class="font-display-theme text-base sm:text-lg font-extrabold" style="color: var(--highlight-text);">
+              5 Pertanyaan Krusial Juri — Box #1
+            </h3>
+            <p class="text-xs text-slate-300 mt-0.5">
+              Pilih nomor box peserta untuk melihat 5 pertanyaan krusial penguji terkait materi dan kondisi lapangan.
+            </p>
+          </div>
+
+          <div class="w-full sm:w-72 shrink-0">
+            <label for="selectBoxPertanyaanJuri" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
+              Pilih Nomor Box Materi
+            </label>
+            <select id="selectBoxPertanyaanJuri" onchange="renderPertanyaanJuriBox()"
+              class="w-full bg-slate-900 border border-slate-700 text-white text-xs font-bold rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500">
+              <option value="1">Box #1 — Pemetaan Wilayah, Batas Dusun &amp; Potensi Unggulan</option>
+              <option value="2">Box #2 — Pencegahan &amp; Mediasi Konflik Sosial Kemasyarakatan</option>
+              <option value="3">Box #3 — Penggerak Gotong Royong &amp; Partisipasi Pembangunan Dusun</option>
+              <option value="4">Box #4 — Pemutakhiran Data Warga, Kependudukan &amp; Bantuan Sosial</option>
+              <option value="5">Box #5 — Kesiapsiagaan Bencana Lokal &amp; Kelestarian Lingkungan</option>
+              <option value="6">Box #6 — Pembinaan Kamtibmas &amp; Ketertiban Lingkungan Dusun</option>
+              <option value="7">Box #7 — Dukungan Kesehatan Keluarga, Posyandu &amp; Cegah Stunting</option>
+              <option value="8">Box #8 — Pelayanan Respon Cepat Pelayanan Kantibmas Desa (Miras &amp; Narkoba)</option>
+              <option value="9">Box #9 — Pemberdayaan Pemuda, Karang Taruna &amp; Ekonomi Lokal</option>
+              <option value="10">Box #10 — Etika Kerja Internal Kantor Desa &amp; Soliditas Tim</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
+          <span class="text-slate-400">Fokus Topik Box:</span>
+          <span id="badgeTopikBoxJuri" class="font-bold text-amber-300">-</span>
+        </div>
+
+        <div id="daftarPertanyaanJuriBox" class="space-y-2.5"></div>
       </div>
     </div>
 
@@ -691,6 +885,110 @@
       WAWANCARA: "./wawancara.html",
       KOMPUTER: "./praktik.html",
       PIM_KADUS: "./panelkadus.html"
+    };
+
+    // 5 Pertanyaan Krusial Audiens / Juri per Box (Box #1 s.d. Box #10)
+    const PERTANYAAN_KRUSIAL_PER_BOX = {
+      1: {
+        judul: "Pemetaan Wilayah, Batas Dusun & Potensi Unggulan",
+        pertanyaan: [
+          "Langkah pertama apa yang Anda lakukan di lapangan untuk memastikan data batas dusun dan pemetaan potensi SDA serta SDM akurat, bukan sekadar perkiraan?",
+          "Jika potensi dusun cukup beragam, bagaimana cara Anda menentukan skala prioritas program yang paling realistis untuk dikerjakan lebih dulu?",
+          "Kendala apa yang paling mungkin muncul saat menggerakkan potensi SDM atau mengelola lahan di dusun, dan bagaimana Anda mengatasinya?",
+          "Bagaimana Anda mengajak pemilik lahan, tokoh masyarakat, dan warga agar terlibat aktif tanpa merasa dirugikan atau diabaikan?",
+          "Apa ukuran atau indikator konkret yang menunjukkan bahwa pemetaan wilayah dan potensi dusun sudah berjalan baik?"
+        ]
+      },
+      2: {
+        judul: "Pencegahan & Mediasi Konflik Sosial Kemasyarakatan",
+        pertanyaan: [
+          "Saat dua warga atau keluarga bersitegang soal batas kebun atau pagar rumah, apa tindakan pertama Anda agar emosi keduanya cepat mereda?",
+          "Dasar atau bukti apa yang Anda rujuk dan kumpulkan secara objektif sebelum mengajak kedua belah pihak berdiskusi?",
+          "Bagaimana Anda membatasi peran mediasi di tingkat dusun agar tidak melampaui kewenangan dan tetap selaras dengan aturan serta pemerintah desa?",
+          "Bagaimana cara mencegah sengketa batas lahan atau pagar meluas menjadi konflik kelompok atau permusuhan antar-keluarga?",
+          "Setelah kesepakatan tercapai, langkah apa yang Anda lakukan agar hubungan bertetangga tetap rukun dan tidak terulang?"
+        ]
+      },
+      3: {
+        judul: "Penggerak Gotong Royong & Partisipasi Pembangunan Dusun",
+        pertanyaan: [
+          "Bagaimana Anda menyesuaikan waktu dan pola gotong royong agar tetap bisa diikuti warga yang memiliki jam kerja atau aktivitas ekonomi padat?",
+          "Apa pendekatan Anda terhadap warga yang jarang hadir atau cenderung apatis pada kerja bakti pembersihan saluran dan jalan lingkungan?",
+          "Bagaimana cara membagi tugas kerja lapangan secara adil sesuai kemampuan fisik dan kondisi masing-masing warga?",
+          "Setelah saluran atau jalan dibersihkan bersama, bagaimana cara menjaga agar warga tidak kembali membuang sampah atau membiarkannya tersumbat?",
+          "Bagaimana Anda berkoordinasi dengan Kepala Desa dan perangkat terkait bila pekerjaan membutuhkan dukungan alat, material, atau anggaran tambahan?"
+        ]
+      },
+      4: {
+        judul: "Pemutakhiran Data Warga, Kependudukan & Bantuan Sosial",
+        pertanyaan: [
+          "Bagaimana cara Anda memastikan pendataan warga kurang mampu dan kondisi ekonomi keluarga dilakukan secara objektif tanpa unsur kedekatan pribadi?",
+          "Apa jawaban dan langkah konkret Anda ketika ada warga yang protes karena merasa berhak menerima bantuan tetapi belum terdata?",
+          "Bagaimana alur kerja Anda memperbarui data kependudukan (kelahiran, kematian, pindah/datang) agar sinkron dengan administrasi desa?",
+          "Langkah pencegahan apa yang Anda terapkan agar tidak terjadi data ganda, data tidak tepat sasaran, atau penyalahgunaan pendataan?",
+          "Bagaimana cara menyampaikan informasi pendataan dan bantuan kepada warga secara terbuka agar tidak memicu kecurigaan sosial?"
+        ]
+      },
+      5: {
+        judul: "Kesiapsiagaan Bencana Lokal & Kelestarian Lingkungan",
+        pertanyaan: [
+          "Titik atau kawasan mana di dusun yang paling rawan banjir atau longsor, dan apa tanda awal di lapangan yang perlu diwaspadai bersama?",
+          "Bagaimana mekanisme peringatan dini dan jalur evakuasi warga yang praktis diterapkan saat hujan deras atau kondisi darurat terjadi?",
+          "Langkah pencegahan apa yang Anda lakukan untuk menekan penyebab kerusakan lingkungan di dusun, seperti alih fungsi lereng atau penyumbatan aliran air?",
+          "Bagaimana cara melatih kesiapsiagaan warga terhadap potensi bencana tanpa menimbulkan rasa takut atau kepanikan berlebihan?",
+          "Bagaimana koordinasi Anda dengan pemerintah desa, relawan, dan pihak terkait saat terjadi kejadian darurat di wilayah dusun?"
+        ]
+      },
+      6: {
+        judul: "Pembinaan Kamtibmas & Ketertiban Lingkungan Dusun",
+        pertanyaan: [
+          "Bagaimana pendekatan persuasif pertama yang Anda lakukan kepada remaja atau warga terkait kebisingan larut malam dan ketertiban lingkungan?",
+          "Apa langkah lanjutan yang tegas namun tetap terukur apabila teguran awal tidak diindahkan dan gangguan ketertiban terus berulang?",
+          "Bagaimana cara menghidupkan kembali ronda malam atau sistem keamanan lingkungan yang efektif dan tidak membebani warga secara berlebihan?",
+          "Bagaimana Anda melibatkan orang tua, tokoh agama, dan tokoh masyarakat dalam membina perilaku remaja di dusun?",
+          "Di mana batas penanganan masalah keamanan oleh Kepala Dusun, dan kapan Anda berkoordinasi dengan Bhabinkamtibmas, Babinsa, atau pemerintah desa?"
+        ]
+      },
+      7: {
+        judul: "Dukungan Kesehatan Keluarga, Posyandu & Cegah Stunting",
+        pertanyaan: [
+          "Menurut pengamatan Anda, faktor apa yang paling sering membuat kehadiran ibu hamil, balita, dan remaja ke posyandu naik-turun?",
+          "Bagaimana cara Anda mengajak keluarga yang enggan ke posyandu agar mau datang secara sukarela tanpa merasa disalahkan?",
+          "Dukungan nyata apa yang dapat Anda berikan untuk membantu tugas kader posyandu agar pelayanan di dusun berjalan lebih lancar?",
+          "Apa langkah tindak lanjut Anda apabila ditemukan balita bermasalah gizi, ibu hamil berisiko, atau keluarga yang membutuhkan perhatian kesehatan khusus?",
+          "Bagaimana pola koordinasi Anda dengan bidan desa, kader, dan pemerintah desa agar program pencegahan stunting menyasar keluarga yang tepat?"
+        ]
+      },
+      8: {
+        judul: "Pelayanan Respon Cepat Pelayanan Kantibmas Desa (Miras & Narkoba)",
+        pertanyaan: [
+          "Saat terjadi perkelahian atau keributan antarwarga maupun yang melibatkan pihak dari luar desa, apa tindakan respon cepat pertama Anda di lapangan?",
+          "Strategi bertahap apa yang Anda jalankan untuk mengurangi dan menghapus konsumsi miras di lingkungan masyarakat secara berkelanjutan?",
+          "Langkah pencegahan dini apa yang Anda lakukan di tingkat dusun untuk menangkal peredaran dan penyalahgunaan narkoba sejak dini?",
+          "Bagaimana cara menjaga keselamatan warga atau pelapor yang memberikan informasi terkait miras, narkoba, atau gangguan keamanan?",
+          "Bagaimana Anda membangun sinergi cepat dengan Kepala Desa, aparat keamanan, dan tokoh masyarakat agar penanganan kasus tuntas dan tidak membalas dendam?"
+        ]
+      },
+      9: {
+        judul: "Pemberdayaan Pemuda, Karang Taruna & Ekonomi Lokal",
+        pertanyaan: [
+          "Bagaimana cara Anda menggerakkan pemuda dan karang taruna agar memiliki program kegiatan yang aktif, bermanfaat, dan berkesinambungan?",
+          "Potensi keterampilan atau usaha kecil apa yang paling layak dikembangkan di dusun, dan bagaimana cara memetakannya bersama warga?",
+          "Hambatan apa yang biasanya dihadapi pelaku usaha kecil atau pemuda di dusun (permodalan, keterampilan, pemasaran), dan bagaimana mengatasinya?",
+          "Bagaimana cara menjaga agar kegiatan pemberdayaan tidak hanya ramai di awal atau saat kegiatan seremonial saja?",
+          "Bagaimana Anda menghubungkan inisiatif ekonomi atau pemuda di dusun dengan program pemerintah desa, pelatihan, atau BUMDes?"
+        ]
+      },
+      10: {
+        judul: "Etika Kerja Internal Kantor Desa & Soliditas Tim",
+        pertanyaan: [
+          "Bagaimana cara Anda menjaga sikap rendah hati dan etika kerja agar kelebihan atau kecepatan kerja Anda tidak dipersepsikan mendominasi rekan kerja?",
+          "Langkah konkret apa yang Anda ambil untuk mencairkan komunikasi dan membangun kembali keakraban dengan rekan kerja yang bersikap dingin?",
+          "Bagaimana Anda menempatkan diri secara proporsional dan beretika di hadapan pimpinan agar tidak menimbulkan kecemburuan atau salah paham di internal kantor?",
+          "Bagaimana cara memastikan pelayanan administrasi dan koordinasi tugas antarperangkat tetap berjalan lancar meski ada ketegangan personal?",
+          "Komitmen apa yang Anda pegang agar soliditas dan saling menghargai sesama perangkat desa tetap terjaga dalam jangka panjang?"
+        ]
+      }
     };
 
     const TEKS_PENGUMUMAN_BANDARA_KADUS =
@@ -1182,6 +1480,52 @@
       return { total: sum, average: parseFloat(avg) };
     }
 
+    function renderPertanyaanJuriBox() {
+      const sel = document.getElementById('selectBoxPertanyaanJuri');
+      const boxNo = Number(sel?.value || 1);
+      const dataBox = PERTANYAAN_KRUSIAL_PER_BOX[boxNo] || PERTANYAAN_KRUSIAL_PER_BOX[1];
+
+      const judulEl = document.getElementById('judulBankPertanyaanBox');
+      const topikEl = document.getElementById('badgeTopikBoxJuri');
+      const wadahEl = document.getElementById('daftarPertanyaanJuriBox');
+
+      if (judulEl) judulEl.innerText = `5 Pertanyaan Krusial Juri — Box #${boxNo}`;
+      if (topikEl) topikEl.innerText = dataBox.judul;
+      if (!wadahEl) return;
+
+      wadahEl.innerHTML = dataBox.pertanyaan.map((q, idx) => `
+        <div class="bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-amber-400/40 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+          <div class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-lg font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5" style="background: var(--highlight-text); color: #090d16;">
+              ${idx + 1}
+            </span>
+            <p class="text-xs sm:text-sm text-slate-100 leading-relaxed">${escapeHtml(q)}</p>
+          </div>
+          <button type="button" onclick='salinPertanyaanKeCatatan(${JSON.stringify(q)})'
+            class="glossy-btn glossy-panel-link px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 self-end sm:self-center">
+            + Catatan
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function salinPertanyaanKeCatatan(teksPertanyaan) {
+      const activeAspects = getActiveAspectsForCurrentSlot();
+      const targetAspect = activeAspects[0] || sixAspectsList[0];
+      const inputEl = document.getElementById(`ketAspect_${targetAspect.id}`);
+      const baris = `[Box #${document.getElementById('selectBoxPertanyaanJuri')?.value || 1}] ${teksPertanyaan}`;
+
+      if (!aspectStates[targetAspect.id]) aspectStates[targetAspect.id] = createEmptyAspectState();
+      const saatIni = String(aspectStates[targetAspect.id].keterangan || "").trim();
+      aspectStates[targetAspect.id].keterangan = saatIni ? `${saatIni} | ${baris}` : baris;
+
+      if (inputEl) {
+        inputEl.value = aspectStates[targetAspect.id].keterangan;
+        inputEl.focus();
+      }
+      calculateAverage();
+    }
+
     function renderAspects() {
       updateSlotHeaderBanner();
       const container = document.getElementById('aspectsContainer');
@@ -1662,6 +2006,7 @@
 
         initAllAspectStates();
         renderAspects();
+        renderPertanyaanJuriBox();
         if (selectedDevice === 'mobile') document.getElementById('floatingNav').classList.remove('hidden');
         await loadPesertaKadus();
         mulaiPengumumanBandaraKadus();
@@ -1687,14 +2032,25 @@
         });
 
         select.innerHTML = '<option value="">-- Pilih Peserta Penilaian PIM (Kadus) --</option>' +
-          daftarSemuaPeserta.map(p => `<option value="${escapeHtml(p.nik)}">${escapeHtml(p.nama)} [${escapeHtml(p.jabatan)}]${pesertaSudahDinilai.has(String(p.nik)) ? " ✓" : ""}</option>`).join("");
+          daftarSemuaPeserta.map(p => {
+            const boxNum = Number(p.boxNo || p.box || p.nomorBox || 0);
+            return `<option value="${escapeHtml(p.nik)}" data-box="${boxNum > 0 ? boxNum : ""}">${escapeHtml(p.nama)} [${escapeHtml(p.jabatan)}]${pesertaSudahDinilai.has(String(p.nik)) ? " ✓" : ""}</option>`;
+          }).join("");
       } catch (e) {
         select.innerHTML = '<option value="">-- Gagal memuat kandidat --</option>';
       }
     }
 
     async function pilihPesertaHandler() {
-      const nik = document.getElementById('selectPeserta').value;
+      const sel = document.getElementById('selectPeserta');
+      const nik = sel.value;
+      const opt = sel?.options?.[sel.selectedIndex];
+      const boxFromData = Number(opt?.getAttribute("data-box") || 0);
+      if (boxFromData >= 1 && boxFromData <= 10) {
+        document.getElementById('selectBoxPertanyaanJuri').value = String(boxFromData);
+        renderPertanyaanJuriBox();
+      }
+
       initAllAspectStates();
       renderAspects();
       if (!nik) return;
@@ -1765,6 +2121,7 @@
           data: {
             nik, nama: namaPeserta, jabatan: jabatanPeserta, namaKepalaDesa: namaKades,
             slotNum: globalSlot, namaJuri: globalNama, unsurJuri: globalUnsur,
+            boxNo: Number(document.getElementById('selectBoxPertanyaanJuri')?.value || 1),
             totalSkor, rataRata: avg, rincianSlotPenguji, scores, rincianIndikator,
             fotoPenampilan: fotoPenampilanData ? {
               name: fotoPenampilanData.name,
@@ -1836,6 +2193,7 @@
       document.getElementById('selectPeserta').value = "";
       initAllAspectStates();
       renderAspects();
+      renderPertanyaanJuriBox();
       loadPesertaKadus();
       if (selectedDevice === 'mobile') document.getElementById('floatingNav').classList.remove('hidden');
     }
@@ -1849,6 +2207,7 @@
     window.onload = async function () {
       bersihkanIdentitasTerkunci();
       renderAspects();
+      renderPertanyaanJuriBox();
       try {
         const transfer = JSON.parse(sessionStorage.getItem("PITUA_TOKEN_TRANSFER") || "null");
         if (transfer?.pin) {
