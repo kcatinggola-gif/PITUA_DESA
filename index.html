@@ -458,7 +458,7 @@
           class="bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg shadow transition flex items-center gap-1.5"
           title="Aktifkan / Keluar Layar Penuh">
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l-5 5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
           </svg>
           <span id="lblHeaderFullscreen" class="hidden sm:inline">Full Screen</span>
         </button>
@@ -931,12 +931,12 @@
           </div>
         </div>
 
-        <!-- 5 INDIKATOR PENILAIAN JURI -->
+        <!-- 6 INDIKATOR PENILAIAN JURI -->
         <div class="space-y-2">
           <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
-            5 Indikator Penilaian Juri
+            6 Indikator Penilaian Juri
           </div>
-          <div id="daftarLimaAspekBox" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+          <div id="daftarLimaAspekBox" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
         </div>
 
       </div>
@@ -993,7 +993,7 @@
     const DURASI_PIM_DETIK = 7 * 60;          // Total 7 menit (420 detik)
     const BATAS_AUDIENS_DETIK = 2 * 60;      // Sisa 2 menit terakhir (120 detik) untuk audiens & dewan juri
 
-    // 5 Indikator Penilaian Juri sesuai tabel acuan
+    // 6 Indikator Penilaian Juri sesuai tabel acuan
     const LIMA_ASPEK_PENILAIAN = [
       {
         nama: "Penampilan Calon Kadus",
@@ -1014,6 +1014,10 @@
       {
         nama: "Kemampuan Public Speaking",
         uraian: "Kejelasan suara, intonasi, pilihan bahasa yang santun dan mudah dipahami warga, kontak mata, serta ketepatan menjawab pertanyaan juri."
+      },
+      {
+        nama: "Kemampuan Kepemimpinan dan Manajemen Konflik",
+        uraian: "Ketegasan mengambil keputusan di lapangan, kemampuan meredam serta menyelesaikan perselisihan atau perbedaan pendapat antarwarga secara adil dan bijaksana, serta mengarahkan solusi sesuai aturan desa."
       }
     ];
 
@@ -1110,10 +1114,10 @@
       },
       {
         no: 10,
-        kataKunci: ["etika", "integritas", "kepemimpinan", "netralitas", "adil", "teladan"],
-        judul: "Etika Kepemimpinan, Integritas & Pengabdian Perangkat",
-        situasi: "Apabila di dusun Anda muncul harapan tinggi sekaligus ujian integritas kepada aparat dusun terkait sikap netral, keadilan pelayanan, dan keteladanan dalam menyikapi kepentingan keluarga, kerabat, maupun kelompok tertentu.",
-        tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons tuntutan dan keluhan warga tersebut, menjaga netralitas serta keadilan pelayanan tanpa pandang bulu, dan menunjukkan keteladanan sebagai pelayan masyarakat."
+        kataKunci: ["kantor desa", "rekan kerja", "dominan", "pimpinan", "internal", "koordinasi", "etika", "integritas"],
+        judul: "Etika Kerja Internal Kantor Desa & Soliditas Tim",
+        situasi: "Dalam pelaksanaan tugas sehari-hari di lingkungan kantor desa, ada rekan kerja yang kurang menyukai pribadi Anda karena merasa tersaingi atau menilai Anda terlalu dominan di hadapan pimpinan akibat kelebihan dan kecepatan kerja Anda, sehingga memicu sikap dingin, kurang komunikasi, atau gesekan kecil dalam koordinasi kerja tim.",
+        tugas: "Sebagai calon perangkat desa yang menjunjung profesionalitas dan kerukunan kerja, paparkan langkah nyata Anda untuk menjaga etika dan sikap rendah hati di hadapan pimpinan maupun rekan kerja, memperbaiki komunikasi dan kerja sama tim agar pelayanan administrasi serta pemerintahan desa tetap berjalan solid, serta menyelesaikan ketegangan internal tersebut secara dewasa dan proporsional."
       }
     ];
 
