@@ -294,7 +294,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <h1 id="headerTitle" class="font-display-theme text-base sm:text-xl font-extrabold">Panel Penguji Penilaian PIM (Kadus)</h1>
           <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
-            v2.8 Bobot +7
+            6 Aspek • 2 Aspek/Slot
           </span>
         </div>
         <p style="color: var(--highlight-text);" class="text-xs font-medium mt-0.5">Program Inovasi Tes Ujian Aparatur Desa (PITUA DESA)</p>
@@ -356,13 +356,13 @@
       </div>
 
       <div>
-        <label style="color: var(--muted-text);" class="block text-xs font-semibold uppercase mb-2">Pilih Slot Penguji Anda (Wajib Tetap)</label>
+        <label style="color: var(--muted-text);" class="block text-xs font-semibold uppercase mb-2">Pilih Slot Penguji Anda (Wajib Tetap — 2 Aspek per Slot)</label>
         <select id="selectSlotLogin" onchange="setupLoginSlotChecker()"
           class="w-full bg-slate-900 border border-slate-700 font-bold text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500"
           style="color: var(--highlight-text);">
-          <option value="1">Slot Juri 1 (Pemerintahan Desa — Materi &amp; Kondisi Desa)</option>
-          <option value="2">Slot Juri 2 (Komunikasi &amp; Etika Tampil — Public Speaking &amp; Penampilan)</option>
-          <option value="3">Slot Juri 3 (Kelembagaan &amp; Kepemimpinan — Komitmen, Konflik &amp; Pelayanan)</option>
+          <option value="1">Slot Juri 1 (Penguasaan Kondisi Desa &amp; Komitmen Pengabdian — 2 Aspek)</option>
+          <option value="2">Slot Juri 2 (Penampilan Calon Kadus &amp; Kemampuan Public Speaking — 2 Aspek)</option>
+          <option value="3">Slot Juri 3 (Penguasaan Materi &amp; Kepemimpinan/Manajemen Konflik — 2 Aspek)</option>
         </select>
         <p id="loginSlotWarning" style="color: var(--muted-text);" class="text-[11px] mt-1.5 font-medium">Memeriksa ketersediaan slot...</p>
       </div>
@@ -423,7 +423,7 @@
           <span id="slotBidangHint" class="text-[11px] font-semibold text-emerald-300"></span>
         </div>
         <p class="text-[11px] text-slate-300 leading-relaxed">
-          Klik langsung pada <b>aspek penilaian</b> (misalnya aspek pertama) untuk membuka <b>7 kriteria penilaian</b> pada aspek tersebut. Setiap butir <b>Sesuai</b> bernilai <b>+1 poin</b> (centang penuh 7 kriteria = <b>+7 poin</b>), sedangkan <b>Kurang</b> mengurangi poin (saling mengunci per butir). Setelah selesai, lanjut ke aspek berikutnya dengan 7 kriteria yang pilihannya masih kosong.
+          Total terdapat <b>6 aspek penilaian</b> (5 indikator sesuai box ditambah <b>Kepemimpinan &amp; Manajemen Konflik</b>), dan setiap slot penguji menilai <b>2 aspek</b>. Klik langsung pada judul aspek untuk membuka <b>7 kriteria penilaian</b> (tiap butir <b>Sesuai</b> = <b>+1 poin</b>, penuh 7 butir = <b>+7 poin</b>; <b>Kurang</b> mengurangi poin).
         </p>
       </div>
 
@@ -531,14 +531,14 @@
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2">
             <span id="lookupAspectBadge" class="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300">
-              Aspek 1 / 7
+              Aspek 1 / 6
             </span>
             <span id="lookupPageCounter" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300">
               Kriteria 1 / 7 (+1 Poin)
             </span>
           </div>
           <h3 id="lookupAspectTitle" class="font-display-theme text-base sm:text-xl font-extrabold" style="color: var(--highlight-text);">
-            1. Materi yang dibawakan terarah pada pokok pembahasan
+            1. Penguasaan Kondisi Desa Saat Ini
           </h3>
         </div>
         <button type="button" onclick="tutupLookupTanpaPindah()"
@@ -664,54 +664,63 @@
       PIM_KADUS: "./panelkadus.html"
     };
 
+    // Pembagian slot yang diperbarui:
+    // Slot 1: Penguasaan Kondisi Desa Saat Ini & Komitmen Pengabdian sebagai Aparat Desa
+    // Slot 2: Penampilan Calon Kadus & Kemampuan Public Speaking
+    // Slot 3: Penguasaan Materi yang Dibawakan & Kepemimpinan & Manajemen Konflik
     const SLOT_ASPEK_MAP = {
       "1": {
-        bidangLabel: "Slot 1 — Materi & Kondisi Desa",
-        aspectIds: ["materi", "kondisi_desa"]
+        bidangLabel: "Slot 1 — Penguasaan Kondisi Desa & Komitmen Pengabdian (2 Aspek)",
+        aspectIds: ["kondisi_desa", "komitmen"]
       },
       "2": {
-        bidangLabel: "Slot 2 — Public Speaking & Penampilan",
-        aspectIds: ["public_speaking", "penampilan"]
+        bidangLabel: "Slot 2 — Penampilan Calon Kadus & Kemampuan Public Speaking (2 Aspek)",
+        aspectIds: ["penampilan", "public_speaking"]
       },
       "3": {
-        bidangLabel: "Slot 3 — Komitmen, Konflik & Pelayanan",
-        aspectIds: ["komitmen", "kepemimpinan_konflik", "pelayanan_kemasyarakatan"]
+        bidangLabel: "Slot 3 — Penguasaan Materi & Kepemimpinan Konflik (2 Aspek)",
+        aspectIds: ["materi", "kepemimpinan_konflik"]
       }
     };
 
-    const sevenAspectsList = [
-      {
-        id: "materi",
-        number: 1,
-        title: "1. Penguasaan Materi & Pokok Pembahasan",
-        slotAssigned: "1",
-        hasPhotoUpload: false
-      },
+    const sixAspectsList = [
       {
         id: "kondisi_desa",
-        number: 2,
-        title: "2. Kondisi Desa & Kebutuhan Wilayah",
+        number: 1,
+        title: "1. Penguasaan Kondisi Desa Saat Ini",
+        desc: "Kepekaan terhadap situasi nyata masyarakat dusun/desa, potensi wilayah, serta kesesuaian solusi dengan kemampuan dan aturan desa.",
         slotAssigned: "1",
         hasPhotoUpload: false
       },
       {
-        id: "public_speaking",
-        number: 3,
-        title: "3. Public Speaking & Penyampaian Gagasan",
-        slotAssigned: "2",
+        id: "komitmen",
+        number: 2,
+        title: "2. Komitmen Pengabdian sebagai Aparat Desa",
+        desc: "Ketulusan niat melayani warga, kesiapan bekerja sama dengan Kepala Desa dan perangkat lainnya, serta tanggung jawab moral.",
+        slotAssigned: "1",
         hasPhotoUpload: false
       },
       {
         id: "penampilan",
-        number: 4,
-        title: "4. Penampilan Calon Kadus (Sikap & Salam)",
+        number: 3,
+        title: "3. Penampilan Calon Kadus",
+        desc: "Sistematika pemaparan, penguasaan materi, interaksi tanya jawab, etika/kerapian busana & adab podium, penguasaan panggung, ketepatan waktu, dan respons pertanyaan juri.",
         slotAssigned: "2",
         hasPhotoUpload: true
       },
       {
-        id: "komitmen",
+        id: "public_speaking",
+        number: 4,
+        title: "4. Kemampuan Public Speaking",
+        desc: "Teknik penyampaian dan komunikasi, kejelasan artikulasi, variasi intonasi & volume suara, sikap/bahasa tubuh & kontak mata, antusiasme/kepercayaan diri, pilihan bahasa, serta tempo & jeda bicara.",
+        slotAssigned: "2",
+        hasPhotoUpload: false
+      },
+      {
+        id: "materi",
         number: 5,
-        title: "5. Komitmen Pengabdian Aparat Desa",
+        title: "5. Penguasaan Materi yang Dibawakan",
+        desc: "Ketajaman memahami inti persoalan pada box yang dipilih, keruntutan alur solusi, dan ketepatan langkah kerja lapangan.",
         slotAssigned: "3",
         hasPhotoUpload: false
       },
@@ -719,147 +728,137 @@
         id: "kepemimpinan_konflik",
         number: 6,
         title: "6. Kepemimpinan & Manajemen Konflik",
-        slotAssigned: "3",
-        hasPhotoUpload: false
-      },
-      {
-        id: "pelayanan_kemasyarakatan",
-        number: 7,
-        title: "7. Pelayanan Kemasyarakatan & Kolaborasi",
+        desc: "Keteladanan, kenetralan, kemampuan mengurai akar konflik warga, mediasi musyawarah, serta ketegasan menjaga kerukunan dusun.",
         slotAssigned: "3",
         hasPhotoUpload: false
       }
     ];
 
     const BANK_7_SESUAI_PER_ASPEK = {
-      materi: [
-        "Pokok bahasan utama materi selaras dengan peran dan tanggung jawab Kepala Dusun (+1)",
-        "Uraian tugas pokok dan fungsi (tupoksi) Kepala Dusun tersampaikan dengan runtut (+1)",
-        "Contoh kasus atau program kerja dusun relevan dengan kebutuhan warga sehari-hari (+1)",
-        "Alur pemaparan materi sistematis dari pembuka, isi, hingga kesimpulan (+1)",
-        "Istilah dan konsep pemerintahan desa digunakan secara tepat dan proporsional (+1)",
-        "Keterkaitan materi dengan pelayanan publik dan pembangunan desa tergambar jelas (+1)",
-        "Penguasaan substansi materi matang, terarah, dan dapat diterapkan di lapangan (+1)"
-      ],
       kondisi_desa: [
-        "Mengenali kondisi geografis, batas wilayah, dan karakteristik dusun secara faktual (+1)",
-        "Memahami komposisi demografi dan dinamika sosial masyarakat setempat (+1)",
-        "Mampu mengidentifikasi isu aktual dan masalah nyata yang dihadapi warga (+1)",
-        "Mengenali potensi sumber daya alam, sosial, maupun ekonomi yang ada di dusun (+1)",
-        "Mampu menghubungkan kondisi saat ini dengan kebutuhan pelayanan dasar masyarakat (+1)",
-        "Membedakan prioritas penanganan mendesak dan program jangka menengah secara objektif (+1)",
-        "Membaca tantangan serta peluang pengembangan dusun secara jernih dan realistis (+1)"
-      ],
-      public_speaking: [
-        "Suara terdengar jelas dengan artikulasi yang tegas sehingga mudah dipahami (+1)",
-        "Penyampaian lancar, terstruktur, dan tidak berbelit dalam menyampaikan inti gagasan (+1)",
-        "Intonasi, tempo, dan jeda bicara terjaga untuk menegaskan poin utama (+1)",
-        "Pilihan bahasa sopan, lugas, dan mudah diterima berbagai kalangan warga (+1)",
-        "Kontak mata, ekspresi wajah, dan gerak tubuh mendukung kejelasan pesan (+1)",
-        "Ketenangan tetap terjaga saat merespons pertanyaan maupun tanggapan penguji (+1)",
-        "Kualitas komunikasi lisan meyakinkan untuk menjembatani warga dan pemerintah desa (+1)"
-      ],
-      penampilan: [
-        "Kerapian pakaian, atribut, dan kerapian diri sesuai ketentuan formal calon Kadus (+1)",
-        "Sikap berdiri atau duduk tertib, sopan, dan menghargai jalannya penilaian (+1)",
-        "Salam pembuka disampaikan dengan jelas, santun, dan wajar saat memulai (+1)",
-        "Salam penutup disampaikan dengan tuntas, sopan, dan proporsional saat mengakhiri (+1)",
-        "Kepercayaan diri dan ekspresi wajah tampil tenang serta berwibawa (+1)",
-        "Kesesuaian busana dan postur tubuh mencerminkan kesiapan bertugas di lapangan (+1)",
-        "Keseluruhan penampilan serta adab salam mencerminkan keteladanan calon Kadus (+1)"
+        "PeKa terhadap situasi nyata dan kebutuhan masyarakat di dusun/desa (+1)",
+        "Mengenali potensi wilayah (sosial, ekonomi, SDM, maupun sumber daya lokal) (+1)",
+        "Menyesuaikan solusi dengan kemampuan anggaran dan kapasitas desa (+1)",
+        "Memperhatikan aturan, regulasi, dan tata kelola pemerintahan desa (+1)",
+        "Membedakan kondisi mendesak dan kebutuhan lanjutan secara objektif (+1)",
+        "Menghindari usulan yang tidak realistis atau bertentangan dengan kondisi desa (+1)",
+        "Menunjukkan pemahaman utuh atas dinamika keseharian warga (+1)"
       ],
       komitmen: [
-        "Menunjukkan niat dan motivasi pengabdian yang tulus untuk melayani warga (+1)",
-        "Menyatakan kesiapan waktu, tenaga, dan kehadiran penuh dalam tugas dusun (+1)",
-        "Menunjukkan kepatuhan pada aturan, etika, dan tata tertib pemerintahan desa (+1)",
-        "Menunjukkan semangat kerja sama yang baik dengan Kepala Desa, perangkat, dan BPD (+1)",
-        "Mengutamakan kepentingan pelayanan masyarakat secara disiplin dan bertanggung jawab (+1)",
-        "Bersikap terbuka terhadap pembinaan, arahan, dan evaluasi kinerja (+1)",
-        "Menunjukkan integritas, loyalitas, dan komitmen pengabdian jangka panjang (+1)"
+        "Menunjukkan ketulusan niat untuk melayani masyarakat dusun (+1)",
+        "Menyatakan kesiapan bekerja sama solid dengan Kepala Desa (+1)",
+        "Menunjukkan sikap terbuka dan sinergis dengan perangkat desa lainnya (+1)",
+        "Memegang tanggung jawab moral atas amanah jabatan yang diemban (+1)",
+        "Mengutamakan kepentingan pelayanan publik di atas kepentingan pribadi (+1)",
+        "Siap mematuhi tata tertib, etika, dan ketentuan kerja perangkat desa (+1)",
+        "Menunjukkan konsistensi sikap pengabdian yang dapat diandalkan (+1)"
+      ],
+      // 1. Sistematika & struktur bahan pemaparan
+      // 2. Isi & penguasaan materi
+      // 3. Tanya jawab / interaksi
+      // 4. Etika & kerapian (pakaian sesuai ketentuan panitia & sikap hormat naik/turun podium)
+      // 5. Penguasaan panggung (ketenangan & kepercayaan diri tanpa teks, monolog/dialog)
+      // 6. Ketepatan waktu (sesuai durasi panitia, tidak terlalu lama/singkat)
+      // 7. Respons pertanyaan (ketangkasan, kejujuran, dan ketenangan menjawab pertanyaan juri)
+      penampilan: [
+        "Sistematika & struktur pemaparan runtut (pembukaan, isi, penutup terhubung baik dan tepat waktu) (+1)",
+        "Isi & penguasaan materi akurat (data/fakta tepat, informasi lengkap, relevan, dan memakai contoh konkret) (+1)",
+        "Tanya jawab / interaksi berjalan tepat dan tenang saat merespons tanggapan audiens atau penilai (+1)",
+        "Etika & kerapian terjaga (berpakaian rapi sesuai ketentuan panitia serta sikap hormat saat naik dan turun podium/panggung) (+1)",
+        "Penguasaan panggung mantap (tenang dan percaya diri berbicara tanpa teks, baik monolog maupun dialog) (+1)",
+        "Ketepatan waktu terpenuhi (menyelesaikan pemaparan sesuai durasi panitia, tidak molor maupun terlalu singkat) (+1)",
+        "Respons pertanyaan tangkas, jujur, dan tenang saat menjawab pertanyaan juri terkait pemaparan (+1)"
+      ],
+      // 1. Teknik penyampaian dan komunikasi
+      // 2. Kejelasan artikulasi
+      // 3. Variasi intonasi dan volume suara
+      // 4. Sikap/bahasa tubuh yang wajar, kontak mata
+      // 5. Antusiasme atau kepercayaan diri
+      // 6. Pilihan bahasa & ketepatan istilah (tambahan)
+      // 7. Pengaturan tempo & jeda bicara (tambahan)
+      public_speaking: [
+        "Teknik penyampaian & komunikasi runtut, lugas, dan mudah dipahami pendengar (+1)",
+        "Kejelasan artikulasi tegas dan jelas sehingga setiap kata terdengar tanpa kabur (+1)",
+        "Variasi intonasi & volume suara hidup, tidak monoton, dan terdengar jelas di ruangan (+1)",
+        "Sikap/bahasa tubuh wajar serta kontak mata terjaga secara alami dan komunikatif (+1)",
+        "Antusiasme & kepercayaan diri terpancar kuat dan meyakinkan sepanjang penyampaian (+1)",
+        "Pilihan bahasa santun, komunikatif, dan tepat sasaran sesuai konteks masyarakat desa (+1)",
+        "Pengaturan tempo & jeda bicara terkendali untuk memberi penekanan pada poin utama (+1)"
+      ],
+      materi: [
+        "Memahami inti persoalan utama pada box yang dipilih secara tajam (+1)",
+        "Menyusun alur solusi yang runtut dan logis dari awal hingga akhir (+1)",
+        "Menentukan langkah kerja lapangan yang tepat dan aplikatif (+1)",
+        "Menghubungkan pokok materi dengan tugas dan peran Kepala Dusun (+1)",
+        "Menyertakan contoh tindakan nyata yang sesuai kondisi wilayah (+1)",
+        "Menjaga fokus pembahasan agar tidak melebar keluar konteks box (+1)",
+        "Menyimpulkan gagasan dengan jelas, terarah, dan solutif (+1)"
       ],
       kepemimpinan_konflik: [
-        "Bersikap tenang, netral, dan tidak memihak saat menghadapi perbedaan pendapat warga (+1)",
-        "Mampu menelusuri akar masalah konflik sebelum mengambil langkah penyelesaian (+1)",
-        "Mengedepankan musyawarah, dialog, dan pendekatan kekeluargaan di tingkat dusun (+1)",
-        "Mampu menggerakkan tokoh masyarakat dan unsur dusun secara konstruktif (+1)",
-        "Memahami batas kewenangan Kadus serta mekanisme koordinasi ke pemerintah desa (+1)",
-        "Mampu mengambil keputusan yang adil, tegas, dan dapat diterima para pihak (+1)",
-        "Mampu menjaga kerukunan, ketertiban, dan kondusivitas lingkungan dusun (+1)"
-      ],
-      pelayanan_kemasyarakatan: [
-        "Responsif dan ramah dalam menanggapi keluhan serta keperluan administrasi warga (+1)",
-        "Mampu memfasilitasi aspirasi warga secara adil tanpa diskriminasi (+1)",
-        "Mendukung kegiatan gotong royong, kemasyarakatan, dan lembaga kemasyarakatan dusun (+1)",
-        "Menjaga keterbukaan informasi dan komunikasi dua arah dengan masyarakat (+1)",
-        "Mampu menjembatani program desa agar tepat sasaran bagi kelompok rentan (+1)",
-        "Menunjukkan empati dan kepedulian sosial terhadap kondisi warga di lapangan (+1)",
-        "Menjadikan pelayanan masyarakat sebagai wujud nyata pengabdian aparatur desa (+1)"
+        "Bersikap tenang, netral, dan adil saat menghadapi gesekan antarwarga (+1)",
+        "Mampu menggali akar masalah konflik sebelum mengambil sikap (+1)",
+        "Mengutamakan musyawarah, dialog, dan pendekatan kekeluargaan (+1)",
+        "Mampu meredam emosi para pihak dan menjaga suasana tetap kondusif (+1)",
+        "Melibatkan tokoh masyarakat/adat/unsur terkait secara tepat (+1)",
+        "Berani mengambil keputusan yang tegas namun tetap objektif (+1)",
+        "Menjaga kerukunan dan persatuan warga dusun pasca-penyelesaian (+1)"
       ]
     };
 
     const BANK_7_KURANG_PER_ASPEK = {
-      materi: [
-        "Pokok bahasan materi kurang terarah pada peran dan tugas Kepala Dusun",
-        "Uraian tupoksi Kepala Dusun masih kurang runtut dan belum lengkap",
-        "Contoh kasus atau program kerja kurang sesuai dengan kebutuhan warga dusun",
-        "Alur pemaparan materi melompat-lompat dan kurang sistematis",
-        "Penggunaan istilah dan konsep pemerintahan desa kurang tepat",
-        "Keterkaitan materi dengan pelayanan publik dan pembangunan desa belum jelas",
-        "Penguasaan substansi materi masih kurang mendalam untuk diterapkan"
-      ],
       kondisi_desa: [
-        "Pengenalan kondisi geografis dan karakteristik dusun masih kurang faktual",
-        "Pemahaman demografi dan dinamika sosial warga masih terbatas",
-        "Identifikasi isu aktual dan masalah nyata di lingkungan warga kurang tepat",
-        "Pengenalan potensi sumber daya dusun masih kurang digali",
-        "Keterkaitan kondisi saat ini dengan kebutuhan pelayanan dasar belum nampak",
-        "Pembedaan prioritas mendesak dan program lanjutan kurang objektif",
-        "Pembacaan tantangan dan peluang lapangan belum cukup tajam"
-      ],
-      public_speaking: [
-        "Suara kurang terdengar jelas atau artikulasi kurang tegas",
-        "Penyampaian tersendat, berbelit, atau kurang fokus pada inti gagasan",
-        "Intonasi dan tempo bicara monoton sehingga penekanan kurang terasa",
-        "Pilihan kata kurang lugas atau kurang sesuai dengan forum resmi",
-        "Kontak mata, ekspresi, atau bahasa tubuh kurang mendukung penyampaian",
-        "Ketenangan menurun saat menjawab pertanyaan atau sanggahan penguji",
-        "Kemampuan berbicara di depan forum belum cukup meyakinkan"
-      ],
-      penampilan: [
-        "Kerapian pakaian, atribut, atau kerapian diri kurang sesuai ketentuan",
-        "Sikap berdiri atau duduk kurang tertib atau kurang menghargai forum",
-        "Salam pembuka tidak diucapkan atau kurang jelas dan kurang sopan",
-        "Salam penutup tidak diucapkan atau kurang tuntas dan kurang sopan",
-        "Kepercayaan diri atau ekspresi wajah tampak tegang/kurang mantap",
-        "Kesesuaian busana dan sikap belum mencerminkan kesiapan bertugas",
-        "Kesan penampilan keseluruhan belum menampilkan keteladanan calon Kadus"
+        "Kepekaan terhadap situasi nyata masyarakat masih kurang",
+        "Pengenalan potensi wilayah dusun/desa masih terbatas",
+        "Solusi kurang mempertimbangkan kemampuan dan kapasitas desa",
+        "Kurang memperhatikan aturan dan mekanisme pemerintahan desa",
+        "Prioritas kebutuhan mendesak dan jangka panjang belum terpilah jelas",
+        "Usulan solusi terkesan kurang realistis di lapangan",
+        "Pemahaman dinamika sosial warga masih kurang mendalam"
       ],
       komitmen: [
-        "Niat dan motivasi pengabdian untuk melayani warga belum tampak kuat",
-        "Kesiapan waktu, tenaga, dan keterlibatan penuh dalam tugas belum jelas",
-        "Sikap patuh pada aturan, etika, dan tata tertib pemerintahan desa kurang",
-        "Semangat kerja sama dengan pemerintah desa, BPD, dan unsur dusun lemah",
-        "Orientasi pelayanan masyarakat belum disiplin atau belum proporsional",
-        "Sikap terbuka terhadap arahan, pembinaan, dan evaluasi masih kurang",
-        "Komitmen jangka panjang sebagai pelayan masyarakat belum meyakinkan"
+        "Ketulusan niat melayani warga belum terlihat kuat",
+        "Kesiapan bekerja sama dengan Kepala Desa belum meyakinkan",
+        "Sikap sinergi dengan perangkat desa lainnya masih kurang",
+        "Tanggung jawab moral terhadap amanah jabatan belum menonjol",
+        "Orientasi pelayanan warga belum menjadi prioritas utama",
+        "Kepatuhan pada aturan dan etika perangkat desa masih kurang",
+        "Komitmen pengabdian jangka panjang belum tampak mantap"
+      ],
+      penampilan: [
+        "Sistematika & struktur pemaparan belum runtut (pembukaan, isi, penutup kurang terhubung atau kurang tepat waktu)",
+        "Isi & penguasaan materi masih kurang tepat (data/fakta lemah, informasi kurang lengkap, atau minim contoh konkret)",
+        "Tanya jawab / interaksi kurang tepat atau kurang tenang saat merespons tanggapan audiens/penilai",
+        "Etika & kerapian kurang sesuai (busana belum memenuhi ketentuan panitia atau adab naik/turun podium kurang hormat)",
+        "Penguasaan panggung masih kurang (tampak gugup, kurang percaya diri, atau terlalu bergantung pada teks saat monolog/dialog)",
+        "Ketepatan waktu kurang terjaga (durasi pemaparan melebihi batas waktu atau terlalu singkat)",
+        "Respons pertanyaan kurang tangkas, kurang jujur, atau kurang tenang saat menjawab pertanyaan juri"
+      ],
+      public_speaking: [
+        "Teknik penyampaian & komunikasi kurang runtut atau kurang mudah ditangkap pendengar",
+        "Kejelasan artikulasi kurang tegas sehingga pengucapan kata kurang jelas",
+        "Variasi intonasi & volume suara datar/monoton atau kurang terdengar jelas",
+        "Sikap/bahasa tubuh kaku/berlebihan atau kontak mata kurang terjaga",
+        "Antusiasme & kepercayaan diri masih rendah atau tampak ragu-ragu",
+        "Pilihan bahasa kurang santun, berbelit, atau kurang sesuai dengan audiens",
+        "Pengaturan tempo & jeda bicara terlalu terburu-buru, tersendat, atau kurang berjeda"
+      ],
+      materi: [
+        "Inti persoalan pada box belum dipahami secara tajam",
+        "Alur solusi masih melompat-lompat atau kurang runtut",
+        "Langkah kerja lapangan kurang tepat atau belum praktis",
+        "Keterkaitan materi dengan peran Kepala Dusun masih lemah",
+        "Contoh tindakan kurang relevan dengan persoalan yang dibahas",
+        "Pembahasan cenderung melebar dan kurang fokus pada inti",
+        "Kesimpulan belum merangkum solusi secara jelas"
       ],
       kepemimpinan_konflik: [
-        "Sikap belum netral atau terkesan memihak saat terjadi gesekan warga",
-        "Akar masalah konflik belum teridentifikasi secara jernih",
-        "Pendekatan musyawarah, dialog, dan kekeluargaan belum dikedepankan",
-        "Kemampuan menggerakkan warga atau tokoh dusun masih lemah",
-        "Batas kewenangan Kadus dan koordinasi dengan pemerintah desa belum jelas",
-        "Pengambilan keputusan kurang adil, ragu-ragu, atau kurang solutif",
-        "Penanganan konflik belum mampu menjaga kerukunan dan ketertiban dusun"
-      ],
-      pelayanan_kemasyarakatan: [
-        "Kurang sigap atau kurang ramah dalam menanggapi keperluan warga",
-        "Fasilitasi aspirasi warga terkesan kurang merata atau kurang objektif",
-        "Dukungan terhadap kegiatan gotong royong dan lembaga dusun masih kurang",
-        "Komunikasi dan penyampaian informasi kepada warga kurang terbuka",
-        "Penyelarasan program desa dengan kebutuhan kelompok rentan belum jelas",
-        "Empati dan kepekaan terhadap kondisi sosial warga masih kurang",
-        "Orientasi pelayanan publik belum menonjol sebagai prioritas tugas"
+        "Sikap kurang netral atau terkesan memihak salah satu pihak",
+        "Akar konflik belum terurai secara jelas sebelum memberi solusi",
+        "Kurang mengedepankan musyawarah dan pendekatan kekeluargaan",
+        "Belum mampu meredam ketegangan atau emosi pihak berkonflik",
+        "Kurang melibatkan unsur/tokoh terkait dalam mediasi",
+        "Keputusan terkesan ragu-ragu atau kurang tegas",
+        "Dampak jangka panjang terhadap kerukunan dusun kurang diperhatikan"
       ]
     };
 
@@ -877,7 +876,6 @@
     let pinCheckTimer = null;
     let lastCheckedPin = '';
 
-    // State per aspek: { checked: bool, pages: { [0..6]: 'sesuai' | 'kurang' | null }, keterangan: '' }
     let aspectStates = {};
     let activeLookupAspectId = null;
     let activeLookupPageIdx = 0;
@@ -887,8 +885,8 @@
       const slotKey = String(globalSlot || document.getElementById('selectSlotLogin')?.value || "1");
       const cfg = SLOT_ASPEK_MAP[slotKey] || SLOT_ASPEK_MAP["1"];
       const allowed = new Set(cfg.aspectIds);
-      const list = sevenAspectsList.filter(a => allowed.has(a.id));
-      return list.length > 0 ? list : sevenAspectsList;
+      const list = sixAspectsList.filter(a => allowed.has(a.id));
+      return list.length > 0 ? list : sixAspectsList.slice(0, 2);
     }
 
     function updateSlotHeaderBanner() {
@@ -897,7 +895,7 @@
       const badgeEl = document.getElementById('slotScopeBadge');
       const hintEl = document.getElementById('slotBidangHint');
       const list = getActiveAspectsForCurrentSlot();
-      if (badgeEl) badgeEl.innerText = `Aspek Penilaian — Slot ${slotKey} (${list.length} Aspek)`;
+      if (badgeEl) badgeEl.innerText = `Aspek Penilaian — Slot ${slotKey} (${list.length} dari 6 Aspek)`;
       if (hintEl) hintEl.innerText = cfg.bidangLabel;
     }
 
@@ -924,7 +922,7 @@
 
     function initAllAspectStates() {
       aspectStates = {};
-      sevenAspectsList.forEach(a => {
+      sixAspectsList.forEach(a => {
         aspectStates[a.id] = createEmptyAspectState();
       });
       activeLookupAspectId = null;
@@ -934,7 +932,6 @@
 
     initAllAspectStates();
 
-    // Skor dasar 68 + selisih poin per kriteria (7 kriteria => +7 poin penuh bila semua sesuai)
     function hitungSkorAspek(aspectId) {
       const st = aspectStates[aspectId];
       if (!st) return { skor: null, predikat: "", sesuaiCount: 0, kurangCount: 0, selisihPoin: 0 };
@@ -951,7 +948,6 @@
         return { skor: null, predikat: "", sesuaiCount: 0, kurangCount: 0, selisihPoin: 0 };
       }
 
-      // Setiap kriteria 'sesuai' menambah +1 poin (maks +7 poin untuk 7 kriteria); 'kurang' mengurangi poin
       const selisihPoin = sesuaiCount - kurangCount;
       let skor = 68 + selisihPoin;
       if (kurangCount > sesuaiCount && sesuaiCount === 0) {
@@ -1044,12 +1040,15 @@
                   class="mt-1 w-5 h-5 rounded accent-amber-500 cursor-pointer shrink-0">
                 <div onclick="bukaLookupAspek('${escapeHtml(asp.id)}', 0, false)" class="space-y-1 cursor-pointer flex-1">
                   <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
-                    Aspek ${asp.number} dari 7 &bull; Slot ${escapeHtml(asp.slotAssigned)}
+                    Aspek ${asp.number} dari 6 &bull; Slot ${escapeHtml(asp.slotAssigned)}
                   </span>
                   <span class="text-sm sm:text-base font-extrabold leading-snug hover:underline block" style="color: var(--highlight-text);">
                     ${escapeHtml(asp.title)}
                   </span>
-                  <span class="text-[11px] text-slate-400 block">
+                  <span class="text-xs text-slate-300 leading-relaxed block">
+                    ${escapeHtml(asp.desc)}
+                  </span>
+                  <span class="text-[11px] text-slate-400 block pt-0.5">
                     ${escapeHtml(selisihLabel)}
                   </span>
                 </div>
@@ -1102,9 +1101,8 @@
       calculateAverage();
     }
 
-    // Membuka lookup 7 kriteria saat aspek diklik (freshBlank = true saat berpindah ke aspek baru agar kosong)
     function bukaLookupAspek(aspectId, startPageIdx = 0, freshBlank = false) {
-      const aspObj = sevenAspectsList.find(a => a.id === aspectId);
+      const aspObj = sixAspectsList.find(a => a.id === aspectId);
       if (!aspObj) return;
 
       if (!aspectStates[aspectId] || freshBlank) {
@@ -1124,7 +1122,7 @@
     }
 
     function renderLookupPageContent() {
-      const aspObj = sevenAspectsList.find(a => a.id === activeLookupAspectId);
+      const aspObj = sixAspectsList.find(a => a.id === activeLookupAspectId);
       if (!aspObj) return;
       const st = aspectStates[aspObj.id] || createEmptyAspectState();
       const pageIdx = activeLookupPageIdx;
@@ -1141,12 +1139,12 @@
         if (st.pages[i] === "sesuai") totalSesuai++;
       }
 
-      document.getElementById('lookupAspectBadge').innerText = `Aspek ${aspObj.number} / 7`;
+      document.getElementById('lookupAspectBadge').innerText = `Aspek ${aspObj.number} / 6`;
       document.getElementById('lookupPageCounter').innerText = `Kriteria ${pageIdx + 1} / 7 (Poin Sesuai: +${totalSesuai}/7)`;
       document.getElementById('lookupAspectTitle').innerText = aspObj.title;
       document.getElementById('lookupStepLabel').innerText = `Kriteria ke-${pageIdx + 1} dari 7 (Selisih +7 Poin)`;
       document.getElementById('lookupAspectPrompt').innerText =
-        `${aspObj.title} — Kriteria ${pageIdx + 1} dari 7. Tandai Sesuai (+1 poin) atau Kurang.`;
+        `${aspObj.title} — ${aspObj.desc} (Kriteria ${pageIdx + 1} dari 7).`;
 
       document.getElementById('lookupTextSesuai').innerText = textSesuai;
       document.getElementById('lookupTextKurang').innerText = textKurang;
@@ -1227,11 +1225,11 @@
 
         if (nextAspect) {
           nextTextEl.innerText =
-            `7 kriteria pada "${aspObj.title}" sudah dipilih (+${totalSesuai} poin sesuai). Siap berpindah ke aspek berikutnya: "${nextAspect.title}" dengan 7 kriteria baru dalam keadaan kosong?`;
+            `7 kriteria pada "${aspObj.title}" sudah dipilih (+${totalSesuai} poin sesuai). Siap berpindah ke aspek kedua pada slot ini: "${nextAspect.title}" dengan 7 kriteria baru dalam keadaan kosong?`;
           btnConfirmNext.innerText = `✓ Lanjut ke ${nextAspect.title}`;
         } else {
           nextTextEl.innerText =
-            `Ini adalah aspek terakhir pada slot Anda (${aspObj.title}, +${totalSesuai} poin sesuai). Klik tombol di bawah untuk kembali ke daftar aspek.`;
+            `Ini adalah aspek ke-2 (terakhir) pada slot Anda (${aspObj.title}, +${totalSesuai} poin sesuai). Klik tombol di bawah untuk kembali ke daftar aspek.`;
           btnConfirmNext.innerText = `✓ Selesai & Kembali ke Daftar Aspek`;
         }
       }
@@ -1728,7 +1726,7 @@
       warningEl.innerHTML = `⏳ Memeriksa status Slot Juri ${escapeHtml(slotPilihan)}...`;
 
       if (!pinCurrent || DESA_WEBAPP_URL.indexOf("TEMPEL_") === 0) {
-        warningEl.innerHTML = `✅ Slot Juri ${escapeHtml(slotPilihan)} siap dipilih.`;
+        warningEl.innerHTML = `✅ Slot Juri ${escapeHtml(slotPilihan)} siap dipilih (2 aspek).`;
         return;
       }
 
@@ -1736,14 +1734,14 @@
         const res = await callDesaApi({ action: "getDataPenguji", pin: pinCurrent, scope: HALAMAN_SCOPE });
         const slots = res && res.slotKadus ? res.slotKadus : null;
         if (!slots) {
-          warningEl.innerHTML = `✅ Slot Juri ${escapeHtml(slotPilihan)} siap digunakan.`;
+          warningEl.innerHTML = `✅ Slot Juri ${escapeHtml(slotPilihan)} siap digunakan (2 aspek).`;
           return;
         }
         const occupant = slots['slot' + slotPilihan];
         if (occupant) {
           warningEl.innerHTML = `⚠️ <span class="text-rose-400 font-bold">Slot Juri ${escapeHtml(slotPilihan)} sudah digunakan oleh: ${escapeHtml(occupant)}</span>. Pilih slot lain yang masih tersedia.`;
         } else {
-          warningEl.innerHTML = `✅ Slot Juri ${escapeHtml(slotPilihan)} tersedia dan kosong.`;
+          warningEl.innerHTML = `✅ Slot Juri ${escapeHtml(slotPilihan)} tersedia dan kosong (2 aspek).`;
         }
       } catch (err) {
         warningEl.innerHTML = `⚠️ Error koneksi slot: ${escapeHtml(err.message)}`;
@@ -1969,7 +1967,7 @@
       const namaPeserta = pesertaObj ? pesertaObj.nama : nik;
       const jabatanPeserta = pesertaObj ? pesertaObj.jabatan : "Kepala Dusun";
 
-      const scores = sevenAspectsList.map(a => {
+      const scores = sixAspectsList.map(a => {
         const c = hitungSkorAspek(a.id);
         return typeof c.skor === "number" && !isNaN(c.skor) ? c.skor : 0;
       });
