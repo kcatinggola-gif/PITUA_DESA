@@ -294,7 +294,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <h1 id="headerTitle" class="font-display-theme text-base sm:text-xl font-extrabold">Panel Penguji Penilaian PIM (Kadus)</h1>
           <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
-            6 Aspek • 2 Aspek/Slot
+            6 Aspek • Skor 60–98
           </span>
         </div>
         <p style="color: var(--highlight-text);" class="text-xs font-medium mt-0.5">Program Inovasi Tes Ujian Aparatur Desa (PITUA DESA)</p>
@@ -410,7 +410,7 @@
         <div class="text-right w-full sm:w-1/3 border-t sm:border-t-0 sm:border-l border-slate-800 pt-3 sm:pt-0 sm:pl-4">
           <span class="text-xs text-slate-400 uppercase block">Total Skor &amp; Rata-Rata Slot</span>
           <span id="liveAverage" style="color: var(--highlight-text);" class="text-3xl font-extrabold">0.00</span>
-          <span id="liveTotalScore" class="text-[11px] text-slate-300 font-bold block mt-0.5">Total: 0 / 200</span>
+          <span id="liveTotalScore" class="text-[11px] text-slate-300 font-bold block mt-0.5">Total: 0 / 196</span>
         </div>
       </div>
 
@@ -423,7 +423,7 @@
           <span id="slotBidangHint" class="text-[11px] font-semibold text-emerald-300"></span>
         </div>
         <p class="text-[11px] text-slate-300 leading-relaxed">
-          Total terdapat <b>6 aspek penilaian</b> (5 indikator sesuai box ditambah <b>Kepemimpinan &amp; Manajemen Konflik</b>), dan setiap slot penguji menilai <b>2 aspek</b>. Klik langsung pada judul aspek untuk membuka <b>7 kriteria penilaian</b> (tiap butir <b>Sesuai</b> = <b>+1 poin</b>, penuh 7 butir = <b>+7 poin</b>; <b>Kurang</b> mengurangi poin).
+          Klik langsung pada judul aspek untuk membuka <b>7 kriteria penilaian</b>. Predikat &amp; skor per aspek: <b>0–2 centang</b> = <b>Kurang (60–67)</b>, <b>3–4 centang</b> = <b>Cukup (71–75)</b>, <b>5 centang</b> = <b>Baik (80)</b>, <b>6 centang</b> = <b>Sangat Baik (89)</b>, dan <b>7 centang penuh</b> = <b>Luar Biasa (98)</b>.
         </p>
       </div>
 
@@ -534,7 +534,7 @@
               Aspek 1 / 6
             </span>
             <span id="lookupPageCounter" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300">
-              Kriteria 1 / 7 (+1 Poin)
+              Kriteria 1 / 7 (Sesuai: 0/7)
             </span>
           </div>
           <h3 id="lookupAspectTitle" class="font-display-theme text-base sm:text-xl font-extrabold" style="color: var(--highlight-text);">
@@ -554,7 +554,7 @@
       <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex items-center justify-between gap-2">
           <span id="lookupStepLabel" class="text-xs font-extrabold uppercase tracking-wider text-slate-300">
-            Kriteria ke-1 dari 7 (Selisih +7 Poin Penuh)
+            Kriteria ke-1 dari 7 (Maks. Skor 98)
           </span>
           <span id="lookupSelectionSummary" class="text-[11px] font-bold text-slate-400">
             Kosong
@@ -573,7 +573,7 @@
               class="mt-1 w-5 h-5 rounded accent-emerald-400 cursor-pointer shrink-0">
             <div class="space-y-1">
               <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 block">
-                ✓ Sesuai (+1 Poin)
+                ✓ Sesuai (Kriteria Terpenuhi)
               </span>
               <span id="lookupTextSesuai" class="text-xs sm:text-sm text-slate-100 leading-relaxed block">
                 -
@@ -608,7 +608,7 @@
             🔔 Konfirmasi Berpindah ke Aspek Penilaian Selanjutnya
           </div>
           <p id="lookupNextAspectText" class="text-xs sm:text-sm text-slate-100 leading-relaxed">
-            7 kriteria pada aspek ini telah diisi. Siap berpindah ke aspek penilaian berikutnya?
+            7 kriteria pada aspek ini telah diperiksa. Siap berpindah ke aspek penilaian berikutnya?
           </p>
         </div>
         <div class="flex flex-col sm:flex-row gap-2.5">
@@ -664,10 +664,6 @@
       PIM_KADUS: "./panelkadus.html"
     };
 
-    // Pembagian slot yang diperbarui:
-    // Slot 1: Penguasaan Kondisi Desa Saat Ini & Komitmen Pengabdian sebagai Aparat Desa
-    // Slot 2: Penampilan Calon Kadus & Kemampuan Public Speaking
-    // Slot 3: Penguasaan Materi yang Dibawakan & Kepemimpinan & Manajemen Konflik
     const SLOT_ASPEK_MAP = {
       "1": {
         bidangLabel: "Slot 1 — Penguasaan Kondisi Desa & Komitmen Pengabdian (2 Aspek)",
@@ -736,72 +732,58 @@
 
     const BANK_7_SESUAI_PER_ASPEK = {
       kondisi_desa: [
-        "PeKa terhadap situasi nyata dan kebutuhan masyarakat di dusun/desa (+1)",
-        "Mengenali potensi wilayah (sosial, ekonomi, SDM, maupun sumber daya lokal) (+1)",
-        "Menyesuaikan solusi dengan kemampuan anggaran dan kapasitas desa (+1)",
-        "Memperhatikan aturan, regulasi, dan tata kelola pemerintahan desa (+1)",
-        "Membedakan kondisi mendesak dan kebutuhan lanjutan secara objektif (+1)",
-        "Menghindari usulan yang tidak realistis atau bertentangan dengan kondisi desa (+1)",
-        "Menunjukkan pemahaman utuh atas dinamika keseharian warga (+1)"
+        "PeKa terhadap situasi nyata dan kebutuhan masyarakat di dusun/desa",
+        "Mengenali potensi wilayah (sosial, ekonomi, SDM, maupun sumber daya lokal)",
+        "Menyesuaikan solusi dengan kemampuan anggaran dan kapasitas desa",
+        "Memperhatikan aturan, regulasi, dan tata kelola pemerintahan desa",
+        "Membedakan kondisi mendesak dan kebutuhan lanjutan secara objektif",
+        "Menghindari usulan yang tidak realistis atau bertentangan dengan kondisi desa",
+        "Menunjukkan pemahaman utuh atas dinamika keseharian warga"
       ],
       komitmen: [
-        "Menunjukkan ketulusan niat untuk melayani masyarakat dusun (+1)",
-        "Menyatakan kesiapan bekerja sama solid dengan Kepala Desa (+1)",
-        "Menunjukkan sikap terbuka dan sinergis dengan perangkat desa lainnya (+1)",
-        "Memegang tanggung jawab moral atas amanah jabatan yang diemban (+1)",
-        "Mengutamakan kepentingan pelayanan publik di atas kepentingan pribadi (+1)",
-        "Siap mematuhi tata tertib, etika, dan ketentuan kerja perangkat desa (+1)",
-        "Menunjukkan konsistensi sikap pengabdian yang dapat diandalkan (+1)"
+        "Menunjukkan ketulusan niat untuk melayani masyarakat dusun",
+        "Menyatakan kesiapan bekerja sama solid dengan Kepala Desa",
+        "Menunjukkan sikap terbuka dan sinergis dengan perangkat desa lainnya",
+        "Memegang tanggung jawab moral atas amanah jabatan yang diemban",
+        "Mengutamakan kepentingan pelayanan publik di atas kepentingan pribadi",
+        "Siap mematuhi tata tertib, etika, dan ketentuan kerja perangkat desa",
+        "Menunjukkan konsistensi sikap pengabdian yang dapat diandalkan"
       ],
-      // 1. Sistematika & struktur bahan pemaparan
-      // 2. Isi & penguasaan materi
-      // 3. Tanya jawab / interaksi
-      // 4. Etika & kerapian (pakaian sesuai ketentuan panitia & sikap hormat naik/turun podium)
-      // 5. Penguasaan panggung (ketenangan & kepercayaan diri tanpa teks, monolog/dialog)
-      // 6. Ketepatan waktu (sesuai durasi panitia, tidak terlalu lama/singkat)
-      // 7. Respons pertanyaan (ketangkasan, kejujuran, dan ketenangan menjawab pertanyaan juri)
       penampilan: [
-        "Sistematika & struktur pemaparan runtut (pembukaan, isi, penutup terhubung baik dan tepat waktu) (+1)",
-        "Isi & penguasaan materi akurat (data/fakta tepat, informasi lengkap, relevan, dan memakai contoh konkret) (+1)",
-        "Tanya jawab / interaksi berjalan tepat dan tenang saat merespons tanggapan audiens atau penilai (+1)",
-        "Etika & kerapian terjaga (berpakaian rapi sesuai ketentuan panitia serta sikap hormat saat naik dan turun podium/panggung) (+1)",
-        "Penguasaan panggung mantap (tenang dan percaya diri berbicara tanpa teks, baik monolog maupun dialog) (+1)",
-        "Ketepatan waktu terpenuhi (menyelesaikan pemaparan sesuai durasi panitia, tidak molor maupun terlalu singkat) (+1)",
-        "Respons pertanyaan tangkas, jujur, dan tenang saat menjawab pertanyaan juri terkait pemaparan (+1)"
+        "Sistematika & struktur pemaparan runtut (pembukaan, isi, penutup terhubung baik dan tepat waktu)",
+        "Isi & penguasaan materi akurat (data/fakta tepat, informasi lengkap, relevan, dan memakai contoh konkret)",
+        "Tanya jawab / interaksi berjalan tepat dan tenang saat merespons tanggapan audiens atau penilai",
+        "Etika & kerapian terjaga (berpakaian rapi sesuai ketentuan panitia serta sikap hormat saat naik dan turun podium/panggung)",
+        "Penguasaan panggung mantap (tenang dan percaya diri berbicara tanpa teks, baik monolog maupun dialog)",
+        "Ketepatan waktu terpenuhi (menyelesaikan pemaparan sesuai durasi panitia, tidak molor maupun terlalu singkat)",
+        "Respons pertanyaan tangkas, jujur, dan tenang saat menjawab pertanyaan juri terkait pemaparan"
       ],
-      // 1. Teknik penyampaian dan komunikasi
-      // 2. Kejelasan artikulasi
-      // 3. Variasi intonasi dan volume suara
-      // 4. Sikap/bahasa tubuh yang wajar, kontak mata
-      // 5. Antusiasme atau kepercayaan diri
-      // 6. Pilihan bahasa & ketepatan istilah (tambahan)
-      // 7. Pengaturan tempo & jeda bicara (tambahan)
       public_speaking: [
-        "Teknik penyampaian & komunikasi runtut, lugas, dan mudah dipahami pendengar (+1)",
-        "Kejelasan artikulasi tegas dan jelas sehingga setiap kata terdengar tanpa kabur (+1)",
-        "Variasi intonasi & volume suara hidup, tidak monoton, dan terdengar jelas di ruangan (+1)",
-        "Sikap/bahasa tubuh wajar serta kontak mata terjaga secara alami dan komunikatif (+1)",
-        "Antusiasme & kepercayaan diri terpancar kuat dan meyakinkan sepanjang penyampaian (+1)",
-        "Pilihan bahasa santun, komunikatif, dan tepat sasaran sesuai konteks masyarakat desa (+1)",
-        "Pengaturan tempo & jeda bicara terkendali untuk memberi penekanan pada poin utama (+1)"
+        "Teknik penyampaian & komunikasi runtut, lugas, dan mudah dipahami pendengar",
+        "Kejelasan artikulasi tegas dan jelas sehingga setiap kata terdengar tanpa kabur",
+        "Variasi intonasi & volume suara hidup, tidak monoton, dan terdengar jelas di ruangan",
+        "Sikap/bahasa tubuh wajar serta kontak mata terjaga secara alami dan komunikatif",
+        "Antusiasme & kepercayaan diri terpancar kuat dan meyakinkan sepanjang penyampaian",
+        "Pilihan bahasa santun, komunikatif, dan tepat sasaran sesuai konteks masyarakat desa",
+        "Pengaturan tempo & jeda bicara terkendali untuk memberi penekanan pada poin utama"
       ],
       materi: [
-        "Memahami inti persoalan utama pada box yang dipilih secara tajam (+1)",
-        "Menyusun alur solusi yang runtut dan logis dari awal hingga akhir (+1)",
-        "Menentukan langkah kerja lapangan yang tepat dan aplikatif (+1)",
-        "Menghubungkan pokok materi dengan tugas dan peran Kepala Dusun (+1)",
-        "Menyertakan contoh tindakan nyata yang sesuai kondisi wilayah (+1)",
-        "Menjaga fokus pembahasan agar tidak melebar keluar konteks box (+1)",
-        "Menyimpulkan gagasan dengan jelas, terarah, dan solutif (+1)"
+        "Memahami inti persoalan utama pada box yang dipilih secara tajam",
+        "Menyusun alur solusi yang runtut dan logis dari awal hingga akhir",
+        "Menentukan langkah kerja lapangan yang tepat dan aplikatif",
+        "Menghubungkan pokok materi dengan tugas dan peran Kepala Dusun",
+        "Menyertakan contoh tindakan nyata yang sesuai kondisi wilayah",
+        "Menjaga fokus pembahasan agar tidak melebar keluar konteks box",
+        "Menyimpulkan gagasan dengan jelas, terarah, dan solutif"
       ],
       kepemimpinan_konflik: [
-        "Bersikap tenang, netral, dan adil saat menghadapi gesekan antarwarga (+1)",
-        "Mampu menggali akar masalah konflik sebelum mengambil sikap (+1)",
-        "Mengutamakan musyawarah, dialog, dan pendekatan kekeluargaan (+1)",
-        "Mampu meredam emosi para pihak dan menjaga suasana tetap kondusif (+1)",
-        "Melibatkan tokoh masyarakat/adat/unsur terkait secara tepat (+1)",
-        "Berani mengambil keputusan yang tegas namun tetap objektif (+1)",
-        "Menjaga kerukunan dan persatuan warga dusun pasca-penyelesaian (+1)"
+        "Bersikap tenang, netral, dan adil saat menghadapi gesekan antarwarga",
+        "Mampu menggali akar masalah konflik sebelum mengambil sikap",
+        "Mengutamakan musyawarah, dialog, dan pendekatan kekeluargaan",
+        "Mampu meredam emosi para pihak dan menjaga suasana tetap kondusif",
+        "Melibatkan tokoh masyarakat/adat/unsur terkait secara tepat",
+        "Berani mengambil keputusan yang tegas namun tetap objektif",
+        "Menjaga kerukunan dan persatuan warga dusun pasca-penyelesaian"
       ]
     };
 
@@ -932,9 +914,23 @@
 
     initAllAspectStates();
 
+    // Pemetaan centang Sesuai (0..7) ke rentang 60..98:
+    // 0 -> 60 (Kurang), 1 -> 64 (Kurang), 2 -> 67 (Kurang),
+    // 3 -> 71 (Cukup), 4 -> 75 (Cukup), 5 -> 80 (Baik),
+    // 6 -> 89 (Sangat Baik), 7 -> 98 (Luar Biasa)
+    const SKOR_DASAR_PER_CENTANG = [60, 64, 67, 71, 75, 80, 89, 98];
+
+    function tentukanPredikatDariSkor(skor) {
+      if (skor <= 67) return "Kurang";
+      if (skor <= 75) return "Cukup";
+      if (skor <= 83) return "Baik";
+      if (skor <= 91) return "Sangat Baik";
+      return "Luar Biasa";
+    }
+
     function hitungSkorAspek(aspectId) {
       const st = aspectStates[aspectId];
-      if (!st) return { skor: null, predikat: "", sesuaiCount: 0, kurangCount: 0, selisihPoin: 0 };
+      if (!st) return { skor: null, predikat: "", sesuaiCount: 0, kurangCount: 0, selisihSkor: 0 };
 
       let sesuaiCount = 0;
       let kurangCount = 0;
@@ -945,25 +941,22 @@
 
       const adaPilihan = sesuaiCount > 0 || kurangCount > 0 || String(st.keterangan || "").trim().length > 0;
       if (!adaPilihan) {
-        return { skor: null, predikat: "", sesuaiCount: 0, kurangCount: 0, selisihPoin: 0 };
+        return { skor: null, predikat: "", sesuaiCount: 0, kurangCount: 0, selisihSkor: 0 };
       }
 
-      const selisihPoin = sesuaiCount - kurangCount;
-      let skor = 68 + selisihPoin;
-      if (kurangCount > sesuaiCount && sesuaiCount === 0) {
-        const mapKurang = { 1: 67, 2: 66, 3: 65, 4: 63, 5: 62, 6: 61, 7: 60 };
-        skor = mapKurang[kurangCount] ?? 60;
+      const idxCentang = Math.max(0, Math.min(7, sesuaiCount));
+      let skor = SKOR_DASAR_PER_CENTANG[idxCentang];
+
+      // Penyesuaian jika ada butir yang ditandai 'Kurang'
+      if (kurangCount > 0) {
+        skor -= kurangCount * 2;
       }
-      skor = Math.min(100, Math.max(60, skor));
 
-      let predikat = "Cukup";
-      if (skor <= 67) predikat = "Kurang";
-      else if (skor <= 75) predikat = "Cukup";
-      else if (skor <= 83) predikat = "Baik";
-      else if (skor <= 90) predikat = "Sangat Baik";
-      else predikat = "Luar Biasa";
+      skor = Math.min(98, Math.max(60, skor));
+      const predikat = tentukanPredikatDariSkor(skor);
+      const selisihSkor = skor - 60;
 
-      return { skor, predikat, sesuaiCount, kurangCount, selisihPoin };
+      return { skor, predikat, sesuaiCount, kurangCount, selisihSkor };
     }
 
     function calculateAverage() {
@@ -978,7 +971,7 @@
         }
       });
       const avg = count > 0 ? (sum / count).toFixed(2) : "0.00";
-      const maxSlotScore = activeAspects.length * 100;
+      const maxSlotScore = activeAspects.length * 98;
       const avgEl = document.getElementById('liveAverage');
       const totEl = document.getElementById('liveTotalScore');
       if (avgEl) avgEl.innerText = avg;
@@ -996,9 +989,9 @@
       activeAspects.forEach((asp, idx) => {
         const st = aspectStates[asp.id] || createEmptyAspectState();
         const calc = hitungSkorAspek(asp.id);
-        const selisihLabel = calc.skor !== null
-          ? `${calc.selisihPoin >= 0 ? '+' + calc.selisihPoin : calc.selisihPoin} poin (${calc.sesuaiCount}/7 sesuai, ${calc.kurangCount}/7 kurang)`
-          : 'Klik aspek untuk menilai 7 kriteria (+7 poin)';
+        const infoCentang = calc.skor !== null
+          ? `${calc.sesuaiCount}/7 sesuai • ${calc.kurangCount}/7 kurang (Skor ${calc.skor} / 98)`
+          : 'Klik aspek untuk menilai 7 kriteria (Maks. 98)';
 
         const fotoUploadHtml = asp.hasPhotoUpload ? `
           <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
@@ -1049,7 +1042,7 @@
                     ${escapeHtml(asp.desc)}
                   </span>
                   <span class="text-[11px] text-slate-400 block pt-0.5">
-                    ${escapeHtml(selisihLabel)}
+                    ${escapeHtml(infoCentang)}
                   </span>
                 </div>
               </div>
@@ -1134,15 +1127,15 @@
       const textKurang = kurangList[pageIdx] || `Kriteria kurang ke-${pageIdx + 1}`;
       const pilihanSaatIni = st.pages[pageIdx] || null;
 
-      let totalSesuai = 0;
-      for (let i = 0; i < 7; i++) {
-        if (st.pages[i] === "sesuai") totalSesuai++;
-      }
+      const calcPreview = hitungSkorAspek(aspObj.id);
+      const totalSesuai = calcPreview.sesuaiCount;
+      const skorPreview = calcPreview.skor !== null ? calcPreview.skor : SKOR_DASAR_PER_CENTANG[0];
+      const predikatPreview = calcPreview.predikat || tentukanPredikatDariSkor(skorPreview);
 
       document.getElementById('lookupAspectBadge').innerText = `Aspek ${aspObj.number} / 6`;
-      document.getElementById('lookupPageCounter').innerText = `Kriteria ${pageIdx + 1} / 7 (Poin Sesuai: +${totalSesuai}/7)`;
+      document.getElementById('lookupPageCounter').innerText = `Kriteria ${pageIdx + 1} / 7 (Sesuai: ${totalSesuai}/7 • Skor: ${skorPreview} [${predikatPreview}])`;
       document.getElementById('lookupAspectTitle').innerText = aspObj.title;
-      document.getElementById('lookupStepLabel').innerText = `Kriteria ke-${pageIdx + 1} dari 7 (Selisih +7 Poin)`;
+      document.getElementById('lookupStepLabel').innerText = `Kriteria ke-${pageIdx + 1} dari 7 (Skor Maks. 98 — Luar Biasa)`;
       document.getElementById('lookupAspectPrompt').innerText =
         `${aspObj.title} — ${aspObj.desc} (Kriteria ${pageIdx + 1} dari 7).`;
 
@@ -1168,7 +1161,7 @@
       cardKurang.classList.toggle("border-amber-400", pilihanSaatIni === "kurang");
 
       if (pilihanSaatIni === "sesuai") {
-        summaryEl.innerText = "Sesuai (+1 Poin) — Kurang terkunci";
+        summaryEl.innerText = "Sesuai — Kurang terkunci";
         summaryEl.className = "text-[11px] font-extrabold text-emerald-300";
       } else if (pilihanSaatIni === "kurang") {
         summaryEl.innerText = "Kurang — Sesuai terkunci";
@@ -1225,11 +1218,11 @@
 
         if (nextAspect) {
           nextTextEl.innerText =
-            `7 kriteria pada "${aspObj.title}" sudah dipilih (+${totalSesuai} poin sesuai). Siap berpindah ke aspek kedua pada slot ini: "${nextAspect.title}" dengan 7 kriteria baru dalam keadaan kosong?`;
+            `7 kriteria pada "${aspObj.title}" diperiksa (${totalSesuai}/7 sesuai • Skor ${skorPreview} [${predikatPreview}]). Siap berpindah ke aspek kedua pada slot ini: "${nextAspect.title}" dengan 7 kriteria baru dalam keadaan kosong?`;
           btnConfirmNext.innerText = `✓ Lanjut ke ${nextAspect.title}`;
         } else {
           nextTextEl.innerText =
-            `Ini adalah aspek ke-2 (terakhir) pada slot Anda (${aspObj.title}, +${totalSesuai} poin sesuai). Klik tombol di bawah untuk kembali ke daftar aspek.`;
+            `Ini adalah aspek ke-2 (terakhir) pada slot Anda (${aspObj.title}, ${totalSesuai}/7 sesuai • Skor ${skorPreview} [${predikatPreview}]). Klik tombol di bawah untuk kembali ke daftar aspek.`;
           btnConfirmNext.innerText = `✓ Selesai & Kembali ke Daftar Aspek`;
         }
       }
@@ -1954,7 +1947,7 @@
         const calc = hitungSkorAspek(a.id);
         const cardEl = document.getElementById(`card-aspect-${i}`);
         if (typeof calc.skor !== "number" || isNaN(calc.skor)) {
-          alert(`⚠️ Klik aspek "${a.title}" untuk mengisi 7 kriteria penilaian terlebih dahulu.`);
+          alert(`⚠️ Klik aspek "${a.title}" untuk mengisi kriteria penilaian terlebih dahulu.`);
           if (cardEl) cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
           return;
         }
@@ -1977,7 +1970,7 @@
         const c = hitungSkorAspek(a.id);
         const ket = String(st.keterangan || "").trim();
         const ringkasan = [
-          `Sesuai: ${c.sesuaiCount}/7 (+${c.sesuaiCount} poin)`,
+          `Sesuai: ${c.sesuaiCount}/7`,
           `Kurang: ${c.kurangCount}/7`,
           ket ? `Catatan: ${ket}` : ""
         ].filter(Boolean).join(" | ");
