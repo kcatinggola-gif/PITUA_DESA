@@ -736,7 +736,7 @@
       const kab = String(cachedKop.kabupaten || "Kabupaten Gorontalo Utara").trim();
 
       return (
-        `Hadirin sekalian yang kami hormati. Selamat datang di pelaksanaan seleksi perangkat desa berbasis sistem PITUA DESA di ${desa}, ${kec}, ${kab}. ` +
+        `Hadirin sekalian yang kami hormati. Selamat datang di pelaksanaan seleksi perangkat desa berbasis sistem pitua DESA di ${desa}, ${kec}, ${kab}. ` +
         `Kami ucapkan selamat datang kepada seluruh hadirin, panitia seleksi, dewan penguji dan juri, serta para peserta calon perangkat desa. ` +
         `Sesi penilaian ujian akan segera dimulai. Mohon kepada seluruh hadirin untuk menjaga ketertiban dan keheningan selama kegiatan berlangsung. ` +
         `Kepada peserta yang mendapat giliran, silakan memilih nomor box materi sesuai arahan panitia dan dewan penguji. ` +
@@ -1404,7 +1404,7 @@
         "2. Penguasaan Materi yang dibawakan",
         "3. Penguasaan tentang kondisi desa saat ini",
         "4. Komitmen Pengabdian untuk menjadi Aparat desa",
-        "5. Kemampuan public speaking"
+        "5. Kemampuan public spiking"
       ];
       const meta = slotMeta || {};
 
