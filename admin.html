@@ -1511,6 +1511,18 @@
         };
         const adaOpsi = Object.values(opsi).some(Boolean);
 
+        const jawabanTeks = ambilTeks(
+          item.jawabanTeks, item.jawaban_teks,
+          (adaOpsi && jawabanPeserta !== "-" && opsi[jawabanPeserta]) ? `${jawabanPeserta}. ${opsi[jawabanPeserta]}` : "",
+          jawabanPeserta || "-"
+        );
+
+        const kunciTeks = ambilTeks(
+          item.kunciTeks, item.kunci_teks,
+          (adaOpsi && kunciJawaban !== "-" && opsi[kunciJawaban]) ? `${kunciJawaban}. ${opsi[kunciJawaban]}` : "",
+          kunciJawaban || "-"
+        );
+
         const poin = Number(item.poin ?? item.skor ?? item.nilai ?? 0);
 
         let benar;
@@ -1526,7 +1538,9 @@
           pertanyaan,
           opsi: adaOpsi ? opsi : null,
           jawabanPeserta: jawabanPeserta || "-",
+          jawabanTeks: jawabanTeks || "-",
           kunciJawaban: kunciJawaban || "-",
+          kunciTeks: kunciTeks || "-",
           poin: Number.isNaN(poin) ? 0 : poin,
           benar
         };
@@ -1916,9 +1930,17 @@
               ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold">✔ Benar • ${poin} Poin</span>`
               : `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-300 font-bold">✘ Salah • ${poin} Poin</span>`;
 
+            const labelJawaban = s.jawabanTeks && s.jawabanTeks !== s.jawabanPeserta
+              ? `${s.jawabanTeks}`
+              : s.jawabanPeserta;
+
+            const labelKunci = s.kunciTeks && s.kunciTeks !== s.kunciJawaban
+              ? `${s.kunciTeks}`
+              : s.kunciJawaban;
+
             const boxJawabanPeserta = benar
-              ? `<div class="mt-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-emerald-900"><span class="font-semibold">Jawaban Peserta:</span> <b class="text-emerald-700">${escapeHtml(s.jawabanPeserta)}</b></div>`
-              : `<div class="mt-2 rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-rose-900"><span class="font-semibold">Jawaban Peserta:</span> <b class="text-rose-700">${escapeHtml(s.jawabanPeserta)}</b></div>`;
+              ? `<div class="mt-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-emerald-900"><span class="font-semibold">Jawaban Peserta:</span> <b class="text-emerald-700">${escapeHtml(labelJawaban)}</b></div>`
+              : `<div class="mt-2 rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-rose-900"><span class="font-semibold">Jawaban Peserta:</span> <b class="text-rose-700">${escapeHtml(labelJawaban)}</b></div>`;
 
             const opsiHTML = s.opsi ? `
               <div class="grid grid-cols-1 gap-1 pt-1">
@@ -1948,7 +1970,7 @@
                 ${opsiHTML}
                 ${boxJawabanPeserta}
                 <div class="pt-1.5 mt-1.5 border-t border-slate-200 text-slate-700">
-                  <span class="font-semibold">Kunci Jawaban:</span> <b class="text-slate-900">${escapeHtml(s.kunciJawaban)}</b>
+                  <span class="font-semibold">Kunci Jawaban:</span> <b class="text-slate-900">${escapeHtml(labelKunci)}</b>
                 </div>
               </div>
             `;
