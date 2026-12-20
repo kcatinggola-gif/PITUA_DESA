@@ -1476,23 +1476,55 @@
 
       if (!Array.isArray(data)) return [];
 
+      const ambilTeks = (...vals) => {
+        for (const v of vals) {
+          const s = String(v ?? "").trim();
+          if (s && s !== "null" && s !== "undefined") return s;
+        }
+        return "";
+      };
+
       return data.map((s, idx) => {
         const item = s && typeof s === "object" ? s : {};
-        const jawabanPeserta = String(item.jawabanPeserta ?? item.jawaban ?? item.pilihanPeserta ?? item.jawabanUser ?? "-").trim();
-        const kunciJawaban = String(item.kunciJawaban ?? item.kunci ?? item.jawabanBenar ?? item.kunciBenar ?? "-").trim();
+        const jawabanPeserta = ambilTeks(
+          item.jawabanPeserta, item.jawaban_peserta, item.jawaban,
+          item.pilihanPeserta, item.jawabanUser, "-"
+        ).toUpperCase();
+
+        const kunciJawaban = ambilTeks(
+          item.kunciJawaban, item.kunci_jawaban, item.kunci,
+          item.jawabanBenar, item.jawaban_benar, item.kunciBenar, "-"
+        ).toUpperCase();
+
+        const pertanyaan = ambilTeks(
+          item.pertanyaan, item.soal, item.teksSoal, item.teks_soal,
+          item.teks, item.uraian, item.question, "-"
+        );
+
+        const opsiRaw = item.opsi || item.pilihan || null;
+        const opsi = {
+          A: ambilTeks(opsiRaw?.A, opsiRaw?.a, item.opsiA, item.opsi_a, item.pilihanA, item.a),
+          B: ambilTeks(opsiRaw?.B, opsiRaw?.b, item.opsiB, item.opsi_b, item.pilihanB, item.b),
+          C: ambilTeks(opsiRaw?.C, opsiRaw?.c, item.opsiC, item.opsi_c, item.pilihanC, item.c),
+          D: ambilTeks(opsiRaw?.D, opsiRaw?.d, item.opsiD, item.opsi_d, item.pilihanD, item.d),
+          E: ambilTeks(opsiRaw?.E, opsiRaw?.e, item.opsiE, item.opsi_e, item.pilihanE, item.e),
+        };
+        const adaOpsi = Object.values(opsi).some(Boolean);
+
         const poin = Number(item.poin ?? item.skor ?? item.nilai ?? 0);
 
         let benar;
         if (typeof item.benar === "boolean") benar = item.benar;
-        else if (item.status === "Benar" || item.isCorrect === true) benar = true;
-        else if (item.status === "Salah" || item.isCorrect === false) benar = false;
-        else if (jawabanPeserta !== "-" && kunciJawaban !== "-") benar = jawabanPeserta.toLowerCase() === kunciJawaban.toLowerCase();
+        else if (String(item.status || "").toLowerCase() === "benar" || item.isCorrect === true || item.is_correct === true) benar = true;
+        else if (String(item.status || "").toLowerCase() === "salah" || item.isCorrect === false || item.is_correct === false) benar = false;
+        else if (jawabanPeserta !== "-" && kunciJawaban !== "-") benar = jawabanPeserta === kunciJawaban;
         else benar = poin > 0;
 
         return {
           nomor: item.nomor ?? item.no ?? (idx + 1),
-          kategori: item.kategori ?? item.jenisTes ?? item.mapel ?? "Tes Umum / Admin",
-          pertanyaan: item.pertanyaan ?? item.soal ?? "-",
+          kategori: ambilTeks(item.kategori, item.jenisTes, item.mapel, "Tes Umum / Admin"),
+          pertanyaan,
+          opsi: adaOpsi ? opsi : null,
           jawabanPeserta: jawabanPeserta || "-",
           kunciJawaban: kunciJawaban || "-",
           poin: Number.isNaN(poin) ? 0 : poin,
@@ -1888,6 +1920,24 @@
               ? `<div class="mt-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-emerald-900"><span class="font-semibold">Jawaban Peserta:</span> <b class="text-emerald-700">${escapeHtml(s.jawabanPeserta)}</b></div>`
               : `<div class="mt-2 rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-rose-900"><span class="font-semibold">Jawaban Peserta:</span> <b class="text-rose-700">${escapeHtml(s.jawabanPeserta)}</b></div>`;
 
+            const opsiHTML = s.opsi ? `
+              <div class="grid grid-cols-1 gap-1 pt-1">
+                ${["A", "B", "C", "D", "E"].filter(k => s.opsi[k]).map(k => {
+                  const isPeserta = s.jawabanPeserta === k;
+                  const isKunci = s.kunciJawaban === k;
+                  let cls = "border-slate-200 bg-slate-50 text-slate-700";
+                  if (isKunci) cls = "border-emerald-400 bg-emerald-50 text-emerald-900 font-semibold";
+                  else if (isPeserta && !s.benar) cls = "border-rose-400 bg-rose-50 text-rose-900 font-semibold";
+                  return `
+                    <div class="rounded-lg border px-2.5 py-1.5 text-xs ${cls}">
+                      <b>${k}.</b> ${escapeHtml(s.opsi[k])}
+                      ${isPeserta ? `<span class="ml-1 text-[10px] font-bold">(Pilihan Peserta)</span>` : ""}
+                      ${isKunci ? `<span class="ml-1 text-[10px] font-bold text-emerald-700">(Kunci)</span>` : ""}
+                    </div>`;
+                }).join("")}
+              </div>
+            ` : "";
+
             return `
               <div class="border border-slate-300 rounded-xl p-3.5 bg-white space-y-1.5">
                 <div class="flex flex-wrap items-center justify-between gap-2 font-bold text-slate-900">
@@ -1895,6 +1945,7 @@
                   ${badgeStatus}
                 </div>
                 <p class="font-medium text-slate-800 pt-0.5">${escapeHtml(s.pertanyaan)}</p>
+                ${opsiHTML}
                 ${boxJawabanPeserta}
                 <div class="pt-1.5 mt-1.5 border-t border-slate-200 text-slate-700">
                   <span class="font-semibold">Kunci Jawaban:</span> <b class="text-slate-900">${escapeHtml(s.kunciJawaban)}</b>
@@ -2066,7 +2117,6 @@
       let pesertaList = cachedData;
       let extraTtd = { panitia: cachedPanitia, namaKades: cachedKop.namaKepalaDesa };
 
-      // Hanya tarik detail tambahan bila PIN sudah ada di sesi (tidak memblokir buka cetak)
       if (panitiaPin) {
         try {
           const detailMap = await ambilRekapAdminLengkapJikaAdaPin(panitiaPin);
