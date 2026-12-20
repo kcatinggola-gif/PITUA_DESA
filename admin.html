@@ -563,6 +563,7 @@
     const DESA_SPREADSHEET_ID = "1P-QtaKkFVenETom_8d4c2V2yd2NoplSeSQJiAiQ44TQ";
     const DESA_SPREADSHEET_URL = `https://docs.google.com/spreadsheets/d/${DESA_SPREADSHEET_ID}/edit?gid=1751266440#gid=1751266440`;
     const THEME_STORAGE_KEY = "PITUA_LOGIN_THEME";
+    const ADMIN_CACHE_KEY = "PITUA_ADMIN_CACHE_V1";
 
     let myChart = null;
     let cachedData = [];
@@ -606,6 +607,80 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function hitungSalahFallback_(rawSalah, benar, totalSoalBlok) {
+      const blok = Number(totalSoalBlok || 50);
+      const b = Number(benar || 0);
+      const hasRaw = rawSalah !== "" && rawSalah !== null && rawSalah !== undefined && !isNaN(Number(rawSalah));
+      const numRaw = hasRaw ? Number(rawSalah) : 0;
+      if (numRaw > 0) return numRaw;
+      if (b > 0) return Math.max(0, blok - b);
+      return 0;
+    }
+
+    function simpanCacheSesiAdmin_() {
+      try {
+        sessionStorage.setItem(ADMIN_CACHE_KEY, JSON.stringify({
+          ts: Date.now(),
+          kop: cachedKop,
+          panitia: cachedPanitia,
+          data: cachedData
+        }));
+      } catch (e) {}
+    }
+
+    function muatCacheSesiAdmin_() {
+      try {
+        const raw = sessionStorage.getItem(ADMIN_CACHE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.data)) return false;
+        cachedKop = Object.assign({}, cachedKop, parsed.kop || {});
+        cachedPanitia = Array.isArray(parsed.panitia) ? parsed.panitia : [];
+        cachedData = parsed.data;
+        window.dataRekap = cachedData;
+        sinkronLogoKop();
+        const statPeserta = document.getElementById('statTotalPeserta');
+        if (statPeserta) statPeserta.innerText = cachedData.length;
+        perbaruiOpsiFilterJabatan(cachedData);
+        terapkanFilterTabel();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function triggerPrintSetelahSiap_(win) {
+      if (!win) return;
+      let printed = false;
+      const runPrint = () => {
+        if (printed || win.closed) return;
+        printed = true;
+        try { win.focus(); win.print(); } catch (e) {}
+      };
+      try {
+        const imgs = Array.from(win.document.images || []);
+        if (imgs.length === 0) {
+          setTimeout(runPrint, 120);
+          return;
+        }
+        let pending = imgs.length;
+        const done = () => {
+          pending -= 1;
+          if (pending <= 0) setTimeout(runPrint, 120);
+        };
+        imgs.forEach(img => {
+          if (img.complete) done();
+          else {
+            img.addEventListener("load", done, { once: true });
+            img.addEventListener("error", done, { once: true });
+          }
+        });
+        setTimeout(runPrint, 1800);
+      } catch (e) {
+        setTimeout(runPrint, 300);
+      }
     }
 
     function applyTheme(themeName) {
@@ -1050,10 +1125,9 @@
 
         let liveList = Array.isArray(json.data) ? json.data : [];
 
-        if (liveList.length > 0) {
+        if (liveList.length > 0 && panitiaPin) {
           try {
-            const pinParam = panitiaPin ? `&pin=${encodeURIComponent(panitiaPin)}` : "";
-            const urlDetail = DESA_WEBAPP_URL + `?action=getRekapAdminLengkap${pinParam}&_t=` + Date.now();
+            const urlDetail = DESA_WEBAPP_URL + `?action=getRekapAdminLengkap&pin=${encodeURIComponent(panitiaPin)}&_t=` + Date.now();
             const respDetail = await fetch(urlDetail, { cache: "no-store" });
             if (respDetail.ok) {
               const jsonDetail = await respDetail.json();
@@ -1090,6 +1164,7 @@
 
         cachedData = liveList;
         window.dataRekap = cachedData;
+        simpanCacheSesiAdmin_();
 
         const statPeserta = document.getElementById('statTotalPeserta');
         const statSync = document.getElementById('statLastSync');
@@ -1109,7 +1184,7 @@
 
     async function ambilRekapAdminLengkapJikaAdaPin(pinOpsional) {
       if (!DESA_WEBAPP_URL || DESA_WEBAPP_URL.indexOf("TEMPEL_") === 0) return null;
-      const pin = pinOpsional || mintaPinPanitiaJikaPerlu();
+      const pin = pinOpsional || panitiaPin || "";
       if (!pin) return null;
 
       try {
@@ -1127,6 +1202,7 @@
           });
           cachedData = (cachedData || []).map(item => Object.assign({}, item, map[String(item.nik).trim()] || {}));
           window.dataRekap = cachedData;
+          simpanCacheSesiAdmin_();
           return map;
         }
       } catch (e) {}
@@ -1471,8 +1547,8 @@
       let listData = window.dataRekap || cachedData || [];
       let peserta = listData.find(p => String(p.nik).trim() === key);
 
-      if (!peserta || (jenis === "KADUS" && (!peserta.detailKadus || !Array.isArray(peserta.detailKadus.slots)))) {
-        const mapDetail = await ambilRekapAdminLengkapJikaAdaPin();
+      if (!peserta && panitiaPin) {
+        const mapDetail = await ambilRekapAdminLengkapJikaAdaPin(panitiaPin);
         if (mapDetail && mapDetail[key]) {
           listData = window.dataRekap || cachedData || [];
           peserta = listData.find(p => String(p.nik).trim() === key) || mapDetail[key];
@@ -1963,6 +2039,7 @@
           preserveIdentityAndToken: true
         });
         if (res && res.success) {
+          try { sessionStorage.removeItem(ADMIN_CACHE_KEY); } catch (e) {}
           alert(res.message);
           await loadData(true);
         } else {
@@ -1975,21 +2052,25 @@
 
     async function unduhLaporanKategori(kategori) {
       if (!cachedData || cachedData.length === 0) {
+        muatCacheSesiAdmin_();
+      }
+      if (!cachedData || cachedData.length === 0) {
         alert("Belum ada data peserta.");
         return;
       }
-      await muatKonfigurasiSheetLangsungJikaPerlu();
+
+      let win = window.open('', '_blank');
+      if (!win) return alert("Izinkan pop-up browser untuk mencetak laporan.");
 
       let kop = cachedKop;
       let pesertaList = cachedData;
       let extraTtd = { panitia: cachedPanitia, namaKades: cachedKop.namaKepalaDesa };
 
-      const pin = mintaPinPanitiaJikaPerlu();
-      let detailMap = null;
-      if (pin) {
-        detailMap = await ambilRekapAdminLengkapJikaAdaPin(pin);
+      // Hanya tarik detail tambahan bila PIN sudah ada di sesi (tidak memblokir buka cetak)
+      if (panitiaPin) {
         try {
-          const dash = await callDesaPost({ action: "getDashboardPanitia", pin: pin });
+          const detailMap = await ambilRekapAdminLengkapJikaAdaPin(panitiaPin);
+          const dash = await callDesaPost({ action: "getDashboardPanitia", pin: panitiaPin });
           if (dash && dash.success && dash.laporan) {
             kop = Object.assign({}, cachedKop, dash.laporan.kop || {});
             const dashRows = Array.isArray(dash.laporan.data) ? dash.laporan.data : cachedData;
@@ -2010,13 +2091,8 @@
           } else if (detailMap) {
             pesertaList = cachedData;
           }
-        } catch (e) {
-          if (detailMap) pesertaList = cachedData;
-        }
+        } catch (e) {}
       }
-
-      let win = window.open('', '_blank');
-      if (!win) return alert("Izinkan pop-up browser untuk mencetak laporan.");
 
       let judulMap = {
         'umum': 'REKAPITULASI NILAI PESERTA SELEKSI TES UJIAN PENGETAHUAN UMUM',
@@ -2045,7 +2121,7 @@
             .rincian-list li { margin-bottom: 2px; }
           </style>
         </head>
-        <body onload="window.print()">
+        <body>
           <div class="header">
             <img src="${kop.logoUrl}" class="logo-left" alt="Logo Pemda">
             <img src="${kop.logoPituaUrl}" class="logo-right" alt="Logo PITUA">
@@ -2091,8 +2167,22 @@
           ? Number(item.praktik ?? item.nilaiKadus ?? item.nilaiKomputer ?? 0)
           : Number(item.wawancara ?? item.nilaiWawancara ?? 0);
 
-        let benar = kategori === 'umum' ? (item.benarUmum || 0) : kategori === 'admin' ? (item.benarAdmin || 0) : 0;
-        let salah = kategori === 'umum' ? (item.salahUmum || 0) : kategori === 'admin' ? (item.salahAdmin || 0) : 0;
+        let benar = kategori === 'umum'
+          ? Number(item.benarUmum || 0)
+          : kategori === 'admin'
+          ? Number(item.benarAdmin || 0)
+          : 0;
+
+        let rawSalah = kategori === 'umum'
+          ? item.salahUmum
+          : kategori === 'admin'
+          ? item.salahAdmin
+          : 0;
+
+        let salah = (kategori === 'umum' || kategori === 'admin')
+          ? hitungSalahFallback_(rawSalah, benar, 50)
+          : 0;
+
         let nilaiBobotKalkulasi = kategori === 'umum'
           ? (skorMurni * 0.20).toFixed(2)
           : kategori === 'admin'
@@ -2217,14 +2307,14 @@
 
       win.document.write(html);
       win.document.close();
+      triggerPrintSetelahSiap_(win);
     }
 
     async function downloadLaporanHasil() {
       if (!cachedData || cachedData.length === 0) return alert("Belum ada data untuk diunduh.");
-      await muatKonfigurasiSheetLangsungJikaPerlu();
-      const kop = cachedKop;
       let win = window.open('', '_blank');
       if (!win) return alert("Izinkan pop-up browser untuk mencetak laporan.");
+      const kop = cachedKop;
 
       let html = `
         <html>
@@ -2242,7 +2332,7 @@
             .text-center { text-align: center; }
           </style>
         </head>
-        <body onload="window.print()">
+        <body>
           <div class="header">
             <img src="${kop.logoUrl}" class="logo-left" alt="Logo Pemda">
             <img src="${kop.logoPituaUrl}" class="logo-right" alt="Logo PITUA">
@@ -2292,11 +2382,13 @@
         </html>`;
       win.document.write(html);
       win.document.close();
+      triggerPrintSetelahSiap_(win);
     }
 
     async function downloadBeritaAcara() {
       if (!cachedData || cachedData.length === 0) return alert("Belum ada data peserta.");
-      await muatKonfigurasiSheetLangsungJikaPerlu();
+      let win = window.open('', '_blank');
+      if (!win) return alert("Izinkan pop-up browser untuk mencetak laporan.");
       const kop = cachedKop;
 
       let groupedByJabatan = {};
@@ -2305,9 +2397,6 @@
         if (!groupedByJabatan[jabatan]) groupedByJabatan[jabatan] = [];
         groupedByJabatan[jabatan].push(item);
       });
-
-      let win = window.open('', '_blank');
-      if (!win) return alert("Izinkan pop-up browser untuk mencetak laporan.");
 
       let html = `
         <html>
@@ -2327,7 +2416,7 @@
             .text-center { text-align: center; }
           </style>
         </head>
-        <body onload="window.print()">
+        <body>
           <div class="header">
             <img src="${kop.logoUrl}" class="logo-left" alt="Logo Pemda">
             <img src="${kop.logoPituaUrl}" class="logo-right" alt="Logo PITUA">
@@ -2379,6 +2468,7 @@
 
       win.document.write(html);
       win.document.close();
+      triggerPrintSetelahSiap_(win);
     }
 
     function updateChart(labels, values) {
@@ -2426,6 +2516,7 @@
     }
 
     initSesiPanitia();
+    muatCacheSesiAdmin_();
     loadData(false);
     setInterval(() => loadData(false), 10000);
   </script>
