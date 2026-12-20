@@ -146,6 +146,17 @@
 
     .glow-effect { box-shadow: 0 0 30px -5px rgba(99, 102, 241, 0.35); }
 
+    @keyframes tickerScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track {
+      display: inline-flex;
+      white-space: nowrap;
+      animation: tickerScroll 28s linear infinite;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+
     @keyframes policeStrobe {
       0% { background-color: #ef4444; box-shadow: 0 0 20px #ef4444, 0 0 40px #ef4444; }
       50% { background-color: #3b82f6; box-shadow: 0 0 20px #3b82f6, 0 0 40px #3b82f6; }
@@ -316,9 +327,10 @@
         Official Info
       </span>
       <div class="overflow-hidden whitespace-nowrap w-full">
-        <marquee scrollamount="6" class="text-yellow-300 font-black text-sm tracking-wide" style="text-shadow: none; filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.9));">
-          Ujian Seleksi Perangkat Desa Berbasis CAT ( Online ) &nbsp;&bull;&nbsp; Pengembangan Aplikasi PITUA DESA (Program Inovasi Tes Ujian Aparatur Desa) &nbsp;&bull;&nbsp; Created by @Wahyudin Pulumoduyo, S.Kom &nbsp;&bull;&nbsp; Copyright 2026
-        </marquee>
+        <div class="ticker-track text-yellow-300 font-black text-sm tracking-wide" style="filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.9));">
+          <span class="mr-12">Ujian Seleksi Perangkat Desa Berbasis CAT ( Online ) &bull; Pengembangan Aplikasi PITUA DESA (Program Inovasi Tes Ujian Aparatur Desa) &bull; Created by @Wahyudin Pulumoduyo, S.Kom &bull; Copyright 2026</span>
+          <span class="mr-12">Ujian Seleksi Perangkat Desa Berbasis CAT ( Online ) &bull; Pengembangan Aplikasi PITUA DESA (Program Inovasi Tes Ujian Aparatur Desa) &bull; Created by @Wahyudin Pulumoduyo, S.Kom &bull; Copyright 2026</span>
+        </div>
       </div>
     </div>
   </div>
@@ -550,7 +562,7 @@
           class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition">
           🖨️ Cetak / Simpan PDF Lembar Ini
         </button>
-        <button type="button" onclick="document.getElementById('lembarModal').classList.add('hidden')"
+        <button type="button" onclick="tutupLembarModal()"
           class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition">
           Tutup
         </button>
@@ -609,10 +621,38 @@
         .replace(/'/g, "&#39;");
     }
 
+    function toNum(val, fallback = 0) {
+      const n = Number(val);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function normalisasiItemPeserta_(item) {
+      const obj = item && typeof item === "object" ? item : {};
+      const umum = toNum(obj.umum ?? obj.nilaiUmum, 0);
+      const admin = toNum(obj.admin ?? obj.nilaiAdmin, 0);
+      const praktik = toNum(obj.praktik ?? obj.nilaiKadus ?? obj.nilaiKomputer, 0);
+      const wawancara = toNum(obj.wawancara ?? obj.nilaiWawancara, 0);
+      const nilaiAkhir = toNum(obj.nilaiAkhir, 0);
+      return Object.assign({}, obj, {
+        nik: String(obj.nik ?? "").trim(),
+        nama: String(obj.nama ?? "-").trim(),
+        jabatan: String(obj.jabatan ?? "-").trim(),
+        umum,
+        admin,
+        praktik,
+        wawancara,
+        nilaiAkhir
+      });
+    }
+
+    function tutupLembarModal() {
+      document.getElementById("lembarModal").classList.add("hidden");
+    }
+
     function hitungSalahFallback_(rawSalah, benar, totalSoalBlok) {
-      const blok = Number(totalSoalBlok || 50);
-      const b = Number(benar || 0);
-      const hasRaw = rawSalah !== "" && rawSalah !== null && rawSalah !== undefined && !isNaN(Number(rawSalah));
+      const blok = toNum(totalSoalBlok, 50);
+      const b = toNum(benar, 0);
+      const hasRaw = rawSalah !== "" && rawSalah !== null && rawSalah !== undefined && Number.isFinite(Number(rawSalah));
       const numRaw = hasRaw ? Number(rawSalah) : 0;
       if (numRaw > 0) return numRaw;
       if (b > 0) return Math.max(0, blok - b);
@@ -638,7 +678,7 @@
         if (!parsed || !Array.isArray(parsed.data)) return false;
         cachedKop = Object.assign({}, cachedKop, parsed.kop || {});
         cachedPanitia = Array.isArray(parsed.panitia) ? parsed.panitia : [];
-        cachedData = parsed.data;
+        cachedData = parsed.data.map(normalisasiItemPeserta_);
         window.dataRekap = cachedData;
         sinkronLogoKop();
         const statPeserta = document.getElementById('statTotalPeserta');
@@ -730,7 +770,7 @@
       try {
         const saved = JSON.parse(sessionStorage.getItem("PITUA_SESI") || "null");
         if (saved && saved.peran === "PANITIA" && saved.pin) {
-          panitiaPin = saved.pin;
+          panitiaPin = String(saved.pin).trim();
         }
       } catch (e) {}
     }
@@ -783,8 +823,8 @@
       return hasil;
     }
 
-    async function muatKonfigurasiSheetLangsungJikaPerlu() {
-      if (sudahCobaBacaSheetKonfig) {
+    async function muatKonfigurasiSheetLangsungJikaPerlu(force = false) {
+      if (sudahCobaBacaSheetKonfig && !force) {
         sinkronLogoKop();
         return;
       }
@@ -832,15 +872,15 @@
 
       const panitiaSectionHTML = panitiaAktif.length > 0
         ? `
-          <p style="text-align: center; font-weight: bold; font-size: 10px; margin-bottom: 10px; letter-spacing: 0.4px;">TIM PANITIA PENYELENGGARA & PENGUJI SELEKSI:</p>
+          <p style="text-align: center; font-weight: bold; font-size: 10px; margin-bottom: 10px; letter-spacing: 0.4px;">TIM PANITIA PENYELENGGARA &amp; PENGUJI SELEKSI:</p>
           <div class="panitia-grid">
             ${panitiaAktif.map((p, idx) => {
               const labelJabatan = `${p.nomor || (idx + 1)}. ${(p.jabatan || "PANITIA").toUpperCase()}`;
               return `
                 <div class="panitia-box">
-                  <p style="font-weight: 600;">${labelJabatan}</p>
+                  <p style="font-weight: 600;">${escapeHtml(labelJabatan)}</p>
                   <div class="ttd-space"></div>
-                  <span class="ttd-nama">${p.nama}</span>
+                  <span class="ttd-nama">${escapeHtml(p.nama)}</span>
                 </div>
               `;
             }).join("")}
@@ -851,10 +891,10 @@
       const kadesSectionHTML = namaKades
         ? `
           <div class="kades-container">
-            <p>${k.mengetahuiText || 'Mengetahui,'}</p>
-            <p><b>${(k.kadesText || 'KEPALA DESA').toUpperCase()}</b></p>
+            <p>${escapeHtml(k.mengetahuiText || 'Mengetahui,')}</p>
+            <p><b>${escapeHtml((k.kadesText || 'KEPALA DESA').toUpperCase())}</b></p>
             <div class="ttd-space-kades"></div>
-            <span class="ttd-nama">${namaKades}</span>
+            <span class="ttd-nama">${escapeHtml(namaKades)}</span>
           </div>
         `
         : "";
@@ -899,6 +939,10 @@
       }
     }
 
+    function getActiveDataset() {
+      return isFilterActive() ? filteredData : cachedData;
+    }
+
     function switchChartModel(modelNum) {
       currentModel = modelNum;
       const m1Container = document.getElementById('model1Container');
@@ -916,7 +960,7 @@
       m2Container.classList.add('hidden');
       m3Container.classList.add('hidden');
 
-      const activeDataset = filteredData.length > 0 || isFilterActive() ? filteredData : cachedData;
+      const activeDataset = getActiveDataset();
 
       if (modelNum === 1) {
         m1Container.classList.remove('hidden');
@@ -1010,7 +1054,7 @@
         return;
       }
 
-      let hasKadus = dataset.some(item =>
+      const hasKadus = dataset.some(item =>
         (item.jabatan || "").trim().toLowerCase().includes("kadus") ||
         (item.jabatan || "").trim().toLowerCase().includes("kepala dusun")
       );
@@ -1019,19 +1063,19 @@
         headerPraktik.innerText = hasKadus ? "KOMPUTER / PIM KADUS (30%)" : "KOMPUTER (30%)";
       }
 
-      let sortedForTable = [...dataset].sort((a, b) => {
-        let jabA = (a.jabatan || "-").trim().toLowerCase();
-        let jabB = (b.jabatan || "-").trim().toLowerCase();
+      const sortedForTable = [...dataset].sort((a, b) => {
+        const jabA = (a.jabatan || "-").trim().toLowerCase();
+        const jabB = (b.jabatan || "-").trim().toLowerCase();
         if (jabA < jabB) return -1;
         if (jabA > jabB) return 1;
-        return Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0);
+        return toNum(b.nilaiAkhir, 0) - toNum(a.nilaiAkhir, 0);
       });
 
       let rowsHTML = '';
       let currentJabatan = '';
 
       sortedForTable.forEach(item => {
-        let itemJabatan = (item.jabatan || "-").trim();
+        const itemJabatan = (item.jabatan || "-").trim();
         if (itemJabatan !== currentJabatan) {
           currentJabatan = itemJabatan;
           rowsHTML += `
@@ -1054,11 +1098,11 @@
                 <span class="text-[11px] text-amber-300/90 font-medium italic">⚡ ${escapeHtml(item.jabatan || '-')}</span>
               </div>
             </td>
-            <td class="py-3.5 px-2 text-center font-semibold w-[9%]">${item.umum ?? 0}</td>
-            <td class="py-3.5 px-2 text-center font-semibold w-[9%]">${item.admin ?? 0}</td>
-            <td class="py-3.5 px-2 text-center font-semibold w-[10%]">${item.praktik ?? 0}</td>
-            <td class="py-3.5 px-2 text-center font-semibold w-[10%]">${item.wawancara ?? 0}</td>
-            <td class="py-3.5 px-2 text-center font-extrabold text-amber-300 text-base bg-indigo-950/40 w-[10%]">${item.nilaiAkhir ?? 0}</td>
+            <td class="py-3.5 px-2 text-center font-semibold w-[9%]">${item.umum}</td>
+            <td class="py-3.5 px-2 text-center font-semibold w-[9%]">${item.admin}</td>
+            <td class="py-3.5 px-2 text-center font-semibold w-[10%]">${item.praktik}</td>
+            <td class="py-3.5 px-2 text-center font-semibold w-[10%]">${item.wawancara}</td>
+            <td class="py-3.5 px-2 text-center font-extrabold text-amber-300 text-base bg-indigo-950/40 w-[10%]">${item.nilaiAkhir}</td>
             <td class="py-3.5 px-3 text-center w-[24%]">
               <div class="grid grid-cols-2 gap-1.5">
                 <button type="button" onclick="bukaLembarKomponen('${encodedNik}', 'WAWANCARA')"
@@ -1106,7 +1150,7 @@
       const refreshIcon = document.getElementById('refreshIcon');
       if (refreshIcon && isManual) refreshIcon.classList.add('animate-spin');
 
-      await muatKonfigurasiSheetLangsungJikaPerlu();
+      await muatKonfigurasiSheetLangsungJikaPerlu(Boolean(isManual));
 
       try {
         const url = DESA_WEBAPP_URL + "?action=getLiveScore&_t=" + Date.now();
@@ -1162,7 +1206,7 @@
           } catch (errDetail) {}
         }
 
-        cachedData = liveList;
+        cachedData = liveList.map(normalisasiItemPeserta_);
         window.dataRekap = cachedData;
         simpanCacheSesiAdmin_();
 
@@ -1198,9 +1242,9 @@
         if (rows.length > 0) {
           const map = {};
           rows.forEach(d => {
-            if (d && d.nik !== undefined) map[String(d.nik).trim()] = d;
+            if (d && d.nik !== undefined) map[String(d.nik).trim()] = normalisasiItemPeserta_(d);
           });
-          cachedData = (cachedData || []).map(item => Object.assign({}, item, map[String(item.nik).trim()] || {}));
+          cachedData = (cachedData || []).map(item => normalisasiItemPeserta_(Object.assign({}, item, map[String(item.nik).trim()] || {})));
           window.dataRekap = cachedData;
           simpanCacheSesiAdmin_();
           return map;
@@ -1220,7 +1264,7 @@
     }
 
     function tebakPredikatDariSkor_(skor) {
-      const n = Number(skor || 0);
+      const n = toNum(skor, 0);
       if (n >= 95) return "Luar Biasa";
       if (n >= 90) return "Sangat Baik";
       if (n >= 80) return "Baik";
@@ -1240,7 +1284,7 @@
 
       return arr.map((row, idx) => {
         const obj = row && typeof row === "object" ? row : {};
-        const skorNum = Number(obj.skor ?? obj.nilai ?? 0);
+        const skorNum = toNum(obj.skor ?? obj.nilai, 0);
         const predikat = String(obj.predikat || tebakPredikatDariSkor_(skorNum)).trim();
         const alasanPilihanArr = Array.isArray(obj.alasanPilihan) ? obj.alasanPilihan : [];
         const ketTambahan = String(obj.keteranganTambahan || "").trim();
@@ -1257,7 +1301,7 @@
           unsurPenguji: String(obj.unsurPenguji || meta.unsurPenguji || ""),
           indikator: String(obj.indikator || obj.aspek || obj.nama || obj.pertanyaan || judulStandar[idx] || `Aspek ${idx + 1}`).trim(),
           predikat: predikat || "-",
-          skor: Number.isNaN(skorNum) ? 0 : skorNum,
+          skor: skorNum,
           alasanGabungan: alasanFinal || "-"
         };
       });
@@ -1285,23 +1329,22 @@
             "5. Kemampuan public speaking"
           ];
           indikatorList = judulStandar.map((judul, i) => {
-            const sk = Number(scoresRaw[i] ?? 0);
+            const sk = toNum(scoresRaw[i], 0);
             return {
               slotNum, namaPenguji, unsurPenguji, indikator: judul,
               predikat: tebakPredikatDariSkor_(sk),
-              skor: Number.isNaN(sk) ? 0 : sk,
+              skor: sk,
               alasanGabungan: String(s.catatan || "-").trim() || "-"
             };
           });
         }
 
-        const totalSkor = Number(s.totalSkor ?? indikatorList.reduce((acc, it) => acc + Number(it.skor || 0), 0));
-        const rataRata = Number(s.rataRata ?? (indikatorList.length > 0 ? totalSkor / indikatorList.length : 0));
+        const totalSkor = toNum(s.totalSkor, indikatorList.reduce((acc, it) => acc + toNum(it.skor, 0), 0));
+        const rataRata = toNum(s.rataRata, indikatorList.length > 0 ? totalSkor / indikatorList.length : 0);
 
         return {
           slotNum, namaPenguji, unsurPenguji,
-          rataRata: Number.isNaN(rataRata) ? 0 : rataRata,
-          totalSkor: Number.isNaN(totalSkor) ? 0 : totalSkor,
+          rataRata, totalSkor,
           tanggal: String(s.tanggal || det.tanggal || "").trim(),
           catatan: String(s.catatan || "").trim(),
           buktiUrl: String(s.buktiUrl || "").trim(),
@@ -1379,12 +1422,12 @@
         });
       }
 
-      const rata = Number(det.rataRata !== undefined ? det.rataRata : (peserta.nilaiWawancara ?? peserta.wawancara ?? 0));
+      const rata = toNum(det.rataRata !== undefined ? det.rataRata : (peserta.nilaiWawancara ?? peserta.wawancara), 0);
       const pewawancara = String(
         det.namaPewawancara || det.namaJuri || (peserta.wawancaraDetail && peserta.wawancaraDetail.pewawancara) || cachedKop.slotWawancara1 || "Tim Pewawancara"
       ).trim();
 
-      return { items: list, catatan: rawTeks || "Telah Mengikuti Wawancara", rataRata: Number.isNaN(rata) ? 0 : rata, pewawancara };
+      return { items: list, catatan: rawTeks || "Telah Mengikuti Wawancara", rataRata: rata, pewawancara };
     }
 
     function ekstrakRubrikKomputerDanKadus_(peserta) {
@@ -1435,11 +1478,11 @@
     }
 
     function renderRingkasanSemuaSkorHTML_(peserta) {
-      const umum = Number(peserta.nilaiUmum ?? peserta.umum ?? 0);
-      const admin = Number(peserta.nilaiAdmin ?? peserta.admin ?? 0);
-      const praktik = Number(peserta.praktik ?? peserta.nilaiKadus ?? peserta.nilaiKomputer ?? 0);
-      const wawancara = Number(peserta.nilaiWawancara ?? peserta.wawancara ?? 0);
-      const akhir = Number(peserta.nilaiAkhir ?? 0);
+      const umum = toNum(peserta.nilaiUmum ?? peserta.umum, 0);
+      const admin = toNum(peserta.nilaiAdmin ?? peserta.admin, 0);
+      const praktik = toNum(peserta.praktik ?? peserta.nilaiKadus ?? peserta.nilaiKomputer, 0);
+      const wawancara = toNum(peserta.nilaiWawancara ?? peserta.wawancara, 0);
+      const akhir = toNum(peserta.nilaiAkhir, 0);
 
       return `
         <div style="margin-top: 6px; padding-top: 4px; border-top: 1px dashed #94a3b8; font-size: 9px; color: #1e293b;">
@@ -1523,7 +1566,7 @@
           kunciJawaban || "-"
         );
 
-        const poin = Number(item.poin ?? item.skor ?? item.nilai ?? 0);
+        const poin = toNum(item.poin ?? item.skor ?? item.nilai, 0);
 
         let benar;
         if (typeof item.benar === "boolean") benar = item.benar;
@@ -1541,7 +1584,7 @@
           jawabanTeks: jawabanTeks || "-",
           kunciJawaban: kunciJawaban || "-",
           kunciTeks: kunciTeks || "-",
-          poin: Number.isNaN(poin) ? 0 : poin,
+          poin,
           benar
         };
       });
@@ -1589,7 +1632,7 @@
       await muatKonfigurasiSheetLangsungJikaPerlu();
       sinkronLogoKop();
 
-      const key = decodeURIComponent(encodedKey);
+      const key = decodeURIComponent(encodedKey).trim();
       let listData = window.dataRekap || cachedData || [];
       let peserta = listData.find(p => String(p.nik).trim() === key);
 
@@ -1668,7 +1711,7 @@
       if (jenis === "KADUS") {
         const det = peserta.detailKadus || {};
         const { slots, allIndikator } = ekstrakSlotKadusLengkap_(peserta, det);
-        const rataKadus = Number(det.rataRata ?? peserta.rataRataKadus ?? peserta.nilaiKadus ?? peserta.praktik ?? 0);
+        const rataKadus = toNum(det.rataRata ?? peserta.rataRataKadus ?? peserta.nilaiKadus ?? peserta.praktik, 0);
 
         const pengujiDariSlots = slots
           .map(s => (s.namaPenguji ? `${s.namaPenguji}${s.unsurPenguji ? ` (${s.unsurPenguji})` : ""}` : ""))
@@ -1714,7 +1757,7 @@
               <div class="${sIdx > 0 ? 'mt-4' : ''}">
                 <div class="bg-slate-800 text-white px-3 py-1.5 rounded-t-lg flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
                   <span>SLOT JURI ${escapeHtml(sl.slotNum)} — ${escapeHtml(sl.namaPenguji || "-")} (${escapeHtml(sl.unsurPenguji || "PIM Kadus")})</span>
-                  <span>Rata-Rata Slot: ${Number(sl.rataRata || 0).toFixed(2)} | Total: ${Number(sl.totalSkor || 0)}</span>
+                  <span>Rata-Rata Slot: ${toNum(sl.rataRata, 0).toFixed(2)} | Total: ${toNum(sl.totalSkor, 0)}</span>
                 </div>
                 <table class="w-full border-collapse border border-slate-400">
                   <thead>
@@ -1729,8 +1772,8 @@
                   <tfoot>
                     <tr class="bg-slate-100 font-bold">
                       <td colspan="2" class="border border-slate-400 p-2 text-right">TOTAL SKOR (${sl.indikatorList.length} ASPEK):</td>
-                      <td class="border border-slate-400 p-2 text-center text-slate-900">${Number(sl.totalSkor || 0)}</td>
-                      <td class="border border-slate-400 p-2 text-indigo-900">Rata-Rata: ${Number(sl.rataRata || 0).toFixed(2)}</td>
+                      <td class="border border-slate-400 p-2 text-center text-slate-900">${toNum(sl.totalSkor, 0)}</td>
+                      <td class="border border-slate-400 p-2 text-indigo-900">Rata-Rata: ${toNum(sl.rataRata, 0).toFixed(2)}</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -1748,13 +1791,13 @@
               <div class="border border-slate-300 rounded-xl p-3 bg-slate-50 space-y-2">
                 <div class="font-bold">Lampiran Foto / Bukti Penampilan Calon Kadus:</div>
                 ${buktiUrls.map(u => `<div class="text-slate-700 break-all">Tautan: ${escapeHtml(u)}</div>`).join("")}
-                ${fotoDataUrl ? `<img src="${fotoDataUrl}" alt="Foto Penampilan" class="max-h-48 rounded-lg border border-slate-300 object-contain">` : ""}
+                ${fotoDataUrl ? `<img src="${escapeHtml(fotoDataUrl)}" alt="Foto Penampilan" class="max-h-48 rounded-lg border border-slate-300 object-contain">` : ""}
               </div>
             ` : ""}
             <div class="border border-slate-300 rounded-xl p-3 bg-slate-50"><b>Catatan:</b><br>${catatanGabungan}</div>
           `;
         } else if (allIndikator.length > 0) {
-          const totalSkorAll = allIndikator.reduce((acc, r) => acc + Number(r.skor || 0), 0);
+          const totalSkorAll = allIndikator.reduce((acc, r) => acc + toNum(r.skor, 0), 0);
           document.getElementById("lembarKontenUtama").innerHTML = `
             <table class="w-full border-collapse border border-slate-400">
               <thead>
@@ -1844,7 +1887,7 @@
         const det = peserta.detailKomputer || peserta.detailPraktik || {};
         const listSkor = Array.isArray(det.komponen) ? det.komponen : (Array.isArray(det.details) ? det.details : []);
         const rawNilai = det.rataRata !== undefined ? det.rataRata : (peserta.nilaiKomputer ?? peserta.praktik ?? 0);
-        const nilaiAngka = Number(rawNilai || 0);
+        const nilaiAngka = toNum(rawNilai, 0);
         const namaPenguji = det.namaPenguji || det.namaJuri || (peserta.praktikDetail && peserta.praktikDetail.penguji) || cachedKop.slot1 || "-";
         const unsurPenguji = det.unsurPenguji || det.unsurJuri || "-";
 
@@ -1897,8 +1940,8 @@
         return;
       }
 
-      const umum = Number(peserta.nilaiUmum ?? peserta.umum ?? 0);
-      const adminNilai = Number(peserta.nilaiAdmin ?? peserta.admin ?? 0);
+      const umum = toNum(peserta.nilaiUmum ?? peserta.umum, 0);
+      const adminNilai = toNum(peserta.nilaiAdmin ?? peserta.admin, 0);
 
       document.getElementById("lembarJudul").innerText = "LEMBAR REVIEW JAWABAN TES UMUM & ADMINISTRASI";
       document.getElementById("lembarSubJudul").innerText = `Nilai Tes Umum: ${umum} • Nilai Administrasi: ${adminNilai}`;
@@ -1906,7 +1949,7 @@
         <div><b>Nama Peserta:</b> ${escapeHtml(peserta.nama || "-")}</div>
         <div><b>NIK:</b> ${escapeHtml(peserta.nik || "-")}</div>
         <div><b>Jabatan:</b> ${escapeHtml(peserta.jabatan || "-")}</div>
-        <div><b>Tanggal Cetak:</b> ${tglCetak}</div>
+        <div><b>Tanggal Cetak:</b> ${escapeHtml(tglCetak)}</div>
       `;
       document.getElementById("lembarKontenUtama").innerHTML = `<div class="border border-slate-300 rounded-xl p-3 bg-slate-50 text-slate-600">Memuat rincian jawaban soal...</div>`;
       document.getElementById("lembarTandaTangan").innerHTML = "";
@@ -1924,19 +1967,14 @@
             <span class="text-rose-700">Salah: <b>${totalSalah}</b></span>
           </div>
           ${soalArr.map((s) => {
-            const poin = Number(s.poin || 0);
+            const poin = toNum(s.poin, 0);
             const benar = s.benar === true;
             const badgeStatus = benar
               ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold">✔ Benar • ${poin} Poin</span>`
               : `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-300 font-bold">✘ Salah • ${poin} Poin</span>`;
 
-            const labelJawaban = s.jawabanTeks && s.jawabanTeks !== s.jawabanPeserta
-              ? `${s.jawabanTeks}`
-              : s.jawabanPeserta;
-
-            const labelKunci = s.kunciTeks && s.kunciTeks !== s.kunciJawaban
-              ? `${s.kunciTeks}`
-              : s.kunciJawaban;
+            const labelJawaban = s.jawabanTeks && s.jawabanTeks !== s.jawabanPeserta ? s.jawabanTeks : s.jawabanPeserta;
+            const labelKunci = s.kunciTeks && s.kunciTeks !== s.kunciJawaban ? s.kunciTeks : s.kunciJawaban;
 
             const boxJawabanPeserta = benar
               ? `<div class="mt-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-emerald-900"><span class="font-semibold">Jawaban Peserta:</span> <b class="text-emerald-700">${escapeHtml(labelJawaban)}</b></div>`
@@ -1986,35 +2024,38 @@
       }
     }
 
-    function updateRaceTrackJeep(dataList) {
-      const track = document.getElementById('raceTrackJeep');
+    function renderRaceTrack(containerId, dataList, icons, movementStyles, driverIcon, useColorBeam) {
+      const track = document.getElementById(containerId);
       let html = `<div class="finish-line-inner"></div><div class="finish-flag-label">FINISH 100</div>`;
       if (!dataList || dataList.length === 0) {
-        track.innerHTML = html + `<div class="text-center py-20 text-slate-400 text-sm">Belum ada data peserta untuk sirkuit jeep.</div>`;
+        track.innerHTML = html + `<div class="text-center py-20 text-slate-400 text-sm">Belum ada data peserta untuk sirkuit ini.</div>`;
         return;
       }
-      const totalParticipants = dataList.length;
-      let dynamicLaneHeight = Math.max(34, Math.floor(340 / totalParticipants));
-      let dynamicCarSize = Math.max(22, Math.min(34, dynamicLaneHeight + 4));
 
-      let topPerJabatan = {};
+      const dynamicLaneHeight = Math.max(34, Math.floor(340 / dataList.length));
+      const dynamicCarSize = Math.max(22, Math.min(34, dynamicLaneHeight + 4));
+
+      const topPerJabatan = {};
       dataList.forEach(item => {
-        let jabKey = (item.jabatan || "Umum").trim().toLowerCase();
-        if (!topPerJabatan[jabKey] || item.nilaiAkhir > topPerJabatan[jabKey].nilaiAkhir) topPerJabatan[jabKey] = item;
+        const jabKey = (item.jabatan || "Umum").trim().toLowerCase();
+        if (!topPerJabatan[jabKey] || toNum(item.nilaiAkhir, 0) > toNum(topPerJabatan[jabKey].nilaiAkhir, 0)) {
+          topPerJabatan[jabKey] = item;
+        }
       });
 
-      const movementStyles = ['jeepZigzagFast 1.2s ease-in-out infinite', 'jeepZigzagSlow 1.6s ease-in-out infinite', 'jeepNoZigzag 2.0s ease-in-out infinite'];
-
       dataList.forEach((item, index) => {
-        let score = Math.min(Math.max(Number(item.nilaiAkhir || 0), 0), 100);
-        let leftPercent = score * 0.58;
-        let baseColor = neonColors[index % neonColors.length];
-        let carFilter = colorFilters[index % colorFilters.length];
-        let carIcon = jeepIcons[index % jeepIcons.length];
-        let randomMotion = movementStyles[index % movementStyles.length];
-        let itemJabKey = (item.jabatan || "Umum").trim().toLowerCase();
-        let isWinner = (topPerJabatan[itemJabKey] && topPerJabatan[itemJabKey].nik === item.nik && item.nilaiAkhir > 0);
-        let flagBehindHTML = isWinner ? `<span class="winner-flag-behind" style="font-size: ${Math.max(22, dynamicCarSize * 0.75)}px;">🏁</span>` : '';
+        const score = Math.min(Math.max(toNum(item.nilaiAkhir, 0), 0), 100);
+        const leftPercent = score * 0.58;
+        const baseColor = neonColors[index % neonColors.length];
+        const carFilter = colorFilters[index % colorFilters.length];
+        const carIcon = icons[index % icons.length];
+        const randomMotion = movementStyles[index % movementStyles.length];
+        const itemJabKey = (item.jabatan || "Umum").trim().toLowerCase();
+        const isWinner = Boolean(topPerJabatan[itemJabKey] && topPerJabatan[itemJabKey].nik === item.nik && score > 0);
+        const flagBehindHTML = isWinner ? `<span class="winner-flag-behind" style="font-size: ${Math.max(22, dynamicCarSize * 0.75)}px;">🏁</span>` : '';
+        const beamHTML = useColorBeam
+          ? `<span class="headlight-beam-color" style="background: linear-gradient(90deg, ${baseColor}, rgba(255,255,255,0.2), transparent); color: ${baseColor};"></span>`
+          : `<span class="headlight-beam-white"></span>`;
 
         html += `
           <div class="race-lane" style="height: ${dynamicLaneHeight}px; min-height: ${dynamicLaneHeight}px;">
@@ -2022,75 +2063,46 @@
               <span class="racing-exhaust-smoke">💨</span>
               <div class="car-icon-wrapper">
                 ${flagBehindHTML}
-                <span class="headlight-beam-color" style="background: linear-gradient(90deg, ${baseColor}, rgba(255,255,255,0.2), transparent); color: ${baseColor};"></span>
-                <span class="driver-avatar">👨‍✈️</span>
+                ${beamHTML}
+                <span class="driver-avatar">${driverIcon}</span>
                 <span class="car-body" style="font-size: ${dynamicCarSize}px; filter: ${carFilter};">${carIcon}</span>
                 <span class="spinning-wheels">⚙️</span>
               </div>
             </div>
             <div class="lane-scoreboard">
               <span class="lane-name">${escapeHtml(item.nama)} - ${escapeHtml(item.jabatan || '-')} ${isWinner ? '👑' : ''}</span>
-              <span class="lane-score" style="background: ${baseColor}; color: #fff;">${item.nilaiAkhir}</span>
+              <span class="lane-score" style="background: ${baseColor}; color: #fff;">${score}</span>
             </div>
           </div>`;
       });
       track.innerHTML = html;
     }
 
+    function updateRaceTrackJeep(dataList) {
+      renderRaceTrack(
+        'raceTrackJeep',
+        dataList,
+        jeepIcons,
+        ['jeepZigzagFast 1.2s ease-in-out infinite', 'jeepZigzagSlow 1.6s ease-in-out infinite', 'jeepNoZigzag 2.0s ease-in-out infinite'],
+        '👨‍✈️',
+        true
+      );
+    }
+
     function updateRaceTrackMoto(dataList) {
-      const track = document.getElementById('raceTrackMoto');
-      let html = `<div class="finish-line-inner"></div><div class="finish-flag-label">FINISH 100</div>`;
-      if (!dataList || dataList.length === 0) {
-        track.innerHTML = html + `<div class="text-center py-20 text-slate-400 text-sm">Belum ada data peserta untuk sirkuit motor cross.</div>`;
-        return;
-      }
-      const totalParticipants = dataList.length;
-      let dynamicLaneHeight = Math.max(34, Math.floor(340 / totalParticipants));
-      let dynamicCarSize = Math.max(22, Math.min(34, dynamicLaneHeight + 4));
-
-      let topPerJabatan = {};
-      dataList.forEach(item => {
-        let jabKey = (item.jabatan || "Umum").trim().toLowerCase();
-        if (!topPerJabatan[jabKey] || item.nilaiAkhir > topPerJabatan[jabKey].nilaiAkhir) topPerJabatan[jabKey] = item;
-      });
-
-      const motoMovementStyles = ['motoSwayA 1.8s ease-in-out infinite', 'motoSwayB 2.2s ease-in-out infinite', 'motoNoSway 2.5s ease-in-out infinite'];
-
-      dataList.forEach((item, index) => {
-        let score = Math.min(Math.max(Number(item.nilaiAkhir || 0), 0), 100);
-        let leftPercent = score * 0.58;
-        let baseColor = neonColors[index % neonColors.length];
-        let motoFilter = colorFilters[index % colorFilters.length];
-        let motoIcon = motoIcons[index % motoIcons.length];
-        let randomMotion = motoMovementStyles[index % motoMovementStyles.length];
-        let itemJabKey = (item.jabatan || "Umum").trim().toLowerCase();
-        let isWinner = (topPerJabatan[itemJabKey] && topPerJabatan[itemJabKey].nik === item.nik && item.nilaiAkhir > 0);
-        let flagBehindHTML = isWinner ? `<span class="winner-flag-behind" style="font-size: ${Math.max(22, dynamicCarSize * 0.75)}px;">🏁</span>` : '';
-
-        html += `
-          <div class="race-lane" style="height: ${dynamicLaneHeight}px; min-height: ${dynamicLaneHeight}px;">
-            <div class="race-car" style="left: ${leftPercent}%; animation: ${randomMotion};">
-              <span class="racing-exhaust-smoke">💨</span>
-              <div class="car-icon-wrapper">
-                ${flagBehindHTML}
-                <span class="headlight-beam-white"></span>
-                <span class="driver-avatar">🪖</span>
-                <span class="car-body" style="font-size: ${dynamicCarSize}px; filter: ${motoFilter};">${motoIcon}</span>
-                <span class="spinning-wheels">⚙️</span>
-              </div>
-            </div>
-            <div class="lane-scoreboard">
-              <span class="lane-name">${escapeHtml(item.nama)} - ${escapeHtml(item.jabatan || '-')} ${isWinner ? '👑' : ''}</span>
-              <span class="lane-score" style="background: ${baseColor}; color: #fff;">${item.nilaiAkhir}</span>
-            </div>
-          </div>`;
-      });
-      track.innerHTML = html;
+      renderRaceTrack(
+        'raceTrackMoto',
+        dataList,
+        motoIcons,
+        ['motoSwayA 1.8s ease-in-out infinite', 'motoSwayB 2.2s ease-in-out infinite', 'motoNoSway 2.5s ease-in-out infinite'],
+        '🪖',
+        false
+      );
     }
 
     function bukaSheetMaster() {
       if (DESA_SPREADSHEET_URL && DESA_SPREADSHEET_URL.indexOf("TEMPEL_") !== 0) {
-        window.open(DESA_SPREADSHEET_URL, '_blank');
+        window.open(DESA_SPREADSHEET_URL, '_blank', 'noopener');
       } else {
         alert("Silakan isi konstanta DESA_SPREADSHEET_URL di dalam kode admin.html terlebih dahulu.");
       }
@@ -2123,20 +2135,9 @@
       }
     }
 
-    async function unduhLaporanKategori(kategori) {
-      if (!cachedData || cachedData.length === 0) {
-        muatCacheSesiAdmin_();
-      }
-      if (!cachedData || cachedData.length === 0) {
-        alert("Belum ada data peserta.");
-        return;
-      }
-
-      let win = window.open('', '_blank');
-      if (!win) return alert("Izinkan pop-up browser untuk mencetak laporan.");
-
-      let kop = cachedKop;
-      let pesertaList = cachedData;
+    async function ambilDataLaporanTersinkron_() {
+      let kop = Object.assign({}, cachedKop);
+      let pesertaList = [...cachedData];
       let extraTtd = { panitia: cachedPanitia, namaKades: cachedKop.namaKepalaDesa };
 
       if (panitiaPin) {
@@ -2144,16 +2145,16 @@
           const detailMap = await ambilRekapAdminLengkapJikaAdaPin(panitiaPin);
           const dash = await callDesaPost({ action: "getDashboardPanitia", pin: panitiaPin });
           if (dash && dash.success && dash.laporan) {
-            kop = Object.assign({}, cachedKop, dash.laporan.kop || {});
+            kop = Object.assign({}, kop, dash.laporan.kop || {});
             const dashRows = Array.isArray(dash.laporan.data) ? dash.laporan.data : cachedData;
             pesertaList = dashRows.map(row => {
               const det = (detailMap && detailMap[String(row.nik).trim()]) || {};
-              return Object.assign({}, det, row, {
+              return normalisasiItemPeserta_(Object.assign({}, det, row, {
                 detailWawancara: row.detailWawancara || det.detailWawancara,
                 detailKomputer: row.detailKomputer || det.detailKomputer,
                 detailPraktik: row.detailPraktik || det.detailPraktik,
                 detailKadus: row.detailKadus || det.detailKadus
-              });
+              }));
             });
             const panitiaDash = ekstrakPanitiaDariObjek(dash.laporan);
             extraTtd = {
@@ -2161,12 +2162,26 @@
               namaKades: dash.laporan.namaKepalaDesa || dash.laporan.namakepaladesa || dash.laporan.namaKades || dash.laporan.kepalaDesa || kop.namaKepalaDesa || ""
             };
           } else if (detailMap) {
-            pesertaList = cachedData;
+            pesertaList = cachedData.map(normalisasiItemPeserta_);
           }
         } catch (e) {}
       }
+      return { kop, pesertaList, extraTtd };
+    }
 
-      let judulMap = {
+    async function unduhLaporanKategori(kategori) {
+      if (!cachedData || cachedData.length === 0) muatCacheSesiAdmin_();
+      if (!cachedData || cachedData.length === 0) {
+        alert("Belum ada data peserta.");
+        return;
+      }
+
+      const win = window.open('', '_blank');
+      if (!win) return alert("Izinkan pop-up browser untuk mencetak laporan.");
+
+      const { kop, pesertaList, extraTtd } = await ambilDataLaporanTersinkron_();
+
+      const judulMap = {
         'umum': 'REKAPITULASI NILAI PESERTA SELEKSI TES UJIAN PENGETAHUAN UMUM',
         'admin': 'REKAPITULASI NILAI PESERTA SELEKSI TES UJIAN PENGETAHUAN ADMINISTRASI DESA',
         'praktik': 'REKAPITULASI NILAI PESERTA SELEKSI KOMPUTER / PIM KADUS (30%)',
@@ -2176,7 +2191,7 @@
       let html = `
         <html>
         <head>
-          <title>${judulMap[kategori]}</title>
+          <title>${escapeHtml(judulMap[kategori])}</title>
           <style>
             body { font-family: Arial, sans-serif; padding: 20px; color: #000; font-size: 11px; line-height: 1.35; }
             .header { text-align: center; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 15px; position: relative; min-height: 75px; }
@@ -2195,13 +2210,13 @@
         </head>
         <body>
           <div class="header">
-            <img src="${kop.logoUrl}" class="logo-left" alt="Logo Pemda">
-            <img src="${kop.logoPituaUrl}" class="logo-right" alt="Logo PITUA">
-            <h3>${(kop.kabupaten || '').toUpperCase()}</h3>
-            <h3>${(kop.kecamatan || '').toUpperCase()}</h3>
-            <h3>${(kop.desa || '').toUpperCase()}</h3>
-            <p style="font-size: 10px; font-style: italic;">${kop.alamat || ''}</p>
-            <h3 style="margin-top: 8px; text-decoration: underline;">${judulMap[kategori]}</h3>
+            <img src="${escapeHtml(kop.logoUrl)}" class="logo-left" alt="Logo Pemda">
+            <img src="${escapeHtml(kop.logoPituaUrl)}" class="logo-right" alt="Logo PITUA">
+            <h3>${escapeHtml((kop.kabupaten || '').toUpperCase())}</h3>
+            <h3>${escapeHtml((kop.kecamatan || '').toUpperCase())}</h3>
+            <h3>${escapeHtml((kop.desa || '').toUpperCase())}</h3>
+            <p style="font-size: 10px; font-style: italic;">${escapeHtml(kop.alamat || '')}</p>
+            <h3 style="margin-top: 8px; text-decoration: underline;">${escapeHtml(judulMap[kategori])}</h3>
           </div>
 
           <table>
@@ -2230,38 +2245,19 @@
             </thead>
             <tbody>`;
 
-      pesertaList.forEach((item, index) => {
-        let skorMurni = kategori === 'umum'
-          ? Number(item.umum ?? item.nilaiUmum ?? 0)
-          : kategori === 'admin'
-          ? Number(item.admin ?? item.nilaiAdmin ?? 0)
-          : kategori === 'praktik'
-          ? Number(item.praktik ?? item.nilaiKadus ?? item.nilaiKomputer ?? 0)
-          : Number(item.wawancara ?? item.nilaiWawancara ?? 0);
+      pesertaList.forEach((rawItem, index) => {
+        const item = normalisasiItemPeserta_(rawItem);
+        const skorMurni = kategori === 'umum' ? item.umum
+          : kategori === 'admin' ? item.admin
+          : kategori === 'praktik' ? item.praktik
+          : item.wawancara;
 
-        let benar = kategori === 'umum'
-          ? Number(item.benarUmum || 0)
-          : kategori === 'admin'
-          ? Number(item.benarAdmin || 0)
-          : 0;
+        const benar = kategori === 'umum' ? toNum(item.benarUmum, 0) : kategori === 'admin' ? toNum(item.benarAdmin, 0) : 0;
+        const rawSalah = kategori === 'umum' ? item.salahUmum : kategori === 'admin' ? item.salahAdmin : 0;
+        const salah = (kategori === 'umum' || kategori === 'admin') ? hitungSalahFallback_(rawSalah, benar, 50) : 0;
 
-        let rawSalah = kategori === 'umum'
-          ? item.salahUmum
-          : kategori === 'admin'
-          ? item.salahAdmin
-          : 0;
-
-        let salah = (kategori === 'umum' || kategori === 'admin')
-          ? hitungSalahFallback_(rawSalah, benar, 50)
-          : 0;
-
-        let nilaiBobotKalkulasi = kategori === 'umum'
-          ? (skorMurni * 0.20).toFixed(2)
-          : kategori === 'admin'
-          ? (skorMurni * 0.35).toFixed(2)
-          : kategori === 'praktik'
-          ? (skorMurni * 0.30).toFixed(2)
-          : (skorMurni * 0.15).toFixed(2);
+        const bobotFactor = kategori === 'umum' ? 0.20 : kategori === 'admin' ? 0.35 : kategori === 'praktik' ? 0.30 : 0.15;
+        const nilaiBobotKalkulasi = (skorMurni * bobotFactor).toFixed(2);
 
         let kolomPraktikHTML = "";
         let pengujiPraktikText = "";
@@ -2288,11 +2284,10 @@
             bagianHTML.push(`
               <div style="margin-bottom: 5px;">
                 <span class="badge-pim">PIM Kadus</span>
-                <div style="font-weight:bold; font-size:9px; color:#14532d; margin-bottom:2px;">Indikator Penilaian Kepala Dusun (PIM Kadus):</div>
                 <ol class="rincian-list">
                   ${praktikInfo.indikatorKadus.map(ik => `
                     <li>
-                      <b>[PIM Kadus] ${escapeHtml(ik.indikator)}</b> — Predikat: <b>${escapeHtml(ik.predikat)}</b>, Skor: <b>${escapeHtml(ik.skor)}</b>
+                      <b>${escapeHtml(ik.indikator)}</b> — Predikat: <b>${escapeHtml(ik.predikat)}</b>, Skor: <b>${escapeHtml(ik.skor)}</b>
                       ${ik.alasanGabungan && ik.alasanGabungan !== "-" ? `<br><span style="color:#475569;">Alasan: ${escapeHtml(ik.alasanGabungan)}</span>` : ""}
                     </li>
                   `).join("")}
@@ -2303,7 +2298,7 @@
           }
 
           if (bagianHTML.length === 0) {
-            const isKadusJab = String(item.jabatan || "").toLowerCase().includes("kadus") || String(item.jabatan || "").toLowerCase().includes("kepala dusun");
+            const isKadusJab = item.jabatan.toLowerCase().includes("kadus") || item.jabatan.toLowerCase().includes("kepala dusun");
             const labelDefault = isKadusJab ? `<span class="badge-pim">PIM Kadus</span> ` : `<span class="badge-komp">KOMPUTER</span> `;
             bagianHTML.push(`<div>${labelDefault}<span>${escapeHtml(praktikInfo.rincianFallback || (isKadusJab ? "Penilaian PIM Kadus" : "Penilaian Rubrik Komputer"))}</span></div>`);
           }
@@ -2340,17 +2335,17 @@
         html += `
           <tr>
             <td class="text-center">${index + 1}</td>
-            <td>'${item.nik}</td>
+            <td>'${escapeHtml(item.nik)}</td>
             <td><b>${escapeHtml(item.nama)}</b></td>
             <td>${escapeHtml(item.jabatan)}</td>
             ${(kategori === 'umum' || kategori === 'admin') ? `
-              <td class="text-center">${item.tanggalUjian || '-'}</td>
+              <td class="text-center">${escapeHtml(item.tanggalUjian || '-')}</td>
               <td class="text-center" style="color: green; font-weight: bold;">✔ ${benar} (=${benar * 2})</td>
               <td class="text-center" style="color: red; font-weight: bold;">❌ ${salah}</td>
               <td class="text-center font-bold">${skorMurni}</td>
               <td class="text-center" style="background: #e0e7ff; font-weight: bold;">
                 Bobot: ${nilaiBobotKalkulasi}<br>
-                <span style="font-size:9px; color:#1e1b4b;">Nilai Akhir: ${item.nilaiAkhir ?? 0}</span>
+                <span style="font-size:9px; color:#1e1b4b;">Nilai Akhir: ${item.nilaiAkhir}</span>
               </td>
             ` : kategori === 'praktik' ? `
               <td>${kolomPraktikHTML}</td>
@@ -2384,9 +2379,10 @@
 
     async function downloadLaporanHasil() {
       if (!cachedData || cachedData.length === 0) return alert("Belum ada data untuk diunduh.");
-      let win = window.open('', '_blank');
+      const win = window.open('', '_blank');
       if (!win) return alert("Izinkan pop-up browser untuk mencetak laporan.");
-      const kop = cachedKop;
+
+      const { kop, pesertaList, extraTtd } = await ambilDataLaporanTersinkron_();
 
       let html = `
         <html>
@@ -2406,12 +2402,12 @@
         </head>
         <body>
           <div class="header">
-            <img src="${kop.logoUrl}" class="logo-left" alt="Logo Pemda">
-            <img src="${kop.logoPituaUrl}" class="logo-right" alt="Logo PITUA">
-            <h3>${(kop.kabupaten || '').toUpperCase()}</h3>
-            <h3>${(kop.kecamatan || '').toUpperCase()}</h3>
-            <h3>${(kop.desa || '').toUpperCase()}</h3>
-            <p style="font-size: 11px; font-style: italic;">${kop.alamat || ''}</p>
+            <img src="${escapeHtml(kop.logoUrl)}" class="logo-left" alt="Logo Pemda">
+            <img src="${escapeHtml(kop.logoPituaUrl)}" class="logo-right" alt="Logo PITUA">
+            <h3>${escapeHtml((kop.kabupaten || '').toUpperCase())}</h3>
+            <h3>${escapeHtml((kop.kecamatan || '').toUpperCase())}</h3>
+            <h3>${escapeHtml((kop.desa || '').toUpperCase())}</h3>
+            <p style="font-size: 11px; font-style: italic;">${escapeHtml(kop.alamat || '')}</p>
             <h2 style="margin-top: 8px;">LAPORAN HASIL PELAKSANAAN SELEKSI CALON PERANGKAT DESA</h2>
           </div>
 
@@ -2431,11 +2427,12 @@
             </thead>
             <tbody>`;
 
-      cachedData.forEach((item, index) => {
+      pesertaList.forEach((rawItem, index) => {
+        const item = normalisasiItemPeserta_(rawItem);
         html += `
           <tr>
             <td class="text-center">${index + 1}</td>
-            <td>'${item.nik}</td>
+            <td>'${escapeHtml(item.nik)}</td>
             <td><b>${escapeHtml(item.nama)}</b></td>
             <td>${escapeHtml(item.jabatan || '-')}</td>
             <td class="text-center">${item.umum}</td>
@@ -2449,7 +2446,7 @@
       html += `
             </tbody>
           </table>
-          ${renderBlokTandaTangan(kop, { panitia: cachedPanitia, namaKades: kop.namaKepalaDesa })}
+          ${renderBlokTandaTangan(kop, extraTtd)}
         </body>
         </html>`;
       win.document.write(html);
@@ -2459,13 +2456,15 @@
 
     async function downloadBeritaAcara() {
       if (!cachedData || cachedData.length === 0) return alert("Belum ada data peserta.");
-      let win = window.open('', '_blank');
+      const win = window.open('', '_blank');
       if (!win) return alert("Izinkan pop-up browser untuk mencetak laporan.");
-      const kop = cachedKop;
 
-      let groupedByJabatan = {};
-      cachedData.forEach(item => {
-        let jabatan = item.jabatan ? item.jabatan.trim() : "Umum / Belum Diatur";
+      const { kop, pesertaList, extraTtd } = await ambilDataLaporanTersinkron_();
+
+      const groupedByJabatan = {};
+      pesertaList.forEach(rawItem => {
+        const item = normalisasiItemPeserta_(rawItem);
+        const jabatan = item.jabatan ? item.jabatan.trim() : "Umum / Belum Diatur";
         if (!groupedByJabatan[jabatan]) groupedByJabatan[jabatan] = [];
         groupedByJabatan[jabatan].push(item);
       });
@@ -2490,20 +2489,20 @@
         </head>
         <body>
           <div class="header">
-            <img src="${kop.logoUrl}" class="logo-left" alt="Logo Pemda">
-            <img src="${kop.logoPituaUrl}" class="logo-right" alt="Logo PITUA">
-            <h3>${(kop.kabupaten || '').toUpperCase()}</h3>
-            <h3>${(kop.kecamatan || '').toUpperCase()}</h3>
-            <h2>${(kop.desa || '').toUpperCase()}</h2>
-            <p style="font-size: 11px; font-style: italic;">${kop.alamat || ''}</p>
+            <img src="${escapeHtml(kop.logoUrl)}" class="logo-left" alt="Logo Pemda">
+            <img src="${escapeHtml(kop.logoPituaUrl)}" class="logo-right" alt="Logo PITUA">
+            <h3>${escapeHtml((kop.kabupaten || '').toUpperCase())}</h3>
+            <h3>${escapeHtml((kop.kecamatan || '').toUpperCase())}</h3>
+            <h2>${escapeHtml((kop.desa || '').toUpperCase())}</h2>
+            <p style="font-size: 11px; font-style: italic;">${escapeHtml(kop.alamat || '')}</p>
           </div>
 
           <div class="title" style="margin-top: 15px;">BERITA ACARA HASIL SELEKSI CALON PERANGKAT DESA</div>
-          <p>Pada hari ini <b>${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</b>, bertempat di wilayah <b>${kop.kecamatan || ''}</b>, telah dilaksanakan rekapitulasi hasil penilaian Ujian Seleksi Perangkat Desa berbasis CAT System.</p>
+          <p>Pada hari ini <b>${escapeHtml(new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</b>, bertempat di wilayah <b>${escapeHtml(kop.kecamatan || '')}</b>, telah dilaksanakan rekapitulasi hasil penilaian Ujian Seleksi Perangkat Desa berbasis CAT System.</p>
       `;
 
-      for (let jabatan in groupedByJabatan) {
-        let participants = groupedByJabatan[jabatan].sort((a, b) => b.nilaiAkhir - a.nilaiAkhir);
+      for (const jabatan in groupedByJabatan) {
+        const participants = groupedByJabatan[jabatan].sort((a, b) => toNum(b.nilaiAkhir, 0) - toNum(a.nilaiAkhir, 0));
         html += `
           <div class="section-title">Formasi Jabatan: ${escapeHtml(jabatan)}</div>
           <table>
@@ -2519,11 +2518,11 @@
             <tbody>`;
 
         participants.forEach((item, index) => {
-          let status = index === 0 ? "<b>DIREKOMENDASIKAN</b>" : "Peserta Seleksi";
+          const status = index === 0 ? "<b>DIREKOMENDASIKAN</b>" : "Peserta Seleksi";
           html += `
             <tr>
               <td class="text-center"><b># ${index + 1}</b></td>
-              <td>'${item.nik}</td>
+              <td>'${escapeHtml(item.nik)}</td>
               <td><b>${escapeHtml(item.nama)}</b></td>
               <td class="text-center"><b>${item.nilaiAkhir}</b></td>
               <td class="text-center" style="font-size: 10px;">${status}</td>
@@ -2534,7 +2533,7 @@
       }
 
       html += `
-          ${renderBlokTandaTangan(kop, { panitia: cachedPanitia, namaKades: kop.namaKepalaDesa })}
+          ${renderBlokTandaTangan(kop, extraTtd)}
         </body>
         </html>`;
 
@@ -2590,7 +2589,9 @@
     initSesiPanitia();
     muatCacheSesiAdmin_();
     loadData(false);
-    setInterval(() => loadData(false), 10000);
+    setInterval(() => {
+      if (!document.hidden) loadData(false);
+    }, 10000);
   </script>
 </body>
 </html>
