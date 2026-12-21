@@ -410,9 +410,10 @@
       <div id="sectionLiveScore" class="space-y-5">
         <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
           <div class="font-semibold text-amber-300" id="aiCaptionLive">
-            PIM = Kepemimpinan (Kadus) • AI Wanita bersuara otomatis setiap ada perubahan nilai
+            PIM = Kepemimpinan (Kadus) • Musik berhenti saat prolog bicara & lanjut otomatis setelahnya
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg" id="lblMusicStatus">🎵 Musik: Standby</span>
             <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg" id="lblExamTimer">Durasi: -</span>
             <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Umum: <b class="text-indigo-400">20%</b></span>
             <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Administrasi: <b class="text-indigo-400">35%</b></span>
@@ -471,12 +472,12 @@
       <div id="sectionCircuitMode" class="hidden space-y-5">
         <div id="mcBoothBar" class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="font-bold text-amber-300" id="mcCaptionBanner">
-            🎙️ MotoGP Booth (Male + Female MC): Live commentary on air!
+            🎙️ MotoGP Booth (Male + Female MC): Full throttle engine roar active!
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="playEngineRevSound(1.35)"
+            <button type="button" onclick="triggerHardRevBurst(1.5)"
               class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-[11px] transition">
-              🔊 Rev Engine
+              🔊 Hard Rev
             </button>
             <button type="button" onclick="startDualGenderMcLoop(true)"
               class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] transition">
@@ -485,7 +486,7 @@
           </div>
         </div>
 
-        <!-- LINTASAN 1: MOBIL (dengan garis putih marka jalan) -->
+        <!-- LINTASAN 1: MOBIL -->
         <div class="glass-card rounded-2xl p-4 sm:p-5 glow-effect space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm" id="titleTrackCar">
@@ -509,7 +510,7 @@
           <div class="lane-strip-box" id="lanesCar"></div>
         </div>
 
-        <!-- LINTASAN 2: MOTOR (KURVA CEKUNG + GARIS PUTIH MARKA JALAN) -->
+        <!-- LINTASAN 2: MOTOR -->
         <div class="glass-card rounded-2xl p-4 sm:p-5 glow-effect space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm" id="titleTrackMoto">
@@ -576,11 +577,23 @@
     let lastScoreSig = "";
     let speechBatchId = 0;
     let mcLoopTimer = null;
-    let revTimer = null;
+    let revBurstTimer = null;
     let mcTurn = 0;
     let variationCounter = 0;
     let examStartMs = Date.now();
+
+    // Audio engine: continuous race roar + duckable Live Score music
     let audioCtx = null;
+    let raceEngineActive = false;
+    let raceEngineOsc1 = null;
+    let raceEngineOsc2 = null;
+    let raceEngineGain = null;
+    let raceModTimer = null;
+
+    let liveMusicActive = false;
+    let liveMusicGain = null;
+    let liveMusicTimer = null;
+    let isSpeakingPrologue = false;
 
     let rafId = null;
     let lastRafTime = 0;
@@ -642,49 +655,145 @@
       }));
     }
 
-    // Efek suara raungan mesin balap (Web Audio API)
-    function playEngineRevSound(intensity = 1.0) {
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === "suspended") audioCtx.resume();
+    function ensureAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
 
+    // Suara gas motor kencang terus-menerus selama di halaman Race MotoGP (tidak mati saat MC bicara)
+    function startContinuousRaceEngine() {
+      const ctx = ensureAudioCtx();
+      if (!ctx || raceEngineActive) return;
+
+      raceEngineActive = true;
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      osc1.type = "sawtooth";
+      osc2.type = "square";
+      osc1.frequency.value = 145;
+      osc2.frequency.value = 290;
+
+      filter.type = "bandpass";
+      filter.frequency.value = 920;
+      filter.Q.value = 1.4;
+
+      gain.gain.value = 0.085; // tetap kencang meskipun 2 MC bicara
+
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc1.start();
+      osc2.start();
+
+      raceEngineOsc1 = osc1;
+      raceEngineOsc2 = osc2;
+      raceEngineGain = gain;
+
+      raceModTimer = setInterval(() => {
+        if (!raceEngineActive || !audioCtx || !raceEngineOsc1 || !raceEngineOsc2) return;
         const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const sub = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        const filter = audioCtx.createBiquadFilter();
+        const rpm = 135 + Math.random() * 145;
+        raceEngineOsc1.frequency.setTargetAtTime(rpm, now, 0.08);
+        raceEngineOsc2.frequency.setTargetAtTime(rpm * 1.98, now, 0.08);
+        filter.frequency.setTargetAtTime(750 + Math.random() * 850, now, 0.1);
+      }, 320);
+    }
 
-        osc.type = "sawtooth";
-        sub.type = "triangle";
+    function stopContinuousRaceEngine() {
+      raceEngineActive = false;
+      if (raceModTimer) { clearInterval(raceModTimer); raceModTimer = null; }
+      try { if (raceEngineOsc1) raceEngineOsc1.stop(); } catch (e) {}
+      try { if (raceEngineOsc2) raceEngineOsc2.stop(); } catch (e) {}
+      raceEngineOsc1 = null;
+      raceEngineOsc2 = null;
+      raceEngineGain = null;
+    }
 
-        const baseFreq = 95 * intensity;
-        osc.frequency.setValueAtTime(baseFreq, now);
-        osc.frequency.exponentialRampToValueAtTime(baseFreq * 2.4, now + 0.25);
-        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.45);
-        osc.frequency.exponentialRampToValueAtTime(baseFreq * 2.75, now + 0.85);
+    function triggerHardRevBurst(intensity = 1.45) {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(140 * intensity, now);
+      osc.frequency.exponentialRampToValueAtTime(420 * intensity, now + 0.35);
+      osc.frequency.exponentialRampToValueAtTime(210 * intensity, now + 0.75);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.11, now + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.86);
+    }
 
-        sub.frequency.setValueAtTime(baseFreq * 0.5, now);
-        sub.frequency.exponentialRampToValueAtTime(baseFreq * 1.2, now + 0.8);
+    // Musik latar Live Score: berhenti saat prolog bicara, lanjut lagi setelah prolog selesai
+    function updateMusicLabel(stateText) {
+      const el = document.getElementById("lblMusicStatus");
+      if (el) el.textContent = `🎵 Musik: ${stateText}`;
+    }
 
-        filter.type = "lowpass";
-        filter.frequency.setValueAtTime(1400 * intensity, now);
+    function startLiveScoreMusic() {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      if (!liveMusicGain) {
+        liveMusicGain = ctx.createGain();
+        liveMusicGain.gain.value = 0.045;
+        liveMusicGain.connect(ctx.destination);
+      }
+      liveMusicActive = true;
+      if (liveMusicTimer) return;
 
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.09, now + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+      const notes = [261.63, 329.63, 392.0, 493.88, 392.0, 329.63];
+      let step = 0;
 
-        osc.connect(filter);
-        sub.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
+      liveMusicTimer = setInterval(() => {
+        if (!liveMusicActive || isCircuitView || isSpeakingPrologue || !audioCtx || !liveMusicGain) {
+          updateMusicLabel(isSpeakingPrologue ? "Jeda (Prolog)" : "Standby");
+          return;
+        }
+        updateMusicLabel("Aktif");
+        const now = audioCtx.currentTime;
+        const osc = ctx.createOscillator();
+        const noteGain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(notes[step % notes.length], now);
+        step++;
 
+        noteGain.gain.setValueAtTime(0.001, now);
+        noteGain.gain.linearRampToValueAtTime(0.28, now + 0.08);
+        noteGain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+
+        osc.connect(noteGain);
+        noteGain.connect(liveMusicGain);
         osc.start(now);
-        sub.start(now);
-        osc.stop(now + 0.96);
-        sub.stop(now + 0.96);
-      } catch (e) {}
+        osc.stop(now + 0.75);
+      }, 820);
+    }
+
+    function pauseLiveScoreMusicForPrologue() {
+      isSpeakingPrologue = true;
+      if (liveMusicGain && audioCtx) {
+        liveMusicGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.05);
+      }
+      updateMusicLabel("Jeda (Prolog)");
+    }
+
+    function resumeLiveScoreMusicAfterPrologue() {
+      isSpeakingPrologue = false;
+      if (liveMusicGain && audioCtx && !isCircuitView) {
+        liveMusicGain.gain.setTargetAtTime(0.045, audioCtx.currentTime, 0.15);
+      }
+      updateMusicLabel(liveMusicActive && !isCircuitView ? "Aktif" : "Standby");
     }
 
     function getExamTimeInfo() {
@@ -731,6 +840,9 @@
       const batch = speechBatchId;
       window.speechSynthesis.cancel();
 
+      const duckMusic = Boolean(opts.duckMusic);
+      if (duckMusic) pauseLiveScoreMusicForPrologue();
+
       const voice = pickVoice(opts.voiceMode);
       chunks.forEach((text, i) => {
         const utter = new SpeechSynthesisUtterance(text);
@@ -738,9 +850,15 @@
         utter.rate = opts.rate;
         utter.pitch = opts.pitch;
         if (voice) utter.voice = voice;
-        if (i === chunks.length - 1 && typeof onDone === "function") {
+        if (i === chunks.length - 1) {
           utter.onend = () => {
-            if (batch === speechBatchId) onDone();
+            if (batch !== speechBatchId) return;
+            if (duckMusic) resumeLiveScoreMusicAfterPrologue();
+            if (typeof onDone === "function") onDone();
+          };
+          utter.onerror = () => {
+            if (batch !== speechBatchId) return;
+            if (duckMusic) resumeLiveScoreMusicAfterPrologue();
           };
         }
         window.speechSynthesis.speak(utter);
@@ -762,7 +880,7 @@
       if (!pendingOvertakes.length) return;
       const ev = pendingOvertakes.shift();
       const enRole = translateJabatanToEnglish(ev.jabatan);
-      playEngineRevSound(1.45);
+      triggerHardRevBurst(1.55);
 
       if (isCircuitView) {
         const lines = [
@@ -779,7 +897,8 @@
               voiceMode: useMale ? "male-en" : "female-en",
               lang: "en-US",
               rate: 1.26,
-              pitch: useMale ? 1.12 : 1.34
+              pitch: useMale ? 1.12 : 1.34,
+              duckMusic: false
             },
             () => {
               if (aiVoiceEnabled && isCircuitView) {
@@ -793,7 +912,11 @@
         const cap = document.getElementById("aiCaptionLive");
         if (cap) cap.textContent = `🔥 ${idLine}`;
         if (aiVoiceEnabled) {
-          speakQueue([idLine], { voiceMode: "female-id", lang: "id-ID", rate: 1.2, pitch: 1.32 });
+          speakQueue(
+            [idLine],
+            { voiceMode: "female-id", lang: "id-ID", rate: 1.2, pitch: 1.32, duckMusic: true },
+            () => {}
+          );
         }
       }
     }
@@ -840,7 +963,10 @@
       const cap = document.getElementById("aiCaptionLive");
       if (cap) cap.textContent = `🎙️ AI Wanita: "${chunks.join(" ")}"`;
       if (!force && !aiVoiceEnabled) return;
-      speakQueue(chunks, { voiceMode: "female-id", lang: "id-ID", rate: 0.98, pitch: 1.18 });
+      speakQueue(
+        chunks,
+        { voiceMode: "female-id", lang: "id-ID", rate: 0.98, pitch: 1.18, duckMusic: true }
+      );
     }
 
     function buildDualGenderMcChunks(list, speakerIndex) {
@@ -882,19 +1008,19 @@
       if (banner) {
         banner.textContent = `🎙️ ${speakerIndex === 0 ? "MC Pria (Male)" : "MC Wanita (Female)"}: "${chunks[0]}"`;
       }
-      playEngineRevSound(1.05);
       speakQueue(
         chunks,
         {
           voiceMode: speakerIndex === 0 ? "male-en" : "female-en",
           lang: "en-US",
           rate: speakerIndex === 0 ? 1.08 : 1.05,
-          pitch: speakerIndex === 0 ? 0.9 : 1.18
+          pitch: speakerIndex === 0 ? 0.9 : 1.18,
+          duckMusic: false
         },
         () => {
           mcTurn++;
           if (aiVoiceEnabled && isCircuitView) {
-            mcLoopTimer = setTimeout(runNextDualMcTurn, 1300);
+            mcLoopTimer = setTimeout(runNextDualMcTurn, 1100);
           }
         }
       );
@@ -930,11 +1056,19 @@
       try { localStorage.setItem(AI_VOICE_STORAGE_KEY, aiVoiceEnabled ? "on" : "off"); } catch (e) {}
       updateAiUi();
       if (aiVoiceEnabled) {
-        if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny();
-        else if (isCircuitView) startDualGenderMcLoop(true);
-        else announceLiveScoreAI(true);
+        if (isCircuitView) {
+          startContinuousRaceEngine();
+          if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny();
+          else startDualGenderMcLoop(true);
+        } else {
+          startLiveScoreMusic();
+          if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny();
+          else announceLiveScoreAI(true);
+        }
       } else {
         stopMcLoop();
+        stopContinuousRaceEngine();
+        resumeLiveScoreMusicAfterPrologue();
         speechBatchId++;
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       }
@@ -980,25 +1114,30 @@
         btn.className = "bg-indigo-600 hover:bg-indigo-500 text-white p-2 sm:px-3 sm:py-2 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5 border border-indigo-400/40 font-extrabold";
         btn.title = "Kembali ke Live Score";
         if (lbl) lbl.innerText = "Live Score";
-        playEngineRevSound(1.25);
-        revTimer = setInterval(() => {
-          if (isCircuitView) playEngineRevSound(0.95 + Math.random() * 0.35);
-        }, 7000);
+        startContinuousRaceEngine();
+        triggerHardRevBurst(1.35);
+        revBurstTimer = setInterval(() => {
+          if (isCircuitView) triggerHardRevBurst(1.1 + Math.random() * 0.35);
+        }, 6500);
         requestAnimationFrame(() => {
           renderCircuitMode(cachedData);
           if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny();
           else if (aiVoiceEnabled) startDualGenderMcLoop(true);
         });
       } else {
-        if (revTimer) { clearInterval(revTimer); revTimer = null; }
+        if (revBurstTimer) { clearInterval(revBurstTimer); revBurstTimer = null; }
         stopMcLoop();
+        stopContinuousRaceEngine();
         secCircuit.classList.add('hidden');
         secLive.classList.remove('hidden');
         btn.className = "bg-amber-500 hover:bg-amber-400 text-slate-950 p-2 sm:px-3 sm:py-2 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5 border border-amber-300/40 font-extrabold";
         btn.title = "Pindah ke Circuit Mode";
         if (lbl) lbl.innerText = "Circuit Mode";
         if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-        if (aiVoiceEnabled) announceLiveScoreAI(true);
+        if (aiVoiceEnabled) {
+          startLiveScoreMusic();
+          announceLiveScoreAI(true);
+        }
       }
     }
 
