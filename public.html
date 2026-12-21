@@ -144,30 +144,44 @@
     .overtake-banner { animation: overtakePulse 0.65s ease-in-out 4; }
 
     @keyframes exhaustPuff {
-      0%   { opacity: 0.85; transform: translate(0, 0) scale(0.55); }
-      100% { opacity: 0; transform: translate(-18px, -8px) scale(1.65); }
+      0%   { opacity: 0.9; transform: translate(0, 0) scale(0.5); }
+      100% { opacity: 0; transform: translate(-22px, -9px) scale(1.85); }
     }
 
-    @keyframes headlightBlink {
-      0%, 45%  { opacity: 1; box-shadow: 0 0 10px 3px #fef08a, 0 0 18px 6px #ffffff; }
-      50%, 95% { opacity: 0.25; box-shadow: 0 0 4px 1px #38bdf8; }
-      100%     { opacity: 1; box-shadow: 0 0 10px 3px #fef08a, 0 0 18px 6px #ffffff; }
+    @keyframes orbSpin {
+      0%   { transform: rotate(0deg) translateX(22px) rotate(0deg); }
+      100% { transform: rotate(360deg) translateX(22px) rotate(-360deg); }
+    }
+
+    @keyframes beamPulse {
+      0%, 100% { opacity: 0.72; }
+      50%      { opacity: 1; }
+    }
+
+    .circuit-layout-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 14px;
+      align-items: stretch;
+    }
+    @media (max-width: 1024px) {
+      .circuit-layout-grid { grid-template-columns: 1fr; }
     }
 
     .circuit-board {
       position: relative;
       width: 100%;
-      min-height: 280px;
+      min-height: 270px;
       border-radius: 18px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #060913 100%);
-      padding: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #050811 100%);
+      padding: 12px;
     }
 
     .circuit-svg-canvas {
       width: 100%;
-      height: 252px;
+      height: 244px;
       display: block;
     }
 
@@ -244,26 +258,52 @@
       will-change: transform;
       transition: font-size 0.35s ease;
       filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.95)) contrast(1.35);
+      position: relative;
+      z-index: 3;
     }
 
-    .racer-headlight {
+    .racer-beam {
       position: absolute;
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: #fef08a;
-      animation: headlightBlink 0.45s infinite;
+      right: -24px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 12px;
+      border-radius: 0 999px 999px 0;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0));
+      filter: blur(1px);
+      animation: beamPulse 0.6s ease-in-out infinite;
       pointer-events: none;
+      z-index: 2;
     }
 
     .racer-exhaust {
       position: absolute;
-      width: 9px;
-      height: 9px;
+      left: -12px;
+      top: 10px;
+      width: 10px;
+      height: 10px;
       border-radius: 999px;
-      background: rgba(226, 232, 240, 0.85);
-      animation: exhaustPuff 0.7s ease-out infinite;
+      background: rgba(226, 232, 240, 0.88);
+      animation: exhaustPuff 0.72s ease-out infinite;
       pointer-events: none;
+      z-index: 1;
+    }
+
+    .racer-spin-orb {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 7px;
+      height: 7px;
+      margin-top: -3.5px;
+      margin-left: -3.5px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 0 8px #ffffff, 0 0 14px #e2e8f0;
+      animation: orbSpin 1.35s linear infinite;
+      pointer-events: none;
+      z-index: 4;
     }
 
     .racer-pointer {
@@ -289,14 +329,16 @@
       white-space: nowrap;
     }
 
-    .lane-strip-box {
-      background: rgba(2, 6, 23, 0.68);
-      border: 1px solid rgba(99, 102, 241, 0.25);
-      border-radius: 12px;
+    .lane-sidebar-box {
+      background: rgba(2, 6, 23, 0.76);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
       padding: 10px;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      display: flex;
+      flex-direction: column;
       gap: 8px;
+      max-height: 270px;
+      overflow-y: auto;
     }
 
     .score-pill-row {
@@ -304,10 +346,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.94);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 10px;
-      padding: 8px 12px;
+      padding: 8px 10px;
     }
 
     @media print {
@@ -486,51 +528,55 @@
           </div>
         </div>
 
-        <!-- LINTASAN 1: MOBIL -->
+        <!-- LINTASAN 1: MOBIL (ABU-ABU + NILAI DI KANAN) -->
         <div class="glass-card rounded-2xl p-4 sm:p-5 glow-effect space-y-3">
-          <div class="flex flex-wrap justify-between items-center gap-2">
+          <div class="flex flex-wrap justify-between items-center gap-2 border-b border-white/10 pb-2.5">
             <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm" id="titleTrackCar">
               🏎️ Lintasan 1 • Mobil Racing Circuit
             </h3>
-            <span class="text-[10px] sm:text-xs text-amber-300 bg-amber-950/60 px-3 py-0.5 rounded-full border border-amber-400/40 font-semibold" id="countTrackCar">0 Peserta</span>
+            <span class="text-[10px] sm:text-xs text-slate-200 bg-slate-800 px-3 py-0.5 rounded-full border border-slate-500/40 font-semibold" id="countTrackCar">0 Peserta</span>
           </div>
 
-          <div class="circuit-board" id="boardCar">
-            <svg class="circuit-svg-canvas" id="svgCar" viewBox="0 0 1000 252" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M 160,40 L 770,40 C 920,40 940,126 820,170 L 640,210 L 250,210 C 90,210 70,126 190,82 Z"
-                fill="none" stroke="#1e293b" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
-              <path id="pathCarInner" d="M 180,66 L 755,66 C 885,66 900,126 800,158 L 630,188 L 265,188 C 125,188 110,126 205,98 Z"
-                fill="none" stroke="#ea580c" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
-              <path d="M 180,66 L 755,66 C 885,66 900,126 800,158 L 630,188 L 265,188 C 125,188 110,126 205,98 Z"
-                fill="none" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="14 14" opacity="0.92" />
-            </svg>
-            <div id="layerCar"></div>
-          </div>
+          <div class="circuit-layout-grid">
+            <div class="circuit-board" id="boardCar">
+              <svg class="circuit-svg-canvas" id="svgCar" viewBox="0 0 1000 244" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M 160,36 L 775,36 C 925,36 945,122 825,166 L 640,206 L 245,206 C 85,206 65,122 185,78 Z"
+                  fill="none" stroke="#1e293b" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
+                <path id="pathCarInner" d="M 178,62 L 760,62 C 892,62 908,122 805,154 L 630,184 L 260,184 C 120,184 105,122 202,94 Z"
+                  fill="none" stroke="#64748b" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
+                <path d="M 178,62 L 760,62 C 892,62 908,122 805,154 L 630,184 L 260,184 C 120,184 105,122 202,94 Z"
+                  fill="none" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="14 14" opacity="0.92" />
+              </svg>
+              <div id="layerCar"></div>
+            </div>
 
-          <div class="lane-strip-box" id="lanesCar"></div>
+            <div class="lane-sidebar-box" id="lanesCar"></div>
+          </div>
         </div>
 
-        <!-- LINTASAN 2: MOTOR -->
+        <!-- LINTASAN 2: MOTOR (ABU-ABU + NILAI DI KANAN) -->
         <div class="glass-card rounded-2xl p-4 sm:p-5 glow-effect space-y-3">
-          <div class="flex flex-wrap justify-between items-center gap-2">
+          <div class="flex flex-wrap justify-between items-center gap-2 border-b border-white/10 pb-2.5">
             <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm" id="titleTrackMoto">
               🏍️ Lintasan 2 • MotoGP Circuit
             </h3>
-            <span class="text-[10px] sm:text-xs text-emerald-300 bg-emerald-950/60 px-3 py-0.5 rounded-full border border-emerald-400/40 font-semibold" id="countTrackMoto">0 Peserta</span>
+            <span class="text-[10px] sm:text-xs text-slate-200 bg-slate-800 px-3 py-0.5 rounded-full border border-slate-500/40 font-semibold" id="countTrackMoto">0 Peserta</span>
           </div>
 
-          <div class="circuit-board" id="boardMoto">
-            <svg class="circuit-svg-canvas" id="svgMoto" viewBox="0 0 1000 252" preserveAspectRatio="none" aria-hidden="true">
-              <path id="pathMotoGP"
-                d="M 130,212 Q 490,224 845,210 C 930,206 930,152 855,142 Q 815,136 835,108 C 915,92 910,42 815,44 Q 765,45 735,54 Q 715,94 670,114 Q 645,136 625,152 Q 505,136 390,154 Q 360,126 335,158 Q 315,184 275,176 Q 245,148 215,118 Q 165,108 125,118 C 75,132 82,186 140,192 Z"
-                fill="none" stroke="#475569" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M 130,212 Q 490,224 845,210 C 930,206 930,152 855,142 Q 815,136 835,108 C 915,92 910,42 815,44 Q 765,45 735,54 Q 715,94 670,114 Q 645,136 625,152 Q 505,136 390,154 Q 360,126 335,158 Q 315,184 275,176 Q 245,148 215,118 Q 165,108 125,118 C 75,132 82,186 140,192 Z"
-                fill="none" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="14 14" opacity="0.92" />
-            </svg>
-            <div id="layerMoto"></div>
-          </div>
+          <div class="circuit-layout-grid">
+            <div class="circuit-board" id="boardMoto">
+              <svg class="circuit-svg-canvas" id="svgMoto" viewBox="0 0 1000 244" preserveAspectRatio="none" aria-hidden="true">
+                <path id="pathMotoGP"
+                  d="M 130,206 Q 490,218 845,204 C 930,200 930,148 855,138 Q 815,132 835,104 C 915,88 910,40 815,42 Q 765,43 735,52 Q 715,90 670,110 Q 645,132 625,148 Q 505,132 390,150 Q 360,122 335,154 Q 315,178 275,170 Q 245,144 215,114 Q 165,104 125,114 C 75,128 82,180 140,186 Z"
+                  fill="none" stroke="#64748b" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M 130,206 Q 490,218 845,204 C 930,200 930,148 855,138 Q 815,132 835,104 C 915,88 910,40 815,42 Q 765,43 735,52 Q 715,90 670,110 Q 645,132 625,148 Q 505,132 390,150 Q 360,122 335,154 Q 315,178 275,170 Q 245,144 215,114 Q 165,104 125,114 C 75,128 82,180 140,186 Z"
+                  fill="none" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="14 14" opacity="0.92" />
+              </svg>
+              <div id="layerMoto"></div>
+            </div>
 
-          <div class="lane-strip-box" id="lanesMoto"></div>
+            <div class="lane-sidebar-box" id="lanesMoto"></div>
+          </div>
         </div>
       </div>
 
@@ -582,7 +628,6 @@
     let variationCounter = 0;
     let examStartMs = Date.now();
 
-    // Audio engine: continuous race roar + duckable Live Score music
     let audioCtx = null;
     let raceEngineActive = false;
     let raceEngineOsc1 = null;
@@ -663,7 +708,6 @@
       return audioCtx;
     }
 
-    // Suara gas motor kencang terus-menerus selama di halaman Race MotoGP (tidak mati saat MC bicara)
     function startContinuousRaceEngine() {
       const ctx = ensureAudioCtx();
       if (!ctx || raceEngineActive) return;
@@ -683,7 +727,7 @@
       filter.frequency.value = 920;
       filter.Q.value = 1.4;
 
-      gain.gain.value = 0.085; // tetap kencang meskipun 2 MC bicara
+      gain.gain.value = 0.085;
 
       osc1.connect(filter);
       osc2.connect(filter);
@@ -736,7 +780,6 @@
       osc.stop(now + 0.86);
     }
 
-    // Musik latar Live Score: berhenti saat prolog bicara, lanjut lagi setelah prolog selesai
     function updateMusicLabel(stateText) {
       const el = document.getElementById("lblMusicStatus");
       if (el) el.textContent = `🎵 Musik: ${stateText}`;
@@ -1188,7 +1231,7 @@
       const rect = board.getBoundingClientRect();
       const svgRect = svg.getBoundingClientRect();
       const scaleX = svgRect.width / 1000;
-      const scaleY = svgRect.height / 252;
+      const scaleY = svgRect.height / 244;
       const offsetX = svgRect.left - rect.left;
       const offsetY = svgRect.top - rect.top;
 
@@ -1213,9 +1256,10 @@
               ${showFlag ? '<span class="checkered-flag" title="Checkered Flag"></span>' : ''}
             </div>
             <div class="racer-vehicle-wrap">
-              <span class="racer-exhaust" style="left:-10px; top:10px; animation-delay:${(idx * 0.14).toFixed(2)}s;"></span>
+              <span class="racer-spin-orb" style="animation-delay:${(idx * 0.22).toFixed(2)}s;"></span>
+              <span class="racer-exhaust" style="animation-delay:${(idx * 0.14).toFixed(2)}s;"></span>
               <span class="racer-vehicle" data-veh="${idx}" style="font-size:${sizePx}px; filter:${col.filter};">${emoji}</span>
-              <span class="racer-headlight" style="right:-3px; top:9px; animation-delay:${(idx * 0.11).toFixed(2)}s;"></span>
+              <span class="racer-beam" data-beam="${idx}"></span>
             </div>
             <span class="racer-badge" style="background: ${col.hex};">
               ${escapeHtml(getInitials(item.nama))}
@@ -1232,6 +1276,7 @@
         return {
           el: layer.querySelector(`[data-racer="${idx}"]`),
           vehEl: layer.querySelector(`[data-veh="${idx}"]`),
+          beamEl: layer.querySelector(`[data-beam="${idx}"]`),
           ptrEl: layer.querySelector(`[data-ptr="${idx}"]`),
           dist,
           speedMult
@@ -1260,12 +1305,11 @@
         return `
           <div class="score-pill-row">
             <div class="truncate">
-              <span class="text-[11px] font-black text-amber-300 mr-1.5">#${idx + 1}</span>
-              <span class="text-xs font-extrabold text-white">${escapeHtml(item.nama)}</span>
-              <span class="text-[10px] font-bold text-slate-300 ml-1">(${escapeHtml(getInitials(item.nama))})</span>
-              ${showFlag ? '<span class="ml-1.5 inline-block align-middle checkered-flag"></span>' : ''}
+              <span class="text-[11px] font-black text-amber-300 mr-1">#${idx + 1}</span>
+              <span class="text-xs font-extrabold text-white truncate">${escapeHtml(item.nama)}</span>
+              ${showFlag ? '<span class="ml-1 inline-block align-middle checkered-flag"></span>' : ''}
             </div>
-            <span class="text-xs font-black text-white px-2.5 py-0.5 rounded-md shrink-0" style="background:${col.hex};">
+            <span class="text-xs font-black text-white px-2 py-0.5 rounded-md shrink-0" style="background:${col.hex};">
               ${formatNilai(raw)}
             </span>
           </div>
@@ -1315,6 +1359,12 @@
             } else {
               r.vehEl.style.transform = `scaleX(1) rotate(${pitch.toFixed(1)}deg)`;
             }
+          }
+
+          if (r.beamEl) {
+            r.beamEl.style.transform = eng.isMoto
+              ? "translateY(-50%) scaleX(-1)"
+              : "translateY(-50%) scaleX(1)";
           }
         });
       });
