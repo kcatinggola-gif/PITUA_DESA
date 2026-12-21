@@ -17,7 +17,8 @@
       --card-border: rgba(148, 163, 184, 0.28);
       --card-text: #f1f5f9;
       --muted-text: #cbd5e1;
-      --track-stroke: rgba(251, 191, 36, 0.72);
+      --track-stroke-1: rgba(250, 204, 21, 0.85);
+      --track-stroke-2: rgba(56, 189, 248, 0.85);
       --font-display: 'Inter', sans-serif;
       --font-body: 'Inter', sans-serif;
     }
@@ -32,7 +33,8 @@
       --card-border: rgba(148, 163, 184, 0.28);
       --card-text: #f1f5f9;
       --muted-text: #cbd5e1;
-      --track-stroke: rgba(56, 189, 248, 0.78);
+      --track-stroke-1: rgba(250, 204, 21, 0.85);
+      --track-stroke-2: rgba(56, 189, 248, 0.88);
       --font-display: 'Inter', sans-serif;
       --font-body: 'Inter', sans-serif;
     }
@@ -47,7 +49,8 @@
       --card-border: rgba(251, 191, 36, 0.5);
       --card-text: #fffbeb;
       --muted-text: #fde68a;
-      --track-stroke: rgba(250, 204, 21, 0.85);
+      --track-stroke-1: rgba(254, 240, 138, 0.9);
+      --track-stroke-2: rgba(103, 232, 249, 0.88);
       --font-display: 'Space Grotesk', sans-serif;
       --font-body: 'Plus Jakarta Sans', sans-serif;
     }
@@ -62,7 +65,8 @@
       --card-border: rgba(254, 202, 202, 0.38);
       --card-text: #ffffff;
       --muted-text: #fecaca;
-      --track-stroke: rgba(253, 224, 71, 0.78);
+      --track-stroke-1: rgba(253, 224, 71, 0.85);
+      --track-stroke-2: rgba(251, 113, 133, 0.88);
       --font-display: 'Cinzel', serif;
       --font-body: 'Inter', sans-serif;
     }
@@ -77,7 +81,8 @@
       --card-border: rgba(153, 246, 228, 0.42);
       --card-text: #fefce8;
       --muted-text: #ccfbf1;
-      --track-stroke: rgba(153, 246, 228, 0.84);
+      --track-stroke-1: rgba(167, 243, 208, 0.9);
+      --track-stroke-2: rgba(125, 211, 252, 0.88);
       --font-display: 'Plus Jakarta Sans', sans-serif;
       --font-body: 'Plus Jakarta Sans', sans-serif;
     }
@@ -92,7 +97,8 @@
       --card-border: rgba(103, 232, 249, 0.4);
       --card-text: #f8fafc;
       --muted-text: #cbd5e1;
-      --track-stroke: rgba(103, 232, 249, 0.84);
+      --track-stroke-1: rgba(251, 191, 36, 0.85);
+      --track-stroke-2: rgba(103, 232, 249, 0.9);
       --font-display: 'Orbitron', sans-serif;
       --font-body: 'Space Grotesk', sans-serif;
     }
@@ -124,15 +130,40 @@
     }
     .police-light { animation: policeStrobe 1s infinite alternate; }
 
-    /* Sirkuit menikung luas untuk memuat 6+ motor */
-    .circuit-perimeter-wrap {
-      position: relative;
-      padding: 64px 44px;
-      border-radius: 64px;
-      background: rgba(2, 6, 23, 0.28);
+    /* Wrapper 2 sirkuit terpisah berdasarkan formasi */
+    .dual-circuit-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
     }
 
-    .perimeter-svg {
+    .circuit-stage {
+      position: relative;
+      padding: 66px 42px;
+      border-radius: 56px;
+      background: rgba(2, 6, 23, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .circuit-badge-top {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+      white-space: nowrap;
+    }
+
+    .circuit-svg {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -142,7 +173,7 @@
       overflow: visible;
     }
 
-    .perimeter-track-layer {
+    .circuit-riders-layer {
       position: absolute;
       inset: 0;
       pointer-events: none;
@@ -150,27 +181,24 @@
       overflow: visible;
     }
 
-    .perimeter-rider {
+    .circuit-runner {
       position: absolute;
       top: 0;
       left: 0;
       will-change: transform;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
       transform: translate(-50%, -50%);
     }
 
-    .rider-turn {
-      position: relative;
-      display: inline-flex;
+    /* Selalu tegak (tidak jungkir balik): helm di atas, kendaraan di tengah, nama di bawah */
+    .runner-upright {
+      display: flex;
       flex-direction: column;
       align-items: center;
+      gap: 1px;
       transition: transform 0.08s linear;
     }
 
-    .rider-helmet {
+    .runner-helmet {
       font-size: 11px;
       line-height: 1;
       margin-bottom: -6px;
@@ -178,32 +206,38 @@
       filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
     }
 
-    .rider-bike-wrap {
+    .runner-vehicle-box {
       position: relative;
       display: inline-flex;
       align-items: center;
     }
 
-    /* Emoji 🏍️ menghadap kiri secara bawaan; scaleX(-1) mengarahkannya ke depan */
-    .rider-bike {
+    .runner-vehicle {
       display: inline-block;
       font-size: 22px;
-      transform: scaleX(-1);
       filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.9)) contrast(1.25);
     }
 
-    .rider-headlight {
+    .runner-headlight {
       position: absolute;
-      right: -22px;
-      bottom: 3px;
-      width: 24px;
-      height: 11px;
-      background: linear-gradient(90deg, rgba(255, 255, 255, 0.98), rgba(254, 240, 138, 0.55), transparent);
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 10px;
       clip-path: polygon(0 20%, 100% 0%, 100% 100%, 0 80%);
       pointer-events: none;
     }
+    .runner-headlight.face-right {
+      right: -20px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.98), rgba(254, 240, 138, 0.55), transparent);
+    }
+    .runner-headlight.face-left {
+      left: -20px;
+      transform: translateY(-50%) scaleX(-1);
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.98), rgba(125, 211, 252, 0.55), transparent);
+    }
 
-    .rider-tag {
+    .runner-tag {
       display: inline-flex;
       align-items: center;
       gap: 2px;
@@ -222,7 +256,7 @@
       0% { transform: translateY(0%); }
       100% { transform: translateY(-50%); }
     }
-    .live-scoring-container { height: 360px; overflow: hidden; position: relative; }
+    .live-scoring-container { height: 320px; overflow: hidden; position: relative; }
     .live-scoring-track {
       display: flex;
       flex-direction: column;
@@ -412,7 +446,7 @@
     }
 
     @media print {
-      #themeSwitcherBar, #btnCircuitMode, #btnToggleMusicHeader, .perimeter-svg, .perimeter-track-layer, button[title="Full Screen"] { display: none !important; }
+      #themeSwitcherBar, #btnCircuitMode, #btnToggleMusicHeader, .circuit-svg, .circuit-riders-layer, .circuit-badge-top, button[title="Full Screen"] { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; }
       .glass-card { background: #ffffff !important; color: #000000 !important; box-shadow: none !important; }
       .live-scoring-container { height: auto !important; overflow: visible !important; }
@@ -503,11 +537,11 @@
         </div>
       </div>
 
-      <!-- SEKSI LIVE SCORE (TAMPIL DEFAULT + SIRKUIT MENIKUNG KELILING TABEL) -->
+      <!-- SEKSI LIVE SCORE (2 SIRKUIT TERPISAH BERDASAR FORMASI) -->
       <div id="sectionLiveScore" class="space-y-5">
         <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
           <div class="font-semibold text-amber-300">
-            PIM = Kepemimpinan (Khusus Tes Kadus) • Nilai 0 = pelan/normal • Nilai tertinggi = ngebut
+            PIM = Kepemimpinan (Kadus) • Sirkuit 1: Motor (🏍️) • Sirkuit 2: Formula (🏎️)
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Umum: <b class="text-indigo-400">20%</b></span>
@@ -517,53 +551,78 @@
           </div>
         </div>
 
-        <div class="circuit-perimeter-wrap" id="circuitPerimeterWrap">
-          <svg class="perimeter-svg" id="perimeterSvg" aria-hidden="true">
-            <path id="perimeterTrackPath" fill="none" stroke="var(--track-stroke)" stroke-width="3.5" stroke-dasharray="12 8" opacity="0.8" />
-          </svg>
-          <div class="perimeter-track-layer" id="perimeterTrackLayer" aria-hidden="true"></div>
+        <div class="dual-circuit-stack">
+          <!-- SIRKUIT 1: FORMASI 1 (MOTOR) -->
+          <div class="circuit-stage" id="circuitStage1">
+            <div class="circuit-badge-top" id="circuitLabel1">🏍️ Sirkuit 1 • Formasi Utama</div>
+            <svg class="circuit-svg" aria-hidden="true">
+              <path id="circuitPath1" fill="none" stroke="var(--track-stroke-1)" stroke-width="3.5" stroke-dasharray="14 8" stroke-linecap="round" opacity="0.88" />
+            </svg>
+            <div class="circuit-riders-layer" id="circuitLayer1" aria-hidden="true"></div>
 
-          <div class="glass-card rounded-2xl overflow-hidden shadow-xl">
-            <div class="p-3.5 sm:p-4 bg-indigo-950/40 border-b border-slate-800 flex justify-between items-center">
-              <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                Tabel Rekapitulasi (Berbasis Jabatan)
-              </h3>
-              <span id="lblStatusLive" style="color: var(--muted-text);" class="text-[11px]">Memuat data...</span>
+            <div class="glass-card rounded-2xl overflow-hidden shadow-xl">
+              <div class="p-3 sm:px-4 bg-indigo-950/40 border-b border-slate-800 flex justify-between items-center">
+                <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                  Tabel Rekapitulasi (Berbasis Jabatan)
+                </h3>
+                <span id="lblStatusLive" style="color: var(--muted-text);" class="text-[11px]">Memuat data...</span>
+              </div>
+
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-900 text-slate-400 uppercase tracking-wider border-b border-slate-800">
+                    <th class="py-2.5 px-3 sm:px-4 font-semibold w-[34%] sm:w-[32%]">Peserta</th>
+                    <th class="py-2.5 px-2 text-center font-semibold w-[11%] sm:w-[10%]">Umum</th>
+                    <th class="py-2.5 px-2 text-center font-semibold w-[12%] sm:w-[13%]">
+                      <span class="sm:hidden">Admin</span>
+                      <span class="hidden sm:inline">Administrasi</span>
+                    </th>
+                    <th class="py-2.5 px-2 text-center font-semibold w-[16%] sm:w-[18%]">Komputer/PIM</th>
+                    <th class="py-2.5 px-2 text-center font-semibold w-[12%] sm:w-[13%]">
+                      <span class="sm:hidden">Waw</span>
+                      <span class="hidden sm:inline">Wawancara</span>
+                    </th>
+                    <th class="py-2.5 px-3 sm:px-4 text-center font-bold text-indigo-400 w-[15%] sm:w-[14%]">
+                      <span class="sm:hidden">Total</span>
+                      <span class="hidden sm:inline">Nilai Akhir</span>
+                    </th>
+                  </tr>
+                </thead>
+              </table>
+
+              <div class="live-scoring-container">
+                <div class="live-scoring-track" id="liveScoringTrack">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <tbody id="tabelBodyA" class="divide-y divide-slate-800/60">
+                      <tr><td colspan="6" class="text-center py-8 text-slate-500 text-xs">Memuat data live score...</td></tr>
+                    </tbody>
+                  </table>
+                  <table class="w-full text-left border-collapse text-xs">
+                    <tbody id="tabelBodyB" class="divide-y divide-slate-800/60"></tbody>
+                  </table>
+                </div>
+              </div>
             </div>
+          </div>
 
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-900 text-slate-400 uppercase tracking-wider border-b border-slate-800">
-                  <th class="py-2.5 px-3 sm:px-4 font-semibold w-[34%] sm:w-[32%]">Peserta</th>
-                  <th class="py-2.5 px-2 text-center font-semibold w-[11%] sm:w-[10%]">Umum</th>
-                  <th class="py-2.5 px-2 text-center font-semibold w-[12%] sm:w-[13%]">
-                    <span class="sm:hidden">Admin</span>
-                    <span class="hidden sm:inline">Administrasi</span>
-                  </th>
-                  <th class="py-2.5 px-2 text-center font-semibold w-[16%] sm:w-[18%]">Komputer/PIM</th>
-                  <th class="py-2.5 px-2 text-center font-semibold w-[12%] sm:w-[13%]">
-                    <span class="sm:hidden">Waw</span>
-                    <span class="hidden sm:inline">Wawancara</span>
-                  </th>
-                  <th class="py-2.5 px-3 sm:px-4 text-center font-bold text-indigo-400 w-[15%] sm:w-[14%]">
-                    <span class="sm:hidden">Total</span>
-                    <span class="hidden sm:inline">Nilai Akhir</span>
-                  </th>
-                </tr>
-              </thead>
-            </table>
+          <!-- SIRKUIT 2: FORMASI 2 (MOBIL FORMULA / BALAP) -->
+          <div class="circuit-stage" id="circuitStage2">
+            <div class="circuit-badge-top" id="circuitLabel2">🏎️ Sirkuit 2 • Formasi Kedua (Formula)</div>
+            <svg class="circuit-svg" aria-hidden="true">
+              <path id="circuitPath2" fill="none" stroke="var(--track-stroke-2)" stroke-width="4" stroke-dasharray="22 8" stroke-linecap="round" opacity="0.9" />
+            </svg>
+            <div class="circuit-riders-layer" id="circuitLayer2" aria-hidden="true"></div>
 
-            <div class="live-scoring-container">
-              <div class="live-scoring-track" id="liveScoringTrack">
-                <table class="w-full text-left border-collapse text-xs">
-                  <tbody id="tabelBodyA" class="divide-y divide-slate-800/60">
-                    <tr><td colspan="6" class="text-center py-8 text-slate-500 text-xs">Memuat data live score...</td></tr>
-                  </tbody>
-                </table>
-                <table class="w-full text-left border-collapse text-xs">
-                  <tbody id="tabelBodyB" class="divide-y divide-slate-800/60"></tbody>
-                </table>
+            <div class="glass-card rounded-2xl p-4 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm" id="circuit2Title">
+                  🏎️ Klasemen Sirkuit 2 (Mobil Formula)
+                </h3>
+                <span class="text-[11px] text-cyan-300 font-semibold" id="circuit2Count">0 Peserta</span>
+              </div>
+              <div id="circuit2Leaderboard" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+                <div class="text-slate-400">Menunggu data formasi kedua...</div>
               </div>
             </div>
           </div>
@@ -613,11 +672,9 @@
     let musicTimer = null;
     let chordStep = 0;
 
-    // Animasi sirkuit keliling berbasis RAF agar pasti jalan di semua browser
     let rafId = null;
     let lastRafTime = 0;
-    let trackTotalLen = 0;
-    let ridersState = [];
+    let circuitsState = [];
 
     const neonColors = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#a855f7', '#06b6d4', '#ec4899', '#f97316'];
     const colorFilters = [
@@ -751,7 +808,7 @@
         btn.className = "bg-amber-500 hover:bg-amber-400 text-slate-950 p-2 sm:px-3 sm:py-2 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5 border border-amber-300/40 font-extrabold";
         btn.title = "Pindah ke Circuit Mode";
         if (lbl) lbl.innerText = "Circuit Mode";
-        requestAnimationFrame(() => renderPerimeterCircuit(cachedData));
+        requestAnimationFrame(() => renderDualCircuits(cachedData));
       }
     }
 
@@ -787,57 +844,23 @@
       return `UJIAN SELEKSI PERANGKAT DESA ${bersih.toUpperCase()}`;
     }
 
-    function stepPerimeterRAF(now) {
-      const svgPath = document.getElementById("perimeterTrackPath");
-      if (!svgPath || !trackTotalLen || ridersState.length === 0 || isCircuitView) {
-        rafId = null;
-        return;
-      }
-
-      if (!lastRafTime) lastRafTime = now;
-      const dt = Math.min(0.05, (now - lastRafTime) / 1000);
-      lastRafTime = now;
-
-      const baseSpeedPxPerSec = trackTotalLen / 28;
-
-      ridersState.forEach(r => {
-        r.dist = (r.dist + baseSpeedPxPerSec * r.speedMult * dt) % trackTotalLen;
-        const p1 = svgPath.getPointAtLength(r.dist);
-        const p2 = svgPath.getPointAtLength((r.dist + 4) % trackTotalLen);
-        const angleDeg = (Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI;
-
-        if (r.el) {
-          r.el.style.transform = `translate3d(${p1.x.toFixed(1)}px, ${p1.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
-        }
-        if (r.turnEl) {
-          r.turnEl.style.transform = `rotate(${angleDeg.toFixed(1)}deg)`;
-        }
-      });
-
-      rafId = requestAnimationFrame(stepPerimeterRAF);
-    }
-
-    // Sirkuit menikung luas mengelilingi tabel nilai untuk SEMUA peserta (6+ motor)
-    function renderPerimeterCircuit(dataList) {
-      const wrap = document.getElementById("circuitPerimeterWrap");
-      const layer = document.getElementById("perimeterTrackLayer");
-      const svgPath = document.getElementById("perimeterTrackPath");
-      if (!wrap || !layer || !svgPath) return;
-
-      const list = Array.isArray(dataList) ? dataList : [];
-      if (list.length === 0) {
-        layer.innerHTML = "";
-        svgPath.setAttribute("d", "");
-        ridersState = [];
-        return;
-      }
-
-      const w = Math.max(340, wrap.clientWidth);
-      const h = Math.max(300, wrap.clientHeight);
+    // Path tertutup mulus (tanpa putus): Sirkuit 1 chicane, Sirkuit 2 oval-hairpin
+    function buildClosedPath(w, h, mode) {
       const midY = h * 0.5;
+      if (mode === "formula") {
+        const insetX = Math.min(36, w * 0.05);
+        const bulge = Math.min(24, w * 0.035);
+        return [
+          `M ${w * 0.5},16`,
+          `C ${w - insetX},${16} ${w - insetX + bulge},${midY * 0.45} ${w - insetX},${midY}`,
+          `C ${w - insetX + bulge},${midY * 1.55} ${w - insetX},${h - 16} ${w * 0.5},${h - 16}`,
+          `C ${insetX},${h - 16} ${insetX - bulge},${midY * 1.55} ${insetX},${midY}`,
+          `C ${insetX - bulge},${midY * 0.45} ${insetX},${16} ${w * 0.5},16`,
+          "Z"
+        ].join(" ");
+      }
       const chicane = Math.min(44, w * 0.06);
-
-      const pathD = [
+      return [
         `M ${w * 0.5},16`,
         `Q ${w - 18},16 ${w - 18},${Math.min(120, h * 0.24)}`,
         `C ${w - 18 - chicane},${midY * 0.65} ${w + chicane},${midY * 1.35} ${w - 18},${Math.max(h - 120, h * 0.76)}`,
@@ -847,30 +870,48 @@
         `Q 18,16 ${w * 0.5},16`,
         "Z"
       ].join(" ");
+    }
 
+    function buildSingleCircuitState(stageId, pathId, layerId, items, vehicleEmoji, mode, reverseDir) {
+      const stage = document.getElementById(stageId);
+      const svgPath = document.getElementById(pathId);
+      const layer = document.getElementById(layerId);
+      if (!stage || !svgPath || !layer) return null;
+
+      if (!items || items.length === 0) {
+        layer.innerHTML = "";
+        svgPath.setAttribute("d", "");
+        return null;
+      }
+
+      const w = Math.max(340, stage.clientWidth);
+      const h = Math.max(240, stage.clientHeight);
+      const pathD = buildClosedPath(w, h, mode);
       svgPath.setAttribute("d", pathD);
-      trackTotalLen = svgPath.getTotalLength();
+      const totalLen = svgPath.getTotalLength();
 
-      const maxScore = Math.max(...list.map(x => Number(x.nilaiAkhir || 0)), 1);
-      const ranked = [...list].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
+      const maxScore = Math.max(...items.map(x => Number(x.nilaiAkhir || 0)), 1);
+      const ranked = [...items].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
       const leaderNik = ranked[0] ? String(ranked[0].nik) : "";
 
-      layer.innerHTML = list.map((item, idx) => {
+      layer.innerHTML = items.map((item, idx) => {
         const score = Number(item.nilaiAkhir || 0);
         const color = neonColors[idx % neonColors.length];
         const filter = colorFilters[idx % colorFilters.length];
         const isLeader = leaderNik && String(item.nik) === leaderNik && score > 0;
         const initials = getInitials(item.nama);
+        const faceClass = reverseDir ? "face-left" : "face-right";
+        const flipStyle = vehicleEmoji === "🏍️" ? "transform: scaleX(-1);" : "";
 
         return `
-          <div class="perimeter-rider" data-rider-idx="${idx}">
-            <div class="rider-turn" data-turn-idx="${idx}">
-              <span class="rider-helmet">🪖</span>
-              <div class="rider-bike-wrap">
-                <span class="rider-headlight"></span>
-                <span class="rider-bike" style="filter: ${filter};">🏍️</span>
+          <div class="circuit-runner" data-idx="${idx}">
+            <div class="runner-upright" data-turn="${idx}">
+              <span class="runner-helmet">🪖</span>
+              <div class="runner-vehicle-box">
+                <span class="runner-headlight ${faceClass}"></span>
+                <span class="runner-vehicle" style="${flipStyle} filter: ${filter};">${vehicleEmoji}</span>
               </div>
-              <span class="rider-tag" style="background: ${color};">
+              <span class="runner-tag" style="background: ${color};">
                 ${isLeader ? "👑" : ""}${escapeHtml(initials)}
               </span>
             </div>
@@ -878,24 +919,108 @@
         `;
       }).join("");
 
-      // Hitung kecepatan & jarak awal berdasar nilai (nilai sama diberi jarak teratur)
-      ridersState = list.map((item, idx) => {
+      const riders = items.map((item, idx) => {
         const score = Number(item.nilaiAkhir || 0);
         const ratio = score > 0 ? score / maxScore : 0;
         const speedMult = score <= 0 ? 0.55 : (1.05 + ratio * 1.15);
-        const baseFraction = (idx / Math.max(1, list.length)) + (ratio * 0.14);
-        const dist = ((baseFraction % 1) * trackTotalLen);
+        const baseFraction = (idx / Math.max(1, items.length)) + (ratio * 0.14);
+        const dist = ((baseFraction % 1) * totalLen);
         return {
-          el: layer.querySelector(`[data-rider-idx="${idx}"]`),
-          turnEl: layer.querySelector(`[data-turn-idx="${idx}"]`),
+          el: layer.querySelector(`[data-idx="${idx}"]`),
+          turnEl: layer.querySelector(`[data-turn="${idx}"]`),
           dist,
           speedMult
         };
       });
 
+      return { svgPath, totalLen, riders, reverseDir };
+    }
+
+    function stepDualCircuitsRAF(now) {
+      if (isCircuitView || circuitsState.length === 0) {
+        rafId = null;
+        return;
+      }
+      if (!lastRafTime) lastRafTime = now;
+      const dt = Math.min(0.05, (now - lastRafTime) / 1000);
+      lastRafTime = now;
+
+      circuitsState.forEach(c => {
+        if (!c || !c.totalLen) return;
+        const baseSpeed = c.totalLen / 28;
+        const dir = c.reverseDir ? -1 : 1;
+
+        c.riders.forEach(r => {
+          r.dist = (r.dist + dir * baseSpeed * r.speedMult * dt + c.totalLen) % c.totalLen;
+          const p1 = c.svgPath.getPointAtLength(r.dist);
+          const p2 = c.svgPath.getPointAtLength((r.dist + dir * 4 + c.totalLen) % c.totalLen);
+          const rawDeg = (Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI;
+          // Jaga agar kendaraan tidak terbalik jungkir balik di bagian bawah
+          const clampedTilt = Math.max(-22, Math.min(22, rawDeg));
+
+          if (r.el) {
+            r.el.style.transform = `translate3d(${p1.x.toFixed(1)}px, ${p1.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+          }
+          if (r.turnEl) {
+            r.turnEl.style.transform = `rotate(${clampedTilt.toFixed(1)}deg)`;
+          }
+        });
+      });
+
+      rafId = requestAnimationFrame(stepDualCircuitsRAF);
+    }
+
+    function renderDualCircuits(dataList) {
+      const list = Array.isArray(dataList) ? dataList : [];
+      if (list.length === 0) {
+        circuitsState = [];
+        return;
+      }
+
+      const groupsMap = new Map();
+      list.forEach(item => {
+        const label = String(item.jabatan || "Tanpa Jabatan").trim() || "Tanpa Jabatan";
+        const key = label.toLowerCase();
+        if (!groupsMap.has(key)) groupsMap.set(key, { label, items: [] });
+        groupsMap.get(key).items.push(item);
+      });
+
+      const groups = Array.from(groupsMap.values());
+      const g1 = groups[0] || { label: "Formasi Utama", items: list };
+      const g2 = groups[1] || { label: groups.length > 1 ? groups[1].label : "Formasi Kedua", items: groups.length > 1 ? groups[1].items : [] };
+      if (groups.length > 2) {
+        groups.slice(2).forEach(extra => g2.items.push(...extra.items));
+      }
+
+      document.getElementById("circuitLabel1").textContent = `🏍️ Sirkuit 1 • ${g1.label} (Motor)`;
+      document.getElementById("circuitLabel2").textContent = `🏎️ Sirkuit 2 • ${g2.label} (Formula)`;
+      document.getElementById("circuit2Title").textContent = `🏎️ Klasemen Sirkuit 2 — ${g2.label}`;
+      document.getElementById("circuit2Count").textContent = `${g2.items.length} Peserta`;
+
+      const lb2 = document.getElementById("circuit2Leaderboard");
+      if (g2.items.length === 0) {
+        lb2.innerHTML = `<div class="text-slate-400 col-span-full">Belum ada peserta pada formasi kedua (semua peserta tampil di Sirkuit 1).</div>`;
+      } else {
+        const sorted2 = [...g2.items].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
+        lb2.innerHTML = sorted2.map((item, i) => `
+          <div class="bg-slate-900/80 border border-cyan-500/30 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+            <div class="truncate">
+              <span class="text-cyan-300 font-extrabold mr-1.5">#${i + 1}</span>
+              <span class="font-bold text-white">${escapeHtml(item.nama)}</span>
+              <span class="text-[10px] text-slate-400 ml-1">(${escapeHtml(getInitials(item.nama))})</span>
+            </div>
+            <span class="font-black text-amber-300">${formatNilai(item.nilaiAkhir)}</span>
+          </div>
+        `).join("");
+      }
+
+      const c1 = buildSingleCircuitState("circuitStage1", "circuitPath1", "circuitLayer1", g1.items, "🏍️", "chicane", false);
+      const c2 = buildSingleCircuitState("circuitStage2", "circuitPath2", "circuitLayer2", g2.items, "🏎️", "formula", true);
+      circuitsState = [c1, c2].filter(Boolean);
+
       if (rafId) cancelAnimationFrame(rafId);
       lastRafTime = 0;
-      rafId = requestAnimationFrame(stepPerimeterRAF);
+      rafId = requestAnimationFrame(stepDualCircuitsRAF);
     }
 
     async function loadPublicData() {
@@ -932,7 +1057,7 @@
           tbodyB.innerHTML = '';
           trackAnim.style.animation = 'none';
           document.getElementById('lblStatusLive').innerText = '0 Peserta';
-          renderPerimeterCircuit([]);
+          renderDualCircuits([]);
           if (isCircuitView) updateRaceTrackMoto([]);
           return;
         }
@@ -989,7 +1114,7 @@
         void trackAnim.offsetHeight;
         trackAnim.style.animation = `autoScrollUp ${durasiDetik}s linear infinite`;
 
-        requestAnimationFrame(() => renderPerimeterCircuit(cachedData));
+        requestAnimationFrame(() => renderDualCircuits(cachedData));
         if (isCircuitView) updateRaceTrackMoto(cachedData);
       } catch (e) {}
     }
@@ -1076,7 +1201,7 @@
 
     window.addEventListener("resize", () => {
       if (!isCircuitView && cachedData.length > 0) {
-        requestAnimationFrame(() => renderPerimeterCircuit(cachedData));
+        requestAnimationFrame(() => renderDualCircuits(cachedData));
       }
     });
 
