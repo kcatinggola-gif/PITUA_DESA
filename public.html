@@ -131,6 +131,18 @@
     }
     .live-scoring-track:hover { animation-play-state: paused; }
 
+    @keyframes flagWave {
+      0%   { transform: rotate(-16deg) scale(1); }
+      50%  { transform: rotate(22deg) scale(1.18); }
+      100% { transform: rotate(-16deg) scale(1); }
+    }
+
+    @keyframes overtakePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.85); }
+      50%      { box-shadow: 0 0 22px 4px rgba(239, 68, 68, 0.9); }
+    }
+    .overtake-banner { animation: overtakePulse 0.65s ease-in-out 4; }
+
     .circuit-board {
       position: relative;
       width: 100%;
@@ -165,7 +177,7 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      margin-bottom: -4px;
+      margin-bottom: -3px;
       z-index: 4;
     }
 
@@ -186,8 +198,10 @@
     }
 
     .racer-flag {
-      font-size: 12px;
+      font-size: 13px;
       line-height: 1;
+      transform-origin: bottom left;
+      animation: flagWave 0.55s ease-in-out infinite;
       filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.95));
     }
 
@@ -195,19 +209,19 @@
       position: relative;
       display: inline-flex;
       align-items: center;
-      padding: 2px 5px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(2px);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.75);
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
     }
 
     .racer-vehicle {
       display: inline-block;
-      font-size: 25px;
+      font-size: 26px;
       transform-origin: center;
       will-change: transform;
-      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.65)) contrast(1.3);
+      transition: font-size 0.35s ease;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.95)) contrast(1.35);
     }
 
     .racer-badge {
@@ -313,7 +327,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-extrabold uppercase tracking-wider">🎨 Pilih Tampilan (5 Mode):</span>
           <span id="lblAiStatusBanner" class="text-[11px] px-2.5 py-1 rounded-lg bg-black/30 border border-white/15 text-amber-200 font-semibold">
-            🎙️ AI Wanita (Live) & Dual Male MC (Race) — OFF
+            🎙️ AI Wanita (Live) & Pria+Wanita MC (Race) — OFF
           </span>
         </div>
         <div class="flex flex-wrap gap-1.5 items-center" id="themeSwitcherGroup">
@@ -401,13 +415,13 @@
 
       <!-- SEKSI CIRCUIT MODE -->
       <div id="sectionCircuitMode" class="hidden space-y-5">
-        <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="mcBoothBar" class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="font-bold text-amber-300" id="mcCaptionBanner">
-            🎙️ Dual Male MotoGP Booth: Commentators live on air!
+            🎙️ MotoGP Booth (Male + Female MC): Live commentary on air!
           </div>
-          <button type="button" onclick="startDualMaleMcLoop(true)"
+          <button type="button" onclick="startDualGenderMcLoop(true)"
             class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] transition">
-            🏁 Restart Dual MC
+            🏁 Restart MC Booth
           </button>
         </div>
 
@@ -433,7 +447,7 @@
           <div class="lane-strip-box" id="lanesCar"></div>
         </div>
 
-        <!-- LINTASAN 2: MOTOR (KURVA CEKUNG / SMOOTH BEZIER, BUKAN SIKU) -->
+        <!-- LINTASAN 2: MOTOR (KURVA CEKUNG / SMOOTH BEZIER) -->
         <div class="glass-card rounded-2xl p-4 sm:p-5 glow-effect space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm" id="titleTrackMoto">
@@ -478,17 +492,20 @@
       "mocha-chrome-neon": { name: "Mocha Chrome Neon" }
     };
 
-    // Tanpa warna biru/cyan agar tidak menyatu dengan tema lintasan
     const colorPalette = [
-      { name: "Crimson",  hex: "#dc2626", filter: "hue-rotate(335deg) drop-shadow(0 0 8px #ef4444) saturate(2.4) brightness(1.12)" },
-      { name: "Amber",    hex: "#d97706", filter: "hue-rotate(38deg) drop-shadow(0 0 8px #f59e0b) saturate(2.4) brightness(1.15)" },
-      { name: "Emerald",  hex: "#059669", filter: "hue-rotate(135deg) drop-shadow(0 0 8px #10b981) saturate(2.3) brightness(1.12)" },
-      { name: "Magenta",  hex: "#c026d3", filter: "hue-rotate(290deg) drop-shadow(0 0 8px #e879f9) saturate(2.3) brightness(1.15)" },
-      { name: "Gold",     hex: "#ca8a04", filter: "hue-rotate(52deg) drop-shadow(0 0 8px #fde047) saturate(2.2) brightness(1.18)" },
-      { name: "Coral",    hex: "#ea580c", filter: "hue-rotate(16deg) drop-shadow(0 0 8px #fb923c) saturate(2.4) brightness(1.14)" }
+      { name: "Crimson",  hex: "#dc2626", filter: "hue-rotate(335deg) drop-shadow(0 0 8px #ef4444) saturate(2.4) brightness(1.15)" },
+      { name: "Amber",    hex: "#d97706", filter: "hue-rotate(38deg) drop-shadow(0 0 8px #f59e0b) saturate(2.4) brightness(1.18)" },
+      { name: "Emerald",  hex: "#059669", filter: "hue-rotate(135deg) drop-shadow(0 0 8px #10b981) saturate(2.3) brightness(1.15)" },
+      { name: "Magenta",  hex: "#c026d3", filter: "hue-rotate(290deg) drop-shadow(0 0 8px #e879f9) saturate(2.3) brightness(1.18)" },
+      { name: "Gold",     hex: "#ca8a04", filter: "hue-rotate(52deg) drop-shadow(0 0 8px #fde047) saturate(2.2) brightness(1.2)" },
+      { name: "Coral",    hex: "#ea580c", filter: "hue-rotate(16deg) drop-shadow(0 0 8px #fb923c) saturate(2.4) brightness(1.16)" }
     ];
 
     let cachedData = [];
+    let prevScoreByKey = new Map();
+    let prevRankByKey = new Map();
+    let boostedKeys = new Set();
+    let pendingOvertakes = [];
     let isCircuitView = false;
     let currentTheme = "solaris-obsidian";
     let aiVoiceEnabled = false;
@@ -531,6 +548,20 @@
       return `${bulatClean} koma ${desimalSpelled}`;
     }
 
+    function translateJabatanToEnglish(jabatan) {
+      const raw = String(jabatan || "").trim().toLowerCase();
+      if (raw.includes("kaur umum") || raw.includes("tata usaha")) {
+        return "Head of General Affairs and Administration";
+      }
+      if (raw.includes("kesejahteraan") || raw.includes("pelayanan")) {
+        return "Head of Welfare and Public Services";
+      }
+      if (raw.includes("pemerintahan")) return "Head of Government Affairs";
+      if (raw.includes("keuangan")) return "Head of Financial Affairs";
+      if (raw.includes("kadus") || raw.includes("kewilayahan")) return "Hamlet Chief";
+      return jabatan || "Village Official Formation";
+    }
+
     function groupByJabatan(list) {
       const map = new Map();
       (Array.isArray(list) ? list : []).forEach(item => {
@@ -553,20 +584,31 @@
       return { elapsedMin, remainingMin };
     }
 
-    function pickVoice(genderMode) {
+    function pickVoice(mode) {
       if (!("speechSynthesis" in window)) return null;
       const voices = window.speechSynthesis.getVoices() || [];
-      if (genderMode === "female-id") {
-        return voices.find(v => /id/i.test(v.lang) && /female|siti|damayanti|gadiz|aria|zira|google/i.test(v.name))
+      const femaleHints = /female|zira|samantha|victoria|susan|karen|moira|aria|jenny|hazel|siti|damayanti|gadiz/i;
+      const maleHints = /male|david|mark|daniel|guy|ryan|alex|fred|george|jorge|thomas|arthur/i;
+
+      if (mode === "female-id") {
+        return voices.find(v => /id/i.test(v.lang) && femaleHints.test(v.name))
           || voices.find(v => /id/i.test(v.lang))
           || null;
       }
+
       const enVoices = voices.filter(v => /^en/i.test(v.lang));
-      const maleHints = /male|david|mark|daniel|guy|ryan|alex|fred|george|jorge|thomas|arthur/i;
-      const femaleHints = /female|zira|samantha|victoria|susan|karen|moira|aria|jenny|hazel/i;
-      const maleVoices = enVoices.filter(v => maleHints.test(v.name) && !femaleHints.test(v.name));
-      if (mcTurn % 2 === 0) return maleVoices[0] || enVoices[0] || null;
-      return maleVoices[1] || maleVoices[0] || enVoices[1] || enVoices[0] || null;
+      if (mode === "male-en") {
+        return enVoices.find(v => maleHints.test(v.name) && !femaleHints.test(v.name))
+          || enVoices[0]
+          || null;
+      }
+      if (mode === "female-en") {
+        return enVoices.find(v => femaleHints.test(v.name))
+          || enVoices[1]
+          || enVoices[0]
+          || null;
+      }
+      return null;
     }
 
     function speakQueue(chunks, opts, onDone) {
@@ -594,6 +636,56 @@
       });
     }
 
+    function flashOvertakeBooth(text) {
+      const bar = document.getElementById("mcBoothBar");
+      const banner = document.getElementById("mcCaptionBanner");
+      if (banner) banner.textContent = `🔥 OVERTAKE ALERT: ${text}`;
+      if (bar) {
+        bar.classList.remove("overtake-banner");
+        void bar.offsetWidth;
+        bar.classList.add("overtake-banner");
+      }
+    }
+
+    function speakOvertakeHypeIfAny() {
+      if (!pendingOvertakes.length) return;
+      const ev = pendingOvertakes.shift();
+      const enRole = translateJabatanToEnglish(ev.jabatan);
+
+      if (isCircuitView) {
+        const lines = [
+          `OHHH!! WHAT A MOVE!! ${ev.nama} JUST OVERTAKEN INTO P${ev.newRank} IN ${enRole}!!`,
+          `UNBELIEVABLE!! WHEEL TO WHEEL BATTLE!! CAN ANYONE STOP ${ev.nama} RIGHT NOW?!`
+        ];
+        flashOvertakeBooth(lines[0]);
+        if (aiVoiceEnabled) {
+          stopMcLoop();
+          const useMale = (mcTurn++) % 2 === 0;
+          speakQueue(
+            lines,
+            {
+              voiceMode: useMale ? "male-en" : "female-en",
+              lang: "en-US",
+              rate: 1.26,
+              pitch: useMale ? 1.12 : 1.34
+            },
+            () => {
+              if (aiVoiceEnabled && isCircuitView) {
+                mcLoopTimer = setTimeout(runNextDualMcTurn, 900);
+              }
+            }
+          );
+        }
+      } else {
+        const idLine = `WAAH!! PERUBAHAN POSISI!! ${ev.nama} berhasil menyalip ke peringkat ${ev.newRank} pada formasi ${ev.jabatan}! Persaingan makin panas!`;
+        const cap = document.getElementById("aiCaptionLive");
+        if (cap) cap.textContent = `🔥 ${idLine}`;
+        if (aiVoiceEnabled) {
+          speakQueue([idLine], { voiceMode: "female-id", lang: "id-ID", rate: 1.2, pitch: 1.32 });
+        }
+      }
+    }
+
     function buildLiveScoreChunks(list) {
       if (!list || list.length === 0) {
         return ["Hadirin sekalian, data nilai peserta sedang disiapkan. Tetap semangat mengikuti jalannya seleksi."];
@@ -603,9 +695,9 @@
       const idxVar = variationCounter++;
 
       const leadPhrases = [
-        "Sepertinya peserta atas nama {nama} belajar dan mempersiapkan diri karena nilainya belum tersaingi; apakah peserta lain akan bisa menyusul atau melampaui nilainya, kita tunggu saja.",
-        "Performa {nama} masih memimpin di baris terdepan, namun dinamika ujian bisa berubah sewaktu-waktu seiring masuknya rekap berikutnya.",
-        "Catatan menarik untuk {nama} yang menjaga konsistensi skor, sementara pesaing di bawahnya masih punya ruang membalikkan keadaan."
+        "Sepertinya peserta atas nama {nama} belajar dan mempersiapkan diri karena nilainya belum ada yang menandingi; apakah peserta lain akan bisa menyusul atau melampaui nilainya, kita tunggu saja.",
+        "Catatan menarik untuk {nama} yang masih sulit dikejar di posisi teratas, namun dinamika ujian bisa berubah sewaktu-waktu seiring masuknya rekap berikutnya.",
+        "Performa {nama} tampil konsisten di baris depan, sementara pesaing di bawahnya masih punya peluang membalikkan keadaan."
       ];
 
       const chunks = [
@@ -626,7 +718,7 @@
       });
 
       chunks.push(
-        `Diinformasikan kepada penonton, sahabat, dan keluarga bahwa ujian sudah berlangsung selama ${elapsedMin} menit, dan perkiraan sisa waktu masih sekitar ${remainingMin} menit. Nilai dan posisi bisa saja berubah karena ujian belum selesai, harap mengikuti perkembangan sampai ujian berakhir.`
+        `Diinformasikan kepada penonton, sahabat, dan keluarga bahwa ujian sudah berlangsung selama ${elapsedMin} menit, dan perkiraan sisa waktu masih sekitar ${remainingMin} menit. Nilai dan posisi bisa saja berubah karena ujian belum selesai, harap mengikuti perkembangan sampai ujian selesai.`
       );
       return chunks;
     }
@@ -636,21 +728,21 @@
       const cap = document.getElementById("aiCaptionLive");
       if (cap) cap.textContent = `🎙️ AI Wanita: "${chunks.join(" ")}"`;
       if (!force && !aiVoiceEnabled) return;
-      speakQueue(chunks, { voiceMode: "female-id", lang: "id-ID", rate: 1.0, pitch: 1.18 });
+      speakQueue(chunks, { voiceMode: "female-id", lang: "id-ID", rate: 0.98, pitch: 1.18 });
     }
 
-    function buildDualMaleMcChunks(list, speakerIndex) {
+    function buildDualGenderMcChunks(list, speakerIndex) {
       const groups = groupByJabatan(list);
-      const speakerLabel = speakerIndex === 0 ? "MC A (Lead)" : "MC B (Color)";
       if (groups.length === 0) {
         return [speakerIndex === 0
-          ? "Grid is warming up at PITUA DESA Circuit! Stay locked in!"
-          : "Engines revving across both lanes—let's see who grabs the early advantage!"
+          ? "Prologue from PITUA DESA Circuit: Head of General Affairs and Administration, and Head of Welfare and Public Services grids are warming up!"
+          : "Both formations are revving up—stay tuned for a thrilling race!"
         ];
       }
 
       const g = groups[variationCounter % groups.length];
       variationCounter++;
+      const enRole = translateJabatanToEnglish(g.label);
       const top = g.items[0];
       const second = g.items[1];
       const topCol = colorPalette[0];
@@ -658,44 +750,44 @@
       const topVal = formatNilai(top.nilaiAkhir);
 
       if (speakerIndex === 0) {
-        const line2 = second
-          ? `${String(second.nama || "Contender").trim()} is chasing at ${formatNilai(second.nilaiAkhir)} points.`
-          : "The rest of the pack is pushing hard to close the gap.";
+        const chase = second
+          ? `${String(second.nama || "Contender").trim()} is pushing right behind at ${formatNilai(second.nilaiAkhir)}.`
+          : "The rest of the field is charging hard.";
         return [
-          `LIVE FROM PITUA DESA CIRCUIT! In formation ${g.label}, ${topNama} flies in P1 aboard the ${topCol.name} machine with ${topVal} points! ${line2}`
+          `Prologue on air! For the ${enRole} formation, ${topNama} leads in P1 on the ${topCol.name} machine with ${topVal} points. ${chase}`
         ];
       }
       return [
-        `What a pace from ${topNama}! Holding that ${topCol.name} livery cleanly through the curved sector—one mistake and the leaderboard flips!`
+        `Love that energy in the ${enRole} battle! Watch ${topNama}'s machine grow bigger and bolder with every point gained—one corner can flip the whole grid!`
       ];
     }
 
     function runNextDualMcTurn() {
       if (!aiVoiceEnabled || !isCircuitView) return;
       const speakerIndex = mcTurn % 2;
-      const chunks = buildDualMaleMcChunks(cachedData, speakerIndex);
+      const chunks = buildDualGenderMcChunks(cachedData, speakerIndex);
       const banner = document.getElementById("mcCaptionBanner");
       if (banner) {
-        banner.textContent = `🎙️ ${speakerIndex === 0 ? "MC A (Male)" : "MC B (Male)"}: "${chunks[0]}"`;
+        banner.textContent = `🎙️ ${speakerIndex === 0 ? "MC Pria (Male)" : "MC Wanita (Female)"}: "${chunks[0]}"`;
       }
       speakQueue(
         chunks,
         {
-          voiceMode: "male-en",
+          voiceMode: speakerIndex === 0 ? "male-en" : "female-en",
           lang: "en-US",
-          rate: speakerIndex === 0 ? 1.12 : 1.06,
-          pitch: speakerIndex === 0 ? 0.92 : 0.84
+          rate: speakerIndex === 0 ? 1.08 : 1.05,
+          pitch: speakerIndex === 0 ? 0.9 : 1.18
         },
         () => {
           mcTurn++;
           if (aiVoiceEnabled && isCircuitView) {
-            mcLoopTimer = setTimeout(runNextDualMcTurn, 1400);
+            mcLoopTimer = setTimeout(runNextDualMcTurn, 1300);
           }
         }
       );
     }
 
-    function startDualMaleMcLoop(force) {
+    function startDualGenderMcLoop(force) {
       if (mcLoopTimer) { clearTimeout(mcLoopTimer); mcLoopTimer = null; }
       if (!force && !aiVoiceEnabled) return;
       runNextDualMcTurn();
@@ -711,7 +803,7 @@
       const lblBanner = document.getElementById("lblAiStatusBanner");
       const btnBar = document.getElementById("btnToggleAiBar");
       if (lblHeader) lblHeader.textContent = `Suara AI: ${status}`;
-      if (lblBanner) lblBanner.textContent = `🎙️ AI Wanita (Live) & Dual Male MC (Race) — ${status}`;
+      if (lblBanner) lblBanner.textContent = `🎙️ AI Wanita (Live) & Pria+Wanita MC (Race) — ${status}`;
       if (btnBar) {
         btnBar.textContent = `🎙️ Suara AI: ${status}`;
         btnBar.className = aiVoiceEnabled
@@ -725,7 +817,8 @@
       try { localStorage.setItem(AI_VOICE_STORAGE_KEY, aiVoiceEnabled ? "on" : "off"); } catch (e) {}
       updateAiUi();
       if (aiVoiceEnabled) {
-        if (isCircuitView) startDualMaleMcLoop(true);
+        if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny();
+        else if (isCircuitView) startDualGenderMcLoop(true);
         else announceLiveScoreAI(true);
       } else {
         stopMcLoop();
@@ -776,7 +869,8 @@
         if (lbl) lbl.innerText = "Live Score";
         requestAnimationFrame(() => {
           renderCircuitMode(cachedData);
-          if (aiVoiceEnabled) startDualMaleMcLoop(true);
+          if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny();
+          else if (aiVoiceEnabled) startDualGenderMcLoop(true);
         });
       } else {
         stopMcLoop();
@@ -849,17 +943,19 @@
       layer.innerHTML = items.map((item, idx) => {
         const key = String(item.nik || item.nama);
         const rank = rankMap.get(key) || (idx + 1);
+        const score = Number(item.nilaiAkhir || 0);
         const col = colorPalette[idx % colorPalette.length];
-        const flagHtml = rank === 1 ? '<span class="racer-flag">🚩</span>' : "";
+        const showFlag = rank === 1 || boostedKeys.has(key);
+        const sizePx = Math.round(24 + Math.min(14, (score / 100) * 14));
 
         return `
           <div class="racer-node" data-racer="${idx}">
             <div class="racer-rank-row">
               <span class="racer-rank-pill">${rank}</span>
-              ${flagHtml}
+              ${showFlag ? '<span class="racer-flag">🚩</span>' : ''}
             </div>
             <div class="racer-vehicle-wrap">
-              <span class="racer-vehicle" data-veh="${idx}" style="filter: ${col.filter};">${emoji}</span>
+              <span class="racer-vehicle" data-veh="${idx}" style="font-size:${sizePx}px; filter:${col.filter};">${emoji}</span>
             </div>
             <span class="racer-badge" style="background: ${col.hex};">
               ${escapeHtml(getInitials(item.nama))}
@@ -895,9 +991,10 @@
       const sorted = [...items].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
 
       box.innerHTML = sorted.map((item, idx) => {
+        const key = String(item.nik || item.nama);
         const raw = Number(item.nilaiAkhir || 0);
         const col = colorPalette[idx % colorPalette.length];
-        const flag = idx === 0 && raw > 0 ? "🚩" : "";
+        const showFlag = (idx === 0 && raw > 0) || boostedKeys.has(key);
 
         return `
           <div class="score-pill-row">
@@ -905,7 +1002,7 @@
               <span class="text-[11px] font-black text-amber-300 mr-1.5">#${idx + 1}</span>
               <span class="text-xs font-extrabold text-white">${escapeHtml(item.nama)}</span>
               <span class="text-[10px] font-bold text-slate-300 ml-1">(${escapeHtml(getInitials(item.nama))})</span>
-              ${flag ? `<span class="ml-1">${flag}</span>` : ""}
+              ${showFlag ? '<span class="ml-1 racer-flag">🚩</span>' : ''}
             </div>
             <span class="text-xs font-black text-white px-2.5 py-0.5 rounded-md shrink-0" style="background:${col.hex};">
               ${formatNilai(raw)}
@@ -1011,6 +1108,41 @@
         }
 
         cachedData = Array.isArray(json.data) ? json.data : [];
+
+        // Deteksi kenaikan nilai & perubahan posisi (overtake) per formasi
+        const nextScoreMap = new Map();
+        const nextRankMap = new Map();
+        const groups = groupByJabatan(cachedData);
+
+        groups.forEach(g => {
+          g.items.forEach((item, idx) => {
+            const key = String(item.nik || item.nama);
+            const newRank = idx + 1;
+            const currVal = Number(item.nilaiAkhir || 0);
+            nextScoreMap.set(key, currVal);
+            nextRankMap.set(key, newRank);
+
+            if (prevScoreByKey.has(key) && currVal > prevScoreByKey.get(key)) {
+              boostedKeys.add(key);
+            }
+            if (prevRankByKey.has(key)) {
+              const oldRank = prevRankByKey.get(key);
+              if (newRank < oldRank && currVal > 0) {
+                pendingOvertakes.push({
+                  key,
+                  nama: String(item.nama || "Peserta").trim(),
+                  jabatan: g.label,
+                  oldRank,
+                  newRank
+                });
+              }
+            }
+          });
+        });
+
+        prevScoreByKey = nextScoreMap;
+        prevRankByKey = nextRankMap;
+
         const tbodyA = document.getElementById('tabelBodyA');
         const tbodyB = document.getElementById('tabelBodyB');
         const trackAnim = document.getElementById('liveScoringTrack');
@@ -1083,7 +1215,8 @@
           .join("|");
         if (sig !== lastScoreSig) {
           lastScoreSig = sig;
-          if (!isCircuitView) announceLiveScoreAI(false);
+          if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny();
+          else if (!isCircuitView) announceLiveScoreAI(false);
         }
       } catch (e) {}
     }
