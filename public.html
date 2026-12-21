@@ -133,7 +133,7 @@
 
     @keyframes flagWave {
       0%   { transform: rotate(-16deg) scale(1); }
-      50%  { transform: rotate(22deg) scale(1.18); }
+      50%  { transform: rotate(22deg) scale(1.16); }
       100% { transform: rotate(-16deg) scale(1); }
     }
 
@@ -142,6 +142,17 @@
       50%      { box-shadow: 0 0 22px 4px rgba(239, 68, 68, 0.9); }
     }
     .overtake-banner { animation: overtakePulse 0.65s ease-in-out 4; }
+
+    @keyframes exhaustPuff {
+      0%   { opacity: 0.85; transform: translate(0, 0) scale(0.55); }
+      100% { opacity: 0; transform: translate(-18px, -8px) scale(1.65); }
+    }
+
+    @keyframes headlightBlink {
+      0%, 45%  { opacity: 1; box-shadow: 0 0 10px 3px #fef08a, 0 0 18px 6px #ffffff; }
+      50%, 95% { opacity: 0.25; box-shadow: 0 0 4px 1px #38bdf8; }
+      100%     { opacity: 1; box-shadow: 0 0 10px 3px #fef08a, 0 0 18px 6px #ffffff; }
+    }
 
     .circuit-board {
       position: relative;
@@ -176,7 +187,7 @@
     .racer-rank-row {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
       margin-bottom: -3px;
       z-index: 4;
     }
@@ -197,12 +208,23 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
     }
 
-    .racer-flag {
-      font-size: 13px;
-      line-height: 1;
+    .checkered-flag {
+      display: inline-block;
+      width: 18px;
+      height: 12px;
+      border-radius: 2px;
+      border: 1px solid #ffffff;
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #0f172a 25%, transparent 25%),
+        linear-gradient(-45deg, #0f172a 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #0f172a 75%),
+        linear-gradient(-45deg, transparent 75%, #0f172a 75%);
+      background-size: 6px 6px;
+      background-position: 0 0, 0 3px, 3px -3px, -3px 0;
       transform-origin: bottom left;
       animation: flagWave 0.55s ease-in-out infinite;
-      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.95));
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
     }
 
     .racer-vehicle-wrap {
@@ -222,6 +244,38 @@
       will-change: transform;
       transition: font-size 0.35s ease;
       filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.95)) contrast(1.35);
+    }
+
+    .racer-headlight {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #fef08a;
+      animation: headlightBlink 0.45s infinite;
+      pointer-events: none;
+    }
+
+    .racer-exhaust {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(226, 232, 240, 0.85);
+      animation: exhaustPuff 0.7s ease-out infinite;
+      pointer-events: none;
+    }
+
+    .racer-pointer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      font-size: 11px;
+      color: #fde047;
+      text-shadow: 0 0 6px rgba(0, 0, 0, 0.95);
+      pointer-events: none;
+      z-index: 16;
+      transform-origin: center;
     }
 
     .racer-badge {
@@ -419,13 +473,19 @@
           <div class="font-bold text-amber-300" id="mcCaptionBanner">
             🎙️ MotoGP Booth (Male + Female MC): Live commentary on air!
           </div>
-          <button type="button" onclick="startDualGenderMcLoop(true)"
-            class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] transition">
-            🏁 Restart MC Booth
-          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="playEngineRevSound(1.35)"
+              class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-[11px] transition">
+              🔊 Rev Engine
+            </button>
+            <button type="button" onclick="startDualGenderMcLoop(true)"
+              class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] transition">
+              🏁 Restart MC Booth
+            </button>
+          </div>
         </div>
 
-        <!-- LINTASAN 1: MOBIL -->
+        <!-- LINTASAN 1: MOBIL (dengan garis putih marka jalan) -->
         <div class="glass-card rounded-2xl p-4 sm:p-5 glow-effect space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm" id="titleTrackCar">
@@ -437,9 +497,11 @@
           <div class="circuit-board" id="boardCar">
             <svg class="circuit-svg-canvas" id="svgCar" viewBox="0 0 1000 252" preserveAspectRatio="none" aria-hidden="true">
               <path d="M 160,40 L 770,40 C 920,40 940,126 820,170 L 640,210 L 250,210 C 90,210 70,126 190,82 Z"
-                fill="none" stroke="#1e293b" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
+                fill="none" stroke="#1e293b" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
               <path id="pathCarInner" d="M 180,66 L 755,66 C 885,66 900,126 800,158 L 630,188 L 265,188 C 125,188 110,126 205,98 Z"
                 fill="none" stroke="#ea580c" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
+              <path d="M 180,66 L 755,66 C 885,66 900,126 800,158 L 630,188 L 265,188 C 125,188 110,126 205,98 Z"
+                fill="none" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="14 14" opacity="0.92" />
             </svg>
             <div id="layerCar"></div>
           </div>
@@ -447,7 +509,7 @@
           <div class="lane-strip-box" id="lanesCar"></div>
         </div>
 
-        <!-- LINTASAN 2: MOTOR (KURVA CEKUNG / SMOOTH BEZIER) -->
+        <!-- LINTASAN 2: MOTOR (KURVA CEKUNG + GARIS PUTIH MARKA JALAN) -->
         <div class="glass-card rounded-2xl p-4 sm:p-5 glow-effect space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm" id="titleTrackMoto">
@@ -460,7 +522,9 @@
             <svg class="circuit-svg-canvas" id="svgMoto" viewBox="0 0 1000 252" preserveAspectRatio="none" aria-hidden="true">
               <path id="pathMotoGP"
                 d="M 130,212 Q 490,224 845,210 C 930,206 930,152 855,142 Q 815,136 835,108 C 915,92 910,42 815,44 Q 765,45 735,54 Q 715,94 670,114 Q 645,136 625,152 Q 505,136 390,154 Q 360,126 335,158 Q 315,184 275,176 Q 245,148 215,118 Q 165,108 125,118 C 75,132 82,186 140,192 Z"
-                fill="none" stroke="#475569" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
+                fill="none" stroke="#475569" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 130,212 Q 490,224 845,210 C 930,206 930,152 855,142 Q 815,136 835,108 C 915,92 910,42 815,44 Q 765,45 735,54 Q 715,94 670,114 Q 645,136 625,152 Q 505,136 390,154 Q 360,126 335,158 Q 315,184 275,176 Q 245,148 215,118 Q 165,108 125,118 C 75,132 82,186 140,192 Z"
+                fill="none" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="14 14" opacity="0.92" />
             </svg>
             <div id="layerMoto"></div>
           </div>
@@ -512,9 +576,11 @@
     let lastScoreSig = "";
     let speechBatchId = 0;
     let mcLoopTimer = null;
+    let revTimer = null;
     let mcTurn = 0;
     let variationCounter = 0;
     let examStartMs = Date.now();
+    let audioCtx = null;
 
     let rafId = null;
     let lastRafTime = 0;
@@ -574,6 +640,51 @@
         label: g.label,
         items: [...g.items].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0))
       }));
+    }
+
+    // Efek suara raungan mesin balap (Web Audio API)
+    function playEngineRevSound(intensity = 1.0) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const sub = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        osc.type = "sawtooth";
+        sub.type = "triangle";
+
+        const baseFreq = 95 * intensity;
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 2.4, now + 0.25);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.45);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 2.75, now + 0.85);
+
+        sub.frequency.setValueAtTime(baseFreq * 0.5, now);
+        sub.frequency.exponentialRampToValueAtTime(baseFreq * 1.2, now + 0.8);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1400 * intensity, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.09, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+
+        osc.connect(filter);
+        sub.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        sub.start(now);
+        osc.stop(now + 0.96);
+        sub.stop(now + 0.96);
+      } catch (e) {}
     }
 
     function getExamTimeInfo() {
@@ -651,6 +762,7 @@
       if (!pendingOvertakes.length) return;
       const ev = pendingOvertakes.shift();
       const enRole = translateJabatanToEnglish(ev.jabatan);
+      playEngineRevSound(1.45);
 
       if (isCircuitView) {
         const lines = [
@@ -770,6 +882,7 @@
       if (banner) {
         banner.textContent = `🎙️ ${speakerIndex === 0 ? "MC Pria (Male)" : "MC Wanita (Female)"}: "${chunks[0]}"`;
       }
+      playEngineRevSound(1.05);
       speakQueue(
         chunks,
         {
@@ -867,12 +980,17 @@
         btn.className = "bg-indigo-600 hover:bg-indigo-500 text-white p-2 sm:px-3 sm:py-2 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5 border border-indigo-400/40 font-extrabold";
         btn.title = "Kembali ke Live Score";
         if (lbl) lbl.innerText = "Live Score";
+        playEngineRevSound(1.25);
+        revTimer = setInterval(() => {
+          if (isCircuitView) playEngineRevSound(0.95 + Math.random() * 0.35);
+        }, 7000);
         requestAnimationFrame(() => {
           renderCircuitMode(cachedData);
           if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny();
           else if (aiVoiceEnabled) startDualGenderMcLoop(true);
         });
       } else {
+        if (revTimer) { clearInterval(revTimer); revTimer = null; }
         stopMcLoop();
         secCircuit.classList.add('hidden');
         secLive.classList.remove('hidden');
@@ -949,13 +1067,16 @@
         const sizePx = Math.round(24 + Math.min(14, (score / 100) * 14));
 
         return `
+          <div class="racer-pointer" data-ptr="${idx}">➤</div>
           <div class="racer-node" data-racer="${idx}">
             <div class="racer-rank-row">
               <span class="racer-rank-pill">${rank}</span>
-              ${showFlag ? '<span class="racer-flag">🚩</span>' : ''}
+              ${showFlag ? '<span class="checkered-flag" title="Checkered Flag"></span>' : ''}
             </div>
             <div class="racer-vehicle-wrap">
+              <span class="racer-exhaust" style="left:-10px; top:10px; animation-delay:${(idx * 0.14).toFixed(2)}s;"></span>
               <span class="racer-vehicle" data-veh="${idx}" style="font-size:${sizePx}px; filter:${col.filter};">${emoji}</span>
+              <span class="racer-headlight" style="right:-3px; top:9px; animation-delay:${(idx * 0.11).toFixed(2)}s;"></span>
             </div>
             <span class="racer-badge" style="background: ${col.hex};">
               ${escapeHtml(getInitials(item.nama))}
@@ -972,6 +1093,7 @@
         return {
           el: layer.querySelector(`[data-racer="${idx}"]`),
           vehEl: layer.querySelector(`[data-veh="${idx}"]`),
+          ptrEl: layer.querySelector(`[data-ptr="${idx}"]`),
           dist,
           speedMult
         };
@@ -1002,7 +1124,7 @@
               <span class="text-[11px] font-black text-amber-300 mr-1.5">#${idx + 1}</span>
               <span class="text-xs font-extrabold text-white">${escapeHtml(item.nama)}</span>
               <span class="text-[10px] font-bold text-slate-300 ml-1">(${escapeHtml(getInitials(item.nama))})</span>
-              ${showFlag ? '<span class="ml-1 racer-flag">🚩</span>' : ''}
+              ${showFlag ? '<span class="ml-1.5 inline-block align-middle checkered-flag"></span>' : ''}
             </div>
             <span class="text-xs font-black text-white px-2.5 py-0.5 rounded-md shrink-0" style="background:${col.hex};">
               ${formatNilai(raw)}
@@ -1028,20 +1150,27 @@
         eng.racers.forEach(r => {
           r.dist = (r.dist + baseSpeed * r.speedMult * dt) % eng.totalLen;
           const p1 = eng.pathEl.getPointAtLength(r.dist);
-          const p2 = eng.pathEl.getPointAtLength((r.dist + 8) % eng.totalLen);
+          const p2 = eng.pathEl.getPointAtLength((r.dist + 12) % eng.totalLen);
 
           const dx = (p2.x - p1.x) * eng.scaleX;
           const dy = (p2.y - p1.y) * eng.scaleY;
           const x = eng.offsetX + p1.x * eng.scaleX;
           const y = eng.offsetY + p1.y * eng.scaleY;
+          const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
 
           if (r.el) {
             r.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
           }
 
+          if (r.ptrEl) {
+            const len = Math.hypot(dx, dy) || 1;
+            const px = x + (dx / len) * 24;
+            const py = y + (dy / len) * 24;
+            r.ptrEl.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${angleDeg.toFixed(1)}deg)`;
+          }
+
           if (r.vehEl) {
-            const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
-            const pitch = Math.max(-14, Math.min(14, angleDeg > 90 || angleDeg < -90 ? 0 : angleDeg));
+            const pitch = Math.max(-18, Math.min(18, angleDeg > 90 || angleDeg < -90 ? 0 : angleDeg));
             if (eng.isMoto) {
               r.vehEl.style.transform = `scaleX(-1) rotate(${(-pitch).toFixed(1)}deg)`;
             } else {
@@ -1109,7 +1238,6 @@
 
         cachedData = Array.isArray(json.data) ? json.data : [];
 
-        // Deteksi kenaikan nilai & perubahan posisi (overtake) per formasi
         const nextScoreMap = new Map();
         const nextRankMap = new Map();
         const groups = groupByJabatan(cachedData);
