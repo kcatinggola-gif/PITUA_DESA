@@ -22,6 +22,8 @@
       --accent-hover: #4338ca;
       --accent-text: #ffffff;
       --highlight-text: #fbbf24;
+      --fx-water: rgba(56, 189, 248, 0.22);
+      --fx-bird: rgba(226, 232, 240, 0.65);
       --font-display: 'Inter', sans-serif;
       --font-body: 'Inter', sans-serif;
     }
@@ -41,6 +43,8 @@
       --accent-hover: #4338ca;
       --accent-text: #ffffff;
       --highlight-text: #fbbf24;
+      --fx-water: rgba(56, 189, 248, 0.24);
+      --fx-bird: rgba(199, 210, 254, 0.62);
       --font-display: 'Inter', sans-serif;
       --font-body: 'Inter', sans-serif;
     }
@@ -59,6 +63,8 @@
       --accent-hover: #d97706;
       --accent-text: #09090b;
       --highlight-text: #fde047;
+      --fx-water: rgba(251, 146, 60, 0.16);
+      --fx-bird: rgba(254, 240, 138, 0.8);
       --font-display: 'Space Grotesk', sans-serif;
       --font-body: 'Plus Jakarta Sans', sans-serif;
     }
@@ -77,6 +83,8 @@
       --accent-hover: #b91c1c;
       --accent-text: #ffffff;
       --highlight-text: #fde047;
+      --fx-water: rgba(248, 113, 113, 0.16);
+      --fx-bird: rgba(254, 226, 226, 0.78);
       --font-display: 'Cinzel', serif;
       --font-body: 'Inter', sans-serif;
     }
@@ -95,6 +103,8 @@
       --accent-hover: #0f766e;
       --accent-text: #ffffff;
       --highlight-text: #fef08a;
+      --fx-water: rgba(94, 234, 212, 0.28);
+      --fx-bird: rgba(240, 253, 250, 0.76);
       --font-display: 'Plus Jakarta Sans', sans-serif;
       --font-body: 'Plus Jakarta Sans', sans-serif;
     }
@@ -114,6 +124,8 @@
       --accent-hover: #0891b2;
       --accent-text: #090d16;
       --highlight-text: #67e8f9;
+      --fx-water: rgba(34, 211, 238, 0.22);
+      --fx-bird: rgba(165, 243, 252, 0.68);
       --font-display: 'Orbitron', sans-serif;
       --font-body: 'Space Grotesk', sans-serif;
     }
@@ -124,10 +136,81 @@
       background-image: var(--bg-overlay);
       color: var(--card-text);
       transition: background 0.35s ease, color 0.25s ease;
+      overflow-x: hidden;
     }
 
     .font-display-theme {
       font-family: var(--font-display);
+    }
+
+    /* Layer Efek Burung Terbang & Riak Air */
+    .fx-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .water-ripple {
+      position: absolute;
+      left: 50%;
+      bottom: -20vh;
+      width: 145vmax;
+      height: 44vh;
+      transform: translateX(-50%);
+      border-radius: 46% 54% 0 0;
+      background: var(--fx-water);
+      filter: blur(4px);
+      opacity: 0;
+      transition: opacity 0.4s ease, background 0.35s ease;
+      animation: waveDrift 11s ease-in-out infinite;
+    }
+    .water-ripple.r2 {
+      bottom: -26vh;
+      animation-duration: 15s;
+      animation-delay: -5s;
+    }
+    body[data-fx-water="on"] .water-ripple { opacity: 0.9; }
+    body[data-fx-water="on"] .water-ripple.r2 { opacity: 0.55; }
+
+    @keyframes waveDrift {
+      0%, 100% { transform: translateX(-52%) translateY(0) scaleY(1); }
+      50% { transform: translateX(-48%) translateY(-18px) scaleY(1.08); }
+    }
+
+    .bird-flock {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    body[data-fx-birds="on"] .bird-flock { opacity: 1; }
+
+    .bird {
+      position: absolute;
+      left: -12vw;
+      width: 34px;
+      height: 16px;
+      color: var(--fx-bird);
+      animation: birdFly var(--dur, 18s) linear var(--delay, 0s) infinite;
+    }
+    .bird path {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      animation: wingFlap 0.9s ease-in-out infinite;
+      transform-origin: center;
+    }
+    @keyframes birdFly {
+      0% { transform: translate3d(-10vw, 0, 0) scale(var(--scale, 1)); }
+      50% { transform: translate3d(55vw, -22px, 0) scale(var(--scale, 1)); }
+      100% { transform: translate3d(115vw, 8px, 0) scale(var(--scale, 1)); }
+    }
+    @keyframes wingFlap {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(0.35); }
     }
 
     .glass-card {
@@ -364,11 +447,48 @@
       text-transform: uppercase;
       z-index: 6;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .water-ripple, .bird, .bird path, .police-light, .live-scoring-track, .race-lane {
+        animation: none !important;
+      }
+    }
+
+    @media print {
+      .fx-layer, #themeSwitcherBar, #btnCircuitMode, button[title="Full Screen"] {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .glass-card {
+        background: #ffffff !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+      }
+      .live-scoring-container {
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .live-scoring-track {
+        animation: none !important;
+      }
+      #tabelBodyB {
+        display: none !important;
+      }
+    }
   </style>
 </head>
-<body data-theme="midnight-command" class="min-h-screen flex flex-col justify-between relative selection:bg-indigo-500 selection:text-white">
+<body data-theme="midnight-command" data-fx-water="on" data-fx-birds="on" class="min-h-screen flex flex-col justify-between relative selection:bg-indigo-500 selection:text-white">
 
-  <div class="w-full flex flex-col min-h-screen">
+  <div class="fx-layer" aria-hidden="true">
+    <div class="water-ripple"></div>
+    <div class="water-ripple r2"></div>
+    <div class="bird-flock" id="birdFlock"></div>
+  </div>
+
+  <div class="w-full flex flex-col min-h-screen relative z-10">
 
     <header style="background: var(--header-bg); border-color: var(--header-border); color: var(--header-text);"
       class="border-b sticky top-0 z-50 py-3 px-4 sm:px-6 lg:px-8 backdrop-blur-xl">
@@ -416,10 +536,10 @@
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 w-full flex-grow space-y-5 relative z-10">
 
-      <!-- BAR PILIHAN 5 TAMPILAN -->
-      <div class="glass-card rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2">
+      <!-- BAR PILIHAN 5 TAMPILAN + TOGGLE EFEK -->
+      <div id="themeSwitcherBar" class="glass-card rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2">
         <span class="text-xs font-extrabold uppercase tracking-wider">🎨 Tema Tampilan:</span>
-        <div class="flex flex-wrap gap-1.5" id="themeSwitcherGroup">
+        <div class="flex flex-wrap gap-1.5 items-center" id="themeSwitcherGroup">
           <button type="button" data-theme-btn="midnight-command" onclick="applyTheme('midnight-command')"
             class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">1. Midnight Command</button>
           <button type="button" data-theme-btn="solaris-obsidian" onclick="applyTheme('solaris-obsidian')"
@@ -430,6 +550,10 @@
             class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">4. Emerald Cascade</button>
           <button type="button" data-theme-btn="mocha-chrome-neon" onclick="applyTheme('mocha-chrome-neon')"
             class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">5. Mocha Chrome Neon</button>
+          <button type="button" id="btnToggleWater" onclick="toggleEffect('water')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-sky-400/40 bg-sky-500/15 hover:bg-sky-500/25 transition">💧 Air: ON</button>
+          <button type="button" id="btnToggleBirds" onclick="toggleEffect('birds')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-amber-300/40 bg-amber-400/15 hover:bg-amber-400/25 transition">🕊️ Burung: ON</button>
         </div>
       </div>
 
@@ -518,9 +642,19 @@
   <script>
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
     const THEME_STORAGE_KEY = "PITUA_LOGIN_THEME";
+    const FX_STORAGE_KEY = "PITUA_LIVE_FX";
+
+    const THEME_FX_DEFAULTS = {
+      "midnight-command":  { water: "on",  birds: "on"  },
+      "solaris-obsidian":  { water: "off", birds: "on"  },
+      "crimson-heritage":  { water: "off", birds: "on"  },
+      "emerald-cascade":   { water: "on",  birds: "on"  },
+      "mocha-chrome-neon": { water: "on",  birds: "off" }
+    };
 
     let cachedData = [];
     let isCircuitView = false;
+    let currentFx = { water: "on", birds: "on" };
     const neonColors = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#a855f7', '#06b6d4', '#ec4899', '#f97316'];
     const colorFilters = [
       'hue-rotate(0deg) drop-shadow(0 0 10px #6366f1) saturate(2)',
@@ -529,7 +663,56 @@
       'hue-rotate(330deg) drop-shadow(0 0 10px #ef4444) saturate(2)'
     ];
 
-    function applyTheme(themeName) {
+    function escapeHtml(val) {
+      return String(val ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderBirdFlock() {
+      const host = document.getElementById("birdFlock");
+      if (!host) return;
+      const specs = [
+        { top: "12%", dur: "19s", delay: "-2s",  scale: "0.9" },
+        { top: "18%", dur: "23s", delay: "-8s",  scale: "1.1" },
+        { top: "24%", dur: "17s", delay: "-12s", scale: "0.75" },
+        { top: "30%", dur: "25s", delay: "-5s",  scale: "0.85" },
+        { top: "36%", dur: "21s", delay: "-14s", scale: "0.7" }
+      ];
+      host.innerHTML = specs.map(s => `
+        <svg class="bird" viewBox="0 0 40 18" style="top:${s.top};--dur:${s.dur};--delay:${s.delay};--scale:${s.scale};">
+          <path d="M2 12 Q11 2 20 11 Q29 2 38 12" />
+        </svg>
+      `).join("");
+    }
+
+    function syncFxButtons() {
+      const btnWater = document.getElementById("btnToggleWater");
+      const btnBirds = document.getElementById("btnToggleBirds");
+      if (btnWater) btnWater.textContent = `💧 Air: ${currentFx.water.toUpperCase()}`;
+      if (btnBirds) btnBirds.textContent = `🕊️ Burung: ${currentFx.birds.toUpperCase()}`;
+    }
+
+    function applyFx(fxObj, persist) {
+      currentFx = {
+        water: fxObj && fxObj.water === "off" ? "off" : "on",
+        birds: fxObj && fxObj.birds === "off" ? "off" : "on"
+      };
+      document.body.setAttribute("data-fx-water", currentFx.water);
+      document.body.setAttribute("data-fx-birds", currentFx.birds);
+      syncFxButtons();
+      if (persist) {
+        try { localStorage.setItem(FX_STORAGE_KEY, JSON.stringify(currentFx)); } catch (e) {}
+      }
+    }
+
+    function toggleEffect(kind) {
+      const next = Object.assign({}, currentFx);
+      next[kind] = currentFx[kind] === "on" ? "off" : "on";
+      applyFx(next, true);
+    }
+
+    function applyTheme(themeName, keepCustomFx) {
       const validThemes = [
         "midnight-command",
         "solaris-obsidian",
@@ -549,14 +732,22 @@
           ? "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border border-amber-300 bg-amber-400 text-slate-950 shadow transition"
           : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-white/20 bg-black/25 hover:bg-black/40 transition";
       });
+
+      if (!keepCustomFx) {
+        applyFx(THEME_FX_DEFAULTS[chosen] || { water: "on", birds: "on" }, true);
+      }
     }
 
-    (function initSavedTheme() {
-      let saved = "midnight-command";
+    (function initSavedThemeAndFx() {
+      renderBirdFlock();
+      let savedTheme = "midnight-command";
+      let savedFx = null;
       try {
-        saved = localStorage.getItem(THEME_STORAGE_KEY) || "midnight-command";
+        savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "midnight-command";
+        savedFx = JSON.parse(localStorage.getItem(FX_STORAGE_KEY) || "null");
       } catch (e) {}
-      applyTheme(saved);
+      applyTheme(savedTheme, Boolean(savedFx));
+      if (savedFx) applyFx(savedFx, false);
     })();
 
     function formatNilai(val) {
@@ -678,18 +869,18 @@
             rowsHTML += `
               <tr class="bg-indigo-900/60 border-y border-indigo-500/30">
                 <td colspan="6" class="py-2 px-3 sm:px-4 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-300">
-                  📋 Formasi: ${currentJabatan}
+                  📋 Formasi: ${escapeHtml(currentJabatan)}
                 </td>
               </tr>`;
           }
 
-          const nikTampil = formatNikDepan7(item.nik);
+          const nikTampil = escapeHtml(formatNikDepan7(item.nik));
           const nilaiAkhirFormatted = formatNilai(item.nilaiAkhir);
 
           rowsHTML += `
             <tr class="hover:bg-slate-800/40 transition">
               <td class="py-3 px-3 sm:px-4 w-[34%] sm:w-[32%]">
-                <div class="font-bold text-white text-xs sm:text-sm truncate max-w-[140px] sm:max-w-none">${item.nama}</div>
+                <div class="font-bold text-white text-xs sm:text-sm truncate max-w-[140px] sm:max-w-none">${escapeHtml(item.nama)}</div>
                 <div class="flex items-center space-x-1.5 mt-0.5">
                   <span class="text-[9px] sm:text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded font-mono border border-slate-700">NIK: ${nikTampil}</span>
                 </div>
@@ -748,7 +939,7 @@
         html += `
           <div class="jabatan-group-box">
             <div class="jabatan-group-header">
-              <span>🏍️ Jabatan: ${group.label}</span>
+              <span>🏍️ Jabatan: ${escapeHtml(group.label)}</span>
               <span class="text-[10px] text-indigo-300 font-semibold">${urutanJabatan.length} Peserta</span>
             </div>
             <div class="relative flex flex-col gap-2">
@@ -779,7 +970,7 @@
                 </div>
               </div>
               <div class="lane-scoreboard">
-                <span class="lane-name">${item.nama} ${isWin ? '👑' : ''}</span>
+                <span class="lane-name">${escapeHtml(item.nama)} ${isWin ? '👑' : ''}</span>
                 <span class="lane-score" style="background: ${color};">${scoreLabel}</span>
               </div>
             </div>
