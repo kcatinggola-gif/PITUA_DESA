@@ -1057,20 +1057,45 @@
     }
 
     function buildPeriodicFinalStandingsChunks(list) {
-      const sorted = [...(Array.isArray(list) ? list : [])]
-        .sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
-      if (sorted.length === 0 || !hasAnyScoreMovement(sorted)) {
+      if (!hasAnyScoreMovement(list)) {
         return [EMPTY_EXAM_PROLOGUE];
       }
 
-      const ringkasan = sorted
-        .slice(0, 8)
-        .map((p, i) => `peringkat ${i + 1}, ${String(p.nama || "Peserta").trim()}, nilai akhir sementara ${formatNilaiSpeechId(p.nilaiAkhir)}`)
-        .join("; ");
+      const groups = groupByJabatan(list);
+      const { elapsedMin, remainingMin } = getExamTimeInfo();
+      const idxVar = variationCounter++;
 
-      return [
-        `Informasi berkala pergerakan nilai total akhir sementara seluruh peserta yang mengikuti ujian: ${ringkasan}. Nilai bersifat sementara dan dapat berubah sesuai tahapan yang sedang berjalan.`
+      const leadPhrases = [
+        "Sepertinya peserta atas nama {nama} belajar dan mempersiapkan diri karena nilainya belum ada yang menandingi; apakah peserta lain akan bisa menyusul atau melampaui nilainya, kita tunggu saja.",
+        "Catatan menarik untuk {nama} yang masih sulit dikejar di posisi teratas, namun dinamika ujian bisa berubah sewaktu-waktu seiring masuknya rekap berikutnya.",
+        "Performa {nama} tampil konsisten di baris depan, sementara pesaing di bawahnya masih punya peluang membalikkan keadaan."
       ];
+
+      const chunks = [
+        "Hadirin sekalian, kami informasikan pergerakan nilai total akhir sementara berdasarkan formasi yang dilamar."
+      ];
+
+      let adaFormasiAktif = false;
+      groups.forEach((g, gIdx) => {
+        const top = g.items[0];
+        if (!top || Number(top.nilaiAkhir || 0) <= 0) return;
+        adaFormasiAktif = true;
+        const topNama = String(top.nama || "Peserta").trim();
+        const topSkor = formatNilaiSpeechId(top.nilaiAkhir);
+        const sisipan = leadPhrases[(idxVar + gIdx) % leadPhrases.length].replace("{nama}", topNama);
+        chunks.push(
+          `Saat ini posisi teratas sementara pada formasi ${g.label} adalah ${topNama} dengan jumlah nilai sementara ${topSkor}. ${sisipan}`
+        );
+      });
+
+      if (!adaFormasiAktif) {
+        return [EMPTY_EXAM_PROLOGUE];
+      }
+
+      chunks.push(
+        `Diinformasikan kepada penonton, sahabat, dan keluarga bahwa ujian sudah berlangsung selama ${elapsedMin} menit, dan perkiraan sisa waktu masih sekitar ${remainingMin} menit. Nilai dan posisi bisa saja berubah karena ujian belum selesai, harap mengikuti perkembangan sampai ujian selesai.`
+      );
+      return chunks;
     }
 
     function announcePeriodicFinalSummary(force = false) {
@@ -1081,12 +1106,12 @@
 
       const chunks = buildPeriodicFinalStandingsChunks(cachedData);
       const cap = document.getElementById("aiCaptionLive");
-      if (cap) cap.textContent = `🎙️ Rekap Total Akhir: "${chunks.join(" ")}"`;
+      if (cap) cap.textContent = `🎙️ Rekap Per Formasi: "${chunks.join(" ")}"`;
 
       if (!force && !aiVoiceEnabled) return false;
       speakQueue(
         chunks,
-        { voiceMode: "female-id", lang: "id-ID", rate: 1.0, pitch: 1.16, duckMusic: true },
+        { voiceMode: "female-id", lang: "id-ID", rate: 0.98, pitch: 1.18, duckMusic: true },
         () => {}
       );
       return true;
