@@ -8,103 +8,85 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-base: #091326;
-      --bg-motion: linear-gradient(125deg, #0284c7 0%, #1e1b4b 35%, #3730a3 68%, #0f766e 100%);
-      --header-bg: rgba(15, 23, 42, 0.9);
-      --header-border: rgba(99, 102, 241, 0.5);
+      --bg-base: #0f172a;
+      --bg-flat: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      --header-bg: rgba(15, 23, 42, 0.96);
+      --header-border: rgba(99, 102, 241, 0.45);
       --header-text: #ffffff;
-      --card-bg: rgba(15, 23, 42, 0.88);
+      --card-bg: rgba(15, 23, 42, 0.94);
       --card-border: rgba(148, 163, 184, 0.25);
       --card-text: #f1f5f9;
       --muted-text: #cbd5e1;
-      --accent-line: rgba(125, 211, 252, 0.28);
-      --fx-water: rgba(56, 189, 248, 0.22);
-      --fx-bird: rgba(224, 231, 255, 0.8);
       --font-display: 'Inter', sans-serif;
       --font-body: 'Inter', sans-serif;
     }
 
     body[data-theme="midnight-command"] {
-      --bg-base: #091326;
-      --bg-motion: linear-gradient(125deg, #0284c7 0%, #1e1b4b 35%, #3730a3 68%, #0f766e 100%);
-      --header-bg: rgba(15, 23, 42, 0.9);
+      --bg-base: #0f172a;
+      --bg-flat: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
+      --header-bg: rgba(15, 23, 42, 0.96);
       --header-border: rgba(99, 102, 241, 0.5);
       --header-text: #ffffff;
-      --card-bg: rgba(15, 23, 42, 0.88);
+      --card-bg: rgba(15, 23, 42, 0.94);
       --card-border: rgba(148, 163, 184, 0.25);
       --card-text: #f1f5f9;
       --muted-text: #cbd5e1;
-      --accent-line: rgba(125, 211, 252, 0.26);
-      --fx-water: rgba(56, 189, 248, 0.22);
-      --fx-bird: rgba(224, 231, 255, 0.8);
       --font-display: 'Inter', sans-serif;
       --font-body: 'Inter', sans-serif;
     }
 
     body[data-theme="solaris-obsidian"] {
-      --bg-base: #2a1405;
-      --bg-motion: linear-gradient(125deg, #fde047 0%, #f59e0b 32%, #ea580c 62%, #451a03 100%);
-      --header-bg: rgba(24, 14, 7, 0.9);
+      --bg-base: #451a03;
+      --bg-flat: linear-gradient(180deg, #b45309 0%, #451a03 55%, #1c1008 100%);
+      --header-bg: rgba(24, 14, 7, 0.96);
       --header-border: rgba(251, 191, 36, 0.65);
       --header-text: #fef08a;
-      --card-bg: rgba(24, 16, 12, 0.88);
+      --card-bg: rgba(24, 16, 12, 0.94);
       --card-border: rgba(251, 191, 36, 0.45);
       --card-text: #fffbeb;
       --muted-text: #fde68a;
-      --accent-line: rgba(254, 240, 138, 0.34);
-      --fx-water: rgba(254, 240, 138, 0.16);
-      --fx-bird: rgba(255, 251, 235, 0.92);
       --font-display: 'Space Grotesk', sans-serif;
       --font-body: 'Plus Jakarta Sans', sans-serif;
     }
 
     body[data-theme="crimson-heritage"] {
-      --bg-base: #3b0707;
-      --bg-motion: linear-gradient(125deg, #f97316 0%, #dc2626 36%, #7f1d1d 68%, #fbbf24 100%);
-      --header-bg: rgba(127, 29, 29, 0.92);
+      --bg-base: #450a0a;
+      --bg-flat: linear-gradient(180deg, #991b1b 0%, #450a0a 60%, #1f0606 100%);
+      --header-bg: rgba(127, 29, 29, 0.96);
       --header-border: rgba(254, 202, 202, 0.5);
       --header-text: #ffffff;
-      --card-bg: rgba(69, 10, 10, 0.88);
+      --card-bg: rgba(69, 10, 10, 0.94);
       --card-border: rgba(254, 202, 202, 0.35);
       --card-text: #ffffff;
       --muted-text: #fecaca;
-      --accent-line: rgba(253, 224, 71, 0.28);
-      --fx-water: rgba(254, 202, 202, 0.15);
-      --fx-bird: rgba(254, 249, 195, 0.88);
       --font-display: 'Cinzel', serif;
       --font-body: 'Inter', sans-serif;
     }
 
     body[data-theme="emerald-cascade"] {
-      --bg-base: #063b36;
-      --bg-motion: linear-gradient(125deg, #a7f3d0 0%, #14b8a6 36%, #0f766e 68%, #fef08a 100%);
-      --header-bg: rgba(17, 94, 89, 0.92);
+      --bg-base: #064e3b;
+      --bg-flat: linear-gradient(180deg, #0f766e 0%, #064e3b 60%, #042f2e 100%);
+      --header-bg: rgba(17, 94, 89, 0.96);
       --header-border: rgba(153, 246, 228, 0.5);
       --header-text: #fefce8;
-      --card-bg: rgba(19, 78, 74, 0.88);
+      --card-bg: rgba(19, 78, 74, 0.94);
       --card-border: rgba(153, 246, 228, 0.38);
       --card-text: #fefce8;
       --muted-text: #ccfbf1;
-      --accent-line: rgba(153, 246, 228, 0.32);
-      --fx-water: rgba(153, 246, 228, 0.28);
-      --fx-bird: rgba(240, 253, 250, 0.88);
       --font-display: 'Plus Jakarta Sans', sans-serif;
       --font-body: 'Plus Jakarta Sans', sans-serif;
     }
 
     body[data-theme="mocha-chrome-neon"] {
       --bg-base: #26130a;
-      --bg-motion: linear-gradient(125deg, #9a3412 0%, #451a03 34%, #0e7490 68%, #f59e0b 100%);
-      --header-bg: rgba(28, 15, 9, 0.92);
+      --bg-flat: linear-gradient(180deg, #451a03 0%, #26130a 58%, #0f172a 100%);
+      --header-bg: rgba(28, 15, 9, 0.96);
       --header-border: rgba(103, 232, 249, 0.5);
       --header-text: #e2e8f0;
-      --card-bg: rgba(38, 22, 14, 0.88);
+      --card-bg: rgba(38, 22, 14, 0.94);
       --card-border: rgba(103, 232, 249, 0.36);
       --card-text: #f8fafc;
       --muted-text: #cbd5e1;
-      --accent-line: rgba(103, 232, 249, 0.3);
-      --fx-water: rgba(103, 232, 249, 0.22);
-      --fx-bird: rgba(224, 242, 254, 0.84);
       --font-display: 'Orbitron', sans-serif;
       --font-body: 'Space Grotesk', sans-serif;
     }
@@ -112,225 +94,27 @@
     body {
       font-family: var(--font-body);
       background-color: var(--bg-base);
+      background-image: var(--bg-flat);
+      background-attachment: fixed;
       color: var(--card-text);
       overflow-x: hidden;
     }
 
     .font-display-theme { font-family: var(--font-display); }
 
-    /* Layer Latar Bergerak (Tanpa Kilat/Blitz) */
-    .fx-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
-    .bg-animated-canvas {
-      position: absolute;
-      inset: -18%;
-      background: var(--bg-motion);
-      background-size: 260% 260%;
-      animation: bgPan 22s ease-in-out infinite alternate;
-      filter: saturate(1.12) brightness(0.88);
-      transition: background 0.5s ease;
-    }
-    @keyframes bgPan {
-      0% { background-position: 0% 25%; transform: scale(1.02); }
-      50% { background-position: 60% 70%; transform: scale(1.06); }
-      100% { background-position: 100% 35%; transform: scale(1.03); }
-    }
-
-    /* Animasi unik per tema */
-    .theme-anim {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      transition: opacity 0.45s ease;
-    }
-
-    /* 1. Midnight Command: grid radar halus */
-    .anim-radar {
-      background-image:
-        linear-gradient(to right, var(--accent-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--accent-line) 1px, transparent 1px);
-      background-size: 56px 56px;
-      mask-image: radial-gradient(circle at 50% 40%, rgba(0,0,0,0.65), transparent 82%);
-      animation: radarDrift 14s linear infinite;
-    }
-    @keyframes radarDrift {
-      0% { transform: translate(0, 0); }
-      100% { transform: translate(56px, 56px); }
-    }
-    body[data-theme="midnight-command"] .anim-radar { opacity: 0.42; }
-
-    /* 2. Solaris Obsidian: sinar surya berputar pelan */
-    .anim-sunrays {
-      left: 50%;
-      top: 42%;
-      width: 170vmax;
-      height: 170vmax;
-      margin-left: -85vmax;
-      margin-top: -85vmax;
-      background: repeating-conic-gradient(
-        from 0deg,
-        rgba(254, 240, 138, 0.14) 0deg 8deg,
-        transparent 8deg 24deg
-      );
-      mask-image: radial-gradient(circle, rgba(0,0,0,0.75) 12%, transparent 72%);
-      animation: sunSpin 68s linear infinite;
-    }
-    @keyframes sunSpin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-    body[data-theme="solaris-obsidian"] .anim-sunrays { opacity: 0.55; }
-
-    /* 3. Crimson Heritage: pita upacara bergelombang */
-    .anim-ribbons {
-      background: repeating-linear-gradient(
-        -28deg,
-        transparent 0px,
-        transparent 64px,
-        var(--accent-line) 65px,
-        transparent 72px
-      );
-      background-size: 240px 240px;
-      animation: ribbonSlide 19s linear infinite;
-    }
-    @keyframes ribbonSlide {
-      0% { transform: translateX(-120px) translateY(0); }
-      100% { transform: translateX(120px) translateY(-40px); }
-    }
-    body[data-theme="crimson-heritage"] .anim-ribbons { opacity: 0.45; }
-
-    /* 4. Emerald Cascade: lingkaran riak konsentris */
-    .anim-rings {
-      background: radial-gradient(circle at 22% 78%, transparent 0 110px, var(--accent-line) 111px 113px, transparent 114px 230px, var(--accent-line) 231px 233px, transparent 234px 100%);
-      animation: ringPulse 9s ease-in-out infinite alternate;
-    }
-    @keyframes ringPulse {
-      0% { transform: scale(0.95); }
-      100% { transform: scale(1.12); }
-    }
-    body[data-theme="emerald-cascade"] .anim-rings { opacity: 0.55; }
-
-    /* 5. Mocha Chrome Neon: scanline horizontal lembut */
-    .anim-scanlines {
-      background: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 14px,
-        var(--accent-line) 15px,
-        transparent 16px
-      );
-      animation: scanMove 11s linear infinite;
-    }
-    @keyframes scanMove {
-      0% { transform: translateY(0); }
-      100% { transform: translateY(64px); }
-    }
-    body[data-theme="mocha-chrome-neon"] .anim-scanlines { opacity: 0.42; }
-
-    /* Hujan halus tanpa kilat */
-    .rain-layer {
-      position: absolute;
-      inset: -20%;
-      opacity: 0;
-      transition: opacity 0.45s ease;
-      background-image: repeating-linear-gradient(
-        104deg,
-        transparent 0px,
-        transparent 30px,
-        rgba(224, 242, 254, 0.22) 31px,
-        transparent 32px
-      );
-      background-size: 280px 280px;
-      animation: rainFall 1.1s linear infinite;
-    }
-    body[data-fx-rain="on"] .rain-layer { opacity: 0.42; }
-    @keyframes rainFall {
-      0% { background-position: 0px -280px; }
-      100% { background-position: -65px 280px; }
-    }
-
-    /* Riak air lembut */
-    .water-ripple {
-      position: absolute;
-      left: 50%;
-      bottom: -22vh;
-      width: 145vmax;
-      height: 38vh;
-      transform: translateX(-50%);
-      border-radius: 48% 52% 0 0;
-      background: var(--fx-water);
-      filter: blur(10px);
-      opacity: 0;
-      transition: opacity 0.4s ease, background 0.35s ease;
-      animation: waveDrift 12s ease-in-out infinite;
-    }
-    .water-ripple.r2 {
-      bottom: -28vh;
-      animation-duration: 16s;
-      animation-delay: -5s;
-    }
-    body[data-fx-water="on"] .water-ripple { opacity: 0.65; }
-    body[data-fx-water="on"] .water-ripple.r2 { opacity: 0.38; }
-    @keyframes waveDrift {
-      0%, 100% { transform: translateX(-52%) translateY(0) scaleY(1); }
-      50% { transform: translateX(-48%) translateY(-12px) scaleY(1.05); }
-    }
-
-    /* Burung terbang */
-    .bird-flock {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      transition: opacity 0.4s ease;
-    }
-    body[data-fx-birds="on"] .bird-flock { opacity: 1; }
-    .bird {
-      position: absolute;
-      left: -12vw;
-      width: 34px;
-      height: 16px;
-      color: var(--fx-bird);
-      animation: birdFly var(--dur, 18s) linear var(--delay, 0s) infinite;
-    }
-    .bird path {
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2.2;
-      stroke-linecap: round;
-      animation: wingFlap 0.9s ease-in-out infinite;
-      transform-origin: center;
-    }
-    @keyframes birdFly {
-      0% { transform: translate3d(-10vw, 0, 0) scale(var(--scale, 1)); }
-      50% { transform: translate3d(55vw, -20px, 0) scale(var(--scale, 1)); }
-      100% { transform: translate3d(115vw, 8px, 0) scale(var(--scale, 1)); }
-    }
-    @keyframes wingFlap {
-      0%, 100% { transform: scaleY(1); }
-      50% { transform: scaleY(0.35); }
-    }
-
     .glass-card {
       background: var(--card-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--card-border);
       color: var(--card-text);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
-    .glow-effect { box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.35); }
+    .glow-effect { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
 
     @keyframes policeStrobe {
-      0% { background-color: #ef4444; box-shadow: 0 0 15px #ef4444; }
-      50% { background-color: #3b82f6; box-shadow: 0 0 15px #3b82f6; }
-      100% { background-color: #ef4444; box-shadow: 0 0 15px #ef4444; }
+      0% { background-color: #ef4444; }
+      50% { background-color: #3b82f6; }
+      100% { background-color: #ef4444; }
     }
     .police-light { animation: policeStrobe 1s infinite alternate; }
 
@@ -352,7 +136,7 @@
       width: 100%;
       min-height: 320px;
       max-height: 580px;
-      background: radial-gradient(circle at center, #1e293b 0%, #05070a 100%);
+      background: #0b1120;
       border-radius: 14px;
       overflow-y: auto;
       overflow-x: hidden;
@@ -361,11 +145,10 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.9);
     }
 
     .jabatan-group-box {
-      background: rgba(2, 6, 23, 0.55);
+      background: rgba(2, 6, 23, 0.65);
       border: 1px solid rgba(99, 102, 241, 0.25);
       border-radius: 12px;
       padding: 10px;
@@ -399,7 +182,7 @@
       width: 100%;
       height: 46px;
       min-height: 46px;
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(15, 23, 42, 0.85);
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       background-image: linear-gradient(
@@ -427,71 +210,20 @@
       align-items: center;
       z-index: 10;
     }
-    .racing-exhaust-smoke {
-      font-size: 11px;
-      margin-right: -4px;
-      animation: smokePuff 0.8s infinite ease-in-out;
-      z-index: 9;
-    }
-    @keyframes smokePuff {
-      0% { transform: scale(0.6) translateX(0); opacity: 0.3; }
-      50% { transform: scale(1.2) translateX(-5px); opacity: 0.8; }
-      100% { transform: scale(1.5) translateX(-10px); opacity: 0; }
-    }
+    .racing-exhaust-smoke { font-size: 11px; margin-right: -4px; z-index: 9; }
     .car-icon-wrapper { position: relative; display: inline-flex; align-items: center; }
-    .winner-flag-behind {
-      position: absolute;
-      right: -8px;
-      bottom: 2px;
-      font-size: 14px;
-      transform: scaleX(-1);
-      animation: flagWave 0.3s ease-in-out infinite alternate;
-      z-index: 15;
-      transform-origin: bottom left;
-    }
-    @keyframes flagWave {
-      0% { transform: scaleX(-1) skewX(8deg) rotate(-4deg); }
-      100% { transform: scaleX(-1) skewX(-12deg) rotate(8deg); }
-    }
-    .car-body {
-      font-size: 26px;
-      transform: scaleX(-1);
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85)) contrast(1.3);
-    }
-    .headlight-beam-white {
-      position: absolute;
-      right: -26px;
-      bottom: 3px;
-      width: 28px;
-      height: 12px;
-      background: linear-gradient(90deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.2), transparent);
-      clip-path: polygon(0 20%, 100% 0%, 100% 100%, 0 80%);
-      pointer-events: none;
-      z-index: 13;
-    }
-    .spinning-wheels {
-      position: absolute;
-      bottom: 1px;
-      left: 6px;
-      font-size: 8px;
-      animation: wheelSpin 0.2s linear infinite;
-    }
-    @keyframes wheelSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    .driver-avatar {
-      position: absolute;
-      top: -4px;
-      left: 10px;
-      font-size: 10px;
-      z-index: 14;
-      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
-    }
+    .winner-flag-behind { position: absolute; right: -8px; bottom: 2px; font-size: 14px; transform: scaleX(-1); z-index: 15; }
+    .car-body { font-size: 26px; transform: scaleX(-1); }
+    .headlight-beam-white { display: none; }
+    .spinning-wheels { position: absolute; bottom: 1px; left: 6px; font-size: 8px; }
+    .driver-avatar { position: absolute; top: -4px; left: 10px; font-size: 10px; z-index: 14; }
     .lane-scoreboard {
       position: absolute;
       right: 16px;
       display: flex;
       align-items: center;
       z-index: 8;
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.94);
       border: 1px solid rgba(255, 255, 255, 0.2);
       padding: 4px 10px;
       border-radius: 8px;
@@ -518,14 +250,8 @@
       z-index: 6;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .bg-animated-canvas, .theme-anim, .rain-layer, .water-ripple, .bird, .bird path, .police-light, .live-scoring-track, .race-lane {
-        animation: none !important;
-      }
-    }
-
     @media print {
-      .fx-layer, #themeSwitcherBar, #btnCircuitMode, button[title="Full Screen"] { display: none !important; }
+      #themeSwitcherBar, #btnCircuitMode, #btnToggleMusicHeader, button[title="Full Screen"] { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; }
       .glass-card { background: #ffffff !important; color: #000000 !important; box-shadow: none !important; }
       .live-scoring-container { height: auto !important; overflow: visible !important; }
@@ -534,25 +260,12 @@
     }
   </style>
 </head>
-<body data-theme="solaris-obsidian" data-fx-rain="on" data-fx-water="on" data-fx-birds="on" class="min-h-screen flex flex-col justify-between relative selection:bg-amber-400 selection:text-slate-950">
+<body data-theme="solaris-obsidian" class="min-h-screen flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950">
 
-  <div class="fx-layer" aria-hidden="true">
-    <div class="bg-animated-canvas"></div>
-    <div class="theme-anim anim-radar"></div>
-    <div class="theme-anim anim-sunrays"></div>
-    <div class="theme-anim anim-ribbons"></div>
-    <div class="theme-anim anim-rings"></div>
-    <div class="theme-anim anim-scanlines"></div>
-    <div class="rain-layer"></div>
-    <div class="water-ripple"></div>
-    <div class="water-ripple r2"></div>
-    <div class="bird-flock" id="birdFlock"></div>
-  </div>
-
-  <div class="w-full flex flex-col min-h-screen relative z-10">
+  <div class="w-full flex flex-col min-h-screen">
 
     <header style="background: var(--header-bg); border-color: var(--header-border); color: var(--header-text);"
-      class="border-b sticky top-0 z-50 py-3 px-4 sm:px-6 lg:px-8 backdrop-blur-xl">
+      class="border-b sticky top-0 z-50 py-3 px-4 sm:px-6 lg:px-8">
       <div class="max-w-7xl mx-auto flex justify-between items-center gap-3">
         <div class="flex items-center space-x-3">
           <div class="relative">
@@ -561,7 +274,7 @@
               class="w-10 h-10 sm:w-11 sm:h-11 object-cover rounded-xl border border-indigo-500/40 bg-slate-800 shadow">
           </div>
           <div>
-            <h1 id="judulUtamaPublik" class="font-display-theme text-sm sm:text-lg lg:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-amber-100 to-amber-300 bg-clip-text text-transparent">
+            <h1 id="judulUtamaPublik" class="font-display-theme text-sm sm:text-lg lg:text-xl font-extrabold tracking-tight text-white">
               Live Score PITUA DESA
             </h1>
             <p id="subKopInstansi" class="text-[10px] sm:text-xs text-emerald-400 font-semibold uppercase tracking-wide">
@@ -570,7 +283,13 @@
           </div>
         </div>
 
-        <div class="flex items-center space-x-2 sm:space-x-3">
+        <div class="flex items-center space-x-2">
+          <button type="button" onclick="toggleMusic()" id="btnToggleMusicHeader"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-2 rounded-xl text-xs shadow transition flex items-center gap-1.5 border border-emerald-300/40 font-extrabold">
+            <span>🎼</span>
+            <span id="lblMusicHeader">Orkestra: OFF</span>
+          </button>
+
           <button type="button" onclick="toggleCircuitMode()" id="btnCircuitMode"
             class="bg-amber-500 hover:bg-amber-400 text-slate-950 p-2 sm:px-3 sm:py-2 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5 border border-amber-300/40 font-extrabold"
             title="Pindah ke Circuit Mode">
@@ -595,13 +314,15 @@
       </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 w-full flex-grow space-y-5 relative z-10">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 w-full flex-grow space-y-5">
 
-      <!-- BAR PILIHAN 5 TAMPILAN + TOGGLE EFEK & MUSIK -->
+      <!-- BAR PILIHAN 5 TAMPILAN + KONTROL ORKESTRA -->
       <div id="themeSwitcherBar" class="glass-card rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-extrabold uppercase tracking-wider">🎨 Pilih Tampilan (5 Mode):</span>
-          <span id="lblMusicTrack" class="text-[11px] px-2 py-0.5 rounded-md bg-black/30 border border-white/15 text-amber-200">♪ Ambient Synth</span>
+          <span id="lblMusicTrack" class="text-[11px] px-2.5 py-1 rounded-lg bg-black/30 border border-white/15 text-amber-200 font-semibold">
+            🎼 Orkestra Hangat (OFF)
+          </span>
         </div>
         <div class="flex flex-wrap gap-1.5 items-center" id="themeSwitcherGroup">
           <button type="button" data-theme-btn="midnight-command" onclick="applyTheme('midnight-command')"
@@ -614,14 +335,10 @@
             class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">4. Emerald Cascade</button>
           <button type="button" data-theme-btn="mocha-chrome-neon" onclick="applyTheme('mocha-chrome-neon')"
             class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">5. Mocha Chrome Neon</button>
-          <button type="button" id="btnToggleMusic" onclick="toggleMusic()"
-            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-emerald-300/40 bg-emerald-500/15 hover:bg-emerald-500/25 transition">🎵 Musik: OFF</button>
-          <button type="button" id="btnToggleRain" onclick="toggleEffect('rain')"
-            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-indigo-300/40 bg-indigo-500/15 hover:bg-indigo-500/25 transition">🌧️ Hujan: ON</button>
-          <button type="button" id="btnToggleWater" onclick="toggleEffect('water')"
-            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-sky-400/40 bg-sky-500/15 hover:bg-sky-500/25 transition">💧 Air: ON</button>
-          <button type="button" id="btnToggleBirds" onclick="toggleEffect('birds')"
-            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-amber-300/40 bg-amber-400/15 hover:bg-amber-400/25 transition">🕊️ Burung: ON</button>
+          <button type="button" id="btnToggleMusicBar" onclick="toggleMusic()"
+            class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold border border-emerald-300 bg-emerald-500 text-slate-950 shadow transition">
+            🎼 Orkestra: OFF
+          </button>
         </div>
       </div>
 
@@ -701,7 +418,7 @@
 
     </main>
 
-    <footer id="footerPublik" class="glass-card border-t border-slate-800 py-3.5 px-4 text-center text-[11px] text-slate-500 mt-6 relative z-10">
+    <footer id="footerPublik" class="glass-card border-t border-slate-800 py-3.5 px-4 text-center text-[11px] text-slate-500 mt-6">
       Live Score Publik PITUA DESA &copy; 2026
     </footer>
 
@@ -710,32 +427,31 @@
   <script>
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
     const THEME_STORAGE_KEY = "PITUA_LOGIN_THEME";
-    const FX_STORAGE_KEY = "PITUA_LIVE_FX";
-    const MUSIC_STORAGE_KEY = "PITUA_LIVE_MUSIC";
+    const MUSIC_STORAGE_KEY = "PITUA_LIVE_ORCHESTRA";
 
-    const THEME_CONFIG = {
-      "midnight-command":  { label: "♪ Ambient Synth",    fx: { rain: "on",  water: "on",  birds: "on"  }, notes: [196.0, 233.08, 293.66, 349.23], wave: "sine",     tempoMs: 1400, gain: 0.045 },
-      "solaris-obsidian":  { label: "♪ Warm Marimba Pad", fx: { rain: "off", water: "off", birds: "on"  }, notes: [261.63, 329.63, 392.0, 493.88], wave: "triangle", tempoMs: 1050, gain: 0.05  },
-      "crimson-heritage":  { label: "♪ Pentatonic Gong",  fx: { rain: "off", water: "off", birds: "on"  }, notes: [146.83, 174.61, 220.0, 261.63], wave: "triangle", tempoMs: 1550, gain: 0.048 },
-      "emerald-cascade":   { label: "♪ Kalimba Embun",    fx: { rain: "on",  water: "on",  birds: "on"  }, notes: [293.66, 369.99, 440.0, 587.33], wave: "sine",     tempoMs: 920,  gain: 0.042 },
-      "mocha-chrome-neon": { label: "♪ Lo-Fi Pulse",      fx: { rain: "on",  water: "on",  birds: "off" }, notes: [220.0, 261.63, 329.63, 392.0],  wave: "sawtooth", tempoMs: 1180, gain: 0.022 }
+    // Akord orkestra berlapis (bass + harmony + melody) per tema
+    const ORCHESTRA_THEMES = {
+      "midnight-command":  { name: "Orkestra Malam",  tempoMs: 1800, chords: [[110.0, 220.0, 261.63, 329.63], [98.0, 196.0, 246.94, 293.66], [87.31, 174.61, 220.0, 261.63]] },
+      "solaris-obsidian":  { name: "Orkestra Hangat", tempoMs: 1650, chords: [[130.81, 261.63, 329.63, 392.0], [146.83, 293.66, 369.99, 440.0], [164.81, 329.63, 392.0, 493.88]] },
+      "crimson-heritage":  { name: "Orkestra Agung",  tempoMs: 1950, chords: [[73.42, 146.83, 220.0, 261.63], [82.41, 164.81, 246.94, 293.66], [65.41, 130.81, 196.0, 246.63]] },
+      "emerald-cascade":   { name: "Orkestra Embun",  tempoMs: 1600, chords: [[146.83, 293.66, 349.23, 440.0], [130.81, 261.63, 329.63, 392.0], [110.0, 220.0, 293.66, 349.23]] },
+      "mocha-chrome-neon": { name: "Orkestra Senja",  tempoMs: 1750, chords: [[110.0, 220.0, 277.18, 329.63], [123.47, 246.94, 311.13, 369.99], [98.0, 196.0, 246.94, 329.63]] }
     };
 
     let cachedData = [];
     let isCircuitView = false;
     let currentTheme = "solaris-obsidian";
-    let currentFx = { rain: "on", water: "on", birds: "on" };
     let musicEnabled = false;
     let audioCtx = null;
     let musicTimer = null;
-    let noteStep = 0;
+    let chordStep = 0;
 
     const neonColors = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#a855f7', '#06b6d4', '#ec4899', '#f97316'];
     const colorFilters = [
-      'hue-rotate(0deg) drop-shadow(0 0 10px #6366f1) saturate(2)',
-      'hue-rotate(135deg) drop-shadow(0 0 10px #10b981) saturate(2)',
-      'hue-rotate(45deg) drop-shadow(0 0 10px #f59e0b) saturate(2)',
-      'hue-rotate(330deg) drop-shadow(0 0 10px #ef4444) saturate(2)'
+      'hue-rotate(0deg) saturate(1.6)',
+      'hue-rotate(135deg) saturate(1.6)',
+      'hue-rotate(45deg) saturate(1.6)',
+      'hue-rotate(330deg) saturate(1.6)'
     ];
 
     function escapeHtml(val) {
@@ -744,36 +460,39 @@
       }[m]));
     }
 
-    function playThemeNote() {
+    function playOrchestraChord() {
       if (!musicEnabled || !audioCtx) return;
-      const cfg = THEME_CONFIG[currentTheme] || THEME_CONFIG["solaris-obsidian"];
+      const cfg = ORCHESTRA_THEMES[currentTheme] || ORCHESTRA_THEMES["solaris-obsidian"];
+      const chord = cfg.chords[chordStep % cfg.chords.length];
+      chordStep++;
+
       const now = audioCtx.currentTime;
-      const freq = cfg.notes[noteStep % cfg.notes.length];
-      noteStep++;
+      const dur = (cfg.tempoMs / 1000) * 1.35;
 
-      const osc = audioCtx.createOscillator();
-      const filter = audioCtx.createBiquadFilter();
-      const gain = audioCtx.createGain();
+      const masterFilter = audioCtx.createBiquadFilter();
+      masterFilter.type = "lowpass";
+      masterFilter.frequency.setValueAtTime(920, now);
+      masterFilter.connect(audioCtx.destination);
 
-      osc.type = cfg.wave;
-      osc.frequency.setValueAtTime(freq, now);
+      chord.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = idx === 0 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(freq, now);
 
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(currentTheme === "mocha-chrome-neon" ? 680 : 1250, now);
+        const peak = idx === 0 ? 0.045 : 0.024;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(peak, now + 0.35 + idx * 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(cfg.gain, now + 0.14);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + (cfg.tempoMs / 1000) * 1.35);
-
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      osc.start(now);
-      osc.stop(now + (cfg.tempoMs / 1000) * 1.4);
+        osc.connect(gain);
+        gain.connect(masterFilter);
+        osc.start(now);
+        osc.stop(now + dur + 0.05);
+      });
     }
 
-    function restartMusicLoop() {
+    function restartOrchestraLoop() {
       if (musicTimer) {
         clearInterval(musicTimer);
         musicTimer = null;
@@ -784,75 +503,36 @@
       if (!audioCtx) audioCtx = new AudioContextClass();
       if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
 
-      const cfg = THEME_CONFIG[currentTheme] || THEME_CONFIG["solaris-obsidian"];
-      playThemeNote();
-      musicTimer = setInterval(playThemeNote, cfg.tempoMs);
+      const cfg = ORCHESTRA_THEMES[currentTheme] || ORCHESTRA_THEMES["solaris-obsidian"];
+      playOrchestraChord();
+      musicTimer = setInterval(playOrchestraChord, cfg.tempoMs);
     }
 
     function updateMusicUi() {
-      const btn = document.getElementById("btnToggleMusic");
-      const lbl = document.getElementById("lblMusicTrack");
-      const cfg = THEME_CONFIG[currentTheme] || THEME_CONFIG["solaris-obsidian"];
-      if (btn) btn.textContent = `🎵 Musik: ${musicEnabled ? "ON" : "OFF"}`;
-      if (lbl) lbl.textContent = `${cfg.label} ${musicEnabled ? "• Aktif" : ""}`;
+      const cfg = ORCHESTRA_THEMES[currentTheme] || ORCHESTRA_THEMES["solaris-obsidian"];
+      const statusText = musicEnabled ? "ON" : "OFF";
+      const lblHeader = document.getElementById("lblMusicHeader");
+      const lblTrack = document.getElementById("lblMusicTrack");
+      const btnBar = document.getElementById("btnToggleMusicBar");
+      if (lblHeader) lblHeader.textContent = `Orkestra: ${statusText}`;
+      if (lblTrack) lblTrack.textContent = `🎼 ${cfg.name} (${statusText})`;
+      if (btnBar) {
+        btnBar.textContent = `🎼 Orkestra: ${statusText}`;
+        btnBar.className = musicEnabled
+          ? "px-3 py-1.5 rounded-lg text-[11px] font-extrabold border border-emerald-200 bg-emerald-500 text-slate-950 shadow transition"
+          : "px-3 py-1.5 rounded-lg text-[11px] font-extrabold border border-emerald-400/50 bg-emerald-950/70 text-emerald-200 transition";
+      }
     }
 
     function toggleMusic() {
       musicEnabled = !musicEnabled;
       try { localStorage.setItem(MUSIC_STORAGE_KEY, musicEnabled ? "on" : "off"); } catch (e) {}
       updateMusicUi();
-      restartMusicLoop();
+      restartOrchestraLoop();
     }
 
-    function renderBirdFlock() {
-      const host = document.getElementById("birdFlock");
-      if (!host) return;
-      const specs = [
-        { top: "12%", dur: "19s", delay: "-2s",  scale: "0.9" },
-        { top: "18%", dur: "23s", delay: "-8s",  scale: "1.1" },
-        { top: "24%", dur: "17s", delay: "-12s", scale: "0.75" },
-        { top: "30%", dur: "25s", delay: "-5s",  scale: "0.85" },
-        { top: "36%", dur: "21s", delay: "-14s", scale: "0.7" }
-      ];
-      host.innerHTML = specs.map(s => `
-        <svg class="bird" viewBox="0 0 40 18" style="top:${s.top};--dur:${s.dur};--delay:${s.delay};--scale:${s.scale};">
-          <path d="M2 12 Q11 2 20 11 Q29 2 38 12" />
-        </svg>
-      `).join("");
-    }
-
-    function syncFxButtons() {
-      const btnRain = document.getElementById("btnToggleRain");
-      const btnWater = document.getElementById("btnToggleWater");
-      const btnBirds = document.getElementById("btnToggleBirds");
-      if (btnRain) btnRain.textContent = `🌧️ Hujan: ${currentFx.rain.toUpperCase()}`;
-      if (btnWater) btnWater.textContent = `💧 Air: ${currentFx.water.toUpperCase()}`;
-      if (btnBirds) btnBirds.textContent = `🕊️ Burung: ${currentFx.birds.toUpperCase()}`;
-    }
-
-    function applyFx(fxObj, persist) {
-      currentFx = {
-        rain:  fxObj && fxObj.rain  === "off" ? "off" : "on",
-        water: fxObj && fxObj.water === "off" ? "off" : "on",
-        birds: fxObj && fxObj.birds === "off" ? "off" : "on"
-      };
-      document.body.setAttribute("data-fx-rain",  currentFx.rain);
-      document.body.setAttribute("data-fx-water", currentFx.water);
-      document.body.setAttribute("data-fx-birds", currentFx.birds);
-      syncFxButtons();
-      if (persist) {
-        try { localStorage.setItem(FX_STORAGE_KEY, JSON.stringify(currentFx)); } catch (e) {}
-      }
-    }
-
-    function toggleEffect(kind) {
-      const next = Object.assign({}, currentFx);
-      next[kind] = currentFx[kind] === "on" ? "off" : "on";
-      applyFx(next, true);
-    }
-
-    function applyTheme(themeName, keepCustomFx) {
-      const chosen = Object.prototype.hasOwnProperty.call(THEME_CONFIG, themeName)
+    function applyTheme(themeName) {
+      const chosen = Object.prototype.hasOwnProperty.call(ORCHESTRA_THEMES, themeName)
         ? themeName
         : "solaris-obsidian";
       currentTheme = chosen;
@@ -866,25 +546,17 @@
           : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-white/20 bg-black/25 hover:bg-black/40 transition";
       });
 
-      if (!keepCustomFx) {
-        applyFx(THEME_CONFIG[chosen].fx, true);
-      }
       updateMusicUi();
-      if (musicEnabled) restartMusicLoop();
+      if (musicEnabled) restartOrchestraLoop();
     }
 
-    (function initSavedThemeFxAndMusic() {
-      renderBirdFlock();
+    (function initSavedState() {
       let savedTheme = "solaris-obsidian";
-      let savedFx = null;
       try {
         savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "solaris-obsidian";
-        savedFx = JSON.parse(localStorage.getItem(FX_STORAGE_KEY) || "null");
         musicEnabled = localStorage.getItem(MUSIC_STORAGE_KEY) === "on";
       } catch (e) {}
-      applyTheme(savedTheme, Boolean(savedFx));
-      if (savedFx) applyFx(savedFx, false);
-      updateMusicUi();
+      applyTheme(savedTheme);
     })();
 
     function formatNilai(val) {
