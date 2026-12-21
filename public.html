@@ -158,29 +158,56 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 1px;
+      gap: 2px;
     }
 
-    .racer-helmet {
-      font-size: 11px;
+    .racer-rank-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-bottom: -4px;
+      z-index: 4;
+    }
+
+    .racer-rank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      color: #0f172a;
+      background: #fef08a;
+      border: 1px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    .racer-flag {
+      font-size: 12px;
       line-height: 1;
-      margin-bottom: -6px;
-      z-index: 3;
-      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.95));
     }
 
     .racer-vehicle-wrap {
       position: relative;
       display: inline-flex;
       align-items: center;
+      padding: 2px 5px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(2px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.75);
     }
 
     .racer-vehicle {
       display: inline-block;
-      font-size: 23px;
+      font-size: 25px;
       transform-origin: center;
       will-change: transform;
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.92)) contrast(1.25);
+      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.65)) contrast(1.3);
     }
 
     .racer-badge {
@@ -189,8 +216,8 @@
       font-size: 9px;
       font-weight: 900;
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.55);
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
       white-space: nowrap;
     }
 
@@ -286,7 +313,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-extrabold uppercase tracking-wider">🎨 Pilih Tampilan (5 Mode):</span>
           <span id="lblAiStatusBanner" class="text-[11px] px-2.5 py-1 rounded-lg bg-black/30 border border-white/15 text-amber-200 font-semibold">
-            🎙️ Komentar AI & MC MotoGP (OFF)
+            🎙️ AI Wanita (Live) & Dual Male MC (Race) — OFF
           </span>
         </div>
         <div class="flex flex-wrap gap-1.5 items-center" id="themeSwitcherGroup">
@@ -302,7 +329,7 @@
             class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">5. Mocha Chrome Neon</button>
           <button type="button" onclick="announceLiveScoreAI(true)"
             class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-amber-300/60 bg-amber-950/70 text-amber-200 transition">
-            📣 Umumkan Semua Formasi
+            📣 Laporan AI Sekarang
           </button>
           <button type="button" id="btnToggleAiBar" onclick="toggleAiVoice()"
             class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold border border-emerald-300 bg-emerald-500 text-slate-950 shadow transition">
@@ -315,9 +342,10 @@
       <div id="sectionLiveScore" class="space-y-5">
         <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
           <div class="font-semibold text-amber-300" id="aiCaptionLive">
-            PIM = Kepemimpinan (Kadus) • AI membaca seluruh formasi & nama peserta secara berurutan
+            PIM = Kepemimpinan (Kadus) • AI Wanita bersuara otomatis setiap ada perubahan nilai
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg" id="lblExamTimer">Durasi: -</span>
             <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Umum: <b class="text-indigo-400">20%</b></span>
             <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Administrasi: <b class="text-indigo-400">35%</b></span>
             <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Komputer/PIM: <b class="text-amber-400">30%</b></span>
@@ -375,21 +403,21 @@
       <div id="sectionCircuitMode" class="hidden space-y-5">
         <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="font-bold text-amber-300" id="mcCaptionBanner">
-            🎙️ MotoGP MC Booth: Ready for full grid commentary!
+            🎙️ Dual Male MotoGP Booth: Commentators live on air!
           </div>
-          <button type="button" onclick="announceMotoGpMc(true)"
+          <button type="button" onclick="startDualMaleMcLoop(true)"
             class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] transition">
-            🏁 Replay Full Grid MC
+            🏁 Restart Dual MC
           </button>
         </div>
 
-        <!-- LINTASAN 1: MOBIL (tanpa aksen kuning) -->
+        <!-- LINTASAN 1: MOBIL -->
         <div class="glass-card rounded-2xl p-4 sm:p-5 glow-effect space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm" id="titleTrackCar">
               🏎️ Lintasan 1 • Mobil Racing Circuit
             </h3>
-            <span class="text-[10px] sm:text-xs text-cyan-300 bg-cyan-950/60 px-3 py-0.5 rounded-full border border-cyan-400/40 font-semibold" id="countTrackCar">0 Peserta</span>
+            <span class="text-[10px] sm:text-xs text-amber-300 bg-amber-950/60 px-3 py-0.5 rounded-full border border-amber-400/40 font-semibold" id="countTrackCar">0 Peserta</span>
           </div>
 
           <div class="circuit-board" id="boardCar">
@@ -397,7 +425,7 @@
               <path d="M 160,40 L 770,40 C 920,40 940,126 820,170 L 640,210 L 250,210 C 90,210 70,126 190,82 Z"
                 fill="none" stroke="#1e293b" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
               <path id="pathCarInner" d="M 180,66 L 755,66 C 885,66 900,126 800,158 L 630,188 L 265,188 C 125,188 110,126 205,98 Z"
-                fill="none" stroke="#2563eb" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
+                fill="none" stroke="#ea580c" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
             </svg>
             <div id="layerCar"></div>
           </div>
@@ -405,20 +433,20 @@
           <div class="lane-strip-box" id="lanesCar"></div>
         </div>
 
-        <!-- LINTASAN 2: MOTOR (tanpa aksen kuning) -->
+        <!-- LINTASAN 2: MOTOR (KURVA CEKUNG / SMOOTH BEZIER, BUKAN SIKU) -->
         <div class="glass-card rounded-2xl p-4 sm:p-5 glow-effect space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm" id="titleTrackMoto">
               🏍️ Lintasan 2 • MotoGP Circuit
             </h3>
-            <span class="text-[10px] sm:text-xs text-cyan-300 bg-cyan-950/60 px-3 py-0.5 rounded-full border border-cyan-400/40 font-semibold" id="countTrackMoto">0 Peserta</span>
+            <span class="text-[10px] sm:text-xs text-emerald-300 bg-emerald-950/60 px-3 py-0.5 rounded-full border border-emerald-400/40 font-semibold" id="countTrackMoto">0 Peserta</span>
           </div>
 
           <div class="circuit-board" id="boardMoto">
             <svg class="circuit-svg-canvas" id="svgMoto" viewBox="0 0 1000 252" preserveAspectRatio="none" aria-hidden="true">
               <path id="pathMotoGP"
-                d="M 120,212 L 840,212 C 925,212 935,160 865,144 L 845,108 C 920,92 920,40 820,40 L 730,40 L 710,92 L 665,112 L 650,152 L 385,152 L 350,118 L 320,174 L 270,174 L 220,114 L 130,114 C 80,114 80,174 135,186 Z"
-                fill="none" stroke="#334155" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
+                d="M 130,212 Q 490,224 845,210 C 930,206 930,152 855,142 Q 815,136 835,108 C 915,92 910,42 815,44 Q 765,45 735,54 Q 715,94 670,114 Q 645,136 625,152 Q 505,136 390,154 Q 360,126 335,158 Q 315,184 275,176 Q 245,148 215,118 Q 165,108 125,118 C 75,132 82,186 140,192 Z"
+                fill="none" stroke="#475569" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
             <div id="layerMoto"></div>
           </div>
@@ -439,6 +467,8 @@
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
     const THEME_STORAGE_KEY = "PITUA_LOGIN_THEME";
     const AI_VOICE_STORAGE_KEY = "PITUA_LIVE_AI_VOICE";
+    const EXAM_START_STORAGE_KEY = "PITUA_EXAM_START_MS";
+    const EXAM_DURATION_MINUTES = 120;
 
     const THEMES = {
       "midnight-command":  { name: "Midnight Command" },
@@ -448,21 +478,26 @@
       "mocha-chrome-neon": { name: "Mocha Chrome Neon" }
     };
 
+    // Tanpa warna biru/cyan agar tidak menyatu dengan tema lintasan
     const colorPalette = [
-      { name: "Indigo",   hex: "#6366f1", filter: "hue-rotate(0deg) drop-shadow(0 0 8px #6366f1) saturate(2)" },
-      { name: "Emerald",  hex: "#10b981", filter: "hue-rotate(135deg) drop-shadow(0 0 8px #10b981) saturate(2)" },
-      { name: "Slate",    hex: "#64748b", filter: "hue-rotate(210deg) drop-shadow(0 0 8px #94a3b8) saturate(1.4)" },
-      { name: "Crimson",  hex: "#ef4444", filter: "hue-rotate(330deg) drop-shadow(0 0 8px #ef4444) saturate(2)" },
-      { name: "Violet",   hex: "#a855f7", filter: "hue-rotate(270deg) drop-shadow(0 0 8px #a855f7) saturate(2)" },
-      { name: "Cyan",     hex: "#06b6d4", filter: "hue-rotate(185deg) drop-shadow(0 0 8px #06b6d4) saturate(2)" }
+      { name: "Crimson",  hex: "#dc2626", filter: "hue-rotate(335deg) drop-shadow(0 0 8px #ef4444) saturate(2.4) brightness(1.12)" },
+      { name: "Amber",    hex: "#d97706", filter: "hue-rotate(38deg) drop-shadow(0 0 8px #f59e0b) saturate(2.4) brightness(1.15)" },
+      { name: "Emerald",  hex: "#059669", filter: "hue-rotate(135deg) drop-shadow(0 0 8px #10b981) saturate(2.3) brightness(1.12)" },
+      { name: "Magenta",  hex: "#c026d3", filter: "hue-rotate(290deg) drop-shadow(0 0 8px #e879f9) saturate(2.3) brightness(1.15)" },
+      { name: "Gold",     hex: "#ca8a04", filter: "hue-rotate(52deg) drop-shadow(0 0 8px #fde047) saturate(2.2) brightness(1.18)" },
+      { name: "Coral",    hex: "#ea580c", filter: "hue-rotate(16deg) drop-shadow(0 0 8px #fb923c) saturate(2.4) brightness(1.14)" }
     ];
 
     let cachedData = [];
     let isCircuitView = false;
     let currentTheme = "solaris-obsidian";
     let aiVoiceEnabled = false;
-    let lastLiveSpokenSig = "";
+    let lastScoreSig = "";
     let speechBatchId = 0;
+    let mcLoopTimer = null;
+    let mcTurn = 0;
+    let variationCounter = 0;
+    let examStartMs = Date.now();
 
     let rafId = null;
     let lastRafTime = 0;
@@ -486,16 +521,13 @@
       return Number.isFinite(num) ? num.toFixed(2) : "0.00";
     }
 
-    // Menghindari TTS Indonesia membaca angka desimal (mis. 84.50 / 08.00) sebagai "pukul"
     function formatNilaiSpeechId(val) {
       const num = Number(val);
       if (!Number.isFinite(num)) return "nol koma nol nol";
       const [bulat, desimal] = num.toFixed(2).split(".");
       const bulatClean = String(Number(bulat));
-      const desimalSpelled = desimal.split("").map(d => {
-        const map = { "0": "nol", "1": "satu", "2": "dua", "3": "tiga", "4": "empat", "5": "lima", "6": "enam", "7": "tujuh", "8": "delapan", "9": "sembilan" };
-        return map[d] || d;
-      }).join(" ");
+      const map = { "0": "nol", "1": "satu", "2": "dua", "3": "tiga", "4": "empat", "5": "lima", "6": "enam", "7": "tujuh", "8": "delapan", "9": "sembilan" };
+      const desimalSpelled = desimal.split("").map(d => map[d] || d).join(" ");
       return `${bulatClean} koma ${desimalSpelled}`;
     }
 
@@ -513,28 +545,49 @@
       }));
     }
 
-    function pickVoice(langPrefix) {
-      if (!("speechSynthesis" in window)) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
-      return voices.find(v => v.lang && v.lang.toLowerCase().startsWith(langPrefix.toLowerCase())) || null;
+    function getExamTimeInfo() {
+      const elapsedMin = Math.max(1, Math.floor((Date.now() - examStartMs) / 60000));
+      const remainingMin = Math.max(0, EXAM_DURATION_MINUTES - elapsedMin);
+      const lbl = document.getElementById("lblExamTimer");
+      if (lbl) lbl.textContent = `Berjalan: ${elapsedMin} mnt • Sisa: ${remainingMin} mnt`;
+      return { elapsedMin, remainingMin };
     }
 
-    function speakQueue(chunks, lang, rate, pitch) {
-      if (!("speechSynthesis" in window) || !Array.isArray(chunks) || chunks.length === 0) return;
+    function pickVoice(genderMode) {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (genderMode === "female-id") {
+        return voices.find(v => /id/i.test(v.lang) && /female|siti|damayanti|gadiz|aria|zira|google/i.test(v.name))
+          || voices.find(v => /id/i.test(v.lang))
+          || null;
+      }
+      const enVoices = voices.filter(v => /^en/i.test(v.lang));
+      const maleHints = /male|david|mark|daniel|guy|ryan|alex|fred|george|jorge|thomas|arthur/i;
+      const femaleHints = /female|zira|samantha|victoria|susan|karen|moira|aria|jenny|hazel/i;
+      const maleVoices = enVoices.filter(v => maleHints.test(v.name) && !femaleHints.test(v.name));
+      if (mcTurn % 2 === 0) return maleVoices[0] || enVoices[0] || null;
+      return maleVoices[1] || maleVoices[0] || enVoices[1] || enVoices[0] || null;
+    }
+
+    function speakQueue(chunks, opts, onDone) {
+      if (!("speechSynthesis" in window) || !Array.isArray(chunks) || chunks.length === 0) {
+        if (typeof onDone === "function") onDone();
+        return;
+      }
       speechBatchId++;
-      const currentBatch = speechBatchId;
+      const batch = speechBatchId;
       window.speechSynthesis.cancel();
 
-      const voice = pickVoice(lang);
+      const voice = pickVoice(opts.voiceMode);
       chunks.forEach((text, i) => {
         const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = lang;
-        utter.rate = rate;
-        utter.pitch = pitch;
+        utter.lang = opts.lang;
+        utter.rate = opts.rate;
+        utter.pitch = opts.pitch;
         if (voice) utter.voice = voice;
-        if (i === chunks.length - 1) {
+        if (i === chunks.length - 1 && typeof onDone === "function") {
           utter.onend = () => {
-            if (currentBatch !== speechBatchId) return;
+            if (batch === speechBatchId) onDone();
           };
         }
         window.speechSynthesis.speak(utter);
@@ -543,70 +596,113 @@
 
     function buildLiveScoreChunks(list) {
       if (!list || list.length === 0) {
-        return [
-          "Selamat datang di Live Score PITUA DESA. Data nilai peserta sedang kami siapkan, tetap semangat dan pantau terus layar ini."
-        ];
+        return ["Hadirin sekalian, data nilai peserta sedang disiapkan. Tetap semangat mengikuti jalannya seleksi."];
       }
       const groups = groupByJabatan(list);
+      const { elapsedMin, remainingMin } = getExamTimeInfo();
+      const idxVar = variationCounter++;
+
+      const leadPhrases = [
+        "Sepertinya peserta atas nama {nama} belajar dan mempersiapkan diri karena nilainya belum tersaingi; apakah peserta lain akan bisa menyusul atau melampaui nilainya, kita tunggu saja.",
+        "Performa {nama} masih memimpin di baris terdepan, namun dinamika ujian bisa berubah sewaktu-waktu seiring masuknya rekap berikutnya.",
+        "Catatan menarik untuk {nama} yang menjaga konsistensi skor, sementara pesaing di bawahnya masih punya ruang membalikkan keadaan."
+      ];
+
       const chunks = [
-        `Update Live Score PITUA DESA. Terdeteksi ${groups.length} formasi dengan total ${list.length} peserta.`
+        "Hadirin sekalian, kami informasikan bahwa perolehan nilai telah diperbarui."
       ];
 
       groups.forEach((g, gIdx) => {
-        const daftar = g.items.map((item, idx) => {
-          const nama = String(item.nama || "Peserta").trim();
-          const nilaiSpeech = formatNilaiSpeechId(item.nilaiAkhir);
-          return `peringkat ${idx + 1}, ${nama}, skor ${nilaiSpeech}`;
-        }).join(", ");
-        chunks.push(`Formasi ${gIdx + 1}, ${g.label}: ${daftar}.`);
+        const top = g.items[0];
+        const topNama = String(top.nama || "Peserta").trim();
+        const topSkor = formatNilaiSpeechId(top.nilaiAkhir);
+        const kondisi = Number(top.nilaiAkhir || 0) > 0
+          ? `dengan skor ${topSkor}`
+          : "masih menunggu input nilai";
+        const sisipan = leadPhrases[(idxVar + gIdx) % leadPhrases.length].replace("{nama}", topNama);
+        chunks.push(
+          `Saat ini nilai teratas sementara pada formasi ${g.label} adalah ${topNama}, sesuai kondisi ${kondisi}. ${sisipan}`
+        );
       });
 
-      const zeroCount = list.filter(x => Number(x.nilaiAkhir || 0) <= 0).length;
-      const penutup = zeroCount > 0
-        ? `Masih ada ${zeroCount} peserta yang menunggu input nilai berikutnya. Tetap fokus, percaya diri, dan terima kasih untuk dukungan para saksi serta keluarga.`
-        : "Seluruh peserta sudah mencatatkan nilai. Persaingan makin ketat, tetap sportif dan semangat untuk semua.";
-      chunks.push(penutup);
+      chunks.push(
+        `Diinformasikan kepada penonton, sahabat, dan keluarga bahwa ujian sudah berlangsung selama ${elapsedMin} menit, dan perkiraan sisa waktu masih sekitar ${remainingMin} menit. Nilai dan posisi bisa saja berubah karena ujian belum selesai, harap mengikuti perkembangan sampai ujian berakhir.`
+      );
       return chunks;
     }
 
     function announceLiveScoreAI(force) {
       const chunks = buildLiveScoreChunks(cachedData);
       const cap = document.getElementById("aiCaptionLive");
-      if (cap) cap.textContent = `🎙️ AI: "${chunks.join(" ")}"`;
+      if (cap) cap.textContent = `🎙️ AI Wanita: "${chunks.join(" ")}"`;
       if (!force && !aiVoiceEnabled) return;
-      speakQueue(chunks, "id-ID", 1.02, 1.04);
+      speakQueue(chunks, { voiceMode: "female-id", lang: "id-ID", rate: 1.0, pitch: 1.18 });
     }
 
-    function buildMotoGpMcChunks(list) {
-      if (!list || list.length === 0) {
-        return ["Ladies and gentlemen, welcome to PITUA DESA Circuit Mode! Riders are warming up on the grid!"];
-      }
+    function buildDualMaleMcChunks(list, speakerIndex) {
       const groups = groupByJabatan(list);
-      const chunks = [
-        `LIGHTS OUT AND AWAY WE GO in PITUA DESA Circuit Mode! ${groups.length} formations, ${list.length} contenders on track!`
+      const speakerLabel = speakerIndex === 0 ? "MC A (Lead)" : "MC B (Color)";
+      if (groups.length === 0) {
+        return [speakerIndex === 0
+          ? "Grid is warming up at PITUA DESA Circuit! Stay locked in!"
+          : "Engines revving across both lanes—let's see who grabs the early advantage!"
+        ];
+      }
+
+      const g = groups[variationCounter % groups.length];
+      variationCounter++;
+      const top = g.items[0];
+      const second = g.items[1];
+      const topCol = colorPalette[0];
+      const topNama = String(top.nama || "Rider").trim();
+      const topVal = formatNilai(top.nilaiAkhir);
+
+      if (speakerIndex === 0) {
+        const line2 = second
+          ? `${String(second.nama || "Contender").trim()} is chasing at ${formatNilai(second.nilaiAkhir)} points.`
+          : "The rest of the pack is pushing hard to close the gap.";
+        return [
+          `LIVE FROM PITUA DESA CIRCUIT! In formation ${g.label}, ${topNama} flies in P1 aboard the ${topCol.name} machine with ${topVal} points! ${line2}`
+        ];
+      }
+      return [
+        `What a pace from ${topNama}! Holding that ${topCol.name} livery cleanly through the curved sector—one mistake and the leaderboard flips!`
       ];
-
-      groups.forEach((g, gIdx) => {
-        const machineType = gIdx === 0 ? "racing car" : "MotoGP bike";
-        const calls = g.items.map((item, idx) => {
-          const col = colorPalette[idx % colorPalette.length];
-          const nama = String(item.nama || "Rider").trim();
-          const val = formatNilai(item.nilaiAkhir);
-          return `P${idx + 1}, ${nama}, on the ${col.name} ${machineType}, score ${val}`;
-        }).join("; ");
-        chunks.push(`Formation ${gIdx + 1}, ${g.label}: ${calls}!`);
-      });
-
-      chunks.push("Full throttle to the checkered flag! What an unforgettable battle for the village!");
-      return chunks;
     }
 
-    function announceMotoGpMc(force) {
-      const chunks = buildMotoGpMcChunks(cachedData);
+    function runNextDualMcTurn() {
+      if (!aiVoiceEnabled || !isCircuitView) return;
+      const speakerIndex = mcTurn % 2;
+      const chunks = buildDualMaleMcChunks(cachedData, speakerIndex);
       const banner = document.getElementById("mcCaptionBanner");
-      if (banner) banner.textContent = `🎙️ MC: "${chunks.join(" ")}"`;
+      if (banner) {
+        banner.textContent = `🎙️ ${speakerIndex === 0 ? "MC A (Male)" : "MC B (Male)"}: "${chunks[0]}"`;
+      }
+      speakQueue(
+        chunks,
+        {
+          voiceMode: "male-en",
+          lang: "en-US",
+          rate: speakerIndex === 0 ? 1.12 : 1.06,
+          pitch: speakerIndex === 0 ? 0.92 : 0.84
+        },
+        () => {
+          mcTurn++;
+          if (aiVoiceEnabled && isCircuitView) {
+            mcLoopTimer = setTimeout(runNextDualMcTurn, 1400);
+          }
+        }
+      );
+    }
+
+    function startDualMaleMcLoop(force) {
+      if (mcLoopTimer) { clearTimeout(mcLoopTimer); mcLoopTimer = null; }
       if (!force && !aiVoiceEnabled) return;
-      speakQueue(chunks, "en-US", 1.1, 1.1);
+      runNextDualMcTurn();
+    }
+
+    function stopMcLoop() {
+      if (mcLoopTimer) { clearTimeout(mcLoopTimer); mcLoopTimer = null; }
     }
 
     function updateAiUi() {
@@ -615,7 +711,7 @@
       const lblBanner = document.getElementById("lblAiStatusBanner");
       const btnBar = document.getElementById("btnToggleAiBar");
       if (lblHeader) lblHeader.textContent = `Suara AI: ${status}`;
-      if (lblBanner) lblBanner.textContent = `🎙️ Komentar AI & MC MotoGP (${status})`;
+      if (lblBanner) lblBanner.textContent = `🎙️ AI Wanita (Live) & Dual Male MC (Race) — ${status}`;
       if (btnBar) {
         btnBar.textContent = `🎙️ Suara AI: ${status}`;
         btnBar.className = aiVoiceEnabled
@@ -629,11 +725,12 @@
       try { localStorage.setItem(AI_VOICE_STORAGE_KEY, aiVoiceEnabled ? "on" : "off"); } catch (e) {}
       updateAiUi();
       if (aiVoiceEnabled) {
-        if (isCircuitView) announceMotoGpMc(true);
+        if (isCircuitView) startDualMaleMcLoop(true);
         else announceLiveScoreAI(true);
-      } else if ("speechSynthesis" in window) {
+      } else {
+        stopMcLoop();
         speechBatchId++;
-        window.speechSynthesis.cancel();
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       }
     }
 
@@ -655,9 +752,13 @@
       try {
         savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "solaris-obsidian";
         aiVoiceEnabled = localStorage.getItem(AI_VOICE_STORAGE_KEY) === "on";
+        const savedStart = Number(localStorage.getItem(EXAM_START_STORAGE_KEY) || 0);
+        if (savedStart > 0) examStartMs = savedStart;
+        else localStorage.setItem(EXAM_START_STORAGE_KEY, String(examStartMs));
       } catch (e) {}
       applyTheme(savedTheme);
       updateAiUi();
+      getExamTimeInfo();
     })();
 
     function toggleCircuitMode() {
@@ -675,9 +776,10 @@
         if (lbl) lbl.innerText = "Live Score";
         requestAnimationFrame(() => {
           renderCircuitMode(cachedData);
-          announceMotoGpMc(true);
+          if (aiVoiceEnabled) startDualMaleMcLoop(true);
         });
       } else {
+        stopMcLoop();
         secCircuit.classList.add('hidden');
         secLive.classList.remove('hidden');
         btn.className = "bg-amber-500 hover:bg-amber-400 text-slate-950 p-2 sm:px-3 sm:py-2 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5 border border-amber-300/40 font-extrabold";
@@ -740,23 +842,27 @@
       const offsetY = svgRect.top - rect.top;
 
       const totalLen = pathEl.getTotalLength();
-      const maxScore = Math.max(...items.map(x => Number(x.nilaiAkhir || 0)), 1);
       const sorted = [...items].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
-      const leaderNik = sorted[0] ? String(sorted[0].nik) : "";
+      const rankMap = new Map(sorted.map((x, i) => [String(x.nik || x.nama), i + 1]));
+      const maxScore = Math.max(...items.map(x => Number(x.nilaiAkhir || 0)), 1);
 
       layer.innerHTML = items.map((item, idx) => {
-        const score = Number(item.nilaiAkhir || 0);
+        const key = String(item.nik || item.nama);
+        const rank = rankMap.get(key) || (idx + 1);
         const col = colorPalette[idx % colorPalette.length];
-        const isLeader = leaderNik && String(item.nik) === leaderNik && score > 0;
+        const flagHtml = rank === 1 ? '<span class="racer-flag">🚩</span>' : "";
 
         return `
           <div class="racer-node" data-racer="${idx}">
-            <span class="racer-helmet">🪖</span>
+            <div class="racer-rank-row">
+              <span class="racer-rank-pill">${rank}</span>
+              ${flagHtml}
+            </div>
             <div class="racer-vehicle-wrap">
               <span class="racer-vehicle" data-veh="${idx}" style="filter: ${col.filter};">${emoji}</span>
             </div>
             <span class="racer-badge" style="background: ${col.hex};">
-              ${isLeader ? "👑" : ""}${escapeHtml(getInitials(item.nama))}
+              ${escapeHtml(getInitials(item.nama))}
             </span>
           </div>
         `;
@@ -765,7 +871,7 @@
       const racers = items.map((item, idx) => {
         const score = Number(item.nilaiAkhir || 0);
         const ratio = score > 0 ? score / maxScore : 0;
-        const speedMult = score <= 0 ? 0.55 : (1.1 + ratio * 1.15);
+        const speedMult = score <= 0 ? 0.6 : (1.1 + ratio * 1.15);
         const dist = (((idx / Math.max(1, items.length)) + ratio * 0.12) % 1) * totalLen;
         return {
           el: layer.querySelector(`[data-racer="${idx}"]`),
@@ -787,20 +893,19 @@
       }
 
       const sorted = [...items].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
-      const topNik = sorted[0] ? String(sorted[0].nik) : "";
 
       box.innerHTML = sorted.map((item, idx) => {
         const raw = Number(item.nilaiAkhir || 0);
         const col = colorPalette[idx % colorPalette.length];
-        const isWin = topNik && String(item.nik) === topNik && raw > 0;
+        const flag = idx === 0 && raw > 0 ? "🚩" : "";
 
         return `
           <div class="score-pill-row">
             <div class="truncate">
-              <span class="text-[11px] font-black text-slate-400 mr-1.5">#${idx + 1}</span>
+              <span class="text-[11px] font-black text-amber-300 mr-1.5">#${idx + 1}</span>
               <span class="text-xs font-extrabold text-white">${escapeHtml(item.nama)}</span>
-              <span class="text-[10px] font-bold text-cyan-300 ml-1">(${escapeHtml(getInitials(item.nama))})</span>
-              ${isWin ? '<span class="ml-1">👑</span>' : ''}
+              <span class="text-[10px] font-bold text-slate-300 ml-1">(${escapeHtml(getInitials(item.nama))})</span>
+              ${flag ? `<span class="ml-1">${flag}</span>` : ""}
             </div>
             <span class="text-xs font-black text-white px-2.5 py-0.5 rounded-md shrink-0" style="background:${col.hex};">
               ${formatNilai(raw)}
@@ -841,10 +946,8 @@
             const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
             const pitch = Math.max(-14, Math.min(14, angleDeg > 90 || angleDeg < -90 ? 0 : angleDeg));
             if (eng.isMoto) {
-              // 🏍️ menghadap kiri secara bawaan -> flip agar moncong ke depan
               r.vehEl.style.transform = `scaleX(-1) rotate(${(-pitch).toFixed(1)}deg)`;
             } else {
-              // 🏎️ dikunci menghadap kanan (arah maju) agar tidak terlihat mundur
               r.vehEl.style.transform = `scaleX(1) rotate(${pitch.toFixed(1)}deg)`;
             }
           }
@@ -889,6 +992,9 @@
         if (!resp.ok) return;
         const json = await resp.json();
         if (!json || !json.success) return;
+
+        if (json.examStartMs) examStartMs = Number(json.examStartMs) || examStartMs;
+        getExamTimeInfo();
 
         const bersihDesa = ambilNamaDesaBersih(json);
         document.getElementById('judulUtamaPublik').innerText = bersihDesa
@@ -972,9 +1078,11 @@
 
         if (isCircuitView) requestAnimationFrame(() => renderCircuitMode(cachedData));
 
-        const sig = cachedData.map(x => `${x.nik}:${x.jabatan}:${formatNilai(x.nilaiAkhir)}`).join("|");
-        if (sig !== lastLiveSpokenSig) {
-          lastLiveSpokenSig = sig;
+        const sig = cachedData
+          .map(x => `${x.nik}:${x.jabatan}:${x.umum}:${x.admin}:${x.praktik}:${x.wawancara}:${formatNilai(x.nilaiAkhir)}`)
+          .join("|");
+        if (sig !== lastScoreSig) {
+          lastScoreSig = sig;
           if (!isCircuitView) announceLiveScoreAI(false);
         }
       } catch (e) {}
@@ -992,11 +1100,7 @@
 
     loadPublicData();
     setInterval(loadPublicData, 10000);
-    setInterval(() => {
-      if (aiVoiceEnabled && !isCircuitView && cachedData.length > 0) {
-        announceLiveScoreAI(false);
-      }
-    }, 60000);
+    setInterval(getExamTimeInfo, 30000);
   </script>
 </body>
 </html>
