@@ -785,12 +785,12 @@
       if (el) el.textContent = `🎵 Musik: ${stateText}`;
     }
 
-    function startLiveScoreMusic() {
+        function startLiveScoreMusic() {
       const ctx = ensureAudioCtx();
       if (!ctx) return;
       if (!liveMusicGain) {
         liveMusicGain = ctx.createGain();
-        liveMusicGain.gain.value = 0.045;
+        liveMusicGain.gain.value = 0.18;
         liveMusicGain.connect(ctx.destination);
       }
       liveMusicActive = true;
@@ -813,7 +813,7 @@
         step++;
 
         noteGain.gain.setValueAtTime(0.001, now);
-        noteGain.gain.linearRampToValueAtTime(0.28, now + 0.08);
+        noteGain.gain.linearRampToValueAtTime(0.55, now + 0.08);
         noteGain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
 
         osc.connect(noteGain);
@@ -822,6 +822,15 @@
         osc.stop(now + 0.75);
       }, 820);
     }
+
+    function resumeLiveScoreMusicAfterPrologue() {
+      isSpeakingPrologue = false;
+      if (liveMusicGain && audioCtx && !isCircuitView) {
+        liveMusicGain.gain.setTargetAtTime(0.22, audioCtx.currentTime, 0.15);
+      }
+      updateMusicLabel(liveMusicActive && !isCircuitView ? "Aktif" : "Standby");
+    }
+
 
     function pauseLiveScoreMusicForPrologue() {
       isSpeakingPrologue = true;
