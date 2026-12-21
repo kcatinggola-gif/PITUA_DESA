@@ -13,10 +13,11 @@
       --header-bg: rgba(15, 23, 42, 0.94);
       --header-border: rgba(99, 102, 241, 0.55);
       --header-text: #ffffff;
-      --card-bg: rgba(15, 23, 42, 0.9);
+      --card-bg: rgba(15, 23, 42, 0.92);
       --card-border: rgba(148, 163, 184, 0.28);
       --card-text: #f1f5f9;
       --muted-text: #cbd5e1;
+      --track-stroke: rgba(251, 191, 36, 0.55);
       --font-display: 'Inter', sans-serif;
       --font-body: 'Inter', sans-serif;
     }
@@ -27,10 +28,11 @@
       --header-bg: rgba(15, 23, 42, 0.94);
       --header-border: rgba(99, 102, 241, 0.55);
       --header-text: #ffffff;
-      --card-bg: rgba(15, 23, 42, 0.9);
+      --card-bg: rgba(15, 23, 42, 0.92);
       --card-border: rgba(148, 163, 184, 0.28);
       --card-text: #f1f5f9;
       --muted-text: #cbd5e1;
+      --track-stroke: rgba(56, 189, 248, 0.65);
       --font-display: 'Inter', sans-serif;
       --font-body: 'Inter', sans-serif;
     }
@@ -41,10 +43,11 @@
       --header-bg: rgba(24, 14, 7, 0.94);
       --header-border: rgba(251, 191, 36, 0.7);
       --header-text: #fef08a;
-      --card-bg: rgba(24, 16, 12, 0.9);
+      --card-bg: rgba(24, 16, 12, 0.92);
       --card-border: rgba(251, 191, 36, 0.5);
       --card-text: #fffbeb;
       --muted-text: #fde68a;
+      --track-stroke: rgba(250, 204, 21, 0.75);
       --font-display: 'Space Grotesk', sans-serif;
       --font-body: 'Plus Jakarta Sans', sans-serif;
     }
@@ -55,10 +58,11 @@
       --header-bg: rgba(127, 29, 29, 0.94);
       --header-border: rgba(254, 202, 202, 0.55);
       --header-text: #ffffff;
-      --card-bg: rgba(69, 10, 10, 0.9);
+      --card-bg: rgba(69, 10, 10, 0.92);
       --card-border: rgba(254, 202, 202, 0.38);
       --card-text: #ffffff;
       --muted-text: #fecaca;
+      --track-stroke: rgba(253, 224, 71, 0.65);
       --font-display: 'Cinzel', serif;
       --font-body: 'Inter', sans-serif;
     }
@@ -69,10 +73,11 @@
       --header-bg: rgba(17, 94, 89, 0.94);
       --header-border: rgba(153, 246, 228, 0.55);
       --header-text: #fefce8;
-      --card-bg: rgba(19, 78, 74, 0.9);
+      --card-bg: rgba(19, 78, 74, 0.92);
       --card-border: rgba(153, 246, 228, 0.42);
       --card-text: #fefce8;
       --muted-text: #ccfbf1;
+      --track-stroke: rgba(153, 246, 228, 0.7);
       --font-display: 'Plus Jakarta Sans', sans-serif;
       --font-body: 'Plus Jakarta Sans', sans-serif;
     }
@@ -83,10 +88,11 @@
       --header-bg: rgba(28, 15, 9, 0.94);
       --header-border: rgba(103, 232, 249, 0.55);
       --header-text: #e2e8f0;
-      --card-bg: rgba(38, 22, 14, 0.9);
+      --card-bg: rgba(38, 22, 14, 0.92);
       --card-border: rgba(103, 232, 249, 0.4);
       --card-text: #f8fafc;
       --muted-text: #cbd5e1;
+      --track-stroke: rgba(103, 232, 249, 0.72);
       --font-display: 'Orbitron', sans-serif;
       --font-body: 'Space Grotesk', sans-serif;
     }
@@ -118,6 +124,60 @@
     }
     .police-light { animation: policeStrobe 1s infinite alternate; }
 
+    /* Sirkuit balap mengelilingi kolom/tabel nilai */
+    .circuit-perimeter-wrap {
+      position: relative;
+      padding: 28px 14px;
+      border-radius: 26px;
+      background: rgba(2, 6, 23, 0.32);
+      border: 2px dashed var(--track-stroke);
+    }
+
+    .perimeter-track-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      overflow: visible;
+    }
+
+    @keyframes lapAround {
+      from { offset-distance: 0%; }
+      to { offset-distance: 100%; }
+    }
+
+    .perimeter-rider {
+      position: absolute;
+      top: 0;
+      left: 0;
+      offset-rotate: auto;
+      animation: lapAround var(--lap-dur, 18s) linear var(--lap-delay, 0s) infinite;
+      will-change: offset-distance;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transform: translate(-50%, -50%);
+    }
+
+    .rider-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+    }
+
+    .rider-bike {
+      font-size: 18px;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
+    }
+
     @keyframes autoScrollUp {
       0% { transform: translateY(0%); }
       100% { transform: translateY(-50%); }
@@ -131,6 +191,7 @@
     }
     .live-scoring-track:hover { animation-play-state: paused; }
 
+    /* Circuit Mode penuh */
     .race-track-container {
       position: relative;
       width: 100%;
@@ -310,39 +371,8 @@
       z-index: 6;
     }
 
-    /* Strip motor bergerak di atas tabel Live Score */
-    .mini-moto-strip {
-      position: relative;
-      height: 44px;
-      border-radius: 12px;
-      overflow: hidden;
-      background: linear-gradient(90deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      background-image: linear-gradient(
-        90deg,
-        rgba(255, 255, 255, 0.35) 0px, rgba(255, 255, 255, 0.35) 80px,
-        transparent 80px, transparent 140px
-      );
-      background-size: 220px 3px;
-      background-repeat: repeat-x;
-      background-position: bottom 3px center;
-      animation: moveTrackDashes 2s linear infinite;
-    }
-    @keyframes motoCruise {
-      0% { transform: translateX(-14vw); }
-      100% { transform: translateX(106vw); }
-    }
-    .mini-moto-runner {
-      position: absolute;
-      top: 7px;
-      left: 0;
-      display: inline-flex;
-      align-items: center;
-      animation: motoCruise var(--moto-dur, 12s) linear var(--moto-delay, 0s) infinite;
-    }
-
     @media print {
-      #themeSwitcherBar, #btnCircuitMode, #btnToggleMusicHeader, .mini-moto-strip, button[title="Full Screen"] { display: none !important; }
+      #themeSwitcherBar, #btnCircuitMode, #btnToggleMusicHeader, .perimeter-track-layer, button[title="Full Screen"] { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; }
       .glass-card { background: #ffffff !important; color: #000000 !important; box-shadow: none !important; }
       .live-scoring-container { height: auto !important; overflow: visible !important; }
@@ -433,32 +463,11 @@
         </div>
       </div>
 
-      <!-- SEKSI LIVE SCORE (TAMPIL DEFAULT) -->
+      <!-- SEKSI LIVE SCORE (TAMPIL DEFAULT + SIRKUIT KELILING TABEL) -->
       <div id="sectionLiveScore" class="space-y-5">
-        <div class="mini-moto-strip" aria-hidden="true">
-          <div class="mini-moto-runner" style="--moto-dur: 11s; --moto-delay: 0s;">
-            <span class="racing-exhaust-smoke">💨</span>
-            <span class="car-icon-wrapper">
-              <span class="headlight-beam-white"></span>
-              <span class="driver-avatar">🪖</span>
-              <span class="car-body" style="font-size: 22px; filter: hue-rotate(45deg) drop-shadow(0 0 8px #f59e0b);">🏍️</span>
-              <span class="spinning-wheels">⚙️</span>
-            </span>
-          </div>
-          <div class="mini-moto-runner" style="--moto-dur: 14s; --moto-delay: -6s;">
-            <span class="racing-exhaust-smoke">💨</span>
-            <span class="car-icon-wrapper">
-              <span class="headlight-beam-white"></span>
-              <span class="driver-avatar">🪖</span>
-              <span class="car-body" style="font-size: 22px; filter: hue-rotate(135deg) drop-shadow(0 0 8px #10b981);">🏍️</span>
-              <span class="spinning-wheels">⚙️</span>
-            </span>
-          </div>
-        </div>
-
         <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
           <div class="font-semibold text-amber-300">
-            PIM = Kepemimpinan (Khusus Tes Kadus)
+            PIM = Kepemimpinan (Khusus Tes Kadus) • Motor keliling = posisi memimpin sementara
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Umum: <b class="text-indigo-400">20%</b></span>
@@ -468,47 +477,51 @@
           </div>
         </div>
 
-        <div class="glass-card rounded-2xl overflow-hidden shadow-xl">
-          <div class="p-3.5 sm:p-4 bg-indigo-950/40 border-b border-slate-800 flex justify-between items-center">
-            <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-              Tabel Rekapitulasi (Berbasis Jabatan)
-            </h3>
-            <span id="lblStatusLive" style="color: var(--muted-text);" class="text-[11px]">Memuat data...</span>
-          </div>
+        <div class="circuit-perimeter-wrap" id="circuitPerimeterWrap">
+          <div class="perimeter-track-layer" id="perimeterTrackLayer" aria-hidden="true"></div>
 
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-900 text-slate-400 uppercase tracking-wider border-b border-slate-800">
-                <th class="py-2.5 px-3 sm:px-4 font-semibold w-[34%] sm:w-[32%]">Peserta</th>
-                <th class="py-2.5 px-2 text-center font-semibold w-[11%] sm:w-[10%]">Umum</th>
-                <th class="py-2.5 px-2 text-center font-semibold w-[12%] sm:w-[13%]">
-                  <span class="sm:hidden">Admin</span>
-                  <span class="hidden sm:inline">Administrasi</span>
-                </th>
-                <th class="py-2.5 px-2 text-center font-semibold w-[16%] sm:w-[18%]">Komputer/PIM</th>
-                <th class="py-2.5 px-2 text-center font-semibold w-[12%] sm:w-[13%]">
-                  <span class="sm:hidden">Waw</span>
-                  <span class="hidden sm:inline">Wawancara</span>
-                </th>
-                <th class="py-2.5 px-3 sm:px-4 text-center font-bold text-indigo-400 w-[15%] sm:w-[14%]">
-                  <span class="sm:hidden">Total</span>
-                  <span class="hidden sm:inline">Nilai Akhir</span>
-                </th>
-              </tr>
-            </thead>
-          </table>
+          <div class="glass-card rounded-2xl overflow-hidden shadow-xl">
+            <div class="p-3.5 sm:p-4 bg-indigo-950/40 border-b border-slate-800 flex justify-between items-center">
+              <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                Tabel Rekapitulasi (Berbasis Jabatan)
+              </h3>
+              <span id="lblStatusLive" style="color: var(--muted-text);" class="text-[11px]">Memuat data...</span>
+            </div>
 
-          <div class="live-scoring-container">
-            <div class="live-scoring-track" id="liveScoringTrack">
-              <table class="w-full text-left border-collapse text-xs">
-                <tbody id="tabelBodyA" class="divide-y divide-slate-800/60">
-                  <tr><td colspan="6" class="text-center py-8 text-slate-500 text-xs">Memuat data live score...</td></tr>
-                </tbody>
-              </table>
-              <table class="w-full text-left border-collapse text-xs">
-                <tbody id="tabelBodyB" class="divide-y divide-slate-800/60"></tbody>
-              </table>
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-900 text-slate-400 uppercase tracking-wider border-b border-slate-800">
+                  <th class="py-2.5 px-3 sm:px-4 font-semibold w-[34%] sm:w-[32%]">Peserta</th>
+                  <th class="py-2.5 px-2 text-center font-semibold w-[11%] sm:w-[10%]">Umum</th>
+                  <th class="py-2.5 px-2 text-center font-semibold w-[12%] sm:w-[13%]">
+                    <span class="sm:hidden">Admin</span>
+                    <span class="hidden sm:inline">Administrasi</span>
+                  </th>
+                  <th class="py-2.5 px-2 text-center font-semibold w-[16%] sm:w-[18%]">Komputer/PIM</th>
+                  <th class="py-2.5 px-2 text-center font-semibold w-[12%] sm:w-[13%]">
+                    <span class="sm:hidden">Waw</span>
+                    <span class="hidden sm:inline">Wawancara</span>
+                  </th>
+                  <th class="py-2.5 px-3 sm:px-4 text-center font-bold text-indigo-400 w-[15%] sm:w-[14%]">
+                    <span class="sm:hidden">Total</span>
+                    <span class="hidden sm:inline">Nilai Akhir</span>
+                  </th>
+                </tr>
+              </thead>
+            </table>
+
+            <div class="live-scoring-container">
+              <div class="live-scoring-track" id="liveScoringTrack">
+                <table class="w-full text-left border-collapse text-xs">
+                  <tbody id="tabelBodyA" class="divide-y divide-slate-800/60">
+                    <tr><td colspan="6" class="text-center py-8 text-slate-500 text-xs">Memuat data live score...</td></tr>
+                  </tbody>
+                </table>
+                <table class="w-full text-left border-collapse text-xs">
+                  <tbody id="tabelBodyB" class="divide-y divide-slate-800/60"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -576,26 +589,21 @@
       const cfg = ORCHESTRA_THEMES[currentTheme] || ORCHESTRA_THEMES["solaris-obsidian"];
       const chord = cfg.chords[chordStep % cfg.chords.length];
       chordStep++;
-
       const now = audioCtx.currentTime;
       const dur = (cfg.tempoMs / 1000) * 1.35;
-
       const masterFilter = audioCtx.createBiquadFilter();
       masterFilter.type = "lowpass";
       masterFilter.frequency.setValueAtTime(920, now);
       masterFilter.connect(audioCtx.destination);
-
       chord.forEach((freq, idx) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = idx === 0 ? "sine" : "triangle";
         osc.frequency.setValueAtTime(freq, now);
-
         const peak = idx === 0 ? 0.045 : 0.024;
         gain.gain.setValueAtTime(0.0001, now);
         gain.gain.exponentialRampToValueAtTime(peak, now + 0.35 + idx * 0.06);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
         osc.connect(gain);
         gain.connect(masterFilter);
         osc.start(now);
@@ -604,16 +612,12 @@
     }
 
     function restartOrchestraLoop() {
-      if (musicTimer) {
-        clearInterval(musicTimer);
-        musicTimer = null;
-      }
+      if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
       if (!musicEnabled) return;
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
       if (!audioCtx) audioCtx = new AudioContextClass();
       if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-
       const cfg = ORCHESTRA_THEMES[currentTheme] || ORCHESTRA_THEMES["solaris-obsidian"];
       playOrchestraChord();
       musicTimer = setInterval(playOrchestraChord, cfg.tempoMs);
@@ -643,20 +647,16 @@
     }
 
     function applyTheme(themeName) {
-      const chosen = Object.prototype.hasOwnProperty.call(ORCHESTRA_THEMES, themeName)
-        ? themeName
-        : "solaris-obsidian";
+      const chosen = Object.prototype.hasOwnProperty.call(ORCHESTRA_THEMES, themeName) ? themeName : "solaris-obsidian";
       currentTheme = chosen;
       document.body.setAttribute("data-theme", chosen);
       try { localStorage.setItem(THEME_STORAGE_KEY, chosen); } catch (e) {}
-
       document.querySelectorAll("[data-theme-btn]").forEach(btn => {
         const active = btn.getAttribute("data-theme-btn") === chosen;
         btn.className = active
           ? "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border border-amber-300 bg-amber-400 text-slate-950 shadow transition"
           : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-white/20 bg-black/25 hover:bg-black/40 transition";
       });
-
       updateMusicUi();
       if (musicEnabled) restartOrchestraLoop();
     }
@@ -695,6 +695,7 @@
         btn.className = "bg-amber-500 hover:bg-amber-400 text-slate-950 p-2 sm:px-3 sm:py-2 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5 border border-amber-300/40 font-extrabold";
         btn.title = "Pindah ke Circuit Mode";
         if (lbl) lbl.innerText = "Circuit Mode";
+        renderPerimeterCircuit(cachedData);
       }
     }
 
@@ -720,7 +721,6 @@
       const raw = String(
         kop.namaDesa || kop.nama_desa || kop.desa || (json && (json.namaDesa || json.desa)) || ""
       ).trim();
-
       if (!raw || /^pemerintah desa$/i.test(raw)) return "";
       return raw.replace(/^pemerintah\s+desa\s+/i, "").replace(/^desa\s+/i, "").trim();
     }
@@ -729,6 +729,48 @@
       const bersih = ambilNamaDesaBersih(json);
       if (!bersih) return "UJIAN SELEKSI PERANGKAT DESA";
       return `UJIAN SELEKSI PERANGKAT DESA ${bersih.toUpperCase()}`;
+    }
+
+    // Sirkuit balap mengelilingi tabel nilai untuk SEMUA peserta
+    function renderPerimeterCircuit(dataList) {
+      const wrap = document.getElementById("circuitPerimeterWrap");
+      const layer = document.getElementById("perimeterTrackLayer");
+      if (!wrap || !layer) return;
+
+      const list = Array.isArray(dataList) ? dataList : [];
+      if (list.length === 0) {
+        layer.innerHTML = "";
+        return;
+      }
+
+      const w = Math.max(320, wrap.clientWidth);
+      const h = Math.max(240, wrap.clientHeight);
+      const r = 24;
+      const pathD = `M ${r},2 L ${w - r},2 Q ${w - 2},2 ${w - 2},${r} L ${w - 2},${h - r} Q ${w - 2},${h - 2} ${w - r},${h - 2} L ${r},${h - 2} Q 2,${h - 2} 2,${h - r} L 2,${r} Q 2,2 ${r},2 Z`;
+
+      const maxScore = Math.max(...list.map(x => Number(x.nilaiAkhir || 0)), 1);
+      const ranked = [...list].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
+      const leaderNik = ranked[0] ? String(ranked[0].nik) : "";
+
+      layer.innerHTML = list.map((item, idx) => {
+        const score = Number(item.nilaiAkhir || 0);
+        // Nilai lebih tinggi -> durasi putaran lebih singkat (terlihat memimpin/mengejar)
+        const ratio = maxScore > 0 ? score / maxScore : 0;
+        const dur = (24 - ratio * 11).toFixed(1) + "s";
+        const delay = (-idx * 2.1).toFixed(1) + "s";
+        const color = neonColors[idx % neonColors.length];
+        const isLeader = leaderNik && String(item.nik) === leaderNik && score > 0;
+        const shortName = String(item.nama || "Peserta").trim().split(/\s+/).slice(0, 2).join(" ");
+
+        return `
+          <div class="perimeter-rider" style="offset-path: path('${pathD}'); --lap-dur: ${dur}; --lap-delay: ${delay};">
+            <span class="rider-bike">🏍️</span>
+            <span class="rider-tag" style="background: ${color};">
+              ${isLeader ? "👑 " : ""}${escapeHtml(shortName)} • ${formatNilai(score)}
+            </span>
+          </div>
+        `;
+      }).join("");
     }
 
     async function loadPublicData() {
@@ -765,6 +807,7 @@
           tbodyB.innerHTML = '';
           trackAnim.style.animation = 'none';
           document.getElementById('lblStatusLive').innerText = '0 Peserta';
+          renderPerimeterCircuit([]);
           if (isCircuitView) updateRaceTrackMoto([]);
           return;
         }
@@ -821,6 +864,7 @@
         void trackAnim.offsetHeight;
         trackAnim.style.animation = `autoScrollUp ${durasiDetik}s linear infinite`;
 
+        renderPerimeterCircuit(cachedData);
         if (isCircuitView) updateRaceTrackMoto(cachedData);
       } catch (e) {}
     }
@@ -904,6 +948,12 @@
 
       track.innerHTML = html;
     }
+
+    window.addEventListener("resize", () => {
+      if (!isCircuitView && cachedData.length > 0) {
+        renderPerimeterCircuit(cachedData);
+      }
+    });
 
     loadPublicData();
     setInterval(loadPublicData, 10000);
