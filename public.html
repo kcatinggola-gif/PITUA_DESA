@@ -17,7 +17,7 @@
       --card-border: rgba(148, 163, 184, 0.28);
       --card-text: #f1f5f9;
       --muted-text: #cbd5e1;
-      --track-stroke: rgba(251, 191, 36, 0.65);
+      --track-stroke: rgba(251, 191, 36, 0.72);
       --font-display: 'Inter', sans-serif;
       --font-body: 'Inter', sans-serif;
     }
@@ -32,7 +32,7 @@
       --card-border: rgba(148, 163, 184, 0.28);
       --card-text: #f1f5f9;
       --muted-text: #cbd5e1;
-      --track-stroke: rgba(56, 189, 248, 0.72);
+      --track-stroke: rgba(56, 189, 248, 0.78);
       --font-display: 'Inter', sans-serif;
       --font-body: 'Inter', sans-serif;
     }
@@ -47,7 +47,7 @@
       --card-border: rgba(251, 191, 36, 0.5);
       --card-text: #fffbeb;
       --muted-text: #fde68a;
-      --track-stroke: rgba(250, 204, 21, 0.8);
+      --track-stroke: rgba(250, 204, 21, 0.85);
       --font-display: 'Space Grotesk', sans-serif;
       --font-body: 'Plus Jakarta Sans', sans-serif;
     }
@@ -62,7 +62,7 @@
       --card-border: rgba(254, 202, 202, 0.38);
       --card-text: #ffffff;
       --muted-text: #fecaca;
-      --track-stroke: rgba(253, 224, 71, 0.72);
+      --track-stroke: rgba(253, 224, 71, 0.78);
       --font-display: 'Cinzel', serif;
       --font-body: 'Inter', sans-serif;
     }
@@ -77,7 +77,7 @@
       --card-border: rgba(153, 246, 228, 0.42);
       --card-text: #fefce8;
       --muted-text: #ccfbf1;
-      --track-stroke: rgba(153, 246, 228, 0.78);
+      --track-stroke: rgba(153, 246, 228, 0.84);
       --font-display: 'Plus Jakarta Sans', sans-serif;
       --font-body: 'Plus Jakarta Sans', sans-serif;
     }
@@ -92,7 +92,7 @@
       --card-border: rgba(103, 232, 249, 0.4);
       --card-text: #f8fafc;
       --muted-text: #cbd5e1;
-      --track-stroke: rgba(103, 232, 249, 0.78);
+      --track-stroke: rgba(103, 232, 249, 0.84);
       --font-display: 'Orbitron', sans-serif;
       --font-body: 'Space Grotesk', sans-serif;
     }
@@ -124,12 +124,12 @@
     }
     .police-light { animation: policeStrobe 1s infinite alternate; }
 
-    /* Sirkuit menikung mengelilingi kolom/tabel nilai */
+    /* Sirkuit menikung luas untuk memuat 6+ motor */
     .circuit-perimeter-wrap {
       position: relative;
-      padding: 46px 32px;
-      border-radius: 56px;
-      background: rgba(2, 6, 23, 0.25);
+      padding: 64px 44px;
+      border-radius: 64px;
+      background: rgba(2, 6, 23, 0.28);
     }
 
     .perimeter-svg {
@@ -146,52 +146,59 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      z-index: 20;
+      z-index: 25;
       overflow: visible;
-    }
-
-    @keyframes lapAround {
-      from { offset-distance: 0%; }
-      to { offset-distance: 100%; }
     }
 
     .perimeter-rider {
       position: absolute;
       top: 0;
       left: 0;
-      offset-rotate: auto;
-      animation: lapAround var(--lap-dur, 18s) linear var(--lap-delay, 0s) infinite;
-      will-change: offset-distance;
-      display: inline-flex;
+      will-change: transform;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
       transform: translate(-50%, -50%);
     }
 
-    .rider-unit {
+    .rider-turn {
       position: relative;
       display: inline-flex;
+      flex-direction: column;
       align-items: center;
-      gap: 3px;
+      transition: transform 0.08s linear;
     }
 
-    /* Emoji 🏍️ menghadap kiri secara bawaan; scaleX(-1) mengarahkannya ke depan lintasan */
-    .rider-bike {
+    .rider-helmet {
+      font-size: 11px;
+      line-height: 1;
+      margin-bottom: -6px;
+      z-index: 3;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+    }
+
+    .rider-bike-wrap {
       position: relative;
       display: inline-flex;
       align-items: center;
-      font-size: 20px;
+    }
+
+    /* Emoji 🏍️ menghadap kiri secara bawaan; scaleX(-1) mengarahkannya ke depan */
+    .rider-bike {
+      display: inline-block;
+      font-size: 22px;
       transform: scaleX(-1);
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85)) contrast(1.25);
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.9)) contrast(1.25);
     }
 
     .rider-headlight {
       position: absolute;
-      right: -20px;
-      bottom: 2px;
-      width: 22px;
-      height: 10px;
-      background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), rgba(254, 240, 138, 0.45), transparent);
+      right: -22px;
+      bottom: 3px;
+      width: 24px;
+      height: 11px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.98), rgba(254, 240, 138, 0.55), transparent);
       clip-path: polygon(0 20%, 100% 0%, 100% 100%, 0 80%);
       pointer-events: none;
     }
@@ -199,15 +206,15 @@
     .rider-tag {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      padding: 2px 6px;
+      gap: 2px;
+      padding: 1px 6px;
       border-radius: 999px;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 900;
       letter-spacing: 0.04em;
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.5);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
       white-space: nowrap;
     }
 
@@ -500,7 +507,7 @@
       <div id="sectionLiveScore" class="space-y-5">
         <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
           <div class="font-semibold text-amber-300">
-            PIM = Kepemimpinan (Khusus Tes Kadus) • Sirkuit menikung = inisial &amp; nilai memimpin
+            PIM = Kepemimpinan (Khusus Tes Kadus) • Nilai 0 = pelan/normal • Nilai tertinggi = ngebut
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Umum: <b class="text-indigo-400">20%</b></span>
@@ -512,7 +519,7 @@
 
         <div class="circuit-perimeter-wrap" id="circuitPerimeterWrap">
           <svg class="perimeter-svg" id="perimeterSvg" aria-hidden="true">
-            <path id="perimeterTrackPath" fill="none" stroke="var(--track-stroke)" stroke-width="3" stroke-dasharray="10 8" opacity="0.7" />
+            <path id="perimeterTrackPath" fill="none" stroke="var(--track-stroke)" stroke-width="3.5" stroke-dasharray="12 8" opacity="0.8" />
           </svg>
           <div class="perimeter-track-layer" id="perimeterTrackLayer" aria-hidden="true"></div>
 
@@ -606,6 +613,12 @@
     let musicTimer = null;
     let chordStep = 0;
 
+    // Animasi sirkuit keliling berbasis RAF agar pasti jalan di semua browser
+    let rafId = null;
+    let lastRafTime = 0;
+    let trackTotalLen = 0;
+    let ridersState = [];
+
     const neonColors = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#a855f7', '#06b6d4', '#ec4899', '#f97316'];
     const colorFilters = [
       'hue-rotate(0deg) drop-shadow(0 0 10px #6366f1) saturate(2)',
@@ -621,10 +634,7 @@
     }
 
     function getInitials(nama) {
-      const parts = String(nama || "P")
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean);
+      const parts = String(nama || "P").trim().split(/\s+/).filter(Boolean);
       if (parts.length === 0) return "P";
       if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
       return parts.slice(0, 3).map(p => p[0]).join("").toUpperCase();
@@ -741,7 +751,7 @@
         btn.className = "bg-amber-500 hover:bg-amber-400 text-slate-950 p-2 sm:px-3 sm:py-2 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5 border border-amber-300/40 font-extrabold";
         btn.title = "Pindah ke Circuit Mode";
         if (lbl) lbl.innerText = "Circuit Mode";
-        renderPerimeterCircuit(cachedData);
+        requestAnimationFrame(() => renderPerimeterCircuit(cachedData));
       }
     }
 
@@ -777,7 +787,37 @@
       return `UJIAN SELEKSI PERANGKAT DESA ${bersih.toUpperCase()}`;
     }
 
-    // Sirkuit menikung/chicane mengelilingi tabel nilai untuk SEMUA peserta
+    function stepPerimeterRAF(now) {
+      const svgPath = document.getElementById("perimeterTrackPath");
+      if (!svgPath || !trackTotalLen || ridersState.length === 0 || isCircuitView) {
+        rafId = null;
+        return;
+      }
+
+      if (!lastRafTime) lastRafTime = now;
+      const dt = Math.min(0.05, (now - lastRafTime) / 1000);
+      lastRafTime = now;
+
+      const baseSpeedPxPerSec = trackTotalLen / 28;
+
+      ridersState.forEach(r => {
+        r.dist = (r.dist + baseSpeedPxPerSec * r.speedMult * dt) % trackTotalLen;
+        const p1 = svgPath.getPointAtLength(r.dist);
+        const p2 = svgPath.getPointAtLength((r.dist + 4) % trackTotalLen);
+        const angleDeg = (Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI;
+
+        if (r.el) {
+          r.el.style.transform = `translate3d(${p1.x.toFixed(1)}px, ${p1.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+        }
+        if (r.turnEl) {
+          r.turnEl.style.transform = `rotate(${angleDeg.toFixed(1)}deg)`;
+        }
+      });
+
+      rafId = requestAnimationFrame(stepPerimeterRAF);
+    }
+
+    // Sirkuit menikung luas mengelilingi tabel nilai untuk SEMUA peserta (6+ motor)
     function renderPerimeterCircuit(dataList) {
       const wrap = document.getElementById("circuitPerimeterWrap");
       const layer = document.getElementById("perimeterTrackLayer");
@@ -788,26 +828,28 @@
       if (list.length === 0) {
         layer.innerHTML = "";
         svgPath.setAttribute("d", "");
+        ridersState = [];
         return;
       }
 
-      const w = Math.max(320, wrap.clientWidth);
-      const h = Math.max(260, wrap.clientHeight);
+      const w = Math.max(340, wrap.clientWidth);
+      const h = Math.max(300, wrap.clientHeight);
       const midY = h * 0.5;
-      const chicane = Math.min(28, w * 0.04);
+      const chicane = Math.min(44, w * 0.06);
 
       const pathD = [
-        `M ${w * 0.5},8`,
-        `Q ${w - 10},8 ${w - 10},${Math.min(96, h * 0.22)}`,
-        `C ${w - 10 - chicane},${midY * 0.65} ${w + chicane},${midY * 1.35} ${w - 10},${Math.max(h - 96, h * 0.78)}`,
-        `Q ${w - 10},${h - 8} ${w * 0.5},${h - 8}`,
-        `Q 10,${h - 8} 10,${Math.max(h - 96, h * 0.78)}`,
-        `C 10 + chicane,${midY * 1.35} ${10 - chicane},${midY * 0.65} 10,${Math.min(96, h * 0.22)}`,
-        `Q 10,8 ${w * 0.5},8`,
+        `M ${w * 0.5},16`,
+        `Q ${w - 18},16 ${w - 18},${Math.min(120, h * 0.24)}`,
+        `C ${w - 18 - chicane},${midY * 0.65} ${w + chicane},${midY * 1.35} ${w - 18},${Math.max(h - 120, h * 0.76)}`,
+        `Q ${w - 18},${h - 16} ${w * 0.5},${h - 16}`,
+        `Q 18,${h - 16} 18,${Math.max(h - 120, h * 0.76)}`,
+        `C 18 + chicane,${midY * 1.35} ${18 - chicane},${midY * 0.65} 18,${Math.min(120, h * 0.24)}`,
+        `Q 18,16 ${w * 0.5},16`,
         "Z"
       ].join(" ");
 
       svgPath.setAttribute("d", pathD);
+      trackTotalLen = svgPath.getTotalLength();
 
       const maxScore = Math.max(...list.map(x => Number(x.nilaiAkhir || 0)), 1);
       const ranked = [...list].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
@@ -815,21 +857,19 @@
 
       layer.innerHTML = list.map((item, idx) => {
         const score = Number(item.nilaiAkhir || 0);
-        const ratio = maxScore > 0 ? score / maxScore : 0;
-        const dur = (24 - ratio * 11).toFixed(1) + "s";
-        const delay = (-idx * 2.2).toFixed(1) + "s";
         const color = neonColors[idx % neonColors.length];
         const filter = colorFilters[idx % colorFilters.length];
         const isLeader = leaderNik && String(item.nik) === leaderNik && score > 0;
         const initials = getInitials(item.nama);
 
         return `
-          <div class="perimeter-rider" style="offset-path: path('${pathD}'); --lap-dur: ${dur}; --lap-delay: ${delay};">
-            <div class="rider-unit">
-              <span class="rider-bike" style="filter: ${filter};">
+          <div class="perimeter-rider" data-rider-idx="${idx}">
+            <div class="rider-turn" data-turn-idx="${idx}">
+              <span class="rider-helmet">🪖</span>
+              <div class="rider-bike-wrap">
                 <span class="rider-headlight"></span>
-                🏍️
-              </span>
+                <span class="rider-bike" style="filter: ${filter};">🏍️</span>
+              </div>
               <span class="rider-tag" style="background: ${color};">
                 ${isLeader ? "👑" : ""}${escapeHtml(initials)}
               </span>
@@ -837,6 +877,25 @@
           </div>
         `;
       }).join("");
+
+      // Hitung kecepatan & jarak awal berdasar nilai (nilai sama diberi jarak teratur)
+      ridersState = list.map((item, idx) => {
+        const score = Number(item.nilaiAkhir || 0);
+        const ratio = score > 0 ? score / maxScore : 0;
+        const speedMult = score <= 0 ? 0.55 : (1.05 + ratio * 1.15);
+        const baseFraction = (idx / Math.max(1, list.length)) + (ratio * 0.14);
+        const dist = ((baseFraction % 1) * trackTotalLen);
+        return {
+          el: layer.querySelector(`[data-rider-idx="${idx}"]`),
+          turnEl: layer.querySelector(`[data-turn-idx="${idx}"]`),
+          dist,
+          speedMult
+        };
+      });
+
+      if (rafId) cancelAnimationFrame(rafId);
+      lastRafTime = 0;
+      rafId = requestAnimationFrame(stepPerimeterRAF);
     }
 
     async function loadPublicData() {
@@ -930,7 +989,7 @@
         void trackAnim.offsetHeight;
         trackAnim.style.animation = `autoScrollUp ${durasiDetik}s linear infinite`;
 
-        renderPerimeterCircuit(cachedData);
+        requestAnimationFrame(() => renderPerimeterCircuit(cachedData));
         if (isCircuitView) updateRaceTrackMoto(cachedData);
       } catch (e) {}
     }
@@ -1017,7 +1076,7 @@
 
     window.addEventListener("resize", () => {
       if (!isCircuitView && cachedData.length > 0) {
-        renderPerimeterCircuit(cachedData);
+        requestAnimationFrame(() => renderPerimeterCircuit(cachedData));
       }
     });
 
