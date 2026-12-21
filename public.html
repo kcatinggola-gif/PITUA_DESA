@@ -418,7 +418,6 @@
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 w-full flex-grow space-y-5">
 
-      <!-- BAR PILIHAN 5 TAMPILAN + KONTROL SUARA AI -->
       <div id="themeSwitcherBar" class="glass-card rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-extrabold uppercase tracking-wider">🎨 Pilih Tampilan (5 Mode):</span>
@@ -437,9 +436,9 @@
             class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">4. Emerald Cascade</button>
           <button type="button" data-theme-btn="mocha-chrome-neon" onclick="applyTheme('mocha-chrome-neon')"
             class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">5. Mocha Chrome Neon</button>
-          <button type="button" onclick="announceLiveScoreAI(true)"
+          <button type="button" onclick="announcePeriodicFinalSummary(true)"
             class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-amber-300/60 bg-amber-950/70 text-amber-200 transition">
-            📣 Laporan AI Sekarang
+            📣 Rekap Total AI
           </button>
           <button type="button" id="btnToggleAiBar" onclick="toggleAiVoice()"
             class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold border border-emerald-300 bg-emerald-500 text-slate-950 shadow transition">
@@ -448,7 +447,6 @@
         </div>
       </div>
 
-      <!-- SEKSI LIVE SCORE -->
       <div id="sectionLiveScore" class="space-y-5">
         <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
           <div class="font-semibold text-amber-300" id="aiCaptionLive">
@@ -510,7 +508,6 @@
         </div>
       </div>
 
-      <!-- SEKSI CIRCUIT MODE -->
       <div id="sectionCircuitMode" class="hidden space-y-5">
         <div id="mcBoothBar" class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="font-bold text-amber-300" id="mcCaptionBanner">
@@ -528,7 +525,6 @@
           </div>
         </div>
 
-        <!-- LINTASAN 1: MOBIL (ABU-ABU + NILAI DI KANAN) -->
         <div class="glass-card rounded-2xl p-4 sm:p-5 glow-effect space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2 border-b border-white/10 pb-2.5">
             <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm" id="titleTrackCar">
@@ -554,7 +550,6 @@
           </div>
         </div>
 
-        <!-- LINTASAN 2: MOTOR (ABU-ABU + NILAI DI KANAN) -->
         <div class="glass-card rounded-2xl p-4 sm:p-5 glow-effect space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2 border-b border-white/10 pb-2.5">
             <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm" id="titleTrackMoto">
@@ -594,6 +589,17 @@
     const AI_VOICE_STORAGE_KEY = "PITUA_LIVE_AI_VOICE";
     const EXAM_START_STORAGE_KEY = "PITUA_EXAM_START_MS";
     const EXAM_DURATION_MINUTES = 120;
+    const PERIODIC_FINAL_INTERVAL_MS = 45000;
+
+    const EMPTY_EXAM_PROLOGUE =
+      "Saat ini ujian baru saja dimulai, peserta sudah masuk ke ruang ujian, untuk masing-masing nilai akan ditampilkan berdasarkan tahapan ujian yang dilalui, dan saat ini belum ada pergerakan nilai peserta. Mari kita ikuti proses ujian yang sementara berlangsung, terima kasih.";
+
+    const STAGE_LABELS = {
+      wawancara: "wawancara",
+      praktik: "komputer atau PIM kadus",
+      umum: "tes umum",
+      admin: "administrasi"
+    };
 
     const THEMES = {
       "midnight-command":  { name: "Midnight Command" },
@@ -615,12 +621,17 @@
     let cachedData = [];
     let prevScoreByKey = new Map();
     let prevRankByKey = new Map();
+    let prevComponentsByKey = new Map();
     let boostedKeys = new Set();
     let pendingOvertakes = [];
+    let pendingStageUpdates = [];
+    let lastStageAnnouncedKey = "";
+    let lastPeriodicFinalAnnounceMs = 0;
     let isCircuitView = false;
     let currentTheme = "solaris-obsidian";
     let aiVoiceEnabled = false;
     let lastScoreSig = "";
+    let hasAnnouncedEmptyStart = false;
     let speechBatchId = 0;
     let mcLoopTimer = null;
     let revBurstTimer = null;
@@ -670,6 +681,18 @@
       const map = { "0": "nol", "1": "satu", "2": "dua", "3": "tiga", "4": "empat", "5": "lima", "6": "enam", "7": "tujuh", "8": "delapan", "9": "sembilan" };
       const desimalSpelled = desimal.split("").map(d => map[d] || d).join(" ");
       return `${bulatClean} koma ${desimalSpelled}`;
+    }
+
+    function hasAnyScoreMovement(list) {
+      if (!Array.isArray(list) || list.length === 0) return false;
+      return list.some(item => {
+        const nilaiAkhir = Number(item.nilaiAkhir || 0);
+        const umum = Number(item.umum || 0);
+        const admin = Number(item.admin || 0);
+        const praktik = Number(item.praktik || 0);
+        const wawancara = Number(item.wawancara || 0);
+        return nilaiAkhir > 0 || umum > 0 || admin > 0 || praktik > 0 || wawancara > 0;
+      });
     }
 
     function translateJabatanToEnglish(jabatan) {
@@ -785,7 +808,7 @@
       if (el) el.textContent = `🎵 Musik: ${stateText}`;
     }
 
-        function startLiveScoreMusic() {
+    function startLiveScoreMusic() {
       const ctx = ensureAudioCtx();
       if (!ctx) return;
       if (!liveMusicGain) {
@@ -823,15 +846,6 @@
       }, 820);
     }
 
-    function resumeLiveScoreMusicAfterPrologue() {
-      isSpeakingPrologue = false;
-      if (liveMusicGain && audioCtx && !isCircuitView) {
-        liveMusicGain.gain.setTargetAtTime(0.22, audioCtx.currentTime, 0.15);
-      }
-      updateMusicLabel(liveMusicActive && !isCircuitView ? "Aktif" : "Standby");
-    }
-
-
     function pauseLiveScoreMusicForPrologue() {
       isSpeakingPrologue = true;
       if (liveMusicGain && audioCtx) {
@@ -843,7 +857,7 @@
     function resumeLiveScoreMusicAfterPrologue() {
       isSpeakingPrologue = false;
       if (liveMusicGain && audioCtx && !isCircuitView) {
-        liveMusicGain.gain.setTargetAtTime(0.045, audioCtx.currentTime, 0.15);
+        liveMusicGain.gain.setTargetAtTime(0.22, audioCtx.currentTime, 0.15);
       }
       updateMusicLabel(liveMusicActive && !isCircuitView ? "Aktif" : "Standby");
     }
@@ -931,12 +945,14 @@
     function speakOvertakeHypeIfAny() {
       if (!pendingOvertakes.length) return;
       const ev = pendingOvertakes.shift();
+      if (Number(ev.newScore || 0) <= 0) return;
+
       const enRole = translateJabatanToEnglish(ev.jabatan);
       triggerHardRevBurst(1.55);
 
       if (isCircuitView) {
         const lines = [
-          `OHHH!! WHAT A MOVE!! ${ev.nama} JUST OVERTAKEN INTO P${ev.newRank} IN ${enRole}!!`,
+          `OHHH!! WHAT A MOVE!! ${ev.nama} JUST OVERTAKEN INTO P${ev.newRank} IN ${enRole} WITH ${formatNilai(ev.newScore)} POINTS!!`,
           `UNBELIEVABLE!! WHEEL TO WHEEL BATTLE!! CAN ANYONE STOP ${ev.nama} RIGHT NOW?!`
         ];
         flashOvertakeBooth(lines[0]);
@@ -960,7 +976,7 @@
           );
         }
       } else {
-        const idLine = `WAAH!! PERUBAHAN POSISI!! ${ev.nama} berhasil menyalip ke peringkat ${ev.newRank} pada formasi ${ev.jabatan}! Persaingan makin panas!`;
+        const idLine = `WAAH!! PERUBAHAN POSISI!! ${ev.nama} berhasil menyalip ke peringkat ${ev.newRank} pada formasi ${ev.jabatan} dengan nilai sementara ${formatNilaiSpeechId(ev.newScore)}! Persaingan makin panas!`;
         const cap = document.getElementById("aiCaptionLive");
         if (cap) cap.textContent = `🔥 ${idLine}`;
         if (aiVoiceEnabled) {
@@ -973,10 +989,114 @@
       }
     }
 
-    function buildLiveScoreChunks(list) {
-      if (!list || list.length === 0) {
-        return ["Hadirin sekalian, data nilai peserta sedang disiapkan. Tetap semangat mengikuti jalannya seleksi."];
+    function detectIncomingStageUpdates(list, hasMovement) {
+      const nextMap = new Map();
+      const detectedStages = new Set();
+
+      (Array.isArray(list) ? list : []).forEach(item => {
+        const key = String(item.nik || item.nama || "");
+        const curr = {
+          umum: Number(item.umum || 0),
+          admin: Number(item.admin || 0),
+          praktik: Number(item.praktik || 0),
+          wawancara: Number(item.wawancara || 0)
+        };
+        nextMap.set(key, curr);
+
+        if (!hasMovement) return;
+        const prev = prevComponentsByKey.get(key);
+        if (!prev) {
+          if (curr.wawancara > 0) detectedStages.add("wawancara");
+          if (curr.praktik > 0) detectedStages.add("praktik");
+          return;
+        }
+        if (curr.wawancara !== prev.wawancara && curr.wawancara > 0) detectedStages.add("wawancara");
+        if (curr.praktik !== prev.praktik && curr.praktik > 0) detectedStages.add("praktik");
+        if (curr.umum !== prev.umum && curr.umum > 0) detectedStages.add("umum");
+        if (curr.admin !== prev.admin && curr.admin > 0) detectedStages.add("admin");
+      });
+
+      prevComponentsByKey = nextMap;
+      if (!hasMovement) {
+        pendingStageUpdates = [];
+        lastStageAnnouncedKey = "";
+        return;
       }
+
+      detectedStages.forEach(st => {
+        if (!pendingStageUpdates.includes(st)) pendingStageUpdates.push(st);
+      });
+    }
+
+    function buildStageActivityNarration(stages) {
+      const cleanStages = (stages || []).map(s => STAGE_LABELS[s] || s);
+      const labelGabungan = cleanStages.length > 0
+        ? cleanStages.join(" dan ")
+        : "penilaian";
+      return `Saat ini ujian dan penilaian ${labelGabungan} sedang berlangsung, harap kita semua menunggu penilaian juri dengan memantau nilai peserta pada layar monitor, terima kasih.`;
+    }
+
+    function announceStageActivityAI(force = false) {
+      if (pendingStageUpdates.length === 0) return false;
+      const stages = pendingStageUpdates.splice(0, pendingStageUpdates.length);
+      const sig = stages.slice().sort().join("+");
+      if (!force && sig === lastStageAnnouncedKey) return false;
+      lastStageAnnouncedKey = sig;
+
+      const text = buildStageActivityNarration(stages);
+      const cap = document.getElementById("aiCaptionLive");
+      if (cap) cap.textContent = `🎙️ AI Wanita: "${text}"`;
+
+      if (!force && !aiVoiceEnabled) return false;
+      speakQueue(
+        [text],
+        { voiceMode: "female-id", lang: "id-ID", rate: 0.98, pitch: 1.18, duckMusic: true },
+        () => {}
+      );
+      return true;
+    }
+
+    function buildPeriodicFinalStandingsChunks(list) {
+      const sorted = [...(Array.isArray(list) ? list : [])]
+        .sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
+      if (sorted.length === 0 || !hasAnyScoreMovement(sorted)) {
+        return [EMPTY_EXAM_PROLOGUE];
+      }
+
+      const ringkasan = sorted
+        .slice(0, 8)
+        .map((p, i) => `peringkat ${i + 1}, ${String(p.nama || "Peserta").trim()}, nilai akhir sementara ${formatNilaiSpeechId(p.nilaiAkhir)}`)
+        .join("; ");
+
+      return [
+        `Informasi berkala pergerakan nilai total akhir sementara seluruh peserta yang mengikuti ujian: ${ringkasan}. Nilai bersifat sementara dan dapat berubah sesuai tahapan yang sedang berjalan.`
+      ];
+    }
+
+    function announcePeriodicFinalSummary(force = false) {
+      if (!hasAnyScoreMovement(cachedData)) return false;
+      const now = Date.now();
+      if (!force && (now - lastPeriodicFinalAnnounceMs) < PERIODIC_FINAL_INTERVAL_MS) return false;
+      lastPeriodicFinalAnnounceMs = now;
+
+      const chunks = buildPeriodicFinalStandingsChunks(cachedData);
+      const cap = document.getElementById("aiCaptionLive");
+      if (cap) cap.textContent = `🎙️ Rekap Total Akhir: "${chunks.join(" ")}"`;
+
+      if (!force && !aiVoiceEnabled) return false;
+      speakQueue(
+        chunks,
+        { voiceMode: "female-id", lang: "id-ID", rate: 1.0, pitch: 1.16, duckMusic: true },
+        () => {}
+      );
+      return true;
+    }
+
+    function buildLiveScoreChunks(list) {
+      if (!hasAnyScoreMovement(list)) {
+        return [EMPTY_EXAM_PROLOGUE];
+      }
+
       const groups = groupByJabatan(list);
       const { elapsedMin, remainingMin } = getExamTimeInfo();
       const idxVar = variationCounter++;
@@ -993,41 +1113,54 @@
 
       groups.forEach((g, gIdx) => {
         const top = g.items[0];
+        if (!top || Number(top.nilaiAkhir || 0) <= 0) return;
         const topNama = String(top.nama || "Peserta").trim();
         const topSkor = formatNilaiSpeechId(top.nilaiAkhir);
-        const kondisi = Number(top.nilaiAkhir || 0) > 0
-          ? `dengan skor ${topSkor}`
-          : "masih menunggu input nilai";
         const sisipan = leadPhrases[(idxVar + gIdx) % leadPhrases.length].replace("{nama}", topNama);
         chunks.push(
-          `Saat ini nilai teratas sementara pada formasi ${g.label} adalah ${topNama}, sesuai kondisi ${kondisi}. ${sisipan}`
+          `Saat ini posisi teratas sementara pada formasi ${g.label} adalah ${topNama} dengan jumlah nilai sementara ${topSkor}. ${sisipan}`
         );
       });
 
       chunks.push(
-        `Diinformasikan kepada penonton, sahabat, dan keluarga bahwa ujian sudah berlangsung selama ${elapsedMin} menit, Nilai dan posisi bisa saja berubah karena ujian belum selesai, harap mengikuti perkembangan sampai ujian selesai.`
+        `Diinformasikan kepada penonton, sahabat, dan keluarga bahwa ujian sudah berlangsung selama ${elapsedMin} menit, dan perkiraan sisa waktu masih sekitar ${remainingMin} menit. Nilai dan posisi bisa saja berubah karena ujian belum selesai, harap mengikuti perkembangan sampai ujian selesai.`
       );
       return chunks;
     }
 
-    function announceLiveScoreAI(force) {
+    function announceLiveScoreAI(force, opts = {}) {
+      const hasMovement = hasAnyScoreMovement(cachedData);
       const chunks = buildLiveScoreChunks(cachedData);
       const cap = document.getElementById("aiCaptionLive");
       if (cap) cap.textContent = `🎙️ AI Wanita: "${chunks.join(" ")}"`;
+
+      if (!hasMovement) {
+        if (!force && hasAnnouncedEmptyStart) return;
+        hasAnnouncedEmptyStart = true;
+      } else {
+        hasAnnouncedEmptyStart = false;
+      }
+
       if (!force && !aiVoiceEnabled) return;
       speakQueue(
         chunks,
-        { voiceMode: "female-id", lang: "id-ID", rate: 0.98, pitch: 1.18, duckMusic: true }
+        { voiceMode: "female-id", lang: "id-ID", rate: 0.98, pitch: 1.18, duckMusic: true },
+        opts.onDone
       );
     }
 
     function buildDualGenderMcChunks(list, speakerIndex) {
-      const groups = groupByJabatan(list);
-      if (groups.length === 0) {
-        return [speakerIndex === 0
-          ? "Prologue from PITUA DESA Circuit: Head of General Affairs and Administration, and Head of Welfare and Public Services grids are warming up!"
-          : "Both formations are revving up—stay tuned for a thrilling race!"
+      if (!hasAnyScoreMovement(list)) {
+        return [
+          speakerIndex === 0
+            ? "Exam has just started and candidates are in the arena. Standings will update as each stage score arrives."
+            : "No score movement yet—stay tuned as the evaluation unfolds!"
         ];
+      }
+
+      const groups = groupByJabatan(list).filter(g => g.items[0] && Number(g.items[0].nilaiAkhir || 0) > 0);
+      if (groups.length === 0) {
+        return ["Standings are still waiting for active scores."];
       }
 
       const g = groups[variationCounter % groups.length];
@@ -1040,7 +1173,7 @@
       const topVal = formatNilai(top.nilaiAkhir);
 
       if (speakerIndex === 0) {
-        const chase = second
+        const chase = second && Number(second.nilaiAkhir || 0) > 0
           ? `${String(second.nama || "Contender").trim()} is pushing right behind at ${formatNilai(second.nilaiAkhir)}.`
           : "The rest of the field is charging hard.";
         return [
@@ -1072,7 +1205,7 @@
         () => {
           mcTurn++;
           if (aiVoiceEnabled && isCircuitView) {
-            mcLoopTimer = setTimeout(runNextDualMcTurn, 1100);
+            mcLoopTimer = setTimeout(runNextDualMcTurn, hasAnyScoreMovement(cachedData) ? 1100 : 8000);
           }
         }
       );
@@ -1115,6 +1248,7 @@
         } else {
           startLiveScoreMusic();
           if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny();
+          else if (pendingStageUpdates.length > 0) announceStageActivityAI(true);
           else announceLiveScoreAI(true);
         }
       } else {
@@ -1188,7 +1322,8 @@
         if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
         if (aiVoiceEnabled) {
           startLiveScoreMusic();
-          announceLiveScoreAI(true);
+          if (pendingStageUpdates.length > 0) announceStageActivityAI(true);
+          else announceLiveScoreAI(true);
         }
       }
     }
@@ -1254,7 +1389,7 @@
         const rank = rankMap.get(key) || (idx + 1);
         const score = Number(item.nilaiAkhir || 0);
         const col = colorPalette[idx % colorPalette.length];
-        const showFlag = rank === 1 || boostedKeys.has(key);
+        const showFlag = (rank === 1 && score > 0) || boostedKeys.has(key);
         const sizePx = Math.round(24 + Math.min(14, (score / 100) * 14));
 
         return `
@@ -1436,9 +1571,16 @@
 
         cachedData = Array.isArray(json.data) ? json.data : [];
 
+        const hasMovement = hasAnyScoreMovement(cachedData);
         const nextScoreMap = new Map();
         const nextRankMap = new Map();
         const groups = groupByJabatan(cachedData);
+
+        if (!hasMovement) {
+          boostedKeys.clear();
+          pendingOvertakes = [];
+          prevComponentsByKey.clear();
+        }
 
         groups.forEach(g => {
           g.items.forEach((item, idx) => {
@@ -1448,10 +1590,10 @@
             nextScoreMap.set(key, currVal);
             nextRankMap.set(key, newRank);
 
-            if (prevScoreByKey.has(key) && currVal > prevScoreByKey.get(key)) {
+            if (hasMovement && prevScoreByKey.has(key) && currVal > prevScoreByKey.get(key)) {
               boostedKeys.add(key);
             }
-            if (prevRankByKey.has(key)) {
+            if (hasMovement && prevRankByKey.has(key)) {
               const oldRank = prevRankByKey.get(key);
               if (newRank < oldRank && currVal > 0) {
                 pendingOvertakes.push({
@@ -1459,7 +1601,8 @@
                   nama: String(item.nama || "Peserta").trim(),
                   jabatan: g.label,
                   oldRank,
-                  newRank
+                  newRank,
+                  newScore: currVal
                 });
               }
             }
@@ -1468,6 +1611,7 @@
 
         prevScoreByKey = nextScoreMap;
         prevRankByKey = nextRankMap;
+        detectIncomingStageUpdates(cachedData, hasMovement);
 
         const tbodyA = document.getElementById('tabelBodyA');
         const tbodyB = document.getElementById('tabelBodyB');
@@ -1482,7 +1626,7 @@
           return;
         }
 
-        document.getElementById('lblStatusLive').innerText = `${cachedData.length} Peserta • Live`;
+        document.getElementById('lblStatusLive').innerText = `${cachedData.length} Peserta • ${hasMovement ? 'Live' : 'Menunggu Nilai'}`;
 
         const sortedForTable = [...cachedData].sort((a, b) => {
           const jabA = (a.jabatan || "-").trim().toLowerCase();
@@ -1541,8 +1685,15 @@
           .join("|");
         if (sig !== lastScoreSig) {
           lastScoreSig = sig;
-          if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny();
-          else if (!isCircuitView) announceLiveScoreAI(false);
+          if (!hasMovement) {
+            if (!isCircuitView) announceLiveScoreAI(false);
+          } else if (pendingOvertakes.length > 0) {
+            speakOvertakeHypeIfAny();
+          } else if (!isCircuitView && pendingStageUpdates.length > 0) {
+            announceStageActivityAI(false);
+          } else if (!isCircuitView) {
+            announcePeriodicFinalSummary(false);
+          }
         }
       } catch (e) {}
     }
@@ -1560,6 +1711,11 @@
     loadPublicData();
     setInterval(loadPublicData, 10000);
     setInterval(getExamTimeInfo, 30000);
+    setInterval(() => {
+      if (!isCircuitView && aiVoiceEnabled && hasAnyScoreMovement(cachedData)) {
+        announcePeriodicFinalSummary(false);
+      }
+    }, PERIODIC_FINAL_INTERVAL_MS);
   </script>
 </body>
 </html>
