@@ -180,7 +180,7 @@
       display: inline-block;
       font-size: 23px;
       transform-origin: center;
-      transition: transform 0.08s linear;
+      will-change: transform;
       filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.92)) contrast(1.25);
     }
 
@@ -304,7 +304,7 @@
             class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">5. Mocha Chrome Neon</button>
           <button type="button" onclick="announceLiveScoreAI(true)"
             class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-amber-300/60 bg-amber-950/70 text-amber-200 transition">
-            📣 Umumkan Nilai
+            📣 Umumkan Semua Formasi
           </button>
           <button type="button" id="btnToggleAiBar" onclick="toggleAiVoice()"
             class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold border border-emerald-300 bg-emerald-500 text-slate-950 shadow transition">
@@ -317,7 +317,7 @@
       <div id="sectionLiveScore" class="space-y-5">
         <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
           <div class="font-semibold text-amber-300" id="aiCaptionLive">
-            PIM = Kepemimpinan (Kadus) • Aktifkan Suara AI untuk pengumuman nilai & komentar penyemangat
+            PIM = Kepemimpinan (Kadus) • AI membaca seluruh formasi & nama peserta secara berurutan
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Umum: <b class="text-indigo-400">20%</b></span>
@@ -377,11 +377,11 @@
       <div id="sectionCircuitMode" class="hidden space-y-5">
         <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="font-bold text-amber-300" id="mcCaptionBanner">
-            🎙️ MotoGP MC Booth: Ready for commentary!
+            🎙️ MotoGP MC Booth: Ready for full grid commentary!
           </div>
           <button type="button" onclick="announceMotoGpMc(true)"
             class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] transition">
-            🏁 Replay MC Call
+            🏁 Replay Full Grid MC
           </button>
         </div>
 
@@ -468,7 +468,7 @@
     let currentTheme = "solaris-obsidian";
     let aiVoiceEnabled = false;
     let lastLiveSpokenSig = "";
-    let liveAnnounceTimer = null;
+    let speechBatchId = 0;
 
     let rafId = null;
     let lastRafTime = 0;
@@ -492,76 +492,114 @@
       return Number.isFinite(num) ? num.toFixed(2) : "0.00";
     }
 
+    function groupByJabatan(list) {
+      const map = new Map();
+      (Array.isArray(list) ? list : []).forEach(item => {
+        const label = String(item.jabatan || "Tanpa Formasi").trim() || "Tanpa Formasi";
+        const key = label.toLowerCase();
+        if (!map.has(key)) map.set(key, { label, items: [] });
+        map.get(key).items.push(item);
+      });
+      return Array.from(map.values()).map(g => ({
+        label: g.label,
+        items: [...g.items].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0))
+      }));
+    }
+
     function pickVoice(langPrefix) {
       if (!("speechSynthesis" in window)) return null;
       const voices = window.speechSynthesis.getVoices() || [];
       return voices.find(v => v.lang && v.lang.toLowerCase().startsWith(langPrefix.toLowerCase())) || null;
     }
 
-    function speakAI(text, lang, rate, pitch) {
-      if (!("speechSynthesis" in window) || !text) return;
-      try {
-        window.speechSynthesis.cancel();
+    function speakQueue(chunks, lang, rate, pitch) {
+      if (!("speechSynthesis" in window) || !Array.isArray(chunks) || chunks.length === 0) return;
+      speechBatchId++;
+      const currentBatch = speechBatchId;
+      window.speechSynthesis.cancel();
+
+      const voice = pickVoice(lang);
+      chunks.forEach((text, i) => {
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = lang;
         utter.rate = rate;
         utter.pitch = pitch;
-        const v = pickVoice(lang);
-        if (v) utter.voice = v;
+        if (voice) utter.voice = voice;
+        if (i === chunks.length - 1) {
+          utter.onend = () => {
+            if (currentBatch !== speechBatchId) return;
+          };
+        }
         window.speechSynthesis.speak(utter);
-      } catch (e) {}
+      });
     }
 
-    function buildLiveScoreCommentary(list) {
+    function buildLiveScoreChunks(list) {
       if (!list || list.length === 0) {
-        return "Selamat datang di Live Score PITUA DESA. Data nilai peserta sedang kami siapkan, tetap semangat dan pantau terus layar ini.";
+        return [
+          "Selamat datang di Live Score PITUA DESA. Data nilai peserta sedang kami siapkan, tetap semangat dan pantau terus layar ini."
+        ];
       }
-      const sorted = [...list].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
-      const top = sorted[0];
-      const topInis = getInitials(top.nama);
-      const topNilai = formatNilai(top.nilaiAkhir);
-      const zeroCount = sorted.filter(x => Number(x.nilaiAkhir || 0) <= 0).length;
+      const groups = groupByJabatan(list);
+      const chunks = [
+        `Update Live Score PITUA DESA. Terdeteksi ${groups.length} formasi dengan total ${list.length} peserta.`
+      ];
 
-      const leaderPart = Number(top.nilaiAkhir || 0) > 0
-        ? `Posisi teratas sementara dipegang oleh ${topInis} dengan nilai ${topNilai}.`
-        : "Seluruh peserta masih berada di garis start dengan nilai awal.";
+      groups.forEach((g, gIdx) => {
+        const daftar = g.items.map((item, idx) => {
+          const nama = String(item.nama || "Peserta").trim();
+          const nilai = formatNilai(item.nilaiAkhir);
+          return `peringkat ${idx + 1}, ${nama}, nilai ${nilai}`;
+        }).join(", ");
+        chunks.push(`Formasi ${gIdx + 1}, ${g.label}: ${daftar}.`);
+      });
 
-      const spiritPart = zeroCount > 0
-        ? `Masih ada ${zeroCount} peserta yang menunggu input nilai berikutnya—tetap fokus dan percaya diri.`
-        : "Semua peserta sudah mencatatkan nilai, persaingan makin ketat dan seru.";
-
-      return `Update Live Score pitua desa. ${leaderPart} ${spiritPart} Terima kasih untuk para sahabat dan keluarga yang memberi dukungan.`;
+      const zeroCount = list.filter(x => Number(x.nilaiAkhir || 0) <= 0).length;
+      const penutup = zeroCount > 0
+        ? `Masih ada ${zeroCount} peserta yang menunggu input nilai berikutnya. Tetap fokus, percaya diri, dan terima kasih untuk dukungan para saksi serta keluarga.`
+        : "Seluruh peserta sudah mencatatkan nilai. Persaingan makin ketat, tetap sportif dan semangat untuk semua.";
+      chunks.push(penutup);
+      return chunks;
     }
 
     function announceLiveScoreAI(force) {
-      const scriptText = buildLiveScoreCommentary(cachedData);
+      const chunks = buildLiveScoreChunks(cachedData);
       const cap = document.getElementById("aiCaptionLive");
-      if (cap) cap.textContent = `🎙️ AI: "${scriptText}"`;
+      if (cap) cap.textContent = `🎙️ AI: "${chunks.join(" ")}"`;
       if (!force && !aiVoiceEnabled) return;
-      speakAI(scriptText, "id-ID", 1.02, 1.05);
+      speakQueue(chunks, "id-ID", 1.02, 1.04);
     }
 
-    function buildMotoGpMcScript(list) {
+    function buildMotoGpMcChunks(list) {
       if (!list || list.length === 0) {
-        return "Ladies and gentlemen, welcome to PITUA DESA Circuit Mode! Riders are warming up on the grid!";
+        return ["Ladies and gentlemen, welcome to PITUA DESA Circuit Mode! Riders are warming up on the grid!"];
       }
-      const sorted = [...list].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
-      const calls = sorted.slice(0, 3).map((item, i) => {
-        const col = colorPalette[i % colorPalette.length];
-        const ini = getInitials(item.nama);
-        const val = formatNilai(item.nilaiAkhir);
-        const machine = i === 0 ? "machine" : "bike";
-        return `P${i + 1}, ${ini} on the ${col.name} ${machine}, sitting at ${val} points`;
+      const groups = groupByJabatan(list);
+      const chunks = [
+        `LIGHTS OUT AND AWAY WE GO in PITUA DESA Circuit Mode! ${groups.length} formations, ${list.length} contenders on track!`
+      ];
+
+      groups.forEach((g, gIdx) => {
+        const machineType = gIdx === 0 ? "racing car" : "MotoGP bike";
+        const calls = g.items.map((item, idx) => {
+          const col = colorPalette[idx % colorPalette.length];
+          const nama = String(item.nama || "Rider").trim();
+          const val = formatNilai(item.nilaiAkhir);
+          return `P${idx + 1}, ${nama}, on the ${col.name} ${machineType}, ${val} points`;
+        }).join("; ");
+        chunks.push(`Formation ${gIdx + 1}, ${g.label}: ${calls}!`);
       });
-      return `LIGHTS OUT AND AWAY WE GO in PITUA DESA Circuit Mode! What an electric atmosphere! ${calls.join(", ")}! Full throttle to the checkered flag!`;
+
+      chunks.push("Full throttle to the checkered flag! What an unforgettable battle for the village!");
+      return chunks;
     }
 
     function announceMotoGpMc(force) {
-      const scriptText = buildMotoGpMcScript(cachedData);
+      const chunks = buildMotoGpMcChunks(cachedData);
       const banner = document.getElementById("mcCaptionBanner");
-      if (banner) banner.textContent = `🎙️ MC: "${scriptText}"`;
+      if (banner) banner.textContent = `🎙️ MC: "${chunks.join(" ")}"`;
       if (!force && !aiVoiceEnabled) return;
-      speakAI(scriptText, "en-US", 1.12, 1.12);
+      speakQueue(chunks, "en-US", 1.1, 1.1);
     }
 
     function updateAiUi() {
@@ -587,6 +625,7 @@
         if (isCircuitView) announceMotoGpMc(true);
         else announceLiveScoreAI(true);
       } else if ("speechSynthesis" in window) {
+        speechBatchId++;
         window.speechSynthesis.cancel();
       }
     }
@@ -732,7 +771,6 @@
       return { pathEl, totalLen, scaleX, scaleY, offsetX, offsetY, racers, isMoto };
     }
 
-    // Trek lurus: HANYA nama & nilai (tanpa motor/mobil)
     function renderLaneStrip(containerId, items) {
       const box = document.getElementById(containerId);
       if (!box) return;
@@ -777,21 +815,31 @@
       trackEngines.forEach(eng => {
         if (!eng || !eng.totalLen) return;
         const baseSpeed = eng.totalLen / 22;
+
         eng.racers.forEach(r => {
           r.dist = (r.dist + baseSpeed * r.speedMult * dt) % eng.totalLen;
           const p1 = eng.pathEl.getPointAtLength(r.dist);
           const p2 = eng.pathEl.getPointAtLength((r.dist + 8) % eng.totalLen);
-          const dx = p2.x - p1.x;
-          const facingLeft = dx < -0.5;
+
+          const dx = (p2.x - p1.x) * eng.scaleX;
+          const dy = (p2.y - p1.y) * eng.scaleY;
           const x = eng.offsetX + p1.x * eng.scaleX;
           const y = eng.offsetY + p1.y * eng.scaleY;
 
           if (r.el) {
             r.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
           }
+
           if (r.vehEl) {
-            const scaleX = eng.isMoto ? (facingLeft ? 1 : -1) : (facingLeft ? -1 : 1);
-            r.vehEl.style.transform = `scaleX(${scaleX})`;
+            const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+            if (eng.isMoto) {
+              const pitch = Math.max(-18, Math.min(18, angleDeg > 90 || angleDeg < -90 ? 0 : angleDeg));
+              r.vehEl.style.transform = `scaleX(-1) rotate(${(-pitch).toFixed(1)}deg)`;
+            } else {
+              const goingLeft = Math.cos((angleDeg * Math.PI) / 180) < 0;
+              const pitch = Math.max(-16, Math.min(16, goingLeft ? 0 : angleDeg));
+              r.vehEl.style.transform = `${goingLeft ? "scaleX(-1)" : "scaleX(1)"} rotate(${pitch.toFixed(1)}deg)`;
+            }
           }
         });
       });
@@ -801,15 +849,7 @@
 
     function renderCircuitMode(dataList) {
       const list = Array.isArray(dataList) ? dataList : [];
-      const groupsMap = new Map();
-      list.forEach(item => {
-        const label = String(item.jabatan || "Tanpa Jabatan").trim() || "Tanpa Jabatan";
-        const key = label.toLowerCase();
-        if (!groupsMap.has(key)) groupsMap.set(key, { label, items: [] });
-        groupsMap.get(key).items.push(item);
-      });
-
-      const groups = Array.from(groupsMap.values());
+      const groups = groupByJabatan(list);
       const gCar = groups[0] || { label: "Formasi 1", items: list };
       const gMoto = groups[1] || { label: groups.length > 1 ? groups[1].label : "Semua Peserta", items: groups.length > 1 ? groups[1].items : list };
       if (groups.length > 2) {
@@ -925,7 +965,7 @@
 
         if (isCircuitView) requestAnimationFrame(() => renderCircuitMode(cachedData));
 
-        const sig = cachedData.map(x => `${x.nik}:${formatNilai(x.nilaiAkhir)}`).join("|");
+        const sig = cachedData.map(x => `${x.nik}:${x.jabatan}:${formatNilai(x.nilaiAkhir)}`).join("|");
         if (sig !== lastLiveSpokenSig) {
           lastLiveSpokenSig = sig;
           if (!isCircuitView) announceLiveScoreAI(false);
@@ -945,11 +985,11 @@
 
     loadPublicData();
     setInterval(loadPublicData, 10000);
-    liveAnnounceTimer = setInterval(() => {
+    setInterval(() => {
       if (aiVoiceEnabled && !isCircuitView && cachedData.length > 0) {
         announceLiveScoreAI(false);
       }
-    }, 45000);
+    }, 60000);
   </script>
 </body>
 </html>
