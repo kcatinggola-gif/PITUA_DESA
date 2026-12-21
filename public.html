@@ -17,7 +17,7 @@
       --card-border: rgba(148, 163, 184, 0.28);
       --card-text: #f1f5f9;
       --muted-text: #cbd5e1;
-      --track-stroke: rgba(251, 191, 36, 0.55);
+      --track-stroke: rgba(251, 191, 36, 0.65);
       --font-display: 'Inter', sans-serif;
       --font-body: 'Inter', sans-serif;
     }
@@ -32,7 +32,7 @@
       --card-border: rgba(148, 163, 184, 0.28);
       --card-text: #f1f5f9;
       --muted-text: #cbd5e1;
-      --track-stroke: rgba(56, 189, 248, 0.65);
+      --track-stroke: rgba(56, 189, 248, 0.72);
       --font-display: 'Inter', sans-serif;
       --font-body: 'Inter', sans-serif;
     }
@@ -47,7 +47,7 @@
       --card-border: rgba(251, 191, 36, 0.5);
       --card-text: #fffbeb;
       --muted-text: #fde68a;
-      --track-stroke: rgba(250, 204, 21, 0.75);
+      --track-stroke: rgba(250, 204, 21, 0.8);
       --font-display: 'Space Grotesk', sans-serif;
       --font-body: 'Plus Jakarta Sans', sans-serif;
     }
@@ -62,7 +62,7 @@
       --card-border: rgba(254, 202, 202, 0.38);
       --card-text: #ffffff;
       --muted-text: #fecaca;
-      --track-stroke: rgba(253, 224, 71, 0.65);
+      --track-stroke: rgba(253, 224, 71, 0.72);
       --font-display: 'Cinzel', serif;
       --font-body: 'Inter', sans-serif;
     }
@@ -77,7 +77,7 @@
       --card-border: rgba(153, 246, 228, 0.42);
       --card-text: #fefce8;
       --muted-text: #ccfbf1;
-      --track-stroke: rgba(153, 246, 228, 0.7);
+      --track-stroke: rgba(153, 246, 228, 0.78);
       --font-display: 'Plus Jakarta Sans', sans-serif;
       --font-body: 'Plus Jakarta Sans', sans-serif;
     }
@@ -92,7 +92,7 @@
       --card-border: rgba(103, 232, 249, 0.4);
       --card-text: #f8fafc;
       --muted-text: #cbd5e1;
-      --track-stroke: rgba(103, 232, 249, 0.72);
+      --track-stroke: rgba(103, 232, 249, 0.78);
       --font-display: 'Orbitron', sans-serif;
       --font-body: 'Space Grotesk', sans-serif;
     }
@@ -124,13 +124,22 @@
     }
     .police-light { animation: policeStrobe 1s infinite alternate; }
 
-    /* Sirkuit balap mengelilingi kolom/tabel nilai */
+    /* Sirkuit menikung mengelilingi kolom/tabel nilai */
     .circuit-perimeter-wrap {
       position: relative;
-      padding: 28px 14px;
-      border-radius: 26px;
-      background: rgba(2, 6, 23, 0.32);
-      border: 2px dashed var(--track-stroke);
+      padding: 46px 32px;
+      border-radius: 56px;
+      background: rgba(2, 6, 23, 0.25);
+    }
+
+    .perimeter-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+      overflow: visible;
     }
 
     .perimeter-track-layer {
@@ -159,23 +168,47 @@
       transform: translate(-50%, -50%);
     }
 
+    .rider-unit {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    /* Emoji 🏍️ menghadap kiri secara bawaan; scaleX(-1) mengarahkannya ke depan lintasan */
+    .rider-bike {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      font-size: 20px;
+      transform: scaleX(-1);
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85)) contrast(1.25);
+    }
+
+    .rider-headlight {
+      position: absolute;
+      right: -20px;
+      bottom: 2px;
+      width: 22px;
+      height: 10px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), rgba(254, 240, 138, 0.45), transparent);
+      clip-path: polygon(0 20%, 100% 0%, 100% 100%, 0 80%);
+      pointer-events: none;
+    }
+
     .rider-tag {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 2px 7px;
+      gap: 3px;
+      padding: 2px 6px;
       border-radius: 999px;
       font-size: 10px;
-      font-weight: 800;
+      font-weight: 900;
+      letter-spacing: 0.04em;
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
       white-space: nowrap;
-    }
-
-    .rider-bike {
-      font-size: 18px;
-      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
     }
 
     @keyframes autoScrollUp {
@@ -372,7 +405,7 @@
     }
 
     @media print {
-      #themeSwitcherBar, #btnCircuitMode, #btnToggleMusicHeader, .perimeter-track-layer, button[title="Full Screen"] { display: none !important; }
+      #themeSwitcherBar, #btnCircuitMode, #btnToggleMusicHeader, .perimeter-svg, .perimeter-track-layer, button[title="Full Screen"] { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; }
       .glass-card { background: #ffffff !important; color: #000000 !important; box-shadow: none !important; }
       .live-scoring-container { height: auto !important; overflow: visible !important; }
@@ -463,11 +496,11 @@
         </div>
       </div>
 
-      <!-- SEKSI LIVE SCORE (TAMPIL DEFAULT + SIRKUIT KELILING TABEL) -->
+      <!-- SEKSI LIVE SCORE (TAMPIL DEFAULT + SIRKUIT MENIKUNG KELILING TABEL) -->
       <div id="sectionLiveScore" class="space-y-5">
         <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
           <div class="font-semibold text-amber-300">
-            PIM = Kepemimpinan (Khusus Tes Kadus) • Motor keliling = posisi memimpin sementara
+            PIM = Kepemimpinan (Khusus Tes Kadus) • Sirkuit menikung = inisial &amp; nilai memimpin
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">Umum: <b class="text-indigo-400">20%</b></span>
@@ -478,6 +511,9 @@
         </div>
 
         <div class="circuit-perimeter-wrap" id="circuitPerimeterWrap">
+          <svg class="perimeter-svg" id="perimeterSvg" aria-hidden="true">
+            <path id="perimeterTrackPath" fill="none" stroke="var(--track-stroke)" stroke-width="3" stroke-dasharray="10 8" opacity="0.7" />
+          </svg>
           <div class="perimeter-track-layer" id="perimeterTrackLayer" aria-hidden="true"></div>
 
           <div class="glass-card rounded-2xl overflow-hidden shadow-xl">
@@ -582,6 +618,16 @@
       return String(val ?? "").replace(/[&<>"']/g, m => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
+    }
+
+    function getInitials(nama) {
+      const parts = String(nama || "P")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+      if (parts.length === 0) return "P";
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return parts.slice(0, 3).map(p => p[0]).join("").toUpperCase();
     }
 
     function playOrchestraChord() {
@@ -731,22 +777,37 @@
       return `UJIAN SELEKSI PERANGKAT DESA ${bersih.toUpperCase()}`;
     }
 
-    // Sirkuit balap mengelilingi tabel nilai untuk SEMUA peserta
+    // Sirkuit menikung/chicane mengelilingi tabel nilai untuk SEMUA peserta
     function renderPerimeterCircuit(dataList) {
       const wrap = document.getElementById("circuitPerimeterWrap");
       const layer = document.getElementById("perimeterTrackLayer");
-      if (!wrap || !layer) return;
+      const svgPath = document.getElementById("perimeterTrackPath");
+      if (!wrap || !layer || !svgPath) return;
 
       const list = Array.isArray(dataList) ? dataList : [];
       if (list.length === 0) {
         layer.innerHTML = "";
+        svgPath.setAttribute("d", "");
         return;
       }
 
       const w = Math.max(320, wrap.clientWidth);
-      const h = Math.max(240, wrap.clientHeight);
-      const r = 24;
-      const pathD = `M ${r},2 L ${w - r},2 Q ${w - 2},2 ${w - 2},${r} L ${w - 2},${h - r} Q ${w - 2},${h - 2} ${w - r},${h - 2} L ${r},${h - 2} Q 2,${h - 2} 2,${h - r} L 2,${r} Q 2,2 ${r},2 Z`;
+      const h = Math.max(260, wrap.clientHeight);
+      const midY = h * 0.5;
+      const chicane = Math.min(28, w * 0.04);
+
+      const pathD = [
+        `M ${w * 0.5},8`,
+        `Q ${w - 10},8 ${w - 10},${Math.min(96, h * 0.22)}`,
+        `C ${w - 10 - chicane},${midY * 0.65} ${w + chicane},${midY * 1.35} ${w - 10},${Math.max(h - 96, h * 0.78)}`,
+        `Q ${w - 10},${h - 8} ${w * 0.5},${h - 8}`,
+        `Q 10,${h - 8} 10,${Math.max(h - 96, h * 0.78)}`,
+        `C 10 + chicane,${midY * 1.35} ${10 - chicane},${midY * 0.65} 10,${Math.min(96, h * 0.22)}`,
+        `Q 10,8 ${w * 0.5},8`,
+        "Z"
+      ].join(" ");
+
+      svgPath.setAttribute("d", pathD);
 
       const maxScore = Math.max(...list.map(x => Number(x.nilaiAkhir || 0)), 1);
       const ranked = [...list].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
@@ -754,20 +815,25 @@
 
       layer.innerHTML = list.map((item, idx) => {
         const score = Number(item.nilaiAkhir || 0);
-        // Nilai lebih tinggi -> durasi putaran lebih singkat (terlihat memimpin/mengejar)
         const ratio = maxScore > 0 ? score / maxScore : 0;
         const dur = (24 - ratio * 11).toFixed(1) + "s";
-        const delay = (-idx * 2.1).toFixed(1) + "s";
+        const delay = (-idx * 2.2).toFixed(1) + "s";
         const color = neonColors[idx % neonColors.length];
+        const filter = colorFilters[idx % colorFilters.length];
         const isLeader = leaderNik && String(item.nik) === leaderNik && score > 0;
-        const shortName = String(item.nama || "Peserta").trim().split(/\s+/).slice(0, 2).join(" ");
+        const initials = getInitials(item.nama);
 
         return `
           <div class="perimeter-rider" style="offset-path: path('${pathD}'); --lap-dur: ${dur}; --lap-delay: ${delay};">
-            <span class="rider-bike">🏍️</span>
-            <span class="rider-tag" style="background: ${color};">
-              ${isLeader ? "👑 " : ""}${escapeHtml(shortName)} • ${formatNilai(score)}
-            </span>
+            <div class="rider-unit">
+              <span class="rider-bike" style="filter: ${filter};">
+                <span class="rider-headlight"></span>
+                🏍️
+              </span>
+              <span class="rider-tag" style="background: ${color};">
+                ${isLeader ? "👑" : ""}${escapeHtml(initials)}
+              </span>
+            </div>
           </div>
         `;
       }).join("");
@@ -932,7 +998,7 @@
                 </div>
               </div>
               <div class="lane-scoreboard">
-                <span class="lane-name">${escapeHtml(item.nama)} ${isWin ? '👑' : ''}</span>
+                <span class="lane-name">${escapeHtml(getInitials(item.nama))} ${isWin ? '👑' : ''}</span>
                 <span class="lane-score" style="background: ${color};">${scoreLabel}</span>
               </div>
             </div>
