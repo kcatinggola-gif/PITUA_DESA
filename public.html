@@ -8,30 +8,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-base: #0b1120;
-      --bg-motion: linear-gradient(125deg, #1d4ed8 0%, #0f172a 32%, #4338ca 64%, #0284c7 100%);
-      --lightning-color: rgba(186, 230, 253, 0.22);
-      --rain-color: rgba(224, 242, 254, 0.28);
-      --header-bg: rgba(15, 23, 42, 0.9);
-      --header-border: rgba(129, 140, 248, 0.45);
-      --header-text: #ffffff;
-      --card-bg: rgba(15, 23, 42, 0.88);
-      --card-border: rgba(255, 255, 255, 0.14);
-      --card-text: #f1f5f9;
-      --muted-text: #cbd5e1;
-      --accent: #4f46e5;
-      --highlight-text: #fbbf24;
-      --fx-water: rgba(125, 211, 252, 0.22);
-      --fx-bird: rgba(255, 255, 255, 0.78);
-      --font-display: 'Inter', sans-serif;
-      --font-body: 'Inter', sans-serif;
-    }
-
-    body[data-theme="midnight-command"] {
       --bg-base: #091326;
       --bg-motion: linear-gradient(125deg, #0284c7 0%, #1e1b4b 35%, #3730a3 68%, #0f766e 100%);
-      --lightning-color: rgba(125, 211, 252, 0.26);
-      --rain-color: rgba(186, 230, 253, 0.32);
       --header-bg: rgba(15, 23, 42, 0.9);
       --header-border: rgba(99, 102, 241, 0.5);
       --header-text: #ffffff;
@@ -39,7 +17,25 @@
       --card-border: rgba(148, 163, 184, 0.25);
       --card-text: #f1f5f9;
       --muted-text: #cbd5e1;
-      --fx-water: rgba(56, 189, 248, 0.24);
+      --accent-line: rgba(125, 211, 252, 0.28);
+      --fx-water: rgba(56, 189, 248, 0.22);
+      --fx-bird: rgba(224, 231, 255, 0.8);
+      --font-display: 'Inter', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    body[data-theme="midnight-command"] {
+      --bg-base: #091326;
+      --bg-motion: linear-gradient(125deg, #0284c7 0%, #1e1b4b 35%, #3730a3 68%, #0f766e 100%);
+      --header-bg: rgba(15, 23, 42, 0.9);
+      --header-border: rgba(99, 102, 241, 0.5);
+      --header-text: #ffffff;
+      --card-bg: rgba(15, 23, 42, 0.88);
+      --card-border: rgba(148, 163, 184, 0.25);
+      --card-text: #f1f5f9;
+      --muted-text: #cbd5e1;
+      --accent-line: rgba(125, 211, 252, 0.26);
+      --fx-water: rgba(56, 189, 248, 0.22);
       --fx-bird: rgba(224, 231, 255, 0.8);
       --font-display: 'Inter', sans-serif;
       --font-body: 'Inter', sans-serif;
@@ -48,8 +44,6 @@
     body[data-theme="solaris-obsidian"] {
       --bg-base: #2a1405;
       --bg-motion: linear-gradient(125deg, #fde047 0%, #f59e0b 32%, #ea580c 62%, #451a03 100%);
-      --lightning-color: rgba(254, 240, 138, 0.24);
-      --rain-color: rgba(254, 249, 195, 0.26);
       --header-bg: rgba(24, 14, 7, 0.9);
       --header-border: rgba(251, 191, 36, 0.65);
       --header-text: #fef08a;
@@ -57,7 +51,8 @@
       --card-border: rgba(251, 191, 36, 0.45);
       --card-text: #fffbeb;
       --muted-text: #fde68a;
-      --fx-water: rgba(254, 240, 138, 0.2);
+      --accent-line: rgba(254, 240, 138, 0.34);
+      --fx-water: rgba(254, 240, 138, 0.16);
       --fx-bird: rgba(255, 251, 235, 0.92);
       --font-display: 'Space Grotesk', sans-serif;
       --font-body: 'Plus Jakarta Sans', sans-serif;
@@ -66,8 +61,6 @@
     body[data-theme="crimson-heritage"] {
       --bg-base: #3b0707;
       --bg-motion: linear-gradient(125deg, #f97316 0%, #dc2626 36%, #7f1d1d 68%, #fbbf24 100%);
-      --lightning-color: rgba(254, 215, 170, 0.24);
-      --rain-color: rgba(254, 226, 226, 0.26);
       --header-bg: rgba(127, 29, 29, 0.92);
       --header-border: rgba(254, 202, 202, 0.5);
       --header-text: #ffffff;
@@ -75,7 +68,8 @@
       --card-border: rgba(254, 202, 202, 0.35);
       --card-text: #ffffff;
       --muted-text: #fecaca;
-      --fx-water: rgba(254, 202, 202, 0.18);
+      --accent-line: rgba(253, 224, 71, 0.28);
+      --fx-water: rgba(254, 202, 202, 0.15);
       --fx-bird: rgba(254, 249, 195, 0.88);
       --font-display: 'Cinzel', serif;
       --font-body: 'Inter', sans-serif;
@@ -84,8 +78,6 @@
     body[data-theme="emerald-cascade"] {
       --bg-base: #063b36;
       --bg-motion: linear-gradient(125deg, #a7f3d0 0%, #14b8a6 36%, #0f766e 68%, #fef08a 100%);
-      --lightning-color: rgba(204, 251, 241, 0.25);
-      --rain-color: rgba(240, 253, 250, 0.3);
       --header-bg: rgba(17, 94, 89, 0.92);
       --header-border: rgba(153, 246, 228, 0.5);
       --header-text: #fefce8;
@@ -93,6 +85,7 @@
       --card-border: rgba(153, 246, 228, 0.38);
       --card-text: #fefce8;
       --muted-text: #ccfbf1;
+      --accent-line: rgba(153, 246, 228, 0.32);
       --fx-water: rgba(153, 246, 228, 0.28);
       --fx-bird: rgba(240, 253, 250, 0.88);
       --font-display: 'Plus Jakarta Sans', sans-serif;
@@ -102,8 +95,6 @@
     body[data-theme="mocha-chrome-neon"] {
       --bg-base: #26130a;
       --bg-motion: linear-gradient(125deg, #9a3412 0%, #451a03 34%, #0e7490 68%, #f59e0b 100%);
-      --lightning-color: rgba(165, 243, 252, 0.24);
-      --rain-color: rgba(207, 250, 254, 0.28);
       --header-bg: rgba(28, 15, 9, 0.92);
       --header-border: rgba(103, 232, 249, 0.5);
       --header-text: #e2e8f0;
@@ -111,6 +102,7 @@
       --card-border: rgba(103, 232, 249, 0.36);
       --card-text: #f8fafc;
       --muted-text: #cbd5e1;
+      --accent-line: rgba(103, 232, 249, 0.3);
       --fx-water: rgba(103, 232, 249, 0.22);
       --fx-bird: rgba(224, 242, 254, 0.84);
       --font-display: 'Orbitron', sans-serif;
@@ -124,11 +116,9 @@
       overflow-x: hidden;
     }
 
-    .font-display-theme {
-      font-family: var(--font-display);
-    }
+    .font-display-theme { font-family: var(--font-display); }
 
-    /* Layer Latar Bergerak + Kilatan Hujan Lembut + Rintik Hujan + Riak Air + Burung */
+    /* Layer Latar Bergerak (Tanpa Kilat/Blitz) */
     .fx-layer {
       position: fixed;
       inset: 0;
@@ -142,41 +132,108 @@
       inset: -18%;
       background: var(--bg-motion);
       background-size: 260% 260%;
-      animation: bgPan 18s ease-in-out infinite alternate;
-      filter: saturate(1.16) brightness(0.92);
-      transition: background 0.45s ease;
+      animation: bgPan 22s ease-in-out infinite alternate;
+      filter: saturate(1.12) brightness(0.88);
+      transition: background 0.5s ease;
     }
-
     @keyframes bgPan {
-      0% { background-position: 0% 20%; transform: scale(1.02) rotate(-1deg); }
-      50% { background-position: 65% 75%; transform: scale(1.08) rotate(1deg); }
-      100% { background-position: 100% 30%; transform: scale(1.04) rotate(-0.5deg); }
+      0% { background-position: 0% 25%; transform: scale(1.02); }
+      50% { background-position: 60% 70%; transform: scale(1.06); }
+      100% { background-position: 100% 35%; transform: scale(1.03); }
     }
 
-    /* Kilatan cahaya hujan (sheet lightning lembut, bukan blitz keras) */
-    .lightning-flash {
+    /* Animasi unik per tema */
+    .theme-anim {
       position: absolute;
       inset: 0;
       opacity: 0;
-      background:
-        radial-gradient(ellipse 68% 46% at 24% 12%, var(--lightning-color), transparent 72%),
-        radial-gradient(ellipse 56% 42% at 78% 20%, var(--lightning-color), transparent 75%);
-      mix-blend-mode: screen;
-      filter: blur(18px);
-      animation: rainSheetFlash 13s ease-in-out infinite;
-    }
-    body[data-fx-rain="off"] .lightning-flash { opacity: 0 !important; animation: none; }
-
-    @keyframes rainSheetFlash {
-      0%, 76%, 100% { opacity: 0; }
-      79% { opacity: 0.35; }
-      80.5% { opacity: 0.08; }
-      82% { opacity: 0.52; }
-      85% { opacity: 0.14; }
-      88% { opacity: 0; }
+      transition: opacity 0.45s ease;
     }
 
-    /* Lapisan hujan halus */
+    /* 1. Midnight Command: grid radar halus */
+    .anim-radar {
+      background-image:
+        linear-gradient(to right, var(--accent-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--accent-line) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(circle at 50% 40%, rgba(0,0,0,0.65), transparent 82%);
+      animation: radarDrift 14s linear infinite;
+    }
+    @keyframes radarDrift {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(56px, 56px); }
+    }
+    body[data-theme="midnight-command"] .anim-radar { opacity: 0.42; }
+
+    /* 2. Solaris Obsidian: sinar surya berputar pelan */
+    .anim-sunrays {
+      left: 50%;
+      top: 42%;
+      width: 170vmax;
+      height: 170vmax;
+      margin-left: -85vmax;
+      margin-top: -85vmax;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(254, 240, 138, 0.14) 0deg 8deg,
+        transparent 8deg 24deg
+      );
+      mask-image: radial-gradient(circle, rgba(0,0,0,0.75) 12%, transparent 72%);
+      animation: sunSpin 68s linear infinite;
+    }
+    @keyframes sunSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    body[data-theme="solaris-obsidian"] .anim-sunrays { opacity: 0.55; }
+
+    /* 3. Crimson Heritage: pita upacara bergelombang */
+    .anim-ribbons {
+      background: repeating-linear-gradient(
+        -28deg,
+        transparent 0px,
+        transparent 64px,
+        var(--accent-line) 65px,
+        transparent 72px
+      );
+      background-size: 240px 240px;
+      animation: ribbonSlide 19s linear infinite;
+    }
+    @keyframes ribbonSlide {
+      0% { transform: translateX(-120px) translateY(0); }
+      100% { transform: translateX(120px) translateY(-40px); }
+    }
+    body[data-theme="crimson-heritage"] .anim-ribbons { opacity: 0.45; }
+
+    /* 4. Emerald Cascade: lingkaran riak konsentris */
+    .anim-rings {
+      background: radial-gradient(circle at 22% 78%, transparent 0 110px, var(--accent-line) 111px 113px, transparent 114px 230px, var(--accent-line) 231px 233px, transparent 234px 100%);
+      animation: ringPulse 9s ease-in-out infinite alternate;
+    }
+    @keyframes ringPulse {
+      0% { transform: scale(0.95); }
+      100% { transform: scale(1.12); }
+    }
+    body[data-theme="emerald-cascade"] .anim-rings { opacity: 0.55; }
+
+    /* 5. Mocha Chrome Neon: scanline horizontal lembut */
+    .anim-scanlines {
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 14px,
+        var(--accent-line) 15px,
+        transparent 16px
+      );
+      animation: scanMove 11s linear infinite;
+    }
+    @keyframes scanMove {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(64px); }
+    }
+    body[data-theme="mocha-chrome-neon"] .anim-scanlines { opacity: 0.42; }
+
+    /* Hujan halus tanpa kilat */
     .rain-layer {
       position: absolute;
       inset: -20%;
@@ -185,49 +242,47 @@
       background-image: repeating-linear-gradient(
         104deg,
         transparent 0px,
-        transparent 28px,
-        var(--rain-color) 29px,
-        transparent 30px
+        transparent 30px,
+        rgba(224, 242, 254, 0.22) 31px,
+        transparent 32px
       );
-      background-size: 260px 260px;
-      animation: rainFall 0.9s linear infinite;
-      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.95) 65%, rgba(0,0,0,0.35) 100%);
-      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.95) 65%, rgba(0,0,0,0.35) 100%);
+      background-size: 280px 280px;
+      animation: rainFall 1.1s linear infinite;
     }
-    body[data-fx-rain="on"] .rain-layer { opacity: 0.55; }
-
+    body[data-fx-rain="on"] .rain-layer { opacity: 0.42; }
     @keyframes rainFall {
-      0% { background-position: 0px -260px; }
-      100% { background-position: -70px 260px; }
+      0% { background-position: 0px -280px; }
+      100% { background-position: -65px 280px; }
     }
 
+    /* Riak air lembut */
     .water-ripple {
       position: absolute;
       left: 50%;
       bottom: -22vh;
       width: 145vmax;
-      height: 40vh;
+      height: 38vh;
       transform: translateX(-50%);
       border-radius: 48% 52% 0 0;
       background: var(--fx-water);
-      filter: blur(8px);
+      filter: blur(10px);
       opacity: 0;
       transition: opacity 0.4s ease, background 0.35s ease;
-      animation: waveDrift 11s ease-in-out infinite;
+      animation: waveDrift 12s ease-in-out infinite;
     }
     .water-ripple.r2 {
-      bottom: -27vh;
-      animation-duration: 15s;
+      bottom: -28vh;
+      animation-duration: 16s;
       animation-delay: -5s;
     }
-    body[data-fx-water="on"] .water-ripple { opacity: 0.72; }
-    body[data-fx-water="on"] .water-ripple.r2 { opacity: 0.42; }
-
+    body[data-fx-water="on"] .water-ripple { opacity: 0.65; }
+    body[data-fx-water="on"] .water-ripple.r2 { opacity: 0.38; }
     @keyframes waveDrift {
       0%, 100% { transform: translateX(-52%) translateY(0) scaleY(1); }
-      50% { transform: translateX(-48%) translateY(-14px) scaleY(1.06); }
+      50% { transform: translateX(-48%) translateY(-12px) scaleY(1.05); }
     }
 
+    /* Burung terbang */
     .bird-flock {
       position: absolute;
       inset: 0;
@@ -235,7 +290,6 @@
       transition: opacity 0.4s ease;
     }
     body[data-fx-birds="on"] .bird-flock { opacity: 1; }
-
     .bird {
       position: absolute;
       left: -12vw;
@@ -247,14 +301,14 @@
     .bird path {
       fill: none;
       stroke: currentColor;
-      stroke-width: 2.3;
+      stroke-width: 2.2;
       stroke-linecap: round;
       animation: wingFlap 0.9s ease-in-out infinite;
       transform-origin: center;
     }
     @keyframes birdFly {
       0% { transform: translate3d(-10vw, 0, 0) scale(var(--scale, 1)); }
-      50% { transform: translate3d(55vw, -22px, 0) scale(var(--scale, 1)); }
+      50% { transform: translate3d(55vw, -20px, 0) scale(var(--scale, 1)); }
       100% { transform: translate3d(115vw, 8px, 0) scale(var(--scale, 1)); }
     }
     @keyframes wingFlap {
@@ -271,9 +325,7 @@
       box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42);
     }
 
-    .glow-effect {
-      box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.35);
-    }
+    .glow-effect { box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.35); }
 
     @keyframes policeStrobe {
       0% { background-color: #ef4444; box-shadow: 0 0 15px #ef4444; }
@@ -286,20 +338,14 @@
       0% { transform: translateY(0%); }
       100% { transform: translateY(-50%); }
     }
-    .live-scoring-container {
-      height: 360px;
-      overflow: hidden;
-      position: relative;
-    }
+    .live-scoring-container { height: 360px; overflow: hidden; position: relative; }
     .live-scoring-track {
       display: flex;
       flex-direction: column;
       will-change: transform;
       animation: autoScrollUp 18s linear infinite;
     }
-    .live-scoring-track:hover {
-      animation-play-state: paused;
-    }
+    .live-scoring-track:hover { animation-play-state: paused; }
 
     .race-track-container {
       position: relative;
@@ -381,7 +427,6 @@
       align-items: center;
       z-index: 10;
     }
-
     .racing-exhaust-smoke {
       font-size: 11px;
       margin-right: -4px;
@@ -393,13 +438,7 @@
       50% { transform: scale(1.2) translateX(-5px); opacity: 0.8; }
       100% { transform: scale(1.5) translateX(-10px); opacity: 0; }
     }
-
-    .car-icon-wrapper {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-    }
-
+    .car-icon-wrapper { position: relative; display: inline-flex; align-items: center; }
     .winner-flag-behind {
       position: absolute;
       right: -8px;
@@ -414,13 +453,11 @@
       0% { transform: scaleX(-1) skewX(8deg) rotate(-4deg); }
       100% { transform: scaleX(-1) skewX(-12deg) rotate(8deg); }
     }
-
     .car-body {
       font-size: 26px;
       transform: scaleX(-1);
       filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85)) contrast(1.3);
     }
-
     .headlight-beam-white {
       position: absolute;
       right: -26px;
@@ -432,7 +469,6 @@
       pointer-events: none;
       z-index: 13;
     }
-
     .spinning-wheels {
       position: absolute;
       bottom: 1px;
@@ -441,7 +477,6 @@
       animation: wheelSpin 0.2s linear infinite;
     }
     @keyframes wheelSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-
     .driver-avatar {
       position: absolute;
       top: -4px;
@@ -450,7 +485,6 @@
       z-index: 14;
       filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
     }
-
     .lane-scoreboard {
       position: absolute;
       right: 16px;
@@ -462,21 +496,8 @@
       padding: 4px 10px;
       border-radius: 8px;
     }
-    .lane-name {
-      font-size: 11px;
-      font-weight: 700;
-      color: #fbbf24;
-      margin-right: 8px;
-      white-space: nowrap;
-    }
-    .lane-score {
-      font-size: 11px;
-      font-weight: 900;
-      padding: 2px 7px;
-      border-radius: 5px;
-      color: #fff;
-    }
-
+    .lane-name { font-size: 11px; font-weight: 700; color: #fbbf24; margin-right: 8px; white-space: nowrap; }
+    .lane-score { font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 5px; color: #fff; }
     .finish-line-inner {
       position: absolute;
       right: 130px;
@@ -498,34 +519,18 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .bg-animated-canvas, .lightning-flash, .rain-layer, .water-ripple, .bird, .bird path, .police-light, .live-scoring-track, .race-lane {
+      .bg-animated-canvas, .theme-anim, .rain-layer, .water-ripple, .bird, .bird path, .police-light, .live-scoring-track, .race-lane {
         animation: none !important;
       }
     }
 
     @media print {
-      .fx-layer, #themeSwitcherBar, #btnCircuitMode, button[title="Full Screen"] {
-        display: none !important;
-      }
-      body {
-        background: #ffffff !important;
-        color: #000000 !important;
-      }
-      .glass-card {
-        background: #ffffff !important;
-        color: #000000 !important;
-        box-shadow: none !important;
-      }
-      .live-scoring-container {
-        height: auto !important;
-        overflow: visible !important;
-      }
-      .live-scoring-track {
-        animation: none !important;
-      }
-      #tabelBodyB {
-        display: none !important;
-      }
+      .fx-layer, #themeSwitcherBar, #btnCircuitMode, button[title="Full Screen"] { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .glass-card { background: #ffffff !important; color: #000000 !important; box-shadow: none !important; }
+      .live-scoring-container { height: auto !important; overflow: visible !important; }
+      .live-scoring-track { animation: none !important; }
+      #tabelBodyB { display: none !important; }
     }
   </style>
 </head>
@@ -533,7 +538,11 @@
 
   <div class="fx-layer" aria-hidden="true">
     <div class="bg-animated-canvas"></div>
-    <div class="lightning-flash"></div>
+    <div class="theme-anim anim-radar"></div>
+    <div class="theme-anim anim-sunrays"></div>
+    <div class="theme-anim anim-ribbons"></div>
+    <div class="theme-anim anim-rings"></div>
+    <div class="theme-anim anim-scanlines"></div>
     <div class="rain-layer"></div>
     <div class="water-ripple"></div>
     <div class="water-ripple r2"></div>
@@ -588,9 +597,12 @@
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 w-full flex-grow space-y-5 relative z-10">
 
-      <!-- BAR PILIHAN 5 TAMPILAN + TOGGLE EFEK -->
+      <!-- BAR PILIHAN 5 TAMPILAN + TOGGLE EFEK & MUSIK -->
       <div id="themeSwitcherBar" class="glass-card rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-extrabold uppercase tracking-wider">🎨 Pilih Tampilan (5 Mode):</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider">🎨 Pilih Tampilan (5 Mode):</span>
+          <span id="lblMusicTrack" class="text-[11px] px-2 py-0.5 rounded-md bg-black/30 border border-white/15 text-amber-200">♪ Ambient Synth</span>
+        </div>
         <div class="flex flex-wrap gap-1.5 items-center" id="themeSwitcherGroup">
           <button type="button" data-theme-btn="midnight-command" onclick="applyTheme('midnight-command')"
             class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">1. Midnight Command</button>
@@ -602,6 +614,8 @@
             class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">4. Emerald Cascade</button>
           <button type="button" data-theme-btn="mocha-chrome-neon" onclick="applyTheme('mocha-chrome-neon')"
             class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">5. Mocha Chrome Neon</button>
+          <button type="button" id="btnToggleMusic" onclick="toggleMusic()"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-emerald-300/40 bg-emerald-500/15 hover:bg-emerald-500/25 transition">🎵 Musik: OFF</button>
           <button type="button" id="btnToggleRain" onclick="toggleEffect('rain')"
             class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-indigo-300/40 bg-indigo-500/15 hover:bg-indigo-500/25 transition">🌧️ Hujan: ON</button>
           <button type="button" id="btnToggleWater" onclick="toggleEffect('water')"
@@ -697,18 +711,25 @@
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
     const THEME_STORAGE_KEY = "PITUA_LOGIN_THEME";
     const FX_STORAGE_KEY = "PITUA_LIVE_FX";
+    const MUSIC_STORAGE_KEY = "PITUA_LIVE_MUSIC";
 
-    const THEME_FX_DEFAULTS = {
-      "midnight-command":  { rain: "on",  water: "on",  birds: "on"  },
-      "solaris-obsidian":  { rain: "on",  water: "off", birds: "on"  },
-      "crimson-heritage":  { rain: "on",  water: "off", birds: "on"  },
-      "emerald-cascade":   { rain: "on",  water: "on",  birds: "on"  },
-      "mocha-chrome-neon": { rain: "on",  water: "on",  birds: "off" }
+    const THEME_CONFIG = {
+      "midnight-command":  { label: "♪ Ambient Synth",    fx: { rain: "on",  water: "on",  birds: "on"  }, notes: [196.0, 233.08, 293.66, 349.23], wave: "sine",     tempoMs: 1400, gain: 0.045 },
+      "solaris-obsidian":  { label: "♪ Warm Marimba Pad", fx: { rain: "off", water: "off", birds: "on"  }, notes: [261.63, 329.63, 392.0, 493.88], wave: "triangle", tempoMs: 1050, gain: 0.05  },
+      "crimson-heritage":  { label: "♪ Pentatonic Gong",  fx: { rain: "off", water: "off", birds: "on"  }, notes: [146.83, 174.61, 220.0, 261.63], wave: "triangle", tempoMs: 1550, gain: 0.048 },
+      "emerald-cascade":   { label: "♪ Kalimba Embun",    fx: { rain: "on",  water: "on",  birds: "on"  }, notes: [293.66, 369.99, 440.0, 587.33], wave: "sine",     tempoMs: 920,  gain: 0.042 },
+      "mocha-chrome-neon": { label: "♪ Lo-Fi Pulse",      fx: { rain: "on",  water: "on",  birds: "off" }, notes: [220.0, 261.63, 329.63, 392.0],  wave: "sawtooth", tempoMs: 1180, gain: 0.022 }
     };
 
     let cachedData = [];
     let isCircuitView = false;
+    let currentTheme = "solaris-obsidian";
     let currentFx = { rain: "on", water: "on", birds: "on" };
+    let musicEnabled = false;
+    let audioCtx = null;
+    let musicTimer = null;
+    let noteStep = 0;
+
     const neonColors = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#a855f7', '#06b6d4', '#ec4899', '#f97316'];
     const colorFilters = [
       'hue-rotate(0deg) drop-shadow(0 0 10px #6366f1) saturate(2)',
@@ -721,6 +742,66 @@
       return String(val ?? "").replace(/[&<>"']/g, m => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
+    }
+
+    function playThemeNote() {
+      if (!musicEnabled || !audioCtx) return;
+      const cfg = THEME_CONFIG[currentTheme] || THEME_CONFIG["solaris-obsidian"];
+      const now = audioCtx.currentTime;
+      const freq = cfg.notes[noteStep % cfg.notes.length];
+      noteStep++;
+
+      const osc = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+
+      osc.type = cfg.wave;
+      osc.frequency.setValueAtTime(freq, now);
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(currentTheme === "mocha-chrome-neon" ? 680 : 1250, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(cfg.gain, now + 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + (cfg.tempoMs / 1000) * 1.35);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + (cfg.tempoMs / 1000) * 1.4);
+    }
+
+    function restartMusicLoop() {
+      if (musicTimer) {
+        clearInterval(musicTimer);
+        musicTimer = null;
+      }
+      if (!musicEnabled) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+
+      const cfg = THEME_CONFIG[currentTheme] || THEME_CONFIG["solaris-obsidian"];
+      playThemeNote();
+      musicTimer = setInterval(playThemeNote, cfg.tempoMs);
+    }
+
+    function updateMusicUi() {
+      const btn = document.getElementById("btnToggleMusic");
+      const lbl = document.getElementById("lblMusicTrack");
+      const cfg = THEME_CONFIG[currentTheme] || THEME_CONFIG["solaris-obsidian"];
+      if (btn) btn.textContent = `🎵 Musik: ${musicEnabled ? "ON" : "OFF"}`;
+      if (lbl) lbl.textContent = `${cfg.label} ${musicEnabled ? "• Aktif" : ""}`;
+    }
+
+    function toggleMusic() {
+      musicEnabled = !musicEnabled;
+      try { localStorage.setItem(MUSIC_STORAGE_KEY, musicEnabled ? "on" : "off"); } catch (e) {}
+      updateMusicUi();
+      restartMusicLoop();
     }
 
     function renderBirdFlock() {
@@ -771,18 +852,12 @@
     }
 
     function applyTheme(themeName, keepCustomFx) {
-      const validThemes = [
-        "midnight-command",
-        "solaris-obsidian",
-        "crimson-heritage",
-        "emerald-cascade",
-        "mocha-chrome-neon"
-      ];
-      const chosen = validThemes.includes(themeName) ? themeName : "solaris-obsidian";
+      const chosen = Object.prototype.hasOwnProperty.call(THEME_CONFIG, themeName)
+        ? themeName
+        : "solaris-obsidian";
+      currentTheme = chosen;
       document.body.setAttribute("data-theme", chosen);
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, chosen);
-      } catch (e) {}
+      try { localStorage.setItem(THEME_STORAGE_KEY, chosen); } catch (e) {}
 
       document.querySelectorAll("[data-theme-btn]").forEach(btn => {
         const active = btn.getAttribute("data-theme-btn") === chosen;
@@ -792,20 +867,24 @@
       });
 
       if (!keepCustomFx) {
-        applyFx(THEME_FX_DEFAULTS[chosen] || { rain: "on", water: "on", birds: "on" }, true);
+        applyFx(THEME_CONFIG[chosen].fx, true);
       }
+      updateMusicUi();
+      if (musicEnabled) restartMusicLoop();
     }
 
-    (function initSavedThemeAndFx() {
+    (function initSavedThemeFxAndMusic() {
       renderBirdFlock();
       let savedTheme = "solaris-obsidian";
       let savedFx = null;
       try {
         savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "solaris-obsidian";
         savedFx = JSON.parse(localStorage.getItem(FX_STORAGE_KEY) || "null");
+        musicEnabled = localStorage.getItem(MUSIC_STORAGE_KEY) === "on";
       } catch (e) {}
       applyTheme(savedTheme, Boolean(savedFx));
       if (savedFx) applyFx(savedFx, false);
+      updateMusicUi();
     })();
 
     function formatNilai(val) {
@@ -979,9 +1058,7 @@
       dataList.forEach(item => {
         const jabLabel = String(item.jabatan || "Tanpa Jabatan").trim() || "Tanpa Jabatan";
         const key = jabLabel.toLowerCase();
-        if (!grupJabatan.has(key)) {
-          grupJabatan.set(key, { label: jabLabel, items: [] });
-        }
+        if (!grupJabatan.has(key)) grupJabatan.set(key, { label: jabLabel, items: [] });
         grupJabatan.get(key).items.push(item);
       });
 
