@@ -8,124 +8,112 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-base: #020617;
-      --bg-overlay: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 42%),
-                    radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.2), transparent 45%);
+      --bg-base: #0b1120;
+      --bg-motion: linear-gradient(125deg, #1d4ed8 0%, #0f172a 32%, #4338ca 64%, #0284c7 100%);
+      --orb-1: rgba(56, 189, 248, 0.45);
+      --orb-2: rgba(129, 140, 248, 0.42);
       --header-bg: rgba(15, 23, 42, 0.9);
-      --header-border: rgba(255, 255, 255, 0.08);
+      --header-border: rgba(129, 140, 248, 0.45);
       --header-text: #ffffff;
-      --card-bg: rgba(15, 23, 42, 0.9);
-      --card-border: rgba(255, 255, 255, 0.08);
+      --card-bg: rgba(15, 23, 42, 0.88);
+      --card-border: rgba(255, 255, 255, 0.14);
       --card-text: #f1f5f9;
-      --muted-text: #94a3b8;
+      --muted-text: #cbd5e1;
       --accent: #4f46e5;
-      --accent-hover: #4338ca;
-      --accent-text: #ffffff;
       --highlight-text: #fbbf24;
-      --fx-water: rgba(56, 189, 248, 0.22);
-      --fx-bird: rgba(226, 232, 240, 0.65);
+      --fx-water: rgba(125, 211, 252, 0.28);
+      --fx-bird: rgba(255, 255, 255, 0.78);
       --font-display: 'Inter', sans-serif;
       --font-body: 'Inter', sans-serif;
     }
 
     body[data-theme="midnight-command"] {
-      --bg-base: #020617;
-      --bg-overlay: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 42%),
-                    radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.22), transparent 45%);
-      --header-bg: rgba(15, 23, 42, 0.92);
-      --header-border: rgba(99, 102, 241, 0.4);
+      --bg-base: #091326;
+      --bg-motion: linear-gradient(125deg, #0284c7 0%, #1e1b4b 35%, #3730a3 68%, #0f766e 100%);
+      --orb-1: rgba(56, 189, 248, 0.48);
+      --orb-2: rgba(129, 140, 248, 0.45);
+      --header-bg: rgba(15, 23, 42, 0.9);
+      --header-border: rgba(99, 102, 241, 0.5);
       --header-text: #ffffff;
-      --card-bg: rgba(15, 23, 42, 0.9);
-      --card-border: rgba(255, 255, 255, 0.08);
+      --card-bg: rgba(15, 23, 42, 0.88);
+      --card-border: rgba(148, 163, 184, 0.25);
       --card-text: #f1f5f9;
-      --muted-text: #94a3b8;
-      --accent: #4f46e5;
-      --accent-hover: #4338ca;
-      --accent-text: #ffffff;
-      --highlight-text: #fbbf24;
-      --fx-water: rgba(56, 189, 248, 0.24);
-      --fx-bird: rgba(199, 210, 254, 0.62);
+      --muted-text: #cbd5e1;
+      --fx-water: rgba(56, 189, 248, 0.3);
+      --fx-bird: rgba(224, 231, 255, 0.8);
       --font-display: 'Inter', sans-serif;
       --font-body: 'Inter', sans-serif;
     }
 
+    /* Perpaduan cerah/hangat bergerak seperti screenshot index.html */
     body[data-theme="solaris-obsidian"] {
-      --bg-base: #1c1008;
-      --bg-overlay: linear-gradient(135deg, rgba(254, 240, 138, 0.16) 0%, rgba(251, 146, 60, 0.16) 50%, rgba(234, 88, 12, 0.22) 100%);
-      --header-bg: rgba(24, 14, 7, 0.94);
-      --header-border: rgba(251, 191, 36, 0.45);
+      --bg-base: #2a1405;
+      --bg-motion: linear-gradient(125deg, #fde047 0%, #f59e0b 32%, #ea580c 62%, #451a03 100%);
+      --orb-1: rgba(254, 240, 138, 0.65);
+      --orb-2: rgba(251, 146, 60, 0.55);
+      --header-bg: rgba(24, 14, 7, 0.9);
+      --header-border: rgba(251, 191, 36, 0.65);
       --header-text: #fef08a;
-      --card-bg: rgba(24, 16, 12, 0.92);
-      --card-border: rgba(251, 191, 36, 0.35);
+      --card-bg: rgba(24, 16, 12, 0.88);
+      --card-border: rgba(251, 191, 36, 0.45);
       --card-text: #fffbeb;
       --muted-text: #fde68a;
-      --accent: #f59e0b;
-      --accent-hover: #d97706;
-      --accent-text: #09090b;
-      --highlight-text: #fde047;
-      --fx-water: rgba(251, 146, 60, 0.16);
-      --fx-bird: rgba(254, 240, 138, 0.8);
+      --fx-water: rgba(254, 240, 138, 0.24);
+      --fx-bird: rgba(255, 251, 235, 0.92);
       --font-display: 'Space Grotesk', sans-serif;
       --font-body: 'Plus Jakarta Sans', sans-serif;
     }
 
     body[data-theme="crimson-heritage"] {
-      --bg-base: #2a0a0a;
-      --bg-overlay: linear-gradient(180deg, rgba(185, 28, 28, 0.35) 0%, rgba(127, 29, 29, 0.25) 55%, rgba(15, 23, 42, 0.92) 100%);
-      --header-bg: rgba(127, 29, 29, 0.94);
-      --header-border: rgba(254, 202, 202, 0.35);
+      --bg-base: #3b0707;
+      --bg-motion: linear-gradient(125deg, #f97316 0%, #dc2626 36%, #7f1d1d 68%, #fbbf24 100%);
+      --orb-1: rgba(254, 202, 202, 0.45);
+      --orb-2: rgba(251, 191, 36, 0.42);
+      --header-bg: rgba(127, 29, 29, 0.92);
+      --header-border: rgba(254, 202, 202, 0.5);
       --header-text: #ffffff;
-      --card-bg: rgba(69, 10, 10, 0.9);
-      --card-border: rgba(254, 202, 202, 0.25);
+      --card-bg: rgba(69, 10, 10, 0.88);
+      --card-border: rgba(254, 202, 202, 0.35);
       --card-text: #ffffff;
       --muted-text: #fecaca;
-      --accent: #dc2626;
-      --accent-hover: #b91c1c;
-      --accent-text: #ffffff;
-      --highlight-text: #fde047;
-      --fx-water: rgba(248, 113, 113, 0.16);
-      --fx-bird: rgba(254, 226, 226, 0.78);
+      --fx-water: rgba(254, 202, 202, 0.22);
+      --fx-bird: rgba(254, 249, 195, 0.88);
       --font-display: 'Cinzel', serif;
       --font-body: 'Inter', sans-serif;
     }
 
     body[data-theme="emerald-cascade"] {
-      --bg-base: #062825;
-      --bg-overlay: linear-gradient(135deg, rgba(13, 148, 136, 0.25) 0%, rgba(20, 184, 166, 0.18) 55%, rgba(254, 243, 199, 0.12) 100%);
-      --header-bg: rgba(17, 94, 89, 0.94);
-      --header-border: rgba(153, 246, 228, 0.35);
+      --bg-base: #063b36;
+      --bg-motion: linear-gradient(125deg, #a7f3d0 0%, #14b8a6 36%, #0f766e 68%, #fef08a 100%);
+      --orb-1: rgba(153, 246, 228, 0.55);
+      --orb-2: rgba(254, 240, 138, 0.35);
+      --header-bg: rgba(17, 94, 89, 0.92);
+      --header-border: rgba(153, 246, 228, 0.5);
       --header-text: #fefce8;
-      --card-bg: rgba(19, 78, 74, 0.9);
-      --card-border: rgba(153, 246, 228, 0.28);
+      --card-bg: rgba(19, 78, 74, 0.88);
+      --card-border: rgba(153, 246, 228, 0.38);
       --card-text: #fefce8;
       --muted-text: #ccfbf1;
-      --accent: #0d9488;
-      --accent-hover: #0f766e;
-      --accent-text: #ffffff;
-      --highlight-text: #fef08a;
-      --fx-water: rgba(94, 234, 212, 0.28);
-      --fx-bird: rgba(240, 253, 250, 0.76);
+      --fx-water: rgba(153, 246, 228, 0.34);
+      --fx-bird: rgba(240, 253, 250, 0.88);
       --font-display: 'Plus Jakarta Sans', sans-serif;
       --font-body: 'Plus Jakarta Sans', sans-serif;
     }
 
     body[data-theme="mocha-chrome-neon"] {
-      --bg-base: #1c1009;
-      --bg-overlay: radial-gradient(circle at 20% 20%, rgba(120, 68, 33, 0.45), transparent 48%),
-                    radial-gradient(circle at 80% 75%, rgba(34, 211, 238, 0.14), transparent 45%);
-      --header-bg: rgba(28, 15, 9, 0.94);
-      --header-border: rgba(103, 232, 249, 0.35);
+      --bg-base: #26130a;
+      --bg-motion: linear-gradient(125deg, #9a3412 0%, #451a03 34%, #0e7490 68%, #f59e0b 100%);
+      --orb-1: rgba(103, 232, 249, 0.42);
+      --orb-2: rgba(245, 158, 11, 0.46);
+      --header-bg: rgba(28, 15, 9, 0.92);
+      --header-border: rgba(103, 232, 249, 0.5);
       --header-text: #e2e8f0;
-      --card-bg: rgba(38, 22, 14, 0.92);
-      --card-border: rgba(103, 232, 249, 0.28);
+      --card-bg: rgba(38, 22, 14, 0.88);
+      --card-border: rgba(103, 232, 249, 0.36);
       --card-text: #f8fafc;
       --muted-text: #cbd5e1;
-      --accent: #06b6d4;
-      --accent-hover: #0891b2;
-      --accent-text: #090d16;
-      --highlight-text: #67e8f9;
-      --fx-water: rgba(34, 211, 238, 0.22);
-      --fx-bird: rgba(165, 243, 252, 0.68);
+      --fx-water: rgba(103, 232, 249, 0.28);
+      --fx-bird: rgba(224, 242, 254, 0.84);
       --font-display: 'Orbitron', sans-serif;
       --font-body: 'Space Grotesk', sans-serif;
     }
@@ -133,9 +121,7 @@
     body {
       font-family: var(--font-body);
       background-color: var(--bg-base);
-      background-image: var(--bg-overlay);
       color: var(--card-text);
-      transition: background 0.35s ease, color 0.25s ease;
       overflow-x: hidden;
     }
 
@@ -143,13 +129,56 @@
       font-family: var(--font-display);
     }
 
-    /* Layer Efek Burung Terbang & Riak Air */
+    /* Layer Latar Bergerak + Orb Cahaya + Riak Air + Burung Terbang */
     .fx-layer {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
+    }
+
+    .bg-animated-canvas {
+      position: absolute;
+      inset: -18%;
+      background: var(--bg-motion);
+      background-size: 260% 260%;
+      animation: bgPan 18s ease-in-out infinite alternate;
+      filter: saturate(1.18) brightness(0.92);
+      transition: background 0.45s ease;
+    }
+
+    @keyframes bgPan {
+      0% { background-position: 0% 20%; transform: scale(1.02) rotate(-1deg); }
+      50% { background-position: 65% 75%; transform: scale(1.08) rotate(1deg); }
+      100% { background-position: 100% 30%; transform: scale(1.04) rotate(-0.5deg); }
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(65px);
+      opacity: 0.72;
+      animation: orbFloat 14s ease-in-out infinite alternate;
+    }
+    .ambient-orb.o1 {
+      width: 46vmax;
+      height: 46vmax;
+      top: -12vmax;
+      left: -10vmax;
+      background: var(--orb-1);
+    }
+    .ambient-orb.o2 {
+      width: 42vmax;
+      height: 42vmax;
+      right: -12vmax;
+      bottom: 8vmax;
+      background: var(--orb-2);
+      animation-delay: -6s;
+    }
+    @keyframes orbFloat {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(5vw, -4vh, 0) scale(1.14); }
     }
 
     .water-ripple {
@@ -171,8 +200,8 @@
       animation-duration: 15s;
       animation-delay: -5s;
     }
-    body[data-fx-water="on"] .water-ripple { opacity: 0.9; }
-    body[data-fx-water="on"] .water-ripple.r2 { opacity: 0.55; }
+    body[data-fx-water="on"] .water-ripple { opacity: 0.92; }
+    body[data-fx-water="on"] .water-ripple.r2 { opacity: 0.58; }
 
     @keyframes waveDrift {
       0%, 100% { transform: translateX(-52%) translateY(0) scaleY(1); }
@@ -219,11 +248,11 @@
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--card-border);
       color: var(--card-text);
-      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42);
     }
 
     .glow-effect {
-      box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.3);
+      box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.35);
     }
 
     @keyframes policeStrobe {
@@ -449,7 +478,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .water-ripple, .bird, .bird path, .police-light, .live-scoring-track, .race-lane {
+      .bg-animated-canvas, .ambient-orb, .water-ripple, .bird, .bird path, .police-light, .live-scoring-track, .race-lane {
         animation: none !important;
       }
     }
@@ -480,9 +509,12 @@
     }
   </style>
 </head>
-<body data-theme="midnight-command" data-fx-water="on" data-fx-birds="on" class="min-h-screen flex flex-col justify-between relative selection:bg-indigo-500 selection:text-white">
+<body data-theme="solaris-obsidian" data-fx-water="on" data-fx-birds="on" class="min-h-screen flex flex-col justify-between relative selection:bg-amber-400 selection:text-slate-950">
 
   <div class="fx-layer" aria-hidden="true">
+    <div class="bg-animated-canvas"></div>
+    <div class="ambient-orb o1"></div>
+    <div class="ambient-orb o2"></div>
     <div class="water-ripple"></div>
     <div class="water-ripple r2"></div>
     <div class="bird-flock" id="birdFlock"></div>
@@ -500,7 +532,7 @@
               class="w-10 h-10 sm:w-11 sm:h-11 object-cover rounded-xl border border-indigo-500/40 bg-slate-800 shadow">
           </div>
           <div>
-            <h1 id="judulUtamaPublik" class="font-display-theme text-sm sm:text-lg lg:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-indigo-200 to-indigo-400 bg-clip-text text-transparent">
+            <h1 id="judulUtamaPublik" class="font-display-theme text-sm sm:text-lg lg:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-amber-100 to-amber-300 bg-clip-text text-transparent">
               Live Score PITUA DESA
             </h1>
             <p id="subKopInstansi" class="text-[10px] sm:text-xs text-emerald-400 font-semibold uppercase tracking-wide">
@@ -538,7 +570,7 @@
 
       <!-- BAR PILIHAN 5 TAMPILAN + TOGGLE EFEK -->
       <div id="themeSwitcherBar" class="glass-card rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-extrabold uppercase tracking-wider">🎨 Tema Tampilan:</span>
+        <span class="text-xs font-extrabold uppercase tracking-wider">🎨 Pilih Tampilan (5 Mode):</span>
         <div class="flex flex-wrap gap-1.5 items-center" id="themeSwitcherGroup">
           <button type="button" data-theme-btn="midnight-command" onclick="applyTheme('midnight-command')"
             class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">1. Midnight Command</button>
@@ -720,7 +752,7 @@
         "emerald-cascade",
         "mocha-chrome-neon"
       ];
-      const chosen = validThemes.includes(themeName) ? themeName : "midnight-command";
+      const chosen = validThemes.includes(themeName) ? themeName : "solaris-obsidian";
       document.body.setAttribute("data-theme", chosen);
       try {
         localStorage.setItem(THEME_STORAGE_KEY, chosen);
@@ -740,10 +772,10 @@
 
     (function initSavedThemeAndFx() {
       renderBirdFlock();
-      let savedTheme = "midnight-command";
+      let savedTheme = "solaris-obsidian";
       let savedFx = null;
       try {
-        savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "midnight-command";
+        savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "solaris-obsidian";
         savedFx = JSON.parse(localStorage.getItem(FX_STORAGE_KEY) || "null");
       } catch (e) {}
       applyTheme(savedTheme, Boolean(savedFx));
