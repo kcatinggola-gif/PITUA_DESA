@@ -549,15 +549,16 @@
       "mocha-chrome-neon": { name: "Mocha Chrome Neon" }
     };
 
+    // Hijau tua diganti Orange terang agar kontras dari hijau muda di lintasan motor
     const colorPalette = [
       { name: "Electric Violet", hex: "#7c3aed", light: "#ddd6fe", pillBg: "#7c3aed", pillText: "#ffffff" },
-      { name: "Vivid Orange",    hex: "#ea580c", light: "#fed7aa", pillBg: "#ea580c", pillText: "#ffffff" },
+      { name: "Vivid Orange",    hex: "#f97316", light: "#ffedd5", pillBg: "#f97316", pillText: "#0f172a" },
       { name: "Hot Pink",        hex: "#e11d48", light: "#fbcfe8", pillBg: "#e11d48", pillText: "#ffffff" },
       { name: "Electric Cyan",   hex: "#0284c7", light: "#bae6fd", pillBg: "#0284c7", pillText: "#ffffff" },
       { name: "Solar Yellow",    hex: "#ca8a04", light: "#fef08a", pillBg: "#ca8a04", pillText: "#0f172a" },
       { name: "Neon Lime",       hex: "#65a30d", light: "#d9f99d", pillBg: "#65a30d", pillText: "#0f172a" },
       { name: "Royal Indigo",    hex: "#4f46e5", light: "#c7d2fe", pillBg: "#4f46e5", pillText: "#ffffff" },
-      { name: "Aqua Mint",       hex: "#047857", light: "#a7f3d0", pillBg: "#047857", pillText: "#ffffff" }
+      { name: "Sunset Amber",    hex: "#ea580c", light: "#fed7aa", pillBg: "#ea580c", pillText: "#ffffff" }
     ];
 
     const ENGINE_PROFILES = [
@@ -578,6 +579,7 @@
     let pendingStageUpdates = [];
     let lastStageAnnouncedKey = "";
     let lastPeriodicFinalAnnounceMs = 0;
+    let hasAnnouncedAllScoresComplete = false;
     let isCircuitView = false;
     let currentTheme = "solaris-obsidian";
     let aiVoiceEnabled = false;
@@ -636,6 +638,14 @@
           }
         }
         racerColorMap.set(k, chosen);
+      } else {
+        // Migrasi otomatis jika sebelumnya tersimpan hijau tua (#047857)
+        const existing = racerColorMap.get(k);
+        if (existing && existing.hex === "#047857") {
+          const replacement = colorPalette[1];
+          racerColorMap.set(k, replacement);
+          return replacement;
+        }
       }
       return racerColorMap.get(k);
     }
@@ -660,6 +670,10 @@
 
     function isParticipantExamComplete(item) {
       return Number(item.umum || 0) > 0 && Number(item.admin || 0) > 0 && Number(item.wawancara || 0) > 0 && Number(item.praktik || 0) > 0;
+    }
+
+    function areAllScoresComplete(list) {
+      return Array.isArray(list) && list.length > 0 && list.every(isParticipantExamComplete);
     }
 
     function getCompletedFormations(list) {
@@ -802,10 +816,7 @@
       const prof = getCurrentEngineProfile();
       const btn = document.getElementById("btnEngineProfile");
       if (btn) btn.textContent = `🎛️ Suara: ${prof.label}`;
-      if (raceEngineActive) {
-        stopContinuousRaceEngine();
-        startContinuousRaceEngine();
-      }
+      if (raceEngineActive) { stopContinuousRaceEngine(); startContinuousRaceEngine(); }
       triggerHardRevBurst(1.25);
     }
 
@@ -815,47 +826,27 @@
       const prof = getCurrentEngineProfile();
       raceEngineActive = true;
 
-      const oscA = ctx.createOscillator();
-      const oscB = ctx.createOscillator();
-      const lfo = ctx.createOscillator();
-      const lfoGain = ctx.createGain();
-      const filter = ctx.createBiquadFilter();
-      const masterGain = ctx.createGain();
+      const oscA = ctx.createOscillator(), oscB = ctx.createOscillator(), lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain(), filter = ctx.createBiquadFilter(), masterGain = ctx.createGain();
 
-      oscA.type = prof.typeA;
-      oscB.type = prof.typeB;
-      oscA.frequency.value = prof.base;
-      oscB.frequency.value = prof.base * prof.sub;
+      oscA.type = prof.typeA; oscB.type = prof.typeB;
+      oscA.frequency.value = prof.base; oscB.frequency.value = prof.base * prof.sub;
 
-      lfo.type = "sine";
-      lfo.frequency.value = prof.lfoRate;
-      lfoGain.gain.value = 18;
-      lfo.connect(lfoGain);
-      lfoGain.connect(oscA.frequency);
+      lfo.type = "sine"; lfo.frequency.value = prof.lfoRate; lfoGain.gain.value = 18;
+      lfo.connect(lfoGain); lfoGain.connect(oscA.frequency);
 
-      filter.type = "lowpass";
-      filter.frequency.value = prof.filterBase;
-      filter.Q.value = 2.6;
-
+      filter.type = "lowpass"; filter.frequency.value = prof.filterBase; filter.Q.value = 2.6;
       masterGain.gain.value = 0.065;
 
-      oscA.connect(filter);
-      oscB.connect(filter);
-      filter.connect(masterGain);
-      masterGain.connect(ctx.destination);
-
-      oscA.start();
-      oscB.start();
-      lfo.start();
-
+      oscA.connect(filter); oscB.connect(filter); filter.connect(masterGain); masterGain.connect(ctx.destination);
+      oscA.start(); oscB.start(); lfo.start();
       raceEngineNodes = [oscA, oscB, lfo];
       let gear = 0;
 
       raceModTimer = setInterval(() => {
         if (!raceEngineActive || !audioCtx) return;
         gear = (gear + 1) % 6;
-        const now = audioCtx.currentTime;
-        const shiftDrop = gear === 0 ? 0.72 : 1 + gear * 0.09;
+        const now = audioCtx.currentTime, shiftDrop = gear === 0 ? 0.72 : 1 + gear * 0.09;
         const targetFreq = prof.base * shiftDrop + (Math.random() * 14 - 7);
         oscA.frequency.setTargetAtTime(targetFreq, now, 0.05);
         oscB.frequency.setTargetAtTime(targetFreq * prof.sub, now, 0.05);
@@ -874,25 +865,14 @@
     function triggerHardRevBurst(intensity = 1.35) {
       const ctx = ensureAudioCtx();
       if (!ctx) return;
-      const prof = getCurrentEngineProfile();
-      const now = ctx.currentTime;
-
-      const osc = ctx.createOscillator();
-      const filter = ctx.createBiquadFilter();
-      const gain = ctx.createGain();
+      const prof = getCurrentEngineProfile(), now = ctx.currentTime;
+      const osc = ctx.createOscillator(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
       osc.type = prof.typeA;
       osc.frequency.setValueAtTime(prof.base * 0.9 * intensity, now);
       osc.frequency.exponentialRampToValueAtTime(prof.base * 2.5 * intensity, now + 0.28);
       osc.frequency.exponentialRampToValueAtTime(prof.base * 1.15, now + 0.72);
-
-      filter.type = "bandpass";
-      filter.frequency.setValueAtTime(900, now);
-      filter.Q.value = 1.8;
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.095, now + 0.05);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
-
+      filter.type = "bandpass"; filter.frequency.setValueAtTime(900, now); filter.Q.value = 1.8;
+      gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.095, now + 0.05); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
       osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
       osc.start(now); osc.stop(now + 0.82);
     }
@@ -1165,6 +1145,32 @@
       return true;
     }
 
+    function buildAllScoresCompleteChunks(list) {
+      const groups = groupByJabatan(list);
+      const chunks = [
+        "Hadirin sekalian, kami informasikan bahwa seluruh nilai ujian — baik nilai umum, administrasi, wawancara, maupun komputer atau PIM kadus — saat ini sudah masuk semua. Berikut posisi terakhir perolehan nilai masing-masing formasi."
+      ];
+      groups.forEach(g => {
+        const urutan = g.items
+          .map((item, idx) => `peringkat ${idx + 1}, ${String(item.nama || "Peserta").trim()}, nilai ${formatNilaiSpeechId(item.nilaiAkhir)}`)
+          .join("; ");
+        chunks.push(`Formasi ${g.label}: ${urutan}.`);
+      });
+      return chunks;
+    }
+
+    function announceAllScoresCompleteAI(force = false) {
+      if (!areAllScoresComplete(cachedData)) return false;
+      if (!force && hasAnnouncedAllScoresComplete) return false;
+      hasAnnouncedAllScoresComplete = true;
+      const chunks = buildAllScoresCompleteChunks(cachedData);
+      const cap = document.getElementById("aiCaptionLive");
+      if (cap) cap.textContent = `🎙️ Semua Nilai Masuk: "${chunks.join(" ")}"`;
+      if (!force && !aiVoiceEnabled) return false;
+      speakQueue(chunks, { voiceMode: "female-id", lang: "id-ID", rate: 0.98, pitch: 1.18, duckMusic: true }, () => {});
+      return true;
+    }
+
     function buildPeriodicFinalStandingsChunks(list) {
       if (!hasAnyScoreMovement(list)) return [EMPTY_EXAM_PROLOGUE];
       const groups = groupByJabatan(list), { elapsedMin, remainingMin } = getExamTimeInfo(), idxVar = variationCounter++;
@@ -1187,6 +1193,14 @@
 
     function announcePeriodicFinalSummary(force = false) {
       if (!hasAnyScoreMovement(cachedData)) return false;
+      if (areAllScoresComplete(cachedData)) {
+        const chunks = buildAllScoresCompleteChunks(cachedData);
+        const cap = document.getElementById("aiCaptionLive");
+        if (cap) cap.textContent = `🎙️ Semua Nilai Masuk: "${chunks.join(" ")}"`;
+        if (!force && !aiVoiceEnabled) return false;
+        speakQueue(chunks, { voiceMode: "female-id", lang: "id-ID", rate: 0.98, pitch: 1.18, duckMusic: true }, () => {});
+        return true;
+      }
       const now = Date.now();
       if (!force && (now - lastPeriodicFinalAnnounceMs) < PERIODIC_FINAL_INTERVAL_MS) return false;
       lastPeriodicFinalAnnounceMs = now;
@@ -1199,6 +1213,7 @@
 
     function buildLiveScoreChunks(list) {
       if (!hasAnyScoreMovement(list)) return [EMPTY_EXAM_PROLOGUE];
+      if (areAllScoresComplete(list)) return buildAllScoresCompleteChunks(list);
       const groups = groupByJabatan(list), { elapsedMin, remainingMin } = getExamTimeInfo(), idxVar = variationCounter++;
       const leadPhrases = [
         "Sepertinya peserta atas nama {nama} belajar dan mempersiapkan diri karena nilainya belum ada yang menandingi; apakah peserta lain akan bisa menyusul atau melampaui nilainya, kita tunggu saja.",
@@ -1261,7 +1276,7 @@
       updateAiUi();
       if (aiVoiceEnabled) {
         if (isCircuitView) { startContinuousRaceEngine(); triggerHardRevBurst(1.35); playHornBurst(); if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny(); else startDualGenderMcLoop(true); }
-        else { startLiveScoreMusic(); if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny(); else if (pendingStageUpdates.length > 0) announceStageActivityAI(true); else announceLiveScoreAI(true); }
+        else { startLiveScoreMusic(); if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny(); else if (areAllScoresComplete(cachedData)) announceAllScoresCompleteAI(true); else if (pendingStageUpdates.length > 0) announceStageActivityAI(true); else announceLiveScoreAI(true); }
       } else {
         stopMcLoop(); stopContinuousRaceEngine(); stopChampionshipMusic(); resumeLiveScoreMusicAfterPrologue();
         speechBatchId++; if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -1308,7 +1323,7 @@
         btn.className = "bg-amber-500 hover:bg-amber-400 text-slate-950 p-2 sm:px-3 sm:py-2 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5 border border-amber-300/40 font-extrabold";
         btn.title = "Pindah ke Circuit Mode"; if (lbl) lbl.innerText = "Circuit Mode";
         if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-        if (aiVoiceEnabled) { startLiveScoreMusic(); if (pendingStageUpdates.length > 0) announceStageActivityAI(true); else announceLiveScoreAI(true); }
+        if (aiVoiceEnabled) { startLiveScoreMusic(); if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny(); else if (areAllScoresComplete(cachedData)) announceAllScoresCompleteAI(true); else if (pendingStageUpdates.length > 0) announceStageActivityAI(true); else announceLiveScoreAI(true); }
       }
     }
 
@@ -1345,7 +1360,6 @@
     }
 
     function getCircuitEnvironment(timeSec, sIdx) {
-      // Siklus 28 detik agar perubahan Siang, Malam, Hujan & Salju bergantian lebih terasa di kedua lintasan
       const phase = (timeSec + (sIdx === 0 ? 0 : 14)) % 28;
       if (phase < 8)  return { isNight: false, weatherMode: "clear", label: "Siang Cerah", icon: "☀️" };
       if (phase < 15) return { isNight: true,  weatherMode: "clear", label: "Malam", icon: "🌙" };
@@ -1840,7 +1854,7 @@
 
         cachedData = Array.isArray(json.data) ? json.data : [];
         const hasMovement = hasAnyScoreMovement(cachedData), nextScoreMap = new Map(), nextRankMap = new Map(), groups = groupByJabatan(cachedData);
-        if (!hasMovement) { boostedKeys.clear(); pendingOvertakes = []; prevComponentsByKey.clear(); }
+        if (!hasMovement) { boostedKeys.clear(); pendingOvertakes = []; prevComponentsByKey.clear(); hasAnnouncedAllScoresComplete = false; }
 
         groups.forEach(g => {
           g.items.forEach((item, idx) => {
@@ -1864,7 +1878,7 @@
           if (isCircuitView) renderCircuitMode([]); return;
         }
 
-        document.getElementById('lblStatusLive').innerText = `${cachedData.length} Peserta • ${hasMovement ? 'Live' : 'Menunggu Nilai'}`;
+        document.getElementById('lblStatusLive').innerText = `${cachedData.length} Peserta • ${areAllScoresComplete(cachedData) ? 'Semua Nilai Masuk' : (hasMovement ? 'Live' : 'Menunggu Nilai')}`;
         const sortedForTable = [...cachedData].sort((a, b) => {
           const jabA = (a.jabatan || "-").trim().toLowerCase(), jabB = (b.jabatan || "-").trim().toLowerCase();
           return jabA < jabB ? -1 : jabA > jabB ? 1 : Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0);
@@ -1904,6 +1918,7 @@
           lastScoreSig = sig;
           if (!hasMovement) { if (!isCircuitView) announceLiveScoreAI(false); }
           else if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny();
+          else if (!isCircuitView && areAllScoresComplete(cachedData) && !hasAnnouncedAllScoresComplete) announceAllScoresCompleteAI(false);
           else if (!isCircuitView && pendingStageUpdates.length > 0) announceStageActivityAI(false);
           else if (!isCircuitView) announcePeriodicFinalSummary(false);
         }
