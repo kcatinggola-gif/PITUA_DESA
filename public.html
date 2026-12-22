@@ -545,13 +545,16 @@
       "mocha-chrome-neon": { name: "Mocha Chrome Neon" }
     };
 
+    // Palet kontras & menyala agar tiap kendaraan mudah dibedakan
     const colorPalette = [
-      { name: "Crimson",  hex: "#dc2626", light: "#fca5a5" },
-      { name: "Amber",    hex: "#d97706", light: "#fde68a" },
-      { name: "Emerald",  hex: "#059669", light: "#6ee7b7" },
-      { name: "Magenta",  hex: "#c026d3", light: "#f5d0fe" },
-      { name: "Gold",     hex: "#ca8a04", light: "#fef08a" },
-      { name: "Coral",    hex: "#ea580c", light: "#fed7aa" }
+      { name: "Electric Cyan",  hex: "#06b6d4", light: "#a5f3fc" },
+      { name: "Neon Lime",      hex: "#84cc16", light: "#d9f99d" },
+      { name: "Hot Pink",       hex: "#ec4899", light: "#fbcfe8" },
+      { name: "Solar Yellow",   hex: "#eab308", light: "#fef08a" },
+      { name: "Laser Violet",   hex: "#8b5cf6", light: "#ddd6fe" },
+      { name: "Vivid Orange",   hex: "#f97316", light: "#fed7aa" },
+      { name: "Bright Red",     hex: "#ef4444", light: "#fecaca" },
+      { name: "Aqua Mint",      hex: "#10b981", light: "#a7f3d0" }
     ];
 
     const racerColorMap = new Map();
@@ -619,10 +622,10 @@
           hash = (hash * 31 + k.charCodeAt(i)) >>> 0;
         }
         const usedHexes = new Set(Array.from(racerColorMap.values()).map(c => c.hex));
-        let chosen = colorPalette[hash % colorPalette.length];
+        let chosen = colorPalette[(hash + fallbackIdx) % colorPalette.length];
         if (usedHexes.size < colorPalette.length) {
           for (let offset = 0; offset < colorPalette.length; offset++) {
-            const candidate = colorPalette[(hash + offset) % colorPalette.length];
+            const candidate = colorPalette[(hash + fallbackIdx + offset) % colorPalette.length];
             if (!usedHexes.has(candidate.hex)) {
               chosen = candidate;
               break;
@@ -632,6 +635,22 @@
         racerColorMap.set(k, chosen);
       }
       return racerColorMap.get(k);
+    }
+
+    function assignUniqueColorsForGroup(items) {
+      const used = new Set();
+      (items || []).forEach((item, idx) => {
+        const key = String(item.nik || item.nama || idx);
+        let col = getPermanentRacerColor(key, idx);
+        if (used.has(col.hex)) {
+          const alt = colorPalette.find(c => !used.has(c.hex));
+          if (alt) {
+            col = alt;
+            racerColorMap.set(key, col);
+          }
+        }
+        used.add(col.hex);
+      });
     }
 
     function isKadusFormation(jabatan) {
@@ -1605,7 +1624,6 @@
       return `UJIAN SELEKSI PERANGKAT DESA ${bersih.toUpperCase()}`;
     }
 
-    // Tanjakan panjang & turunan panjang (tanpa gundukan jumping tajam)
     function terrainHeight(worldX, h, isMoto) {
       const baseY = h * 0.81;
       const longClimb = Math.sin(worldX * 0.0038) * 28;
@@ -1618,7 +1636,6 @@
     }
 
     function getCircuitEnvironment(timeSec, sIdx) {
-      // Fase berlawanan antara Lintasan 1 (sIdx=0) dan Lintasan 2 (sIdx=1)
       const phase = (timeSec + (sIdx === 0 ? 0 : 21)) % 42;
       if (phase < 13) return { isNight: false, weatherMode: "clear", label: "Siang Cerah", icon: "☀️" };
       if (phase < 21) return { isNight: true, weatherMode: "rain", label: "Malam Hujan", icon: "🌧️" };
@@ -1671,8 +1688,53 @@
       }
     }
 
+    function drawBirds(ctx, w, timeSec, env) {
+      if (env.isNight || env.weatherMode === "snow") return;
+      ctx.save();
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.9;
+      for (let i = 0; i < 7; i++) {
+        const bx = ((timeSec * 64 + i * 105) % (w + 90)) - 45;
+        const by = 36 + (i % 3) * 18 + Math.sin(timeSec * 3.2 + i) * 4;
+        const flap = Math.sin(timeSec * 12 + i) * 5.5;
+        ctx.beginPath();
+        ctx.moveTo(bx - 8, by + flap);
+        ctx.quadraticCurveTo(bx - 3.5, by - 4, bx, by);
+        ctx.quadraticCurveTo(bx + 3.5, by - 4, bx + 8, by + flap);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawNightCityBuildings(ctx, w, h, scrollX, env) {
+      if (!env.isNight) return;
+      const span = 72;
+      const startIdx = Math.floor((scrollX * 0.38) / span) - 1;
+      const count = Math.ceil(w / span) + 3;
+      ctx.save();
+      for (let i = startIdx; i < startIdx + count; i++) {
+        const bx = i * span - (scrollX * 0.38);
+        const bh = 46 + (Math.abs(i * 41) % 66);
+        const bw = 54;
+        const by = h * 0.66 - bh;
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(bx, by, bw, bh);
+
+        for (let wy = by + 8; wy < h * 0.64; wy += 12) {
+          for (let wx = bx + 8; wx < bx + bw - 10; wx += 12) {
+            const lit = ((i * 19 + Math.floor(wy) + Math.floor(wx)) % 3) !== 0;
+            ctx.fillStyle = lit ? "#fde047" : "#1e293b";
+            ctx.fillRect(wx, wy, 5, 6);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
     function drawHillsAndBigTrees(ctx, w, h, scrollX, timeSec, env) {
-      // Bukit latar belakang bergelombang halus (seperti referensi)
       ctx.fillStyle = env.isNight ? "#3f2e18" : "#d97706";
       ctx.beginPath();
       ctx.moveTo(0, h);
@@ -1684,7 +1746,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Pohon-pohon besar di bagian atas/bukit yang dilewati
       const treeSpan = 175;
       const startIdx = Math.floor((scrollX * 0.35) / treeSpan) - 1;
       const count = Math.ceil(w / treeSpan) + 3;
@@ -1708,7 +1769,6 @@
       }
     }
 
-    // Penonton susun tribun bertingkat hanya di zona tertentu (sisanya polos)
     function drawTieredCrowdZone(ctx, w, h, scrollX, timeSec, env) {
       const zonePeriod = 1200;
       const zonePos = ((scrollX * 0.72) % zonePeriod + zonePeriod) % zonePeriod;
@@ -1718,7 +1778,6 @@
       const baseGround = terrainHeight(zoneX + scrollX, h, false) - 12;
 
       ctx.save();
-      // Tribun bertingkat (3 tingkat)
       ctx.fillStyle = env.isNight ? "#1e293b" : "#78350f";
       ctx.beginPath();
       ctx.moveTo(zoneX - 110, baseGround + 8);
@@ -1761,10 +1820,8 @@
       ctx.restore();
     }
 
-    // Jalan estetik bergelombang tanpa garis pembatas vertikal (mengacu ke 1000420439_2.jpg)
     function drawSurfaceTrack(ctx, w, h, scrollX, isMoto, env) {
       const step = 12;
-      // Lapisan bawah (tanah/pasir/salju)
       ctx.beginPath();
       ctx.moveTo(0, h);
       for (let x = 0; x <= w + step; x += step) {
@@ -1782,7 +1839,6 @@
       ctx.fillStyle = lowerGrad;
       ctx.fill();
 
-      // Lapisan permukaan jalan (aspal & rumput menyatu bergelombang halus)
       ctx.beginPath();
       ctx.moveTo(0, h);
       for (let x = 0; x <= w + step; x += step) {
@@ -1802,7 +1858,6 @@
       ctx.fillStyle = surfaceGrad;
       ctx.fill();
 
-      // Garis tepi aspal/rumput halus
       ctx.strokeStyle = env.weatherMode === "snow" ? "#ffffff" : "rgba(254, 240, 138, 0.35)";
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1885,11 +1940,14 @@
 
       ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
 
-      // Bodi mobil cross (tanpa ban tempel belakang, dengan roofrail)
-      ctx.fillStyle = r.col.hex; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
+      ctx.fillStyle = r.col.hex; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(-27, -6); ctx.lineTo(-23, -17); ctx.lineTo(-7, -23); ctx.lineTo(11, -22); ctx.lineTo(27, -11); ctx.lineTo(27, -2); ctx.lineTo(-27, -2);
       ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Garis stripe neon kontras di bodi mobil
+      ctx.strokeStyle = r.col.light; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-22, -9); ctx.lineTo(23, -9); ctx.stroke();
 
       ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.moveTo(-12, -23); ctx.lineTo(11, -22); ctx.stroke();
@@ -1902,7 +1960,7 @@
       drawSpokedWheel(ctx, 15, 1, 9, timeSec * 14);
       ctx.restore();
 
-      ctx.font = "900 10px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fef08a";
+      ctx.font = "900 10px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = r.col.light;
       ctx.fillText(`#${r.rank} ${r.initials}`, x, y - 37);
       if (r.isLeader) {
         ctx.fillStyle = "#ffffff"; ctx.fillRect(x + 18, y - 46, 12, 8);
@@ -1918,13 +1976,13 @@
       drawSpokedWheel(ctx, -16, 0, 9, timeSec * 16);
       drawSpokedWheel(ctx, 16, 0, 9, timeSec * 16);
 
-      ctx.fillStyle = r.col.hex; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.8;
+      ctx.fillStyle = r.col.hex; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(-20, -12); ctx.lineTo(4, -17); ctx.lineTo(21, -11); ctx.lineTo(7, -5); ctx.closePath();
       ctx.fill(); ctx.stroke();
 
-      // Pembalap + helm standar pemotor + visor
-      ctx.fillStyle = "#1e293b"; ctx.fillRect(-7, -23, 12, 10);
-      ctx.fillStyle = r.col.hex; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5;
+      // Pembalap + helm standar pemotor + visor dengan warna kontras
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(-7, -23, 12, 10);
+      ctx.fillStyle = r.col.hex; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.arc(-1, -28, 7.2, Math.PI * 0.95, Math.PI * 2.05); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#0f172a"; ctx.fillRect(1, -30, 5.5, 3.5);
 
@@ -1932,7 +1990,7 @@
       ctx.fillStyle = "#ef4444"; ctx.fillRect(-23, -14, 3, 4);
       ctx.restore();
 
-      ctx.font = "900 10px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fef08a";
+      ctx.font = "900 10px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = r.col.light;
       ctx.fillText(`#${r.rank} ${r.initials}`, x, y - 43);
       if (r.isLeader) {
         ctx.fillStyle = "#ffffff"; ctx.fillRect(x + 16, y - 51, 12, 8);
@@ -1950,6 +2008,7 @@
       const ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const sorted = [...(items || [])].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
+      assignUniqueColorsForGroup(sorted);
       const maxScore = Math.max(...sorted.map(x => Number(x.nilaiAkhir || 0)), 1);
 
       const racers = sorted.map((item, idx) => {
@@ -1980,6 +2039,8 @@
         st.scrollX += (anyScore ? 185 : 70) * dt;
 
         drawSkyDayNight(st.ctx, st.w, st.h, st.timeSec, env);
+        drawBirds(st.ctx, st.w, st.timeSec, env);
+        drawNightCityBuildings(st.ctx, st.w, st.h, st.scrollX, env);
         drawHillsAndBigTrees(st.ctx, st.w, st.h, st.scrollX, st.timeSec, env);
         drawTieredCrowdZone(st.ctx, st.w, st.h, st.scrollX, st.timeSec, env);
         drawSurfaceTrack(st.ctx, st.w, st.h, st.scrollX, st.isMoto, env);
@@ -1999,9 +2060,8 @@
           else drawRacerCarPro(st.ctx, r.x, r.y, slope * 0.75, r, st.timeSec, env);
         });
 
-        // Overlay malam merata sampai bagian atas canvas
         if (env.isNight) {
-          st.ctx.fillStyle = env.weatherMode === "rain" ? "rgba(2, 6, 23, 0.42)" : "rgba(2, 6, 23, 0.30)";
+          st.ctx.fillStyle = env.weatherMode === "rain" ? "rgba(2, 6, 23, 0.36)" : "rgba(2, 6, 23, 0.24)";
           st.ctx.fillRect(0, 0, st.w, st.h);
         }
 
@@ -2035,6 +2095,7 @@
         return;
       }
       const sorted = [...items].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
+      assignUniqueColorsForGroup(sorted);
       box.innerHTML = sorted.map((item, idx) => {
         const key = String(item.nik || item.nama);
         const raw = Number(item.nilaiAkhir || 0);
@@ -2047,7 +2108,7 @@
               <span class="text-xs font-extrabold text-white truncate">${escapeHtml(item.nama)}</span>
               ${showFlag ? '<span class="ml-1 inline-block align-middle checkered-flag"></span>' : ''}
             </div>
-            <span class="text-xs font-black text-white px-2 py-0.5 rounded-md shrink-0" style="background:${col.hex};">${formatNilai(raw)}</span>
+            <span class="text-xs font-black text-slate-950 px-2 py-0.5 rounded-md shrink-0" style="background:${col.light};">${formatNilai(raw)}</span>
           </div>
         `;
       }).join("");
