@@ -1048,7 +1048,7 @@
         ];
       }
       return [
-        `Love that energy in the ${enRole} battle! Watch ${topNama}'s machine boost through mud, storms, and dunes with every point gained!`
+        `Love that energy in the ${enRole} battle! Watch ${topNama}'s machine boost through mud, water, and city lights with every point gained!`
       ];
     }
 
@@ -1227,152 +1227,152 @@
       return `UJIAN SELEKSI PERANGKAT DESA ${bersih.toUpperCase()}`;
     }
 
-    // --- RICH CROSS WORLD ENGINE ---
+    // --- DYNAMIC DAY/NIGHT + CITY/SAVANNA + SURFACE + HORSE INTERMEZZO ENGINE ---
     function terrainHeight(worldX, h, isMoto) {
-      const baseY = h * 0.78;
+      const baseY = h * 0.79;
       if (isMoto) {
-        const d1 = Math.sin(worldX * 0.011) * 20;
-        const d2 = Math.sin(worldX * 0.024 + 1.2) * 9;
-        const ramp = Math.exp(-Math.pow(((worldX % 540) - 270) / 46, 2)) * -34;
+        const d1 = Math.sin(worldX * 0.011) * 18;
+        const d2 = Math.sin(worldX * 0.024 + 1.2) * 8;
+        const ramp = Math.exp(-Math.pow(((worldX % 540) - 270) / 46, 2)) * -30;
         return baseY + d1 + d2 + ramp;
       }
-      const c1 = Math.sin(worldX * 0.009) * 14;
-      const bump = Math.exp(-Math.pow(((worldX % 480) - 240) / 56, 2)) * -22;
+      const c1 = Math.sin(worldX * 0.009) * 13;
+      const bump = Math.exp(-Math.pow(((worldX % 480) - 240) / 56, 2)) * -20;
       return baseY + c1 + bump;
     }
 
-    function isMudZone(worldX) {
-      const mod = ((worldX % 900) + 900) % 900;
-      return mod > 340 && mod < 520;
+    // 0: Aspal, 1: Tanah, 2: Berair/Becek
+    function surfaceTypeAt(worldX) {
+      const seg = Math.floor((((worldX % 1350) + 1350) % 1350) / 450);
+      return seg;
     }
 
-    function drawSkyDayNight(ctx, w, h, timeSec, weatherMode) {
-      // 0..1 siklus (0.5 = siang, 0/1 = malam)
-      const dayCycle = (Math.sin(timeSec * 0.075) + 1) * 0.5;
-      const isNight = dayCycle < 0.36;
-
+    function drawSkyDayNight(ctx, w, h, timeSec, isNight, weatherMode) {
       const sky = ctx.createLinearGradient(0, 0, 0, h * 0.78);
-      if (weatherMode === "storm") {
-        sky.addColorStop(0, "#0f172a");
-        sky.addColorStop(0.6, "#334155");
-        sky.addColorStop(1, "#475569");
-      } else if (weatherMode === "snow") {
-        sky.addColorStop(0, "#1e3a8a");
-        sky.addColorStop(0.6, "#93c5fd");
-        sky.addColorStop(1, "#e2e8f0");
-      } else if (isNight) {
-        sky.addColorStop(0, "#020617");
-        sky.addColorStop(0.65, "#0f172a");
-        sky.addColorStop(1, "#1e293b");
-      } else {
+      if (!isNight) {
         sky.addColorStop(0, "#0284c7");
         sky.addColorStop(0.55, "#38bdf8");
         sky.addColorStop(1, "#fde68a");
+      } else if (weatherMode === "storm") {
+        sky.addColorStop(0, "#020617");
+        sky.addColorStop(0.6, "#1e293b");
+        sky.addColorStop(1, "#334155");
+      } else {
+        sky.addColorStop(0, "#020617");
+        sky.addColorStop(0.62, "#0f172a");
+        sky.addColorStop(1, "#1e1b4b");
       }
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
 
-      // Bintang saat malam
-      if (isNight || weatherMode === "storm") {
-        for (let i = 0; i < 28; i++) {
-          const sx = ((i * 97 + timeSec * 6) % w);
-          const sy = ((i * 37) % (h * 0.44));
-          const blink = 0.35 + 0.65 * Math.abs(Math.sin(timeSec * 2.4 + i));
-          ctx.fillStyle = `rgba(255,255,255,${blink.toFixed(2)})`;
-          ctx.fillRect(sx, sy, 2, 2);
-        }
-      }
-
-      // Matahari atau Bulan
-      const orbX = w * (0.15 + ((timeSec * 0.018) % 0.7));
-      const orbY = h * (0.22 - Math.sin(((timeSec * 0.018) % 1) * Math.PI) * 0.11);
       if (isNight) {
-        ctx.fillStyle = "#f8fafc";
-        ctx.beginPath(); ctx.arc(orbX, orbY, 16, 0, Math.PI * 2); ctx.fill();
+        // Bintang berkelip saat malam
+        for (let i = 0; i < 34; i++) {
+          const sx = ((i * 97 + timeSec * 5) % w);
+          const sy = ((i * 31) % (h * 0.45));
+          const blink = 0.35 + 0.65 * Math.abs(Math.sin(timeSec * 2.8 + i));
+          ctx.fillStyle = `rgba(255,255,255,${blink.toFixed(2)})`;
+          ctx.fillRect(sx, sy, 2.2, 2.2);
+        }
+        // Bulan sabit / penuh (tanpa matahari)
+        const moonX = w * 0.78;
+        const moonY = h * 0.2;
+        ctx.fillStyle = "#fef9c3";
+        ctx.beginPath(); ctx.arc(moonX, moonY, 17, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#0f172a";
-        ctx.beginPath(); ctx.arc(orbX + 6, orbY - 3, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(moonX + 6, moonY - 3, 14, 0, Math.PI * 2); ctx.fill();
       } else {
+        // Matahari saat siang (tanpa bulan/bintang)
+        const sunX = w * (0.18 + ((timeSec * 0.015) % 0.65));
+        const sunY = h * 0.19;
+        ctx.fillStyle = "rgba(253, 224, 71, 0.28)";
+        ctx.beginPath(); ctx.arc(sunX, sunY, 28, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#fde047";
-        ctx.beginPath(); ctx.arc(orbX, orbY, 20, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sunX, sunY, 18, 0, Math.PI * 2); ctx.fill();
       }
-
-      return { isNight };
     }
 
-    function drawSavannaBuildingsAndLake(ctx, w, h, scrollX, timeSec, isNight) {
-      // Bukit safana
-      ctx.fillStyle = isNight ? "#14532d" : "#ca8a04";
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      for (let x = 0; x <= w; x += 28) {
-        const hy = h * 0.57 + Math.sin((x + scrollX * 0.25) * 0.008) * 16;
-        ctx.lineTo(x, hy);
-      }
-      ctx.lineTo(w, h);
-      ctx.closePath();
-      ctx.fill();
-
-      // Danau / sungai kecil di tepi latar safana
-      const lakeX = w - (((scrollX * 0.55) % (w + 320)));
-      const lakeY = h * 0.67;
-      ctx.fillStyle = isNight ? "#0369a1" : "#0ea5e9";
-      ctx.beginPath();
-      ctx.ellipse(lakeX, lakeY, 72, 11, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.45)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(lakeX - 32 + Math.sin(timeSec * 3) * 6, lakeY);
-      ctx.lineTo(lakeX + 24 + Math.sin(timeSec * 3) * 6, lakeY);
-      ctx.stroke();
-
-      // Bangunan / pos / menara yang dilewati
-      const bPeriod = 460;
-      const firstB = Math.floor(scrollX * 0.65 / bPeriod) - 1;
-      const lastB = firstB + Math.ceil(w / bPeriod) + 3;
-      for (let i = firstB; i <= lastB; i++) {
-        const bx = i * bPeriod - scrollX * 0.65;
-        const by = terrainHeight(bx + scrollX * 0.35, h, false) - 24;
-        ctx.fillStyle = isNight ? "#1e293b" : "#78350f";
-        ctx.fillRect(bx, by, 34, 26);
-        ctx.fillStyle = isNight ? "#facc15" : "#fef3c7";
-        ctx.fillRect(bx + 7, by + 6, 6, 6);
-        ctx.fillRect(bx + 20, by + 6, 6, 6);
-        // Atap
-        ctx.fillStyle = "#dc2626";
+    function drawHillsOrCity(ctx, w, h, scrollX, timeSec, isNight) {
+      if (!isNight) {
+        // Siang: Perbukitan safana + danau + gajah & unta berjalan
+        ctx.fillStyle = "#ca8a04";
         ctx.beginPath();
-        ctx.moveTo(bx - 4, by);
-        ctx.lineTo(bx + 17, by - 11);
-        ctx.lineTo(bx + 38, by);
+        ctx.moveTo(0, h);
+        for (let x = 0; x <= w; x += 24) {
+          const hy = h * 0.58 + Math.sin((x + scrollX * 0.25) * 0.008) * 16;
+          ctx.lineTo(x, hy);
+        }
+        ctx.lineTo(w, h);
         ctx.closePath();
         ctx.fill();
+
+        // Sungai / danau berkilau
+        const lakeX = w - ((scrollX * 0.52) % (w + 300));
+        const lakeY = h * 0.68;
+        ctx.fillStyle = "#0284c7";
+        ctx.beginPath(); ctx.ellipse(lakeX, lakeY, 74, 11, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.6)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(lakeX - 30 + Math.sin(timeSec * 3) * 6, lakeY);
+        ctx.lineTo(lakeX + 26 + Math.sin(timeSec * 3) * 6, lakeY);
+        ctx.stroke();
+
+        // Gajah & unta bergerak (ayunan kaki)
+        const legSwing = Math.sin(timeSec * 7) * 4;
+        const drawWalkingElephant = (ex, ey) => {
+          ctx.fillStyle = "#475569";
+          ctx.beginPath(); ctx.ellipse(ex, ey - 11, 16, 11, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(ex + 14, ey - 13, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillRect(ex + 19, ey - 13, 4, 14);
+          ctx.fillRect(ex - 11 + legSwing, ey - 2, 4, 10);
+          ctx.fillRect(ex + 6 - legSwing, ey - 2, 4, 10);
+        };
+        const drawWalkingCamel = (cx, cy) => {
+          ctx.fillStyle = "#78350f";
+          ctx.fillRect(cx - 12, cy - 10, 24, 9);
+          ctx.beginPath(); ctx.arc(cx - 4, cy - 11, 6, Math.PI, 0); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + 6, cy - 11, 6, Math.PI, 0); ctx.fill();
+          ctx.fillRect(cx + 11, cy - 18, 5, 10);
+          ctx.fillRect(cx - 11 - legSwing, cy - 2, 3, 9);
+          ctx.fillRect(cx + 8 + legSwing, cy - 2, 3, 9);
+        };
+
+        const herdX = w - ((scrollX * 0.42) % (w + 340));
+        drawWalkingElephant(herdX, h * 0.62);
+        drawWalkingCamel((herdX + 185) % (w + 180), h * 0.61);
+      } else {
+        // Malam: Tengah kota dengan gedung/bangunan & lampu menyala
+        const bWidth = 54;
+        const bGap = 14;
+        const span = bWidth + bGap;
+        const startIdx = Math.floor((scrollX * 0.45) / span) - 1;
+        const count = Math.ceil(w / span) + 3;
+
+        for (let i = startIdx; i < startIdx + count; i++) {
+          const bx = i * span - (scrollX * 0.45);
+          const bh = 55 + ((Math.abs(i * 37) % 68));
+          const by = h * 0.76 - bh;
+          ctx.fillStyle = "#0f172a";
+          ctx.strokeStyle = "#334155";
+          ctx.lineWidth = 1;
+          ctx.fillRect(bx, by, bWidth, bh);
+          ctx.strokeRect(bx, by, bWidth, bh);
+
+          // Jendela menyala
+          for (let wy = by + 8; wy < h * 0.72; wy += 13) {
+            for (let wx = bx + 8; wx < bx + bWidth - 8; wx += 13) {
+              const lit = ((i * 13 + wy + wx) % 3) !== 0;
+              ctx.fillStyle = lit ? "#fde047" : "#1e293b";
+              ctx.fillRect(wx, wy, 6, 7);
+            }
+          }
+        }
       }
-
-      // Siluet Unta & Gajah di safana
-      const drawCamel = (cx, cy) => {
-        ctx.fillStyle = isNight ? "#0f172a" : "#713f12";
-        ctx.fillRect(cx - 12, cy - 10, 24, 9);
-        ctx.beginPath(); ctx.arc(cx - 4, cy - 11, 6, Math.PI, 0); ctx.fill();
-        ctx.beginPath(); ctx.arc(cx + 6, cy - 11, 6, Math.PI, 0); ctx.fill();
-        ctx.fillRect(cx + 11, cy - 18, 5, 10);
-        ctx.fillRect(cx - 11, cy - 2, 3, 9);
-        ctx.fillRect(cx + 8, cy - 2, 3, 9);
-      };
-      const drawElephant = (ex, ey) => {
-        ctx.fillStyle = isNight ? "#0f172a" : "#475569";
-        ctx.beginPath(); ctx.ellipse(ex, ey - 11, 16, 11, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(ex + 14, ey - 13, 8, 0, Math.PI * 2); ctx.fill();
-        ctx.fillRect(ex + 19, ey - 13, 4, 14);
-        ctx.fillRect(ex - 10, ey - 2, 4, 10);
-        ctx.fillRect(ex + 6, ey - 2, 4, 10);
-      };
-
-      const animalX = w - (((scrollX * 0.45) % (w + 260)));
-      drawCamel(animalX, h * 0.61);
-      drawElephant((animalX + 190) % (w + 120), h * 0.62);
     }
 
-    function drawBirds(ctx, w, timeSec) {
+    function drawBirds(ctx, w, timeSec, isNight) {
+      if (isNight) return;
       ctx.strokeStyle = "#0f172a";
       ctx.lineWidth = 1.8;
       for (let i = 0; i < 6; i++) {
@@ -1387,42 +1387,68 @@
       }
     }
 
-    function drawTrackWithMudAndRocks(ctx, w, h, scrollX, isMoto, weatherMode) {
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      for (let x = 0; x <= w; x += 10) {
-        ctx.lineTo(x, terrainHeight(x + scrollX, h, isMoto));
-      }
-      ctx.lineTo(w, h);
-      ctx.closePath();
-      ctx.fillStyle = weatherMode === "snow" ? "#e2e8f0" : (isMoto ? "#b45309" : "#334155");
-      ctx.fill();
-
-      // Genangan becek / lumpur & batu di permukaan lintasan
-      for (let x = 0; x <= w; x += 14) {
+    function drawSurfaceTrack(ctx, w, h, scrollX, isMoto, weatherMode) {
+      for (let x = 0; x < w; x += 10) {
         const wx = x + scrollX;
-        const y = terrainHeight(wx, h, isMoto);
-        if (isMudZone(wx)) {
-          ctx.fillStyle = "#3f2314";
-          ctx.fillRect(x, y - 2, 14, 9);
-        }
-        if (Math.abs(Math.sin(wx * 0.13)) > 0.92) {
-          ctx.fillStyle = "#94a3b8";
-          ctx.beginPath();
-          ctx.arc(x, y + 7, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
+        const y1 = terrainHeight(wx, h, isMoto);
+        const y2 = terrainHeight(wx + 10, h, isMoto);
+        const surf = surfaceTypeAt(wx);
 
-      ctx.strokeStyle = weatherMode === "snow" ? "#ffffff" : "#fef08a";
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      for (let x = 0; x <= w; x += 10) {
-        const y = terrainHeight(x + scrollX, h, isMoto);
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        ctx.beginPath();
+        ctx.moveTo(x, h);
+        ctx.lineTo(x, y1);
+        ctx.lineTo(x + 10, y2);
+        ctx.lineTo(x + 10, h);
+        ctx.closePath();
+
+        if (weatherMode === "snow") ctx.fillStyle = "#e2e8f0";
+        else if (surf === 0) ctx.fillStyle = "#334155";      // Aspal
+        else if (surf === 1) ctx.fillStyle = "#b45309";    // Tanah
+        else ctx.fillStyle = "#3f2314";                  // Becek / berair
+
+        ctx.fill();
+
+        if (surf === 2) {
+          // Genangan air berkilau di jalan berair/becek
+          ctx.fillStyle = "rgba(56, 189, 248, 0.52)";
+          ctx.fillRect(x, y1 - 1, 10, 6);
+        } else if (surf === 0) {
+          // Garis marka aspal
+          if (Math.floor(wx / 28) % 2 === 0) {
+            ctx.fillStyle = "#f8fafc";
+            ctx.fillRect(x, y1 + 10, 8, 2.5);
+          }
+        }
       }
-      ctx.stroke();
+    }
+
+    function drawIntermezzoHorse(ctx, st, dt) {
+      // Kuda intermezo muncul berkala mengejar rombongan
+      const cycle = st.timeSec % 18;
+      if (cycle < 4.8) {
+        const progress = cycle / 4.8;
+        const hx = -40 + progress * (st.w * 0.72);
+        const hy = terrainHeight(hx + st.scrollX, st.h, st.isMoto);
+        const gallop = Math.sin(st.timeSec * 22) * 4;
+
+        ctx.save();
+        ctx.translate(hx, hy);
+        ctx.fillStyle = "#92400e";
+        ctx.beginPath(); ctx.ellipse(0, -14, 15, 7, -0.08, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(15, -22, 6, 4, -0.65, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#451a03";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-10, -8); ctx.lineTo(-15 + gallop, 2);
+        ctx.moveTo(9, -8); ctx.lineTo(14 - gallop, 2);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "#fef08a";
+        ctx.font = "800 9px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("🐎 INTERMEZO", hx, hy - 32);
+      }
     }
 
     function drawRacerCarPro(ctx, x, y, angle, r, timeSec, isNight) {
@@ -1430,78 +1456,41 @@
       ctx.translate(x, y);
       ctx.rotate(angle);
 
-      // Bodi mobil balap / rally cross
       ctx.fillStyle = r.col.hex;
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(-26, -6);
-      ctx.lineTo(-22, -16);
-      ctx.lineTo(-6, -21);
-      ctx.lineTo(10, -20);
-      ctx.lineTo(26, -10);
-      ctx.lineTo(26, -2);
-      ctx.lineTo(-26, -2);
+      ctx.moveTo(-26, -6); ctx.lineTo(-22, -16); ctx.lineTo(-6, -21);
+      ctx.lineTo(10, -20); ctx.lineTo(26, -10); ctx.lineTo(26, -2); ctx.lineTo(-26, -2);
       ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      ctx.fill(); ctx.stroke();
 
-      // Spoiler belakang balap
       ctx.fillStyle = "#0f172a";
       ctx.fillRect(-29, -23, 8, 4);
+      ctx.beginPath(); ctx.moveTo(-10, -18); ctx.lineTo(7, -17); ctx.lineTo(14, -11); ctx.lineTo(-12, -11); ctx.closePath(); ctx.fill();
 
-      // Kaca / cockpit
-      ctx.fillStyle = "#0f172a";
-      ctx.beginPath();
-      ctx.moveTo(-10, -18);
-      ctx.lineTo(7, -17);
-      ctx.lineTo(14, -11);
-      ctx.lineTo(-12, -11);
-      ctx.closePath();
-      ctx.fill();
-
-      // Noda lumpur / kotor saat kena jalan becek
       if (r.dirt > 0.15) {
-        ctx.fillStyle = `rgba(66, 32, 6, ${Math.min(0.85, r.dirt).toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(-12, -7, 5, 0, Math.PI * 2);
-        ctx.arc(4, -5, 6, 0, Math.PI * 2);
-        ctx.arc(17, -6, 4, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = `rgba(66, 32, 6, ${Math.min(0.88, r.dirt).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(-11, -7, 5, 0, Math.PI * 2); ctx.arc(5, -5, 6, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Lampu depan saat malam
       if (isNight) {
-        const beam = ctx.createLinearGradient(26, -8, 72, -4);
-        beam.addColorStop(0, "rgba(254,240,138,0.75)");
+        const beam = ctx.createLinearGradient(26, -8, 74, -4);
+        beam.addColorStop(0, "rgba(254,240,138,0.8)");
         beam.addColorStop(1, "rgba(254,240,138,0)");
         ctx.fillStyle = beam;
-        ctx.beginPath();
-        ctx.moveTo(26, -10);
-        ctx.lineTo(72, -18);
-        ctx.lineTo(72, 6);
-        ctx.lineTo(26, -4);
-        ctx.closePath();
-        ctx.fill();
+        ctx.beginPath(); ctx.moveTo(26, -10); ctx.lineTo(74, -18); ctx.lineTo(74, 6); ctx.lineTo(26, -4); ctx.closePath(); ctx.fill();
       }
 
-      // Roda berputar
       const drawWheel = (wx) => {
-        ctx.save();
-        ctx.translate(wx, 1);
-        ctx.rotate(timeSec * 14);
-        ctx.fillStyle = "#0f172a";
-        ctx.strokeStyle = "#e2e8f0";
-        ctx.lineWidth = 2;
+        ctx.save(); ctx.translate(wx, 1); ctx.rotate(timeSec * 14);
+        ctx.fillStyle = "#0f172a"; ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = "#94a3b8";
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.moveTo(0, -6); ctx.lineTo(0, 6); ctx.stroke();
         ctx.restore();
       };
-      drawWheel(-15);
-      drawWheel(15);
-
+      drawWheel(-15); drawWheel(15);
       ctx.restore();
 
       ctx.font = "900 10px Inter, sans-serif";
@@ -1509,11 +1498,8 @@
       ctx.fillStyle = "#fef08a";
       ctx.fillText(`#${r.rank} ${r.initials}`, x, y - 34);
       if (r.isLeader) {
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(x + 18, y - 43, 12, 8);
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(x + 18, y - 43, 6, 4);
-        ctx.fillRect(x + 24, y - 39, 6, 4);
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(x + 18, y - 43, 12, 8);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(x + 18, y - 43, 6, 4); ctx.fillRect(x + 24, y - 39, 6, 4);
       }
     }
 
@@ -1522,54 +1508,36 @@
       ctx.translate(x, y);
       ctx.rotate(angle);
 
-      // Roda depan & belakang
       const drawWheel = (wx) => {
-        ctx.save();
-        ctx.translate(wx, 0);
-        ctx.rotate(timeSec * 16);
-        ctx.fillStyle = "#0f172a";
-        ctx.strokeStyle = "#cbd5e1";
-        ctx.lineWidth = 2;
+        ctx.save(); ctx.translate(wx, 0); ctx.rotate(timeSec * 16);
+        ctx.fillStyle = "#0f172a"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.stroke();
         ctx.restore();
       };
-      drawWheel(-16);
-      drawWheel(16);
+      drawWheel(-16); drawWheel(16);
 
-      // Fairing & rangka motor sport/cross
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(-2, -10); ctx.lineTo(15, -4); ctx.stroke();
 
       ctx.fillStyle = r.col.hex;
-      ctx.beginPath();
-      ctx.moveTo(-19, -12);
-      ctx.lineTo(4, -16);
-      ctx.lineTo(20, -10);
-      ctx.lineTo(6, -5);
-      ctx.closePath();
-      ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-19, -12); ctx.lineTo(4, -16); ctx.lineTo(20, -10); ctx.lineTo(6, -5); ctx.closePath(); ctx.fill();
 
-      // Noda lumpur
       if (r.dirt > 0.15) {
-        ctx.fillStyle = `rgba(66, 32, 6, ${Math.min(0.85, r.dirt).toFixed(2)})`;
+        ctx.fillStyle = `rgba(66, 32, 6, ${Math.min(0.88, r.dirt).toFixed(2)})`;
         ctx.beginPath(); ctx.arc(-4, -9, 5, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Pembalap + helm & visor
       ctx.fillStyle = r.col.light;
       ctx.beginPath(); ctx.moveTo(-12, -11); ctx.lineTo(-2, -21); ctx.lineTo(7, -14); ctx.closePath(); ctx.fill();
       ctx.fillStyle = "#ffffff";
       ctx.beginPath(); ctx.arc(-1, -25, 6.2, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(1, -27, 5, 3.5);
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(1, -27, 5, 3.5);
 
       if (isNight) {
         ctx.fillStyle = "rgba(254,240,138,0.65)";
         ctx.beginPath(); ctx.moveTo(20, -10); ctx.lineTo(62, -16); ctx.lineTo(62, 2); ctx.closePath(); ctx.fill();
       }
-
       ctx.restore();
 
       ctx.font = "900 10px Inter, sans-serif";
@@ -1577,11 +1545,8 @@
       ctx.fillStyle = "#fef08a";
       ctx.fillText(`#${r.rank} ${r.initials}`, x, y - 40);
       if (r.isLeader) {
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(x + 16, y - 48, 12, 8);
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(x + 16, y - 48, 6, 4);
-        ctx.fillRect(x + 22, y - 44, 6, 4);
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(x + 16, y - 48, 12, 8);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(x + 16, y - 48, 6, 4); ctx.fillRect(x + 22, y - 44, 6, 4);
       }
     }
 
@@ -1605,7 +1570,7 @@
         const score = Number(item.nilaiAkhir || 0);
         const ratio = score > 0 ? score / maxScore : 0;
         const col = colorPalette[idx % colorPalette.length];
-        const laneX = Math.min(w - 85, Math.max(80, w * (0.22 + ratio * 0.54) - idx * 28));
+        const laneX = Math.min(w - 85, Math.max(85, w * (0.24 + ratio * 0.52) - idx * 28));
         return {
           key,
           initials: getInitials(item.nama),
@@ -1624,47 +1589,43 @@
         };
       });
 
-      const weatherParticles = Array.from({ length: 42 }, () => ({
+      const weatherParticles = Array.from({ length: 38 }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        speed: 55 + Math.random() * 90,
-        r: 1.5 + Math.random() * 2.5
+        speed: 55 + Math.random() * 85,
+        r: 1.5 + Math.random() * 2.2
       }));
 
       return { canvas, ctx, w, h, isMoto, scrollX: 0, timeSec: 0, lightningAlpha: 0, racers, weatherParticles };
     }
 
     function stepCrossStages(dt) {
-      const weatherModes = ["clear", "snow", "storm"];
       crossStages.forEach((st, sIdx) => {
         if (!st || !st.ctx) return;
         st.timeSec += dt;
-        const weatherMode = weatherModes[(Math.floor(st.timeSec / 14) + sIdx) % weatherModes.length];
+
+        // Siklus Siang (0..12s) -> Malam (12..24s) -> Malam Kilat (24..28s) -> Salju (28..36s)
+        const phase = (st.timeSec + sIdx * 6) % 36;
+        const isNight = phase >= 12 && phase < 28;
+        const weatherMode = phase >= 24 && phase < 28 ? "storm" : (phase >= 28 ? "snow" : "clear");
 
         const hasActive = st.racers.some(r => r.score > 0);
         const baseScroll = hasActive ? 185 : 65;
         st.scrollX += baseScroll * dt;
 
-        const { isNight } = drawSkyDayNight(st.ctx, st.w, st.h, st.timeSec, weatherMode);
-        drawSavannaBuildingsAndLake(st.ctx, st.w, st.h, st.scrollX, st.timeSec, isNight);
-        drawBirds(st.ctx, st.w, st.timeSec);
-        drawTrackWithMudAndRocks(st.ctx, st.w, st.h, st.scrollX, st.isMoto, weatherMode);
+        drawSkyDayNight(st.ctx, st.w, st.h, st.timeSec, isNight, weatherMode);
+        drawHillsOrCity(st.ctx, st.w, st.h, st.scrollX, st.timeSec, isNight);
+        drawBirds(st.ctx, st.w, st.timeSec, isNight);
+        drawSurfaceTrack(st.ctx, st.w, st.h, st.scrollX, st.isMoto, weatherMode);
+        drawIntermezzoHorse(st, dt);
 
-        // Kilat / petir saat mode storm
-        if (weatherMode === "storm" && Math.random() < 0.015) {
-          st.lightningAlpha = 0.85;
-        }
+        if (weatherMode === "storm" && Math.random() < 0.03) st.lightningAlpha = 0.85;
         if (st.lightningAlpha > 0.02) {
           st.ctx.strokeStyle = `rgba(254, 249, 195, ${st.lightningAlpha.toFixed(2)})`;
           st.ctx.lineWidth = 3;
           const lx = st.w * 0.68;
-          st.ctx.beginPath();
-          st.ctx.moveTo(lx, 0);
-          st.ctx.lineTo(lx - 18, 46);
-          st.ctx.lineTo(lx + 10, 82);
-          st.ctx.lineTo(lx - 24, 130);
-          st.ctx.stroke();
-          st.ctx.fillStyle = `rgba(255,255,255,${(st.lightningAlpha * 0.22).toFixed(2)})`;
+          st.ctx.beginPath(); st.ctx.moveTo(lx, 0); st.ctx.lineTo(lx - 18, 46); st.ctx.lineTo(lx + 10, 82); st.ctx.lineTo(lx - 24, 130); st.ctx.stroke();
+          st.ctx.fillStyle = `rgba(255,255,255,${(st.lightningAlpha * 0.2).toFixed(2)})`;
           st.ctx.fillRect(0, 0, st.w, st.h);
           st.lightningAlpha *= 0.84;
         }
@@ -1672,59 +1633,45 @@
         st.racers.forEach((r, idx) => {
           r.x += (r.targetX - r.x) * Math.min(1, dt * 4);
           const worldPos = r.x + st.scrollX;
+          const surf = surfaceTypeAt(worldPos);
           const groundY = terrainHeight(worldPos, st.h, st.isMoto);
           const prevGround = terrainHeight(worldPos - 10, st.h, st.isMoto);
           const slope = Math.atan2(groundY - prevGround, 10);
 
-          if (isMudZone(worldPos)) {
-            r.dirt = Math.min(1, r.dirt + dt * 0.65);
-          } else {
-            r.dirt = Math.max(0.1, r.dirt - dt * 0.08);
-          }
+          if (surf === 2) r.dirt = Math.min(1, r.dirt + dt * 0.75);
+          else r.dirt = Math.max(0.08, r.dirt - dt * 0.09);
 
           if (!r.airborne && st.isMoto && slope < -0.34 && r.score > 0 && (idx % 2 === 0)) {
-            r.airborne = true;
-            r.vy = -175;
+            r.airborne = true; r.vy = -175;
           }
-
           if (r.airborne) {
-            r.y += r.vy * dt;
-            r.vy += 430 * dt;
-            if (r.y >= groundY) {
-              r.y = groundY;
-              r.vy = 0;
-              r.airborne = false;
-            }
+            r.y += r.vy * dt; r.vy += 430 * dt;
+            if (r.y >= groundY) { r.y = groundY; r.vy = 0; r.airborne = false; }
           } else {
-            r.y = groundY + Math.sin(st.timeSec * 18 + idx) * 1.4;
+            r.y = groundY + Math.sin(st.timeSec * 18 + idx) * 1.3;
           }
 
-          // Partikel lumpur & asap putih
-          if (r.score > 0 && Math.random() < (isMudZone(worldPos) ? 0.85 : 0.4)) {
+          // Percikan air / lumpur / asap
+          if (r.score > 0 && Math.random() < (surf === 2 ? 0.9 : 0.35)) {
             r.particles.push({
-              x: r.x - 18,
-              y: r.y - 4,
-              vx: -70 - Math.random() * 50,
-              vy: -25 - Math.random() * 35,
-              r: isMudZone(worldPos) ? 4 : 6,
-              alpha: 0.8,
-              mud: isMudZone(worldPos)
+              x: r.x - 16,
+              y: r.y - 3,
+              vx: -65 - Math.random() * 55,
+              vy: -35 - Math.random() * 45,
+              r: surf === 2 ? 4.5 : 6,
+              alpha: 0.85,
+              kind: surf === 2 ? "splash" : "smoke"
             });
           }
 
           for (let i = r.particles.length - 1; i >= 0; i--) {
             const p = r.particles[i];
-            p.x += p.vx * dt;
-            p.y += p.vy * dt;
-            p.vy += 120 * dt;
-            p.alpha -= 1.35 * dt;
+            p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 140 * dt; p.alpha -= 1.3 * dt;
             if (p.alpha <= 0) { r.particles.splice(i, 1); continue; }
-            st.ctx.fillStyle = p.mud
-              ? `rgba(92, 51, 23, ${p.alpha.toFixed(2)})`
+            st.ctx.fillStyle = p.kind === "splash"
+              ? `rgba(125, 211, 252, ${p.alpha.toFixed(2)})`
               : `rgba(248, 250, 252, ${p.alpha.toFixed(2)})`;
-            st.ctx.beginPath();
-            st.ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            st.ctx.fill();
+            st.ctx.beginPath(); st.ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); st.ctx.fill();
           }
 
           const tilt = r.airborne ? -0.32 : slope * 0.75;
@@ -1732,23 +1679,20 @@
           else drawRacerCarPro(st.ctx, r.x, r.y, tilt, r, st.timeSec, isNight);
         });
 
-        // Salju turun saat weatherMode === "snow"
         if (weatherMode === "snow") {
           st.ctx.fillStyle = "rgba(255,255,255,0.88)";
           st.weatherParticles.forEach(p => {
             p.y += p.speed * dt;
             p.x += Math.sin(st.timeSec * 2 + p.r) * 18 * dt;
             if (p.y > st.h) { p.y = -6; p.x = Math.random() * st.w; }
-            st.ctx.beginPath();
-            st.ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            st.ctx.fill();
+            st.ctx.beginPath(); st.ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); st.ctx.fill();
           });
         }
 
-        // Badge cuaca kecil di pojok kiri atas
-        const badgeText = weatherMode === "snow" ? "❄️ Salju" : (weatherMode === "storm" ? "⚡ Kilat" : (isNight ? "🌙 Malam" : "☀️ Siang"));
-        st.ctx.fillStyle = "rgba(2, 6, 23, 0.65)";
-        st.ctx.fillRect(10, 10, 74, 22);
+        const surfLabel = surfaceTypeAt(st.scrollX + st.w * 0.5) === 2 ? "Becek/Air" : (surfaceTypeAt(st.scrollX + st.w * 0.5) === 1 ? "Tanah" : "Aspal");
+        const badgeText = weatherMode === "snow" ? `❄️ Salju • ${surfLabel}` : (weatherMode === "storm" ? `⚡ Kilat • ${surfLabel}` : (isNight ? `🌙 Kota • ${surfLabel}` : `☀️ Safana • ${surfLabel}`));
+        st.ctx.fillStyle = "rgba(2, 6, 23, 0.72)";
+        st.ctx.fillRect(10, 10, 128, 22);
         st.ctx.fillStyle = "#fef08a";
         st.ctx.font = "700 11px Inter, sans-serif";
         st.ctx.textAlign = "left";
