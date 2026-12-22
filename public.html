@@ -383,9 +383,13 @@
       <div id="sectionCircuitMode" class="hidden space-y-5">
         <div id="mcBoothBar" class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="font-bold text-amber-300" id="mcCaptionBanner">
-            🎙️ MotoGP Booth (Male + Female MC): Full throttle engine roar active!
+            🎙️ MotoGP Booth (Male + Female MC): Gooo... let's go! Full throttle chase active!
           </div>
           <div class="flex items-center gap-2">
+            <button type="button" onclick="triggerHornAndLetsGo()"
+              class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] transition">
+              📣 Klakson & Let's Go!
+            </button>
             <button type="button" onclick="triggerHardRevBurst(1.5)"
               class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-[11px] transition">
               🔊 Hard Rev
@@ -470,7 +474,6 @@
           🎊 Selamat kepada para juara!
         </div>
 
-        <!-- PODIUM 2 - 1 - 3 -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end pt-4">
           <div id="podiumRank2" class="bg-slate-900/90 border border-slate-500/50 rounded-2xl p-4 text-center order-2 sm:order-1">
             <div class="text-2xl mb-1">🥈</div>
@@ -495,7 +498,6 @@
           </div>
         </div>
 
-        <!-- TABEL RINCIAN POIN SEMUA UJIAN -->
         <div class="overflow-x-auto rounded-2xl border border-white/15 bg-slate-950/75">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
@@ -572,6 +574,7 @@
     let speechBatchId = 0;
     let mcLoopTimer = null;
     let revBurstTimer = null;
+    let hornCrowdTimer = null;
     let mcTurn = 0;
     let variationCounter = 0;
     let examStartMs = Date.now();
@@ -716,6 +719,73 @@
       if (!audioCtx) audioCtx = new Ctx();
       if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       return audioCtx;
+    }
+
+    function playHornBurst() {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const tones = [392.0, 493.88];
+      const pulses = [0, 0.24];
+      pulses.forEach(offset => {
+        tones.forEach(freq => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, now + offset);
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.linearRampToValueAtTime(0.08, now + offset + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.19);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.21);
+        });
+      });
+    }
+
+    function playCrowdRoarBurst() {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const duration = 1.1;
+      const bufferSize = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.65;
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(780, ctx.currentTime);
+      filter.Q.value = 0.85;
+
+      const gain = ctx.createGain();
+      const now = ctx.currentTime;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.11, now + 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + duration);
+    }
+
+    function triggerHornAndLetsGo() {
+      playHornBurst();
+      playCrowdRoarBurst();
+      const banner = document.getElementById("mcCaptionBanner");
+      if (banner) banner.textContent = "📣 BEEP-BEEP!! GOOO... LET'S GOOOO!! Penonton bersorak di pinggir lintasan!";
+      if (aiVoiceEnabled) {
+        speakQueue(
+          ["Gooo... let's gooooo! Full throttle!"],
+          { voiceMode: "male-en", lang: "en-US", rate: 1.25, pitch: 1.18, duckMusic: false },
+          () => {}
+        );
+      }
     }
 
     function startChampionshipMusic() {
@@ -1169,11 +1239,13 @@
 
       const enRole = translateJabatanToEnglish(ev.jabatan);
       triggerHardRevBurst(1.55);
+      playHornBurst();
+      playCrowdRoarBurst();
 
       if (isCircuitView) {
         const lines = [
-          `OHHH!! WHAT A MOVE!! ${ev.nama} JUST OVERTAKEN INTO P${ev.newRank} IN ${enRole} WITH ${formatNilai(ev.newScore)} POINTS!!`,
-          `UNBELIEVABLE!! WHEEL TO WHEEL BATTLE!! CAN ANYONE STOP ${ev.nama} RIGHT NOW?!`
+          `Gooo... let's gooo!! ${ev.nama} JUST OVERTAKEN INTO P${ev.newRank} IN ${enRole} WITH ${formatNilai(ev.newScore)} POINTS!!`,
+          `CHASING THE HORSE AT FULL SPEED!! CAN ANYONE STOP ${ev.nama} RIGHT NOW?!`
         ];
         flashOvertakeBooth(lines[0]);
         if (aiVoiceEnabled) {
@@ -1277,24 +1349,16 @@
     }
 
     function buildPeriodicFinalStandingsChunks(list) {
-      if (!hasAnyScoreMovement(list)) {
-        return [EMPTY_EXAM_PROLOGUE];
-      }
-
+      if (!hasAnyScoreMovement(list)) return [EMPTY_EXAM_PROLOGUE];
       const groups = groupByJabatan(list);
       const { elapsedMin, remainingMin } = getExamTimeInfo();
       const idxVar = variationCounter++;
-
       const leadPhrases = [
         "Sepertinya peserta atas nama {nama} belajar dan mempersiapkan diri karena nilainya belum ada yang menandingi; apakah peserta lain akan bisa menyusul atau melampaui nilainya, kita tunggu saja.",
         "Catatan menarik untuk {nama} yang masih sulit dikejar di posisi teratas, namun dinamika ujian bisa berubah sewaktu-waktu seiring masuknya rekap berikutnya.",
         "Performa {nama} tampil konsisten di baris depan, sementara pesaing di bawahnya masih punya peluang membalikkan keadaan."
       ];
-
-      const chunks = [
-        "Hadirin sekalian, kami informasikan pergerakan nilai total akhir sementara berdasarkan formasi yang dilamar."
-      ];
-
+      const chunks = ["Hadirin sekalian, kami informasikan pergerakan nilai total akhir sementara berdasarkan formasi yang dilamar."];
       let adaFormasiAktif = false;
       groups.forEach((g, gIdx) => {
         const top = g.items[0];
@@ -1303,18 +1367,10 @@
         const topNama = String(top.nama || "Peserta").trim();
         const topSkor = formatNilaiSpeechId(top.nilaiAkhir);
         const sisipan = leadPhrases[(idxVar + gIdx) % leadPhrases.length].replace("{nama}", topNama);
-        chunks.push(
-          `Saat ini posisi teratas sementara pada formasi ${g.label} adalah ${topNama} dengan jumlah nilai sementara ${topSkor}. ${sisipan}`
-        );
+        chunks.push(`Saat ini posisi teratas sementara pada formasi ${g.label} adalah ${topNama} dengan jumlah nilai sementara ${topSkor}. ${sisipan}`);
       });
-
-      if (!adaFormasiAktif) {
-        return [EMPTY_EXAM_PROLOGUE];
-      }
-
-      chunks.push(
-        `Diinformasikan kepada penonton, sahabat, dan keluarga bahwa ujian sudah berlangsung selama ${elapsedMin} menit, dan perkiraan sisa waktu masih sekitar ${remainingMin} menit. Nilai dan posisi bisa saja berubah karena ujian belum selesai, harap mengikuti perkembangan sampai ujian selesai.`
-      );
+      if (!adaFormasiAktif) return [EMPTY_EXAM_PROLOGUE];
+      chunks.push(`Diinformasikan kepada penonton, sahabat, dan keluarga bahwa ujian sudah berlangsung selama ${elapsedMin} menit, dan perkiraan sisa waktu masih sekitar ${remainingMin} menit. Nilai dan posisi bisa saja berubah karena ujian belum selesai, harap mengikuti perkembangan sampai ujian selesai.`);
       return chunks;
     }
 
@@ -1323,53 +1379,34 @@
       const now = Date.now();
       if (!force && (now - lastPeriodicFinalAnnounceMs) < PERIODIC_FINAL_INTERVAL_MS) return false;
       lastPeriodicFinalAnnounceMs = now;
-
       const chunks = buildPeriodicFinalStandingsChunks(cachedData);
       const cap = document.getElementById("aiCaptionLive");
       if (cap) cap.textContent = `🎙️ Rekap Per Formasi: "${chunks.join(" ")}"`;
-
       if (!force && !aiVoiceEnabled) return false;
-      speakQueue(
-        chunks,
-        { voiceMode: "female-id", lang: "id-ID", rate: 0.98, pitch: 1.18, duckMusic: true },
-        () => {}
-      );
+      speakQueue(chunks, { voiceMode: "female-id", lang: "id-ID", rate: 0.98, pitch: 1.18, duckMusic: true }, () => {});
       return true;
     }
 
     function buildLiveScoreChunks(list) {
-      if (!hasAnyScoreMovement(list)) {
-        return [EMPTY_EXAM_PROLOGUE];
-      }
-
+      if (!hasAnyScoreMovement(list)) return [EMPTY_EXAM_PROLOGUE];
       const groups = groupByJabatan(list);
       const { elapsedMin, remainingMin } = getExamTimeInfo();
       const idxVar = variationCounter++;
-
       const leadPhrases = [
         "Sepertinya peserta atas nama {nama} belajar dan mempersiapkan diri karena nilainya belum ada yang menandingi; apakah peserta lain akan bisa menyusul atau melampaui nilainya, kita tunggu saja.",
         "Catatan menarik untuk {nama} yang masih sulit dikejar di posisi teratas, namun dinamika ujian bisa berubah sewaktu-waktu seiring masuknya rekap berikutnya.",
         "Performa {nama} tampil konsisten di baris depan, sementara pesaing di bawahnya masih punya peluang membalikkan keadaan."
       ];
-
-      const chunks = [
-        "Hadirin sekalian, kami informasikan bahwa perolehan nilai telah diperbarui."
-      ];
-
+      const chunks = ["Hadirin sekalian, kami informasikan bahwa perolehan nilai telah diperbarui."];
       groups.forEach((g, gIdx) => {
         const top = g.items[0];
         if (!top || Number(top.nilaiAkhir || 0) <= 0) return;
         const topNama = String(top.nama || "Peserta").trim();
         const topSkor = formatNilaiSpeechId(top.nilaiAkhir);
         const sisipan = leadPhrases[(idxVar + gIdx) % leadPhrases.length].replace("{nama}", topNama);
-        chunks.push(
-          `Saat ini posisi teratas sementara pada formasi ${g.label} adalah ${topNama} dengan jumlah nilai sementara ${topSkor}. ${sisipan}`
-        );
+        chunks.push(`Saat ini posisi teratas sementara pada formasi ${g.label} adalah ${topNama} dengan jumlah nilai sementara ${topSkor}. ${sisipan}`);
       });
-
-      chunks.push(
-        `Diinformasikan kepada penonton, sahabat, dan keluarga bahwa ujian sudah berlangsung selama ${elapsedMin} menit, dan perkiraan sisa waktu masih sekitar ${remainingMin} menit. Nilai dan posisi bisa saja berubah karena ujian belum selesai, harap mengikuti perkembangan sampai ujian selesai.`
-      );
+      chunks.push(`Diinformasikan kepada penonton, sahabat, dan keluarga bahwa ujian sudah berlangsung selama ${elapsedMin} menit, dan perkiraan sisa waktu masih sekitar ${remainingMin} menit. Nilai dan posisi bisa saja berubah karena ujian belum selesai, harap mengikuti perkembangan sampai ujian selesai.`);
       return chunks;
     }
 
@@ -1378,56 +1415,37 @@
       const chunks = buildLiveScoreChunks(cachedData);
       const cap = document.getElementById("aiCaptionLive");
       if (cap) cap.textContent = `🎙️ AI Wanita: "${chunks.join(" ")}"`;
-
       if (!hasMovement) {
         if (!force && hasAnnouncedEmptyStart) return;
         hasAnnouncedEmptyStart = true;
       } else {
         hasAnnouncedEmptyStart = false;
       }
-
       if (!force && !aiVoiceEnabled) return;
-      speakQueue(
-        chunks,
-        { voiceMode: "female-id", lang: "id-ID", rate: 0.98, pitch: 1.18, duckMusic: true },
-        opts.onDone
-      );
+      speakQueue(chunks, { voiceMode: "female-id", lang: "id-ID", rate: 0.98, pitch: 1.18, duckMusic: true }, opts.onDone);
     }
 
     function buildDualGenderMcChunks(list, speakerIndex) {
       if (!hasAnyScoreMovement(list)) {
         return [
           speakerIndex === 0
-            ? "Exam has just started and candidates are in the arena. Standings will update as each stage score arrives."
-            : "No score movement yet—stay tuned as the evaluation unfolds!"
+            ? "Gooo... let's gooo! Exam has just started and the racers are chasing the lead horse!"
+            : "The crowd is cheering along the track—standings will update as each stage score arrives!"
         ];
       }
-
       const groups = groupByJabatan(list).filter(g => g.items[0] && Number(g.items[0].nilaiAkhir || 0) > 0);
-      if (groups.length === 0) {
-        return ["Standings are still waiting for active scores."];
-      }
-
+      if (groups.length === 0) return ["Gooo... let's gooo! Waiting for active scores."];
       const g = groups[variationCounter % groups.length];
       variationCounter++;
       const enRole = translateJabatanToEnglish(g.label);
       const top = g.items[0];
-      const second = g.items[1];
       const topCol = getPermanentRacerColor(String(top.nik || top.nama), 0);
       const topNama = String(top.nama || "Rider").trim();
       const topVal = formatNilai(top.nilaiAkhir);
-
       if (speakerIndex === 0) {
-        const chase = second && Number(second.nilaiAkhir || 0) > 0
-          ? `${String(second.nama || "Contender").trim()} is pushing right behind at ${formatNilai(second.nilaiAkhir)}.`
-          : "The rest of the field is charging hard.";
-        return [
-          `Prologue on air! For the ${enRole} formation, ${topNama} leads in P1 on the ${topCol.name} machine with ${topVal} points. ${chase}`
-        ];
+        return [`Gooo... let's gooo! ${topNama} leads ${enRole} on the ${topCol.name} machine at ${topVal} points, chasing the horse across the dunes!`];
       }
-      return [
-        `Love that energy in the ${enRole} battle! Watch ${topNama}'s machine boost through mud, water, and city lights with every point gained!`
-      ];
+      return [`Hear that horn and crowd roar! ${topNama} hits the jump and flies through the wind boost!`];
     }
 
     function runNextDualMcTurn() {
@@ -1435,23 +1453,13 @@
       const speakerIndex = mcTurn % 2;
       const chunks = buildDualGenderMcChunks(cachedData, speakerIndex);
       const banner = document.getElementById("mcCaptionBanner");
-      if (banner) {
-        banner.textContent = `🎙️ ${speakerIndex === 0 ? "MC Pria (Male)" : "MC Wanita (Female)"}: "${chunks[0]}"`;
-      }
+      if (banner) banner.textContent = `🎙️ ${speakerIndex === 0 ? "MC Pria (Male)" : "MC Wanita (Female)"}: "${chunks[0]}"`;
       speakQueue(
         chunks,
-        {
-          voiceMode: speakerIndex === 0 ? "male-en" : "female-en",
-          lang: "en-US",
-          rate: speakerIndex === 0 ? 1.08 : 1.05,
-          pitch: speakerIndex === 0 ? 0.9 : 1.18,
-          duckMusic: false
-        },
+        { voiceMode: speakerIndex === 0 ? "male-en" : "female-en", lang: "en-US", rate: speakerIndex === 0 ? 1.12 : 1.08, pitch: speakerIndex === 0 ? 0.92 : 1.2, duckMusic: false },
         () => {
           mcTurn++;
-          if (aiVoiceEnabled && isCircuitView) {
-            mcLoopTimer = setTimeout(runNextDualMcTurn, hasAnyScoreMovement(cachedData) ? 1100 : 8000);
-          }
+          if (aiVoiceEnabled && isCircuitView) mcLoopTimer = setTimeout(runNextDualMcTurn, 1200);
         }
       );
     }
@@ -1488,6 +1496,7 @@
       if (aiVoiceEnabled) {
         if (isCircuitView) {
           startContinuousRaceEngine();
+          triggerHornAndLetsGo();
           if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny();
           else startDualGenderMcLoop(true);
         } else {
@@ -1548,9 +1557,16 @@
         if (lbl) lbl.innerText = "Live Score";
         startContinuousRaceEngine();
         triggerHardRevBurst(1.35);
+        playHornBurst();
         revBurstTimer = setInterval(() => {
           if (isCircuitView) triggerHardRevBurst(1.1 + Math.random() * 0.35);
         }, 6500);
+        hornCrowdTimer = setInterval(() => {
+          if (isCircuitView && aiVoiceEnabled) {
+            playHornBurst();
+            playCrowdRoarBurst();
+          }
+        }, 16000);
         requestAnimationFrame(() => {
           renderCircuitMode(cachedData);
           if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny();
@@ -1558,6 +1574,7 @@
         });
       } else {
         if (revBurstTimer) { clearInterval(revBurstTimer); revBurstTimer = null; }
+        if (hornCrowdTimer) { clearInterval(hornCrowdTimer); hornCrowdTimer = null; }
         stopMcLoop();
         stopContinuousRaceEngine();
         secCircuit.classList.add('hidden');
@@ -1607,15 +1624,14 @@
     }
 
     function terrainHeight(worldX, h, isMoto) {
-      const baseY = h * 0.79;
+      const baseY = h * 0.80;
       if (isMoto) {
-        const d1 = Math.sin(worldX * 0.011) * 18;
-        const d2 = Math.sin(worldX * 0.024 + 1.2) * 8;
-        const ramp = Math.exp(-Math.pow(((worldX % 540) - 270) / 46, 2)) * -30;
-        return baseY + d1 + d2 + ramp;
+        const d1 = Math.sin(worldX * 0.011) * 16;
+        const ramp = Math.exp(-Math.pow(((worldX % 520) - 260) / 42, 2)) * -36;
+        return baseY + d1 + ramp;
       }
-      const c1 = Math.sin(worldX * 0.009) * 13;
-      const bump = Math.exp(-Math.pow(((worldX % 480) - 240) / 56, 2)) * -20;
+      const c1 = Math.sin(worldX * 0.009) * 12;
+      const bump = Math.exp(-Math.pow(((worldX % 480) - 240) / 48, 2)) * -28;
       return baseY + c1 + bump;
     }
 
@@ -1682,45 +1698,17 @@
         ctx.beginPath();
         ctx.moveTo(0, h);
         for (let x = 0; x <= w; x += 24) {
-          ctx.lineTo(x, h * 0.57 + Math.sin((x + scrollX * 0.25) * 0.008) * 16);
+          ctx.lineTo(x, h * 0.56 + Math.sin((x + scrollX * 0.25) * 0.008) * 15);
         }
         ctx.lineTo(w, h);
         ctx.closePath();
         ctx.fill();
 
-        const lakeX = w - ((scrollX * 0.52) % (w + 320));
-        const lakeY = h * 0.67;
+        const lakeX = w - ((scrollX * 0.52) % (w + 340));
         ctx.fillStyle = "#0284c7";
         ctx.beginPath();
-        ctx.ellipse(lakeX, lakeY, 76, 11, 0, 0, Math.PI * 2);
+        ctx.ellipse(lakeX, h * 0.65, 72, 10, 0, 0, Math.PI * 2);
         ctx.fill();
-
-        const herdX = w - ((scrollX * 0.42) % (w + 380));
-        const legSwing = Math.sin(timeSec * 6.5) * 3.5;
-        ctx.fillStyle = "#475569";
-        ctx.beginPath();
-        ctx.ellipse(herdX, h * 0.61 - 11, 16, 11, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(herdX + 14, h * 0.61 - 14, 7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillRect(herdX - 11 + legSwing, h * 0.61 - 2, 4, 10);
-        ctx.fillRect(herdX + 5 - legSwing, h * 0.61 - 2, 4, 10);
-
-        const hutX = w - ((scrollX * 0.62) % (w + 460));
-        const hutY = h * 0.65;
-        ctx.fillStyle = "#7c2d12";
-        ctx.fillRect(hutX, hutY, 26, 18);
-        ctx.fillStyle = "#dc2626";
-        ctx.beginPath();
-        ctx.moveTo(hutX - 4, hutY);
-        ctx.lineTo(hutX + 13, hutY - 12);
-        ctx.lineTo(hutX + 30, hutY);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = "#fde047";
-        ctx.fillRect(hutX + 5, hutY + 5, 5, 5);
-        ctx.fillRect(hutX + 16, hutY + 5, 5, 5);
       } else {
         const bWidth = 54, span = 68;
         const startIdx = Math.floor((scrollX * 0.45) / span) - 1;
@@ -1728,16 +1716,60 @@
         for (let i = startIdx; i < startIdx + count; i++) {
           const bx = i * span - (scrollX * 0.45);
           const bh = 55 + (Math.abs(i * 37) % 68);
-          const by = h * 0.76 - bh;
+          const by = h * 0.74 - bh;
           ctx.fillStyle = "#0f172a";
           ctx.fillRect(bx, by, bWidth, bh);
-          for (let wy = by + 8; wy < h * 0.72; wy += 13) {
+          for (let wy = by + 8; wy < h * 0.70; wy += 13) {
             for (let wx = bx + 8; wx < bx + bWidth - 8; wx += 13) {
               ctx.fillStyle = ((i * 13 + wy + wx) % 3) !== 0 ? "#fde047" : "#1e293b";
               ctx.fillRect(wx, wy, 6, 7);
             }
           }
         }
+      }
+    }
+
+    function drawMiddleEasternCrowd(ctx, w, h, scrollX, timeSec) {
+      const spacing = 46;
+      const startIdx = Math.floor(scrollX / spacing) - 1;
+      const count = Math.ceil(w / spacing) + 3;
+
+      for (let i = startIdx; i < startIdx + count; i++) {
+        const sx = i * spacing - scrollX;
+        const groundY = terrainHeight(sx + scrollX, h, false) - 10;
+        const isMale = Math.abs(i) % 2 === 0;
+        const cheer = Math.sin(timeSec * 11 + i * 1.7);
+        const armLift = cheer > 0.25 ? -10 : -3;
+
+        ctx.save();
+        ctx.translate(sx, groundY);
+
+        if (isMale) {
+          // Pria ala Timur Tengah: gamis putih + keffiyeh/sorban
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillRect(-5, -14, 10, 14);
+          ctx.fillStyle = "#f1f5f9";
+          ctx.beginPath(); ctx.arc(0, -18, 5.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#dc2626";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(-5, -18); ctx.lineTo(5, -18); ctx.stroke();
+          // Tangan bersorak
+          ctx.strokeStyle = "#fde68a";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(-4, -12); ctx.lineTo(-8, -12 + armLift); ctx.moveTo(4, -12); ctx.lineTo(8, -12 + armLift); ctx.stroke();
+        } else {
+          // Perempuan ala Timur Tengah: abaya gelap + kerudung/hijab
+          ctx.fillStyle = "#1e1b4b";
+          ctx.fillRect(-5.5, -14, 11, 14);
+          ctx.fillStyle = "#312e81";
+          ctx.beginPath(); ctx.arc(0, -18, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#fde68a";
+          ctx.beginPath(); ctx.arc(0, -17.5, 3.1, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#fef08a";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(4, -12); ctx.lineTo(9, -12 + armLift); ctx.stroke();
+        }
+        ctx.restore();
       }
     }
 
@@ -1762,71 +1794,89 @@
       }
     }
 
-    function drawIntermezzoHorse(ctx, st) {
-      const cycle = st.timeSec % 16;
-      if (cycle >= 5.5) return;
+    function drawLeadHorseChased(ctx, st, anyLeaderChasing) {
+      // Kuda berada di depan rombongan balap dan dikejar kendaraan
+      const baseLeadX = anyLeaderChasing ? st.w * 0.84 : st.w * 0.76;
+      const hx = baseLeadX + Math.sin(st.timeSec * 2.2) * 18;
+      const wx = hx + st.scrollX;
+      const hy = terrainHeight(wx, st.h, st.isMoto) - 2;
+      const prevY = terrainHeight(wx - 10, st.h, st.isMoto);
+      const slope = Math.atan2(hy - prevY, 10);
 
-      const hx = -55 + (cycle / 5.5) * (st.w + 130);
-      const hy = terrainHeight(hx + st.scrollX, st.h, st.isMoto) - 2;
-      const gallop = Math.sin(st.timeSec * 18);
-      const maneWave = Math.sin(st.timeSec * 14) * 5;
-      const tailWave = Math.cos(st.timeSec * 12) * 8;
+      const gallop = Math.sin(st.timeSec * 20);
+      const maneWave = Math.sin(st.timeSec * 16) * 6;
+      const tailWave = Math.cos(st.timeSec * 14) * 9;
 
       ctx.save();
       ctx.translate(hx, hy);
+      ctx.rotate(slope * 0.65);
 
       ctx.fillStyle = "rgba(2, 6, 23, 0.35)";
-      ctx.beginPath();
-      ctx.ellipse(0, 2, 24, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, 2, 24, 5, 0, 0, Math.PI * 2); ctx.fill();
 
       ctx.strokeStyle = "#451a03";
-      ctx.lineWidth = 4.2;
-      ctx.lineCap = "round";
+      ctx.lineWidth = 4.2; ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(-13, -13); ctx.lineTo(-22 + gallop * 8, -1);
-      ctx.moveTo(-7, -13);  ctx.lineTo(-2 - gallop * 7, -2);
-      ctx.moveTo(10, -13);  ctx.lineTo(20 - gallop * 8, -1);
-      ctx.moveTo(14, -13);  ctx.lineTo(8 + gallop * 7, -2);
+      ctx.moveTo(-13, -13); ctx.lineTo(-23 + gallop * 9, -1);
+      ctx.moveTo(-7, -13);  ctx.lineTo(-2 - gallop * 8, -2);
+      ctx.moveTo(10, -13);  ctx.lineTo(21 - gallop * 9, -1);
+      ctx.moveTo(14, -13);  ctx.lineTo(8 + gallop * 8, -2);
       ctx.stroke();
 
-      ctx.strokeStyle = "#1c1917";
-      ctx.lineWidth = 5;
+      // Ekor terurai panjang mengikuti angin
+      ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 5.5;
       ctx.beginPath();
       ctx.moveTo(-20, -19);
-      ctx.bezierCurveTo(-34, -24 + tailWave * 0.5, -42, -14 + tailWave, -46, -4 + tailWave);
+      ctx.bezierCurveTo(-36, -26 + tailWave * 0.5, -45, -15 + tailWave, -52, -4 + tailWave);
       ctx.stroke();
 
-      ctx.fillStyle = "#92400e";
-      ctx.strokeStyle = "#fde68a";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.ellipse(0, -18, 21, 9.5, -0.06, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fillStyle = "#92400e"; ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.ellipse(0, -18, 22, 10, -0.06, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
       ctx.fillStyle = "#92400e";
       ctx.beginPath();
-      ctx.moveTo(12, -22); ctx.lineTo(25, -36); ctx.lineTo(35, -31); ctx.lineTo(29, -22); ctx.lineTo(18, -14);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(12, -22); ctx.lineTo(26, -37); ctx.lineTo(36, -31); ctx.lineTo(30, -22); ctx.lineTo(18, -14);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      ctx.beginPath(); ctx.moveTo(23, -36); ctx.lineTo(21, -44); ctx.lineTo(27, -38); ctx.fill();
+      ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(28, -32, 1.8, 0, Math.PI * 2); ctx.fill();
+
+      // Surai terurai
+      ctx.strokeStyle = "#292524"; ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      ctx.moveTo(23, -38);
+      ctx.quadraticCurveTo(13, -35 + maneWave * 0.4, 4, -24 + maneWave);
       ctx.stroke();
 
-      ctx.beginPath();
-      ctx.moveTo(23, -35); ctx.lineTo(21, -43); ctx.lineTo(27, -37);
-      ctx.fill();
-      ctx.fillStyle = "#fef08a";
-      ctx.beginPath();
-      ctx.arc(28, -32, 1.8, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.font = "900 10px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fef08a";
+      ctx.fillText("🐎 LEAD", 0, -52);
+      ctx.restore();
+    }
 
-      ctx.strokeStyle = "#292524";
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      ctx.moveTo(23, -37);
-      ctx.quadraticCurveTo(13, -34 + maneWave * 0.4, 5, -24 + maneWave);
-      ctx.stroke();
+    function drawWindBurstParticles(ctx, st, weatherMode) {
+      // Efek angin hanya muncul saat fase burst (tidak terus-menerus)
+      const burstCycle = st.timeSec % 7.5;
+      if (burstCycle > 3.2) return;
 
+      const strength = Math.sin((burstCycle / 3.2) * Math.PI);
+      ctx.save();
+      if (weatherMode === "snow") {
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.55 * strength).toFixed(2)})`;
+        ctx.lineWidth = 1.6;
+        for (let i = 0; i < 16; i++) {
+          const wx = st.w - (((st.timeSec * 340 + i * 73) % (st.w + 80)) - 40);
+          const wy = ((i * 29 + Math.sin(st.timeSec * 5 + i) * 14) % (st.h * 0.85)) + 16;
+          ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx - 22, wy + 5); ctx.stroke();
+        }
+      } else {
+        ctx.strokeStyle = `rgba(217, 119, 6, ${(0.45 * strength).toFixed(2)})`;
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < 14; i++) {
+          const wx = st.w - (((st.timeSec * 390 + i * 81) % (st.w + 80)) - 40);
+          const wy = terrainHeight(wx + st.scrollX, st.h, st.isMoto) - 10 - (i % 4) * 12;
+          ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx - 28, wy - 2); ctx.stroke();
+        }
+      }
       ctx.restore();
     }
 
@@ -1839,20 +1889,13 @@
         ctx.fillStyle = r.dirt > 0.45
           ? `rgba(120, 72, 36, ${(0.42 * (1 - t)).toFixed(2)})`
           : `rgba(226, 232, 240, ${(0.34 * (1 - t)).toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(px, py, rad, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
       }
-
-      if (r.boosted) {
+      if (r.boosted || r.airborne) {
         const flameLen = 14 + Math.sin(timeSec * 36) * 6;
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(angle);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
         ctx.fillStyle = "#f97316";
-        ctx.beginPath();
-        ctx.moveTo(-26, -8); ctx.lineTo(-26 - flameLen, -11); ctx.lineTo(-26, -14);
-        ctx.closePath();
+        ctx.beginPath(); ctx.moveTo(-26, -8); ctx.lineTo(-26 - flameLen, -11); ctx.lineTo(-26, -14); ctx.closePath();
         ctx.fill();
         ctx.restore();
       }
@@ -1860,38 +1903,21 @@
 
     function drawHeadlightBeam(ctx, x, y, angle, isNight, weatherMode) {
       if (!isNight && weatherMode !== "storm") return;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
       const grad = ctx.createLinearGradient(24, -10, 128, -10);
       grad.addColorStop(0, "rgba(254, 240, 138, 0.42)");
       grad.addColorStop(1, "rgba(254, 240, 138, 0)");
       ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(24, -13); ctx.lineTo(128, -32); ctx.lineTo(128, 12); ctx.lineTo(24, -6);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+      ctx.beginPath(); ctx.moveTo(24, -13); ctx.lineTo(128, -32); ctx.lineTo(128, 12); ctx.lineTo(24, -6); ctx.closePath();
+      ctx.fill(); ctx.restore();
     }
 
     function drawSpokedWheel(ctx, wx, wy, radius, spin) {
-      ctx.save();
-      ctx.translate(wx, wy);
-      ctx.rotate(spin);
-      ctx.fillStyle = "#0f172a";
-      ctx.strokeStyle = "#f8fafc";
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(-radius + 2, 0); ctx.lineTo(radius - 2, 0);
-      ctx.moveTo(0, -radius + 2); ctx.lineTo(0, radius - 2);
-      ctx.stroke();
+      ctx.save(); ctx.translate(wx, wy); ctx.rotate(spin);
+      ctx.fillStyle = "#0f172a"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-radius + 2, 0); ctx.lineTo(radius - 2, 0); ctx.moveTo(0, -radius + 2); ctx.lineTo(0, radius - 2); ctx.stroke();
       ctx.restore();
     }
 
@@ -1899,40 +1925,35 @@
       drawExhaustAndSmoke(ctx, x, y, angle, r, timeSec);
       drawHeadlightBeam(ctx, x, y, angle, isNight, weatherMode);
 
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
 
-      ctx.fillStyle = r.col.hex;
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 2;
+      // Ban tempel di bagian belakang
+      ctx.fillStyle = "#0f172a"; ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(-28, -14, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Bodi mobil cross khas gambar 2
+      ctx.fillStyle = r.col.hex; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(-27, -6); ctx.lineTo(-23, -17); ctx.lineTo(-7, -23); ctx.lineTo(11, -22); ctx.lineTo(27, -11); ctx.lineTo(27, -2); ctx.lineTo(-27, -2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      ctx.closePath(); ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = "#e0f2fe";
-      ctx.fillRect(-5, -19, 13, 7);
-      ctx.fillStyle = "#ef4444";
-      ctx.fillRect(-28, -15, 4, 6);
-      ctx.fillStyle = "#fef08a";
-      ctx.fillRect(24, -12, 4, 5);
+      // Roofrail di bagian atas
+      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(-12, -23); ctx.lineTo(11, -22); ctx.stroke();
+
+      ctx.fillStyle = "#e0f2fe"; ctx.fillRect(-5, -19, 13, 7);
+      ctx.fillStyle = "#ef4444"; ctx.fillRect(-28, -15, 4, 6);
+      ctx.fillStyle = "#fef08a"; ctx.fillRect(24, -12, 4, 5);
 
       drawSpokedWheel(ctx, -15, 1, 9, timeSec * 14);
       drawSpokedWheel(ctx, 15, 1, 9, timeSec * 14);
       ctx.restore();
 
-      ctx.font = "900 10px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#fef08a";
-      ctx.fillText(`#${r.rank} ${r.initials}`, x, y - 35);
+      ctx.font = "900 10px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fef08a";
+      ctx.fillText(`#${r.rank} ${r.initials}`, x, y - 37);
       if (r.isLeader) {
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(x + 18, y - 44, 12, 8);
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(x + 18, y - 44, 6, 4);
-        ctx.fillRect(x + 24, y - 40, 6, 4);
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(x + 18, y - 46, 12, 8);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(x + 18, y - 46, 6, 4); ctx.fillRect(x + 24, y - 42, 6, 4);
       }
     }
 
@@ -1940,45 +1961,28 @@
       drawExhaustAndSmoke(ctx, x, y, angle, r, timeSec);
       drawHeadlightBeam(ctx, x, y, angle, isNight, weatherMode);
 
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
-
+      ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
       drawSpokedWheel(ctx, -16, 0, 9, timeSec * 16);
       drawSpokedWheel(ctx, 16, 0, 9, timeSec * 16);
 
-      ctx.fillStyle = r.col.hex;
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(-20, -12); ctx.lineTo(4, -17); ctx.lineTo(21, -11); ctx.lineTo(7, -5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      ctx.fillStyle = r.col.hex; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-20, -12); ctx.lineTo(4, -17); ctx.lineTo(21, -11); ctx.lineTo(7, -5); ctx.closePath();
+      ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(-7, -23, 12, 10);
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(-1, -27, 6.5, 0, Math.PI * 2);
-      ctx.fill();
+      // Pembalap + helm jelas
+      ctx.fillStyle = "#1e293b"; ctx.fillRect(-7, -23, 12, 10);
+      ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(-1, -27, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = r.col.hex; ctx.fillRect(-7, -29, 10, 3);
 
-      ctx.fillStyle = "#fef08a";
-      ctx.fillRect(20, -13, 4, 4);
-      ctx.fillStyle = "#ef4444";
-      ctx.fillRect(-23, -14, 3, 4);
+      ctx.fillStyle = "#fef08a"; ctx.fillRect(20, -13, 4, 4);
+      ctx.fillStyle = "#ef4444"; ctx.fillRect(-23, -14, 3, 4);
       ctx.restore();
 
-      ctx.font = "900 10px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#fef08a";
-      ctx.fillText(`#${r.rank} ${r.initials}`, x, y - 41);
+      ctx.font = "900 10px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fef08a";
+      ctx.fillText(`#${r.rank} ${r.initials}`, x, y - 42);
       if (r.isLeader) {
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(x + 16, y - 49, 12, 8);
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(x + 16, y - 49, 6, 4);
-        ctx.fillRect(x + 22, y - 45, 6, 4);
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(x + 16, y - 50, 12, 8);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(x + 16, y - 50, 6, 4); ctx.fillRect(x + 22, y - 46, 6, 4);
       }
     }
 
@@ -1999,19 +2003,19 @@
         const score = Number(item.nilaiAkhir || 0);
         const ratio = score > 0 ? score / maxScore : 0;
         const col = getPermanentRacerColor(key, idx);
-        const laneX = Math.min(w - 85, Math.max(85, w * (0.24 + ratio * 0.52) - idx * 28));
+        const laneX = Math.min(w - 135, Math.max(70, w * (0.18 + ratio * 0.44) - idx * 28));
         return {
           key, initials: getInitials(item.nama), rank: idx + 1, score,
           isLeader: idx === 0 && score > 0, boosted: boostedKeys.has(key), col,
           x: laneX, targetX: laneX, y: terrainHeight(laneX, h, isMoto),
-          vy: 0, airborne: false, dirt: 0.2, particles: []
+          vy: 0, jumpOffset: 0, airborne: false, dirt: 0.2, particles: []
         };
       });
 
       const weatherParticles = Array.from({ length: 38 }, () => ({
         x: Math.random() * w, y: Math.random() * h, speed: 55 + Math.random() * 85, r: 1.5 + Math.random() * 2.2
       }));
-      return { canvas, ctx, w, h, isMoto, scrollX: 0, timeSec: 0, lightningAlpha: 0, racers, weatherParticles };
+      return { canvas, ctx, w, h, isMoto, scrollX: 0, timeSec: 0, racers, weatherParticles };
     }
 
     function stepCrossStages(dt) {
@@ -2021,13 +2025,16 @@
         const phase = (st.timeSec + sIdx * 6) % 36;
         const isNight = phase >= 12 && phase < 28;
         const weatherMode = phase >= 24 && phase < 28 ? "storm" : (phase >= 28 ? "snow" : "clear");
-        st.scrollX += (st.racers.some(r => r.score > 0) ? 185 : 65) * dt;
+        const anyScore = st.racers.some(r => r.score > 0);
+        st.scrollX += (anyScore ? 215 : 85) * dt;
 
         drawSkyDayNight(st.ctx, st.w, st.h, st.timeSec, isNight, weatherMode);
         drawHillsOrCity(st.ctx, st.w, st.h, st.scrollX, st.timeSec, isNight);
         drawBirds(st.ctx, st.w, st.timeSec, isNight);
+        drawMiddleEasternCrowd(st.ctx, st.w, st.h, st.scrollX, st.timeSec);
         drawSurfaceTrack(st.ctx, st.w, st.h, st.scrollX, st.isMoto, weatherMode);
-        drawIntermezzoHorse(st.ctx, st);
+        drawLeadHorseChased(st.ctx, st, anyScore);
+        drawWindBurstParticles(st.ctx, st, weatherMode);
 
         st.racers.forEach((r, idx) => {
           r.x += (r.targetX - r.x) * Math.min(1, dt * 4);
@@ -2036,10 +2043,28 @@
           const groundY = terrainHeight(worldPos, st.h, st.isMoto);
           const prevGround = terrainHeight(worldPos - 10, st.h, st.isMoto);
           const slope = Math.atan2(groundY - prevGround, 10);
+
+          // Jumping saat melewati gundukan curam
+          if (!r.airborne && slope < -0.24 && (anyScore || idx === 0)) {
+            r.airborne = true;
+            r.vy = -155 - (r.isLeader ? 32 : 0);
+          }
+          if (r.airborne) {
+            r.vy += 430 * dt;
+            r.jumpOffset += r.vy * dt;
+            if (r.jumpOffset >= 0) {
+              r.jumpOffset = 0;
+              r.vy = 0;
+              r.airborne = false;
+            }
+          }
+
           r.dirt = surf === 2 ? Math.min(1, r.dirt + dt * 0.75) : Math.max(0.08, r.dirt - dt * 0.09);
-          r.y = groundY + Math.sin(st.timeSec * 18 + idx) * 1.3;
-          if (st.isMoto) drawRacerMotoPro(st.ctx, r.x, r.y, slope * 0.75, r, st.timeSec, isNight, weatherMode);
-          else drawRacerCarPro(st.ctx, r.x, r.y, slope * 0.75, r, st.timeSec, isNight, weatherMode);
+          r.y = groundY + r.jumpOffset + (r.airborne ? 0 : Math.sin(st.timeSec * 18 + idx) * 1.2);
+          const drawAngle = r.airborne ? Math.max(-0.35, Math.min(0.28, r.vy * 0.0018)) : slope * 0.75;
+
+          if (st.isMoto) drawRacerMotoPro(st.ctx, r.x, r.y, drawAngle, r, st.timeSec, isNight, weatherMode);
+          else drawRacerCarPro(st.ctx, r.x, r.y, drawAngle, r, st.timeSec, isNight, weatherMode);
         });
 
         if (weatherMode === "storm" && Math.sin(st.timeSec * 19) > 0.96) {
@@ -2052,9 +2077,7 @@
           st.weatherParticles.forEach(p => {
             p.y += p.speed * dt;
             if (p.y > st.h) p.y = -6;
-            st.ctx.beginPath();
-            st.ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            st.ctx.fill();
+            st.ctx.beginPath(); st.ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); st.ctx.fill();
           });
         }
 
