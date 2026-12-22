@@ -385,7 +385,11 @@
           <div class="font-bold text-amber-300" id="mcCaptionBanner">
             🎙️ MotoGP Booth (Male + Female MC): Gooo... let's go! Asymmetric weather & day/night active!
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="cycleEngineProfile()" id="btnEngineProfile"
+              class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-extrabold text-[11px] transition">
+              🎛️ Suara: MotoGP V4
+            </button>
             <button type="button" onclick="triggerHornAndLetsGo()"
               class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] transition">
               📣 Klakson & Let's Go!
@@ -546,14 +550,20 @@
     };
 
     const colorPalette = [
-      { name: "Police Blue",    hex: "#3b82f6", light: "#bfdbfe", pillBg: "#7c3aed", pillText: "#ffffff" },
-      { name: "Neon Lime",      hex: "#84cc16", light: "#d9f99d", pillBg: "#ea580c", pillText: "#ffffff" },
-      { name: "Hot Pink",       hex: "#ec4899", light: "#fbcfe8", pillBg: "#e11d48", pillText: "#ffffff" },
-      { name: "Electric Cyan",  hex: "#06b6d4", light: "#a5f3fc", pillBg: "#0284c7", pillText: "#ffffff" },
-      { name: "Solar Yellow",   hex: "#eab308", light: "#fef08a", pillBg: "#ca8a04", pillText: "#0f172a" },
-      { name: "Laser Violet",   hex: "#8b5cf6", light: "#ddd6fe", pillBg: "#6d28d9", pillText: "#ffffff" },
-      { name: "Vivid Orange",   hex: "#f97316", light: "#fed7aa", pillBg: "#c2410c", pillText: "#ffffff" },
-      { name: "Aqua Mint",      hex: "#10b981", light: "#a7f3d0", pillBg: "#047857", pillText: "#ffffff" }
+      { name: "Electric Violet", hex: "#7c3aed", light: "#ddd6fe", pillBg: "#7c3aed", pillText: "#ffffff" },
+      { name: "Vivid Orange",    hex: "#ea580c", light: "#fed7aa", pillBg: "#ea580c", pillText: "#ffffff" },
+      { name: "Hot Pink",        hex: "#e11d48", light: "#fbcfe8", pillBg: "#e11d48", pillText: "#ffffff" },
+      { name: "Electric Cyan",   hex: "#0284c7", light: "#bae6fd", pillBg: "#0284c7", pillText: "#ffffff" },
+      { name: "Solar Yellow",    hex: "#ca8a04", light: "#fef08a", pillBg: "#ca8a04", pillText: "#0f172a" },
+      { name: "Neon Lime",       hex: "#65a30d", light: "#d9f99d", pillBg: "#65a30d", pillText: "#0f172a" },
+      { name: "Royal Indigo",    hex: "#4f46e5", light: "#c7d2fe", pillBg: "#4f46e5", pillText: "#ffffff" },
+      { name: "Aqua Mint",       hex: "#047857", light: "#a7f3d0", pillBg: "#047857", pillText: "#ffffff" }
+    ];
+
+    const ENGINE_PROFILES = [
+      { id: "motogp-v4",   label: "MotoGP V4",       base: 112, sub: 1.5,  lfoRate: 11, filterBase: 620,  typeA: "triangle", typeB: "sawtooth" },
+      { id: "mx-2stroke",  label: "Motocross 2-Tak", base: 148, sub: 2.0,  lfoRate: 18, filterBase: 1150, typeA: "sawtooth", typeB: "triangle" },
+      { id: "rally-turbo", label: "Rally Turbo",     base: 92,  sub: 1.25, lfoRate: 7.5,filterBase: 480,  typeA: "sawtooth", typeB: "sine" }
     ];
 
     const racerColorMap = new Map();
@@ -582,12 +592,11 @@
     let examStartMs = Date.now();
     let ceremonyShownForSignature = "";
     let ceremonyDismissedSignature = "";
+    let engineProfileIdx = 0;
 
     let audioCtx = null;
     let raceEngineActive = false;
-    let raceEngineOsc1 = null;
-    let raceEngineOsc2 = null;
-    let raceEngineGain = null;
+    let raceEngineNodes = [];
     let raceModTimer = null;
 
     let liveMusicActive = false;
@@ -723,7 +732,7 @@
       [0, 0.24].forEach(offset => {
         [392.0, 493.88].forEach(freq => {
           const osc = ctx.createOscillator(), gain = ctx.createGain();
-          osc.type = "sawtooth"; osc.frequency.setValueAtTime(freq, now + offset);
+          osc.type = "triangle"; osc.frequency.setValueAtTime(freq, now + offset);
           gain.gain.setValueAtTime(0.001, now + offset);
           gain.gain.linearRampToValueAtTime(0.08, now + offset + 0.03);
           gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.19);
@@ -784,43 +793,108 @@
       champMusicGain = null;
     }
 
+    function getCurrentEngineProfile() {
+      return ENGINE_PROFILES[engineProfileIdx % ENGINE_PROFILES.length];
+    }
+
+    function cycleEngineProfile() {
+      engineProfileIdx = (engineProfileIdx + 1) % ENGINE_PROFILES.length;
+      const prof = getCurrentEngineProfile();
+      const btn = document.getElementById("btnEngineProfile");
+      if (btn) btn.textContent = `🎛️ Suara: ${prof.label}`;
+      if (raceEngineActive) {
+        stopContinuousRaceEngine();
+        startContinuousRaceEngine();
+      }
+      triggerHardRevBurst(1.25);
+    }
+
     function startContinuousRaceEngine() {
       const ctx = ensureAudioCtx();
       if (!ctx || raceEngineActive) return;
+      const prof = getCurrentEngineProfile();
       raceEngineActive = true;
-      const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
-      osc1.type = "sawtooth"; osc2.type = "square"; osc1.frequency.value = 145; osc2.frequency.value = 290;
-      filter.type = "bandpass"; filter.frequency.value = 920; filter.Q.value = 1.4; gain.gain.value = 0.085;
-      osc1.connect(filter); osc2.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
-      osc1.start(); osc2.start();
-      raceEngineOsc1 = osc1; raceEngineOsc2 = osc2; raceEngineGain = gain;
+
+      const oscA = ctx.createOscillator();
+      const oscB = ctx.createOscillator();
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      const masterGain = ctx.createGain();
+
+      oscA.type = prof.typeA;
+      oscB.type = prof.typeB;
+      oscA.frequency.value = prof.base;
+      oscB.frequency.value = prof.base * prof.sub;
+
+      lfo.type = "sine";
+      lfo.frequency.value = prof.lfoRate;
+      lfoGain.gain.value = 18;
+      lfo.connect(lfoGain);
+      lfoGain.connect(oscA.frequency);
+
+      filter.type = "lowpass";
+      filter.frequency.value = prof.filterBase;
+      filter.Q.value = 2.6;
+
+      masterGain.gain.value = 0.065;
+
+      oscA.connect(filter);
+      oscB.connect(filter);
+      filter.connect(masterGain);
+      masterGain.connect(ctx.destination);
+
+      oscA.start();
+      oscB.start();
+      lfo.start();
+
+      raceEngineNodes = [oscA, oscB, lfo];
+      let gear = 0;
+
       raceModTimer = setInterval(() => {
-        if (!raceEngineActive || !audioCtx || !raceEngineOsc1 || !raceEngineOsc2) return;
-        const now = audioCtx.currentTime, rpm = 135 + Math.random() * 145;
-        raceEngineOsc1.frequency.setTargetAtTime(rpm, now, 0.08);
-        raceEngineOsc2.frequency.setTargetAtTime(rpm * 1.98, now, 0.08);
-        filter.frequency.setTargetAtTime(750 + Math.random() * 850, now, 0.1);
-      }, 320);
+        if (!raceEngineActive || !audioCtx) return;
+        gear = (gear + 1) % 6;
+        const now = audioCtx.currentTime;
+        const shiftDrop = gear === 0 ? 0.72 : 1 + gear * 0.09;
+        const targetFreq = prof.base * shiftDrop + (Math.random() * 14 - 7);
+        oscA.frequency.setTargetAtTime(targetFreq, now, 0.05);
+        oscB.frequency.setTargetAtTime(targetFreq * prof.sub, now, 0.05);
+        lfo.frequency.setTargetAtTime(prof.lfoRate + gear * 1.4, now, 0.08);
+        filter.frequency.setTargetAtTime(prof.filterBase + gear * 140, now, 0.07);
+      }, 280);
     }
 
     function stopContinuousRaceEngine() {
       raceEngineActive = false;
       if (raceModTimer) { clearInterval(raceModTimer); raceModTimer = null; }
-      try { if (raceEngineOsc1) raceEngineOsc1.stop(); } catch (e) {}
-      try { if (raceEngineOsc2) raceEngineOsc2.stop(); } catch (e) {}
-      raceEngineOsc1 = null; raceEngineOsc2 = null; raceEngineGain = null;
+      raceEngineNodes.forEach(n => { try { n.stop(); } catch (e) {} });
+      raceEngineNodes = [];
     }
 
-    function triggerHardRevBurst(intensity = 1.45) {
+    function triggerHardRevBurst(intensity = 1.35) {
       const ctx = ensureAudioCtx();
       if (!ctx) return;
-      const now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(140 * intensity, now);
-      osc.frequency.exponentialRampToValueAtTime(420 * intensity, now + 0.35);
-      osc.frequency.exponentialRampToValueAtTime(210 * intensity, now + 0.75);
-      gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.11, now + 0.06); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
-      osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.86);
+      const prof = getCurrentEngineProfile();
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      osc.type = prof.typeA;
+      osc.frequency.setValueAtTime(prof.base * 0.9 * intensity, now);
+      osc.frequency.exponentialRampToValueAtTime(prof.base * 2.5 * intensity, now + 0.28);
+      osc.frequency.exponentialRampToValueAtTime(prof.base * 1.15, now + 0.72);
+
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(900, now);
+      filter.Q.value = 1.8;
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.095, now + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+
+      osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.82);
     }
 
     function updateMusicLabel(stateText) {
@@ -950,10 +1024,10 @@
       if (!completedGroups || completedGroups.length === 0) return "";
       if (completedGroups.length === 1) {
         const g = completedGroups[0], top = g.items[0];
-        return `Horeee! Gegap gempita kemenangan! Ucapan selamat yang sebesar-besarnya kepada ${top.nama}, juara satu formasi ${g.label}, atas keberhasilan mengikuti tes ujian seleksi perangkat ${desaLabel} dengan memperoleh nilai akhir ${formatNilaiSpeechId(top.nilaiAkhir)}! Bravo!`;
+        return `Kami ucapkan selamat kepada ${top.nama}, juara satu formasi ${g.label}, atas keberhasilan mengikuti tes ujian seleksi perangkat ${desaLabel} dengan memperoleh nilai akhir ${formatNilaiSpeechId(top.nilaiAkhir)}.`;
       }
       const bagianJuara = completedGroups.map(g => `formasi ${g.label} diraih oleh ${g.items[0].nama} dengan nilai akhir ${formatNilaiSpeechId(g.items[0].nilaiAkhir)}`).join(", dan ");
-      return `Wahhh, meriah sekali! Gegap gempita perayaan juara! Ucapan selamat yang luar biasa kepada para pemenang atas keberhasilan mengikuti tes ujian seleksi perangkat ${desaLabel}, di mana ${bagianJuara}! Selamat atas prestasi gemilang ini!`;
+      return `Kami ucapkan selamat kepada para pemenang atas keberhasilan mengikuti tes ujian seleksi perangkat ${desaLabel}, di mana ${bagianJuara}.`;
     }
 
     function replayCeremonyCelebration() {
@@ -1314,7 +1388,6 @@
         const sunX = w * 0.2, sunY = h * 0.21;
         ctx.fillStyle = "rgba(253, 224, 71, 0.34)"; ctx.beginPath(); ctx.arc(sunX, sunY, 32, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(sunX, sunY, 20, 0, Math.PI * 2); ctx.fill();
-        // Awan lembut
         [0.42, 0.78].forEach((ratio, idx) => {
           const cx = ((w * ratio - timeSec * (10 + idx * 4)) % (w + 120) + (w + 120)) % (w + 120) - 60;
           const cy = 48 + idx * 18;
@@ -1418,7 +1491,6 @@
       else { roadGrad.addColorStop(0, "#d6d3d1"); roadGrad.addColorStop(1, "#78716c"); }
       ctx.fillStyle = roadGrad; ctx.fill();
 
-      // Garis tengah lintasan
       ctx.save();
       ctx.strokeStyle = env.weatherMode === "snow" ? "#64748b" : "#fef3c7";
       ctx.lineWidth = 2; ctx.setLineDash([12, 12]); ctx.lineDashOffset = scrollX * 0.8;
@@ -1483,39 +1555,56 @@
 
       ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
       const isPoliceLead = r.rank === 1 && r.score > 0;
-      ctx.fillStyle = isPoliceLead ? "#2563eb" : r.col.hex;
-      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(-30, -6); ctx.lineTo(-26, -18); ctx.lineTo(-10, -24); ctx.lineTo(12, -23); ctx.lineTo(30, -11); ctx.lineTo(30, -2); ctx.lineTo(-30, -2);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
 
       if (isPoliceLead) {
-        ctx.fillStyle = "#f8fafc"; ctx.fillRect(-16, -12, 34, 8);
-        ctx.fillStyle = "#1e3a8a"; ctx.font = "900 7px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText("POLICE", 1, -5.5);
-        // Strobo merah-biru di atap
+        // Sedan polisi dengan warna utama mengikuti warna peserta (r.col.hex)
+        ctx.fillStyle = r.col.hex;
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-31, -6); ctx.lineTo(-27, -17); ctx.lineTo(-11, -24); ctx.lineTo(12, -23); ctx.lineTo(31, -11); ctx.lineTo(31, -2); ctx.lineTo(-31, -2);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(-18, -12, 36, 8);
+        ctx.fillStyle = "#0f172a"; ctx.font = "900 7px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText("POLICE", 0, -5.5);
+
         const strobeRed = Math.sin(timeSec * 18) > 0;
-        ctx.fillStyle = strobeRed ? "#ef4444" : "#38bdf8"; ctx.fillRect(-6, -28, 7, 4);
-        ctx.fillStyle = strobeRed ? "#38bdf8" : "#ef4444"; ctx.fillRect(1, -28, 7, 4);
+        ctx.fillStyle = strobeRed ? "#ef4444" : "#38bdf8"; ctx.fillRect(-6, -28.5, 7, 4.5);
+        ctx.fillStyle = strobeRed ? "#38bdf8" : "#ef4444"; ctx.fillRect(1, -28.5, 7, 4.5);
+
+        ctx.fillStyle = "#e0f2fe"; ctx.fillRect(-7, -20, 16, 7);
+        drawSpokedWheel(ctx, -17, 1, 9.5, timeSec * 14);
+        drawSpokedWheel(ctx, 17, 1, 9.5, timeSec * 14);
       } else {
-        ctx.strokeStyle = r.col.light; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-24, -9); ctx.lineTo(25, -9); ctx.stroke();
+        // Jip / Rubicon off-road dengan warna mengikuti r.col.hex
+        ctx.fillStyle = r.col.hex;
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-29, -5); ctx.lineTo(-29, -27); ctx.lineTo(12, -27); ctx.lineTo(17, -16); ctx.lineTo(30, -14); ctx.lineTo(30, -5);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Roof rack & grille depan
+        ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(-27, -29.5); ctx.lineTo(11, -29.5); ctx.stroke();
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(26, -15, 4, 8);
+        ctx.fillRect(-24, -23, 14, 8);
+        ctx.fillRect(-6, -23, 14, 8);
+
+        drawSpokedWheel(ctx, -16, 1, 10.6, timeSec * 13);
+        drawSpokedWheel(ctx, 17, 1, 10.6, timeSec * 13);
       }
 
-      ctx.fillStyle = "#e0f2fe"; ctx.fillRect(-6, -20, 15, 7);
       ctx.fillStyle = "#ef4444"; ctx.fillRect(-31, -15, 4, 6);
       ctx.fillStyle = "#fef08a"; ctx.fillRect(27, -12, 4, 5);
-
-      drawSpokedWheel(ctx, -17, 1, 9.5, timeSec * 14);
-      drawSpokedWheel(ctx, 17, 1, 9.5, timeSec * 14);
       ctx.restore();
 
       ctx.font = "900 10.5px Inter, sans-serif"; ctx.textAlign = "center";
-      ctx.fillStyle = "#0f172a"; ctx.fillText(`#${r.rank} ${r.initials}`, x + 1, y - 39);
+      ctx.fillStyle = "#0f172a"; ctx.fillText(`#${r.rank} ${r.initials}`, x + 1, y - 40);
       ctx.fillStyle = env.isNight ? "#fef08a" : "#0f172a";
-      ctx.fillText(`#${r.rank} ${r.initials}`, x, y - 40);
+      ctx.fillText(`#${r.rank} ${r.initials}`, x, y - 41);
       if (r.isLeader) {
-        ctx.fillStyle = "#ffffff"; ctx.fillRect(x + 22, y - 48, 13, 8);
-        ctx.fillStyle = "#0f172a"; ctx.fillRect(x + 22, y - 48, 6.5, 4); ctx.fillRect(x + 28.5, y - 44, 6.5, 4);
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(x + 22, y - 49, 13, 8);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(x + 22, y - 49, 6.5, 4); ctx.fillRect(x + 28.5, y - 45, 6.5, 4);
       }
     }
 
