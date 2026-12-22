@@ -143,6 +143,12 @@
     }
     .overtake-banner { animation: overtakePulse 0.65s ease-in-out 4; }
 
+    @keyframes trophyFloat {
+      0%, 100% { transform: translateY(0px) scale(1) rotate(-2deg); }
+      50%      { transform: translateY(-10px) scale(1.08) rotate(2deg); }
+    }
+    .trophy-float { animation: trophyFloat 1.7s ease-in-out infinite; }
+
     .checkered-flag {
       display: inline-block;
       width: 18px;
@@ -212,7 +218,7 @@
     }
 
     @media print {
-      #themeSwitcherBar, #btnCircuitMode, #btnToggleAiHeader, button[title="Full Screen"] { display: none !important; }
+      #themeSwitcherBar, #btnCircuitMode, #btnToggleAiHeader, #btnCeremonyModal, button[title="Full Screen"] { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; }
       .glass-card { background: #ffffff !important; color: #000000 !important; box-shadow: none !important; }
       .live-scoring-container { height: auto !important; overflow: visible !important; }
@@ -245,6 +251,13 @@
         </div>
 
         <div class="flex items-center space-x-2">
+          <button type="button" onclick="openCeremonyModal(true)" id="btnCeremonyModal"
+            class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-2.5 py-2 rounded-xl text-xs shadow transition flex items-center gap-1.5 border border-amber-200 font-extrabold"
+            title="Buka Winner Ceremony">
+            <span>🏆</span>
+            <span class="hidden sm:inline">Ceremony</span>
+          </button>
+
           <button type="button" onclick="toggleAiVoice()" id="btnToggleAiHeader"
             class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-2 rounded-xl text-xs shadow transition flex items-center gap-1.5 border border-emerald-300/40 font-extrabold">
             <span>🎙️</span>
@@ -425,6 +438,85 @@
 
   </div>
 
+  <!-- MODAL WINNER CEREMONY / PODIUM JUARA + KEMBANG API -->
+  <div id="ceremonyModal" class="hidden fixed inset-0 z-[90] bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative glass-card max-w-4xl w-full rounded-3xl p-5 sm:p-7 border-2 border-amber-400/80 space-y-5 max-h-[92vh] overflow-y-auto overflow-hidden">
+      <canvas id="ceremonyFireworksCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-0"></canvas>
+
+      <div class="relative z-10 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3">
+          <div>
+            <span class="text-[11px] uppercase tracking-widest font-extrabold text-amber-300">🎆 Winner Ceremony • Podium Juara & Kembang Api</span>
+            <h2 id="ceremonyFormasiTitle" class="font-display-theme text-lg sm:text-2xl font-black text-white mt-0.5">
+              Formasi Juara 1
+            </h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="ceremonyFormasiSelect" onchange="renderCeremonyForSelected()"
+              class="bg-slate-900 border border-amber-400/50 text-amber-200 text-xs font-bold rounded-xl px-3 py-2">
+            </select>
+            <button type="button" onclick="replayCeremonyCelebration()"
+              class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black px-3 py-2 rounded-xl transition">
+              🎉 Putar Prolog & Fanfare
+            </button>
+            <button type="button" onclick="closeCeremonyModal()"
+              class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition">
+              Tutup
+            </button>
+          </div>
+        </div>
+
+        <div id="ceremonySpeechBanner" class="rounded-2xl bg-amber-500/15 border border-amber-300/50 px-4 py-3 text-xs sm:text-sm font-bold text-amber-100">
+          🎊 Selamat kepada para juara!
+        </div>
+
+        <!-- PODIUM 2 - 1 - 3 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end pt-4">
+          <div id="podiumRank2" class="bg-slate-900/90 border border-slate-500/50 rounded-2xl p-4 text-center order-2 sm:order-1">
+            <div class="text-2xl mb-1">🥈</div>
+            <div class="text-xs font-bold text-slate-300">Posisi 2</div>
+            <div class="font-extrabold text-white text-sm mt-1">-</div>
+            <div class="text-xs text-amber-300 font-black mt-1">0.00</div>
+          </div>
+
+          <div id="podiumRank1" class="bg-gradient-to-b from-amber-500/35 to-slate-900/95 border-2 border-amber-300 rounded-2xl p-5 text-center order-1 sm:order-2 shadow-2xl">
+            <div class="trophy-float text-5xl mb-2">🏆</div>
+            <div class="inline-block bg-amber-400 text-slate-950 text-[10px] font-black px-3 py-0.5 rounded-full uppercase">Juara 1 • Memegang Piala</div>
+            <div class="font-display-theme font-black text-white text-lg sm:text-xl mt-2" id="winnerName">-</div>
+            <div class="text-amber-300 font-black text-2xl mt-1" id="winnerScore">0.00</div>
+            <div class="text-[11px] text-emerald-300 font-semibold mt-1" id="winnerCompletionBadge">Status Ujian</div>
+          </div>
+
+          <div id="podiumRank3" class="bg-slate-900/90 border border-orange-500/50 rounded-2xl p-4 text-center order-3">
+            <div class="text-2xl mb-1">🥉</div>
+            <div class="text-xs font-bold text-orange-300">Posisi 3</div>
+            <div class="font-extrabold text-white text-sm mt-1">-</div>
+            <div class="text-xs text-amber-300 font-black mt-1">0.00</div>
+          </div>
+        </div>
+
+        <!-- TABEL RINCIAN POIN SEMUA UJIAN -->
+        <div class="overflow-x-auto rounded-2xl border border-white/15 bg-slate-950/75">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-900 text-amber-300 uppercase border-b border-white/10">
+                <th class="py-2.5 px-3">Rank</th>
+                <th class="py-2.5 px-3">Nama Peserta</th>
+                <th class="py-2.5 px-2 text-center">CAT Umum</th>
+                <th class="py-2.5 px-2 text-center">CAT Admin</th>
+                <th class="py-2.5 px-2 text-center" id="colHeaderPraktik">Komputer / PIM</th>
+                <th class="py-2.5 px-2 text-center">Wawancara</th>
+                <th class="py-2.5 px-3 text-center">Nilai Akhir</th>
+                <th class="py-2.5 px-3 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="ceremonyScoresBody" class="divide-y divide-white/10"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
     const THEME_STORAGE_KEY = "PITUA_LOGIN_THEME";
@@ -460,7 +552,10 @@
       { name: "Coral",    hex: "#ea580c", light: "#fed7aa" }
     ];
 
+    const racerColorMap = new Map();
+
     let cachedData = [];
+    let currentDesaName = "";
     let prevScoreByKey = new Map();
     let prevRankByKey = new Map();
     let prevComponentsByKey = new Map();
@@ -480,6 +575,8 @@
     let mcTurn = 0;
     let variationCounter = 0;
     let examStartMs = Date.now();
+    let ceremonyShownForSignature = "";
+    let ceremonyDismissedSignature = "";
 
     let audioCtx = null;
     let raceEngineActive = false;
@@ -493,6 +590,13 @@
     let liveMusicTimer = null;
     let isSpeakingPrologue = false;
 
+    let champMusicActive = false;
+    let champMusicGain = null;
+    let champMusicTimer = null;
+
+    let fireworksRafId = null;
+    let fireworksParticles = [];
+
     let rafId = null;
     let lastRafTime = 0;
     let crossStages = [];
@@ -501,6 +605,47 @@
       return String(val ?? "").replace(/[&<>"']/g, m => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
+    }
+
+    function getPermanentRacerColor(key, fallbackIdx = 0) {
+      const k = String(key || "").trim();
+      if (!k) return colorPalette[fallbackIdx % colorPalette.length];
+      if (!racerColorMap.has(k)) {
+        let hash = 0;
+        for (let i = 0; i < k.length; i++) {
+          hash = (hash * 31 + k.charCodeAt(i)) >>> 0;
+        }
+        const usedHexes = new Set(Array.from(racerColorMap.values()).map(c => c.hex));
+        let chosen = colorPalette[hash % colorPalette.length];
+        if (usedHexes.size < colorPalette.length) {
+          for (let offset = 0; offset < colorPalette.length; offset++) {
+            const candidate = colorPalette[(hash + offset) % colorPalette.length];
+            if (!usedHexes.has(candidate.hex)) {
+              chosen = candidate;
+              break;
+            }
+          }
+        }
+        racerColorMap.set(k, chosen);
+      }
+      return racerColorMap.get(k);
+    }
+
+    function isKadusFormation(jabatan) {
+      const raw = String(jabatan || "").toLowerCase();
+      return raw.includes("kadus") || raw.includes("kepala dusun") || raw.includes("kewilayahan");
+    }
+
+    function isParticipantExamComplete(item) {
+      const umum = Number(item.umum || 0);
+      const admin = Number(item.admin || 0);
+      const wawancara = Number(item.wawancara || 0);
+      const praktik = Number(item.praktik || 0);
+      return umum > 0 && admin > 0 && wawancara > 0 && praktik > 0;
+    }
+
+    function getCompletedFormations(list) {
+      return groupByJabatan(list).filter(g => g.items.length > 0 && g.items.every(isParticipantExamComplete));
     }
 
     function getInitials(nama) {
@@ -571,6 +716,49 @@
       if (!audioCtx) audioCtx = new Ctx();
       if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       return audioCtx;
+    }
+
+    function startChampionshipMusic() {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      stopChampionshipMusic();
+      champMusicActive = true;
+      champMusicGain = ctx.createGain();
+      champMusicGain.gain.value = 0.24;
+      champMusicGain.connect(ctx.destination);
+
+      const fanfare = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+      let step = 0;
+
+      const playChord = () => {
+        if (!champMusicActive || isSpeakingPrologue || !audioCtx || !champMusicGain) return;
+        const now = audioCtx.currentTime;
+        const root = fanfare[step % fanfare.length];
+        step++;
+        [root, root * 1.25].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = i === 0 ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.45, now + 0.05);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+          osc.connect(g);
+          g.connect(champMusicGain);
+          osc.start(now);
+          osc.stop(now + 0.68);
+        });
+      };
+
+      playChord();
+      champMusicTimer = setInterval(playChord, 720);
+      updateMusicLabel("Championship");
+    }
+
+    function stopChampionshipMusic() {
+      champMusicActive = false;
+      if (champMusicTimer) { clearInterval(champMusicTimer); champMusicTimer = null; }
+      champMusicGain = null;
     }
 
     function startContinuousRaceEngine() {
@@ -693,15 +881,23 @@
       if (liveMusicGain && audioCtx) {
         liveMusicGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.05);
       }
+      if (champMusicGain && audioCtx) {
+        champMusicGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.05);
+      }
       updateMusicLabel("Jeda (Prolog)");
     }
 
     function resumeLiveScoreMusicAfterPrologue() {
       isSpeakingPrologue = false;
-      if (liveMusicGain && audioCtx && !isCircuitView) {
-        liveMusicGain.gain.setTargetAtTime(0.22, audioCtx.currentTime, 0.15);
+      if (audioCtx) {
+        if (liveMusicGain && !isCircuitView) {
+          liveMusicGain.gain.setTargetAtTime(0.22, audioCtx.currentTime, 0.15);
+        }
+        if (champMusicGain && champMusicActive) {
+          champMusicGain.gain.setTargetAtTime(0.24, audioCtx.currentTime, 0.15);
+        }
       }
-      updateMusicLabel(liveMusicActive && !isCircuitView ? "Aktif" : "Standby");
+      updateMusicLabel(champMusicActive ? "Championship" : (liveMusicActive && !isCircuitView ? "Aktif" : "Standby"));
     }
 
     function getExamTimeInfo() {
@@ -771,6 +967,188 @@
         }
         window.speechSynthesis.speak(utter);
       });
+    }
+
+    function spawnFireworkBurst(canvas) {
+      const w = canvas.width, h = canvas.height;
+      const cx = w * (0.15 + Math.random() * 0.7);
+      const cy = h * (0.14 + Math.random() * 0.36);
+      const palette = ["#fde047", "#fb7185", "#38bdf8", "#4ade80", "#f5d0fe", "#fb923c"];
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      for (let i = 0; i < 36; i++) {
+        const angle = (Math.PI * 2 * i) / 36;
+        const speed = 1.6 + Math.random() * 4.2;
+        fireworksParticles.push({
+          x: cx, y: cy,
+          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          alpha: 1, color, size: 2 + Math.random() * 2.5
+        });
+      }
+    }
+
+    function startCeremonyFireworks() {
+      const canvas = document.getElementById("ceremonyFireworksCanvas");
+      if (!canvas) return;
+      const parent = canvas.parentElement;
+      canvas.width = parent.clientWidth || 800;
+      canvas.height = parent.clientHeight || 520;
+      const ctx = canvas.getContext("2d");
+      fireworksParticles = [];
+      spawnFireworkBurst(canvas);
+      spawnFireworkBurst(canvas);
+
+      let frame = 0;
+      const loop = () => {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (frame % 26 === 0) spawnFireworkBurst(canvas);
+        for (let i = fireworksParticles.length - 1; i >= 0; i--) {
+          const p = fireworksParticles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.alpha -= 0.018;
+          if (p.alpha <= 0) { fireworksParticles.splice(i, 1); continue; }
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        fireworksRafId = requestAnimationFrame(loop);
+      };
+      if (fireworksRafId) cancelAnimationFrame(fireworksRafId);
+      fireworksRafId = requestAnimationFrame(loop);
+    }
+
+    function stopCeremonyFireworks() {
+      if (fireworksRafId) { cancelAnimationFrame(fireworksRafId); fireworksRafId = null; }
+      fireworksParticles = [];
+    }
+
+    function buildCeremonyCelebrationSpeech(completedGroups) {
+      const desaLabel = currentDesaName ? `Desa ${currentDesaName}` : "desa kita";
+      if (!completedGroups || completedGroups.length === 0) return "";
+
+      if (completedGroups.length === 1) {
+        const g = completedGroups[0];
+        const top = g.items[0];
+        return `Horeee! Gegap gempita kemenangan! Ucapan selamat yang sebesar-besarnya kepada ${top.nama}, juara satu formasi ${g.label}, atas keberhasilan mengikuti tes ujian seleksi perangkat ${desaLabel} dengan memperoleh nilai akhir ${formatNilaiSpeechId(top.nilaiAkhir)}! Bravo!`;
+      }
+
+      const bagianJuara = completedGroups.map(g => {
+        const top = g.items[0];
+        return `formasi ${g.label} diraih oleh ${top.nama} dengan nilai akhir ${formatNilaiSpeechId(top.nilaiAkhir)}`;
+      }).join(", dan ");
+
+      return `Wahhh, meriah sekali! Gegap gempita perayaan juara! Ucapan selamat yang luar biasa kepada para pemenang atas keberhasilan mengikuti tes ujian seleksi perangkat ${desaLabel}, di mana ${bagianJuara}! Selamat atas prestasi gemilang ini!`;
+    }
+
+    function replayCeremonyCelebration() {
+      const completed = getCompletedFormations(cachedData);
+      const groups = completed.length > 0 ? completed : groupByJabatan(cachedData);
+      const speech = buildCeremonyCelebrationSpeech(groups);
+      const banner = document.getElementById("ceremonySpeechBanner");
+      if (banner && speech) banner.textContent = `🎉 ${speech}`;
+
+      startChampionshipMusic();
+      startCeremonyFireworks();
+      if (speech) {
+        speakQueue(
+          [speech],
+          { voiceMode: "female-id", lang: "id-ID", rate: 1.04, pitch: 1.28, duckMusic: true },
+          () => {}
+        );
+      }
+    }
+
+    function openCeremonyModal(manual = false) {
+      const groups = groupByJabatan(cachedData);
+      const completed = getCompletedFormations(cachedData);
+      const choices = completed.length > 0 ? completed : groups;
+      if (choices.length === 0) return;
+
+      const select = document.getElementById("ceremonyFormasiSelect");
+      select.innerHTML = choices.map((g, idx) => {
+        const doneMark = completed.some(c => c.label.toLowerCase() === g.label.toLowerCase()) ? "✅ " : "";
+        return `<option value="${idx}">${doneMark}${escapeHtml(g.label)}</option>`;
+      }).join("");
+
+      window.__ceremonyChoices = choices;
+      renderCeremonyForSelected();
+      document.getElementById("ceremonyModal").classList.remove("hidden");
+      replayCeremonyCelebration();
+    }
+
+    function closeCeremonyModal() {
+      stopCeremonyFireworks();
+      stopChampionshipMusic();
+      speechBatchId++;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      resumeLiveScoreMusicAfterPrologue();
+
+      const choices = window.__ceremonyChoices || [];
+      const idx = Number(document.getElementById("ceremonyFormasiSelect").value || 0);
+      const chosen = choices[idx];
+      if (chosen && chosen.items[0]) {
+        ceremonyDismissedSignature = `${chosen.label}:${chosen.items[0].nama}:${formatNilai(chosen.items[0].nilaiAkhir)}`;
+      }
+      document.getElementById("ceremonyModal").classList.add("hidden");
+    }
+
+    function renderCeremonyForSelected() {
+      const choices = window.__ceremonyChoices || [];
+      const idx = Number(document.getElementById("ceremonyFormasiSelect").value || 0);
+      const group = choices[idx];
+      if (!group || group.items.length === 0) return;
+
+      const isKadus = isKadusFormation(group.label);
+      document.getElementById("ceremonyFormasiTitle").textContent = `Formasi: ${group.label}`;
+      document.getElementById("colHeaderPraktik").textContent = isKadus ? "PIM Kadus" : "Praktik Komputer";
+
+      const items = group.items;
+      const p1 = items[0];
+      const p2 = items[1];
+      const p3 = items[2];
+
+      document.getElementById("winnerName").textContent = p1.nama || "-";
+      document.getElementById("winnerScore").textContent = formatNilai(p1.nilaiAkhir);
+      document.getElementById("winnerCompletionBadge").textContent = isKadus
+        ? "Selesai: CAT Umum, Admin, Wawancara & PIM Kadus"
+        : "Selesai: CAT Umum, Admin, Wawancara & Praktik Komputer";
+
+      const setPodiumBox = (elId, item, medal, label) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        if (!item) {
+          el.innerHTML = `<div class="text-2xl mb-1">${medal}</div><div class="text-xs font-bold text-slate-400">${label}</div><div class="text-xs text-slate-500 mt-1">Belum ada peserta</div>`;
+          return;
+        }
+        el.innerHTML = `<div class="text-2xl mb-1">${medal}</div><div class="text-xs font-bold text-slate-300">${label}</div><div class="font-extrabold text-white text-sm mt-1 truncate">${escapeHtml(item.nama)}</div><div class="text-xs text-amber-300 font-black mt-1">${formatNilai(item.nilaiAkhir)}</div>`;
+      };
+      setPodiumBox("podiumRank2", p2, "🥈", "Posisi 2");
+      setPodiumBox("podiumRank3", p3, "🥉", "Posisi 3");
+
+      document.getElementById("ceremonyScoresBody").innerHTML = items.map((item, i) => {
+        const done = isParticipantExamComplete(item);
+        return `
+          <tr class="${i === 0 ? 'bg-amber-500/15 font-bold' : ''}">
+            <td class="py-2.5 px-3">${i === 0 ? '🏆 #1' : `#${i + 1}`}</td>
+            <td class="py-2.5 px-3 text-white">${escapeHtml(item.nama)}</td>
+            <td class="py-2.5 px-2 text-center">${item.umum ?? 0}</td>
+            <td class="py-2.5 px-2 text-center">${item.admin ?? 0}</td>
+            <td class="py-2.5 px-2 text-center">${item.praktik ?? 0}</td>
+            <td class="py-2.5 px-2 text-center">${item.wawancara ?? 0}</td>
+            <td class="py-2.5 px-3 text-center text-amber-300 font-black">${formatNilai(item.nilaiAkhir)}</td>
+            <td class="py-2.5 px-3 text-center">${done ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold">Selesai</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px]">Proses</span>'}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function checkAutoWinnerCeremony(list) {
+      const completed = getCompletedFormations(list);
+      if (completed.length === 0) return;
+      const sig = completed.map(g => `${g.label}:${g.items[0].nama}:${formatNilai(g.items[0].nilaiAkhir)}`).join("|");
+      if (sig === ceremonyShownForSignature || sig === ceremonyDismissedSignature) return;
+      ceremonyShownForSignature = sig;
+      openCeremonyModal(false);
     }
 
     function flashOvertakeBooth(text) {
@@ -1035,7 +1413,7 @@
       const enRole = translateJabatanToEnglish(g.label);
       const top = g.items[0];
       const second = g.items[1];
-      const topCol = colorPalette[0];
+      const topCol = getPermanentRacerColor(String(top.nik || top.nama), 0);
       const topNama = String(top.nama || "Rider").trim();
       const topVal = formatNilai(top.nilaiAkhir);
 
@@ -1121,6 +1499,7 @@
       } else {
         stopMcLoop();
         stopContinuousRaceEngine();
+        stopChampionshipMusic();
         resumeLiveScoreMusicAfterPrologue();
         speechBatchId++;
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -1227,7 +1606,6 @@
       return `UJIAN SELEKSI PERANGKAT DESA ${bersih.toUpperCase()}`;
     }
 
-    // --- DYNAMIC DAY/NIGHT + CITY/SAVANNA + SURFACE + HORSE INTERMEZZO ENGINE ---
     function terrainHeight(worldX, h, isMoto) {
       const baseY = h * 0.79;
       if (isMoto) {
@@ -1241,129 +1619,65 @@
       return baseY + c1 + bump;
     }
 
-    // 0: Aspal, 1: Tanah, 2: Berair/Becek
     function surfaceTypeAt(worldX) {
-      const seg = Math.floor((((worldX % 1350) + 1350) % 1350) / 450);
-      return seg;
+      return Math.floor((((worldX % 1350) + 1350) % 1350) / 450);
     }
 
     function drawSkyDayNight(ctx, w, h, timeSec, isNight, weatherMode) {
       const sky = ctx.createLinearGradient(0, 0, 0, h * 0.78);
       if (!isNight) {
-        sky.addColorStop(0, "#0284c7");
-        sky.addColorStop(0.55, "#38bdf8");
-        sky.addColorStop(1, "#fde68a");
+        sky.addColorStop(0, "#0284c7"); sky.addColorStop(0.55, "#38bdf8"); sky.addColorStop(1, "#fde68a");
       } else if (weatherMode === "storm") {
-        sky.addColorStop(0, "#020617");
-        sky.addColorStop(0.6, "#1e293b");
-        sky.addColorStop(1, "#334155");
+        sky.addColorStop(0, "#020617"); sky.addColorStop(0.6, "#1e293b"); sky.addColorStop(1, "#334155");
       } else {
-        sky.addColorStop(0, "#020617");
-        sky.addColorStop(0.62, "#0f172a");
-        sky.addColorStop(1, "#1e1b4b");
+        sky.addColorStop(0, "#020617"); sky.addColorStop(0.62, "#0f172a"); sky.addColorStop(1, "#1e1b4b");
       }
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
 
       if (isNight) {
-        // Bintang berkelip saat malam
         for (let i = 0; i < 34; i++) {
           const sx = ((i * 97 + timeSec * 5) % w);
           const sy = ((i * 31) % (h * 0.45));
           const blink = 0.35 + 0.65 * Math.abs(Math.sin(timeSec * 2.8 + i));
-          ctx.fillStyle = `rgba(255,255,255,${blink.toFixed(2)})`;
-          ctx.fillRect(sx, sy, 2.2, 2.2);
+          ctx.fillStyle = `rgba(255,255,255,${blink.toFixed(2)})`; ctx.fillRect(sx, sy, 2.2, 2.2);
         }
-        // Bulan sabit / penuh (tanpa matahari)
-        const moonX = w * 0.78;
-        const moonY = h * 0.2;
-        ctx.fillStyle = "#fef9c3";
-        ctx.beginPath(); ctx.arc(moonX, moonY, 17, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#0f172a";
-        ctx.beginPath(); ctx.arc(moonX + 6, moonY - 3, 14, 0, Math.PI * 2); ctx.fill();
+        const moonX = w * 0.78, moonY = h * 0.2;
+        ctx.fillStyle = "#fef9c3"; ctx.beginPath(); ctx.arc(moonX, moonY, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.arc(moonX + 6, moonY - 3, 14, 0, Math.PI * 2); ctx.fill();
       } else {
-        // Matahari saat siang (tanpa bulan/bintang)
-        const sunX = w * (0.18 + ((timeSec * 0.015) % 0.65));
-        const sunY = h * 0.19;
-        ctx.fillStyle = "rgba(253, 224, 71, 0.28)";
-        ctx.beginPath(); ctx.arc(sunX, sunY, 28, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fde047";
-        ctx.beginPath(); ctx.arc(sunX, sunY, 18, 0, Math.PI * 2); ctx.fill();
+        const sunX = w * (0.18 + ((timeSec * 0.015) % 0.65)), sunY = h * 0.19;
+        ctx.fillStyle = "rgba(253, 224, 71, 0.28)"; ctx.beginPath(); ctx.arc(sunX, sunY, 28, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(sunX, sunY, 18, 0, Math.PI * 2); ctx.fill();
       }
     }
 
     function drawHillsOrCity(ctx, w, h, scrollX, timeSec, isNight) {
       if (!isNight) {
-        // Siang: Perbukitan safana + danau + gajah & unta berjalan
-        ctx.fillStyle = "#ca8a04";
-        ctx.beginPath();
-        ctx.moveTo(0, h);
-        for (let x = 0; x <= w; x += 24) {
-          const hy = h * 0.58 + Math.sin((x + scrollX * 0.25) * 0.008) * 16;
-          ctx.lineTo(x, hy);
-        }
-        ctx.lineTo(w, h);
-        ctx.closePath();
-        ctx.fill();
+        ctx.fillStyle = "#ca8a04"; ctx.beginPath(); ctx.moveTo(0, h);
+        for (let x = 0; x <= w; x += 24) ctx.lineTo(x, h * 0.58 + Math.sin((x + scrollX * 0.25) * 0.008) * 16);
+        ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
 
-        // Sungai / danau berkilau
-        const lakeX = w - ((scrollX * 0.52) % (w + 300));
-        const lakeY = h * 0.68;
-        ctx.fillStyle = "#0284c7";
-        ctx.beginPath(); ctx.ellipse(lakeX, lakeY, 74, 11, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255,0.6)";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(lakeX - 30 + Math.sin(timeSec * 3) * 6, lakeY);
-        ctx.lineTo(lakeX + 26 + Math.sin(timeSec * 3) * 6, lakeY);
-        ctx.stroke();
+        const lakeX = w - ((scrollX * 0.52) % (w + 300)), lakeY = h * 0.68;
+        ctx.fillStyle = "#0284c7"; ctx.beginPath(); ctx.ellipse(lakeX, lakeY, 74, 11, 0, 0, Math.PI * 2); ctx.fill();
 
-        // Gajah & unta bergerak (ayunan kaki)
         const legSwing = Math.sin(timeSec * 7) * 4;
-        const drawWalkingElephant = (ex, ey) => {
-          ctx.fillStyle = "#475569";
-          ctx.beginPath(); ctx.ellipse(ex, ey - 11, 16, 11, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(ex + 14, ey - 13, 8, 0, Math.PI * 2); ctx.fill();
-          ctx.fillRect(ex + 19, ey - 13, 4, 14);
-          ctx.fillRect(ex - 11 + legSwing, ey - 2, 4, 10);
-          ctx.fillRect(ex + 6 - legSwing, ey - 2, 4, 10);
-        };
-        const drawWalkingCamel = (cx, cy) => {
-          ctx.fillStyle = "#78350f";
-          ctx.fillRect(cx - 12, cy - 10, 24, 9);
-          ctx.beginPath(); ctx.arc(cx - 4, cy - 11, 6, Math.PI, 0); ctx.fill();
-          ctx.beginPath(); ctx.arc(cx + 6, cy - 11, 6, Math.PI, 0); ctx.fill();
-          ctx.fillRect(cx + 11, cy - 18, 5, 10);
-          ctx.fillRect(cx - 11 - legSwing, cy - 2, 3, 9);
-          ctx.fillRect(cx + 8 + legSwing, cy - 2, 3, 9);
-        };
-
         const herdX = w - ((scrollX * 0.42) % (w + 340));
-        drawWalkingElephant(herdX, h * 0.62);
-        drawWalkingCamel((herdX + 185) % (w + 180), h * 0.61);
+        ctx.fillStyle = "#475569";
+        ctx.beginPath(); ctx.ellipse(herdX, h * 0.62 - 11, 16, 11, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(herdX - 11 + legSwing, h * 0.62 - 2, 4, 10);
+        ctx.fillRect(herdX + 6 - legSwing, h * 0.62 - 2, 4, 10);
       } else {
-        // Malam: Tengah kota dengan gedung/bangunan & lampu menyala
-        const bWidth = 54;
-        const bGap = 14;
-        const span = bWidth + bGap;
+        const bWidth = 54, span = 68;
         const startIdx = Math.floor((scrollX * 0.45) / span) - 1;
         const count = Math.ceil(w / span) + 3;
-
         for (let i = startIdx; i < startIdx + count; i++) {
           const bx = i * span - (scrollX * 0.45);
           const bh = 55 + ((Math.abs(i * 37) % 68));
           const by = h * 0.76 - bh;
-          ctx.fillStyle = "#0f172a";
-          ctx.strokeStyle = "#334155";
-          ctx.lineWidth = 1;
-          ctx.fillRect(bx, by, bWidth, bh);
-          ctx.strokeRect(bx, by, bWidth, bh);
-
-          // Jendela menyala
+          ctx.fillStyle = "#0f172a"; ctx.fillRect(bx, by, bWidth, bh);
           for (let wy = by + 8; wy < h * 0.72; wy += 13) {
             for (let wx = bx + 8; wx < bx + bWidth - 8; wx += 13) {
-              const lit = ((i * 13 + wy + wx) % 3) !== 0;
-              ctx.fillStyle = lit ? "#fde047" : "#1e293b";
+              ctx.fillStyle = ((i * 13 + wy + wx) % 3) !== 0 ? "#fde047" : "#1e293b";
               ctx.fillRect(wx, wy, 6, 7);
             }
           }
@@ -1373,129 +1687,57 @@
 
     function drawBirds(ctx, w, timeSec, isNight) {
       if (isNight) return;
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.8;
       for (let i = 0; i < 6; i++) {
-        const bx = ((timeSec * 58 + i * 95) % (w + 80)) - 40;
-        const by = 38 + (i % 3) * 16 + Math.sin(timeSec * 3 + i) * 4;
-        const flap = Math.sin(timeSec * 11 + i) * 5;
-        ctx.beginPath();
-        ctx.moveTo(bx - 7, by + flap);
-        ctx.quadraticCurveTo(bx - 3, by - 4, bx, by);
-        ctx.quadraticCurveTo(bx + 3, by - 4, bx + 7, by + flap);
-        ctx.stroke();
+        const bx = ((timeSec * 58 + i * 95) % (w + 80)) - 40, by = 38 + (i % 3) * 16 + Math.sin(timeSec * 3 + i) * 4, flap = Math.sin(timeSec * 11 + i) * 5;
+        ctx.beginPath(); ctx.moveTo(bx - 7, by + flap); ctx.quadraticCurveTo(bx - 3, by - 4, bx, by); ctx.quadraticCurveTo(bx + 3, by - 4, bx + 7, by + flap); ctx.stroke();
       }
     }
 
     function drawSurfaceTrack(ctx, w, h, scrollX, isMoto, weatherMode) {
       for (let x = 0; x < w; x += 10) {
         const wx = x + scrollX;
-        const y1 = terrainHeight(wx, h, isMoto);
-        const y2 = terrainHeight(wx + 10, h, isMoto);
+        const y1 = terrainHeight(wx, h, isMoto), y2 = terrainHeight(wx + 10, h, isMoto);
         const surf = surfaceTypeAt(wx);
-
-        ctx.beginPath();
-        ctx.moveTo(x, h);
-        ctx.lineTo(x, y1);
-        ctx.lineTo(x + 10, y2);
-        ctx.lineTo(x + 10, h);
-        ctx.closePath();
-
-        if (weatherMode === "snow") ctx.fillStyle = "#e2e8f0";
-        else if (surf === 0) ctx.fillStyle = "#334155";      // Aspal
-        else if (surf === 1) ctx.fillStyle = "#b45309";    // Tanah
-        else ctx.fillStyle = "#3f2314";                  // Becek / berair
-
+        ctx.beginPath(); ctx.moveTo(x, h); ctx.lineTo(x, y1); ctx.lineTo(x + 10, y2); ctx.lineTo(x + 10, h); ctx.closePath();
+        ctx.fillStyle = weatherMode === "snow" ? "#e2e8f0" : (surf === 0 ? "#334155" : (surf === 1 ? "#b45309" : "#3f2314"));
         ctx.fill();
-
-        if (surf === 2) {
-          // Genangan air berkilau di jalan berair/becek
-          ctx.fillStyle = "rgba(56, 189, 248, 0.52)";
-          ctx.fillRect(x, y1 - 1, 10, 6);
-        } else if (surf === 0) {
-          // Garis marka aspal
-          if (Math.floor(wx / 28) % 2 === 0) {
-            ctx.fillStyle = "#f8fafc";
-            ctx.fillRect(x, y1 + 10, 8, 2.5);
-          }
-        }
+        if (surf === 2) { ctx.fillStyle = "rgba(56, 189, 248, 0.52)"; ctx.fillRect(x, y1 - 1, 10, 6); }
       }
     }
 
-    function drawIntermezzoHorse(ctx, st, dt) {
-      // Kuda intermezo muncul berkala mengejar rombongan
+    function drawIntermezzoHorse(ctx, st) {
       const cycle = st.timeSec % 18;
       if (cycle < 4.8) {
-        const progress = cycle / 4.8;
-        const hx = -40 + progress * (st.w * 0.72);
+        const hx = -40 + (cycle / 4.8) * (st.w * 0.72);
         const hy = terrainHeight(hx + st.scrollX, st.h, st.isMoto);
         const gallop = Math.sin(st.timeSec * 22) * 4;
-
-        ctx.save();
-        ctx.translate(hx, hy);
-        ctx.fillStyle = "#92400e";
-        ctx.beginPath(); ctx.ellipse(0, -14, 15, 7, -0.08, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(15, -22, 6, 4, -0.65, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#451a03";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(-10, -8); ctx.lineTo(-15 + gallop, 2);
-        ctx.moveTo(9, -8); ctx.lineTo(14 - gallop, 2);
-        ctx.stroke();
+        ctx.save(); ctx.translate(hx, hy);
+        ctx.fillStyle = "#92400e"; ctx.beginPath(); ctx.ellipse(0, -14, 15, 7, -0.08, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#451a03"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-10, -8); ctx.lineTo(-15 + gallop, 2); ctx.moveTo(9, -8); ctx.lineTo(14 - gallop, 2); ctx.stroke();
         ctx.restore();
-
-        ctx.fillStyle = "#fef08a";
-        ctx.font = "800 9px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("🐎 INTERMEZO", hx, hy - 32);
       }
     }
 
     function drawRacerCarPro(ctx, x, y, angle, r, timeSec, isNight) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
-
-      ctx.fillStyle = r.col.hex;
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(-26, -6); ctx.lineTo(-22, -16); ctx.lineTo(-6, -21);
-      ctx.lineTo(10, -20); ctx.lineTo(26, -10); ctx.lineTo(26, -2); ctx.lineTo(-26, -2);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(-29, -23, 8, 4);
-      ctx.beginPath(); ctx.moveTo(-10, -18); ctx.lineTo(7, -17); ctx.lineTo(14, -11); ctx.lineTo(-12, -11); ctx.closePath(); ctx.fill();
-
+      ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+      ctx.fillStyle = r.col.hex; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-26, -6); ctx.lineTo(-22, -16); ctx.lineTo(-6, -21); ctx.lineTo(10, -20); ctx.lineTo(26, -10); ctx.lineTo(26, -2); ctx.lineTo(-26, -2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(-29, -23, 8, 4);
       if (r.dirt > 0.15) {
         ctx.fillStyle = `rgba(66, 32, 6, ${Math.min(0.88, r.dirt).toFixed(2)})`;
         ctx.beginPath(); ctx.arc(-11, -7, 5, 0, Math.PI * 2); ctx.arc(5, -5, 6, 0, Math.PI * 2); ctx.fill();
       }
-
-      if (isNight) {
-        const beam = ctx.createLinearGradient(26, -8, 74, -4);
-        beam.addColorStop(0, "rgba(254,240,138,0.8)");
-        beam.addColorStop(1, "rgba(254,240,138,0)");
-        ctx.fillStyle = beam;
-        ctx.beginPath(); ctx.moveTo(26, -10); ctx.lineTo(74, -18); ctx.lineTo(74, 6); ctx.lineTo(26, -4); ctx.closePath(); ctx.fill();
-      }
-
       const drawWheel = (wx) => {
         ctx.save(); ctx.translate(wx, 1); ctx.rotate(timeSec * 14);
         ctx.fillStyle = "#0f172a"; ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.moveTo(0, -6); ctx.lineTo(0, 6); ctx.stroke();
         ctx.restore();
       };
-      drawWheel(-15); drawWheel(15);
-      ctx.restore();
+      drawWheel(-15); drawWheel(15); ctx.restore();
 
-      ctx.font = "900 10px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#fef08a";
+      ctx.font = "900 10px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fef08a";
       ctx.fillText(`#${r.rank} ${r.initials}`, x, y - 34);
       if (r.isLeader) {
         ctx.fillStyle = "#ffffff"; ctx.fillRect(x + 18, y - 43, 12, 8);
@@ -1504,45 +1746,18 @@
     }
 
     function drawRacerMotoPro(ctx, x, y, angle, r, timeSec, isNight) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
-
+      ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
       const drawWheel = (wx) => {
         ctx.save(); ctx.translate(wx, 0); ctx.rotate(timeSec * 16);
         ctx.fillStyle = "#0f172a"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.stroke();
-        ctx.restore();
+        ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
       };
       drawWheel(-16); drawWheel(16);
-
-      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(-2, -10); ctx.lineTo(15, -4); ctx.stroke();
-
-      ctx.fillStyle = r.col.hex;
-      ctx.beginPath(); ctx.moveTo(-19, -12); ctx.lineTo(4, -16); ctx.lineTo(20, -10); ctx.lineTo(6, -5); ctx.closePath(); ctx.fill();
-
-      if (r.dirt > 0.15) {
-        ctx.fillStyle = `rgba(66, 32, 6, ${Math.min(0.88, r.dirt).toFixed(2)})`;
-        ctx.beginPath(); ctx.arc(-4, -9, 5, 0, Math.PI * 2); ctx.fill();
-      }
-
-      ctx.fillStyle = r.col.light;
-      ctx.beginPath(); ctx.moveTo(-12, -11); ctx.lineTo(-2, -21); ctx.lineTo(7, -14); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(-1, -25, 6.2, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#0f172a"; ctx.fillRect(1, -27, 5, 3.5);
-
-      if (isNight) {
-        ctx.fillStyle = "rgba(254,240,138,0.65)";
-        ctx.beginPath(); ctx.moveTo(20, -10); ctx.lineTo(62, -16); ctx.lineTo(62, 2); ctx.closePath(); ctx.fill();
-      }
+      ctx.fillStyle = r.col.hex; ctx.beginPath(); ctx.moveTo(-19, -12); ctx.lineTo(4, -16); ctx.lineTo(20, -10); ctx.lineTo(6, -5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(-1, -25, 6.2, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
-      ctx.font = "900 10px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#fef08a";
+      ctx.font = "900 10px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fef08a";
       ctx.fillText(`#${r.rank} ${r.initials}`, x, y - 40);
       if (r.isLeader) {
         ctx.fillStyle = "#ffffff"; ctx.fillRect(x + 16, y - 48, 12, 8);
@@ -1555,12 +1770,9 @@
       if (!canvas) return null;
       const parent = canvas.parentElement;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(300, parent.clientWidth);
-      const h = Math.max(200, parent.clientHeight);
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      const ctx = canvas.getContext("2d");
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = Math.max(300, parent.clientWidth), h = Math.max(200, parent.clientHeight);
+      canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+      const ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const sorted = [...(items || [])].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
       const maxScore = Math.max(...sorted.map(x => Number(x.nilaiAkhir || 0)), 1);
@@ -1569,33 +1781,19 @@
         const key = String(item.nik || item.nama);
         const score = Number(item.nilaiAkhir || 0);
         const ratio = score > 0 ? score / maxScore : 0;
-        const col = colorPalette[idx % colorPalette.length];
+        const col = getPermanentRacerColor(key, idx);
         const laneX = Math.min(w - 85, Math.max(85, w * (0.24 + ratio * 0.52) - idx * 28));
         return {
-          key,
-          initials: getInitials(item.nama),
-          rank: idx + 1,
-          score,
-          isLeader: idx === 0 && score > 0,
-          boosted: boostedKeys.has(key),
-          col,
-          x: laneX,
-          targetX: laneX,
-          y: terrainHeight(laneX, h, isMoto),
-          vy: 0,
-          airborne: false,
-          dirt: 0.2,
-          particles: []
+          key, initials: getInitials(item.nama), rank: idx + 1, score,
+          isLeader: idx === 0 && score > 0, boosted: boostedKeys.has(key), col,
+          x: laneX, targetX: laneX, y: terrainHeight(laneX, h, isMoto),
+          vy: 0, airborne: false, dirt: 0.2, particles: []
         };
       });
 
       const weatherParticles = Array.from({ length: 38 }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        speed: 55 + Math.random() * 85,
-        r: 1.5 + Math.random() * 2.2
+        x: Math.random() * w, y: Math.random() * h, speed: 55 + Math.random() * 85, r: 1.5 + Math.random() * 2.2
       }));
-
       return { canvas, ctx, w, h, isMoto, scrollX: 0, timeSec: 0, lightningAlpha: 0, racers, weatherParticles };
     }
 
@@ -1603,32 +1801,16 @@
       crossStages.forEach((st, sIdx) => {
         if (!st || !st.ctx) return;
         st.timeSec += dt;
-
-        // Siklus Siang (0..12s) -> Malam (12..24s) -> Malam Kilat (24..28s) -> Salju (28..36s)
         const phase = (st.timeSec + sIdx * 6) % 36;
         const isNight = phase >= 12 && phase < 28;
         const weatherMode = phase >= 24 && phase < 28 ? "storm" : (phase >= 28 ? "snow" : "clear");
-
-        const hasActive = st.racers.some(r => r.score > 0);
-        const baseScroll = hasActive ? 185 : 65;
-        st.scrollX += baseScroll * dt;
+        st.scrollX += (st.racers.some(r => r.score > 0) ? 185 : 65) * dt;
 
         drawSkyDayNight(st.ctx, st.w, st.h, st.timeSec, isNight, weatherMode);
         drawHillsOrCity(st.ctx, st.w, st.h, st.scrollX, st.timeSec, isNight);
         drawBirds(st.ctx, st.w, st.timeSec, isNight);
         drawSurfaceTrack(st.ctx, st.w, st.h, st.scrollX, st.isMoto, weatherMode);
-        drawIntermezzoHorse(st, dt);
-
-        if (weatherMode === "storm" && Math.random() < 0.03) st.lightningAlpha = 0.85;
-        if (st.lightningAlpha > 0.02) {
-          st.ctx.strokeStyle = `rgba(254, 249, 195, ${st.lightningAlpha.toFixed(2)})`;
-          st.ctx.lineWidth = 3;
-          const lx = st.w * 0.68;
-          st.ctx.beginPath(); st.ctx.moveTo(lx, 0); st.ctx.lineTo(lx - 18, 46); st.ctx.lineTo(lx + 10, 82); st.ctx.lineTo(lx - 24, 130); st.ctx.stroke();
-          st.ctx.fillStyle = `rgba(255,255,255,${(st.lightningAlpha * 0.2).toFixed(2)})`;
-          st.ctx.fillRect(0, 0, st.w, st.h);
-          st.lightningAlpha *= 0.84;
-        }
+        drawIntermezzoHorse(st.ctx, st);
 
         st.racers.forEach((r, idx) => {
           r.x += (r.targetX - r.x) * Math.min(1, dt * 4);
@@ -1637,66 +1819,20 @@
           const groundY = terrainHeight(worldPos, st.h, st.isMoto);
           const prevGround = terrainHeight(worldPos - 10, st.h, st.isMoto);
           const slope = Math.atan2(groundY - prevGround, 10);
-
-          if (surf === 2) r.dirt = Math.min(1, r.dirt + dt * 0.75);
-          else r.dirt = Math.max(0.08, r.dirt - dt * 0.09);
-
-          if (!r.airborne && st.isMoto && slope < -0.34 && r.score > 0 && (idx % 2 === 0)) {
-            r.airborne = true; r.vy = -175;
-          }
-          if (r.airborne) {
-            r.y += r.vy * dt; r.vy += 430 * dt;
-            if (r.y >= groundY) { r.y = groundY; r.vy = 0; r.airborne = false; }
-          } else {
-            r.y = groundY + Math.sin(st.timeSec * 18 + idx) * 1.3;
-          }
-
-          // Percikan air / lumpur / asap
-          if (r.score > 0 && Math.random() < (surf === 2 ? 0.9 : 0.35)) {
-            r.particles.push({
-              x: r.x - 16,
-              y: r.y - 3,
-              vx: -65 - Math.random() * 55,
-              vy: -35 - Math.random() * 45,
-              r: surf === 2 ? 4.5 : 6,
-              alpha: 0.85,
-              kind: surf === 2 ? "splash" : "smoke"
-            });
-          }
-
-          for (let i = r.particles.length - 1; i >= 0; i--) {
-            const p = r.particles[i];
-            p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 140 * dt; p.alpha -= 1.3 * dt;
-            if (p.alpha <= 0) { r.particles.splice(i, 1); continue; }
-            st.ctx.fillStyle = p.kind === "splash"
-              ? `rgba(125, 211, 252, ${p.alpha.toFixed(2)})`
-              : `rgba(248, 250, 252, ${p.alpha.toFixed(2)})`;
-            st.ctx.beginPath(); st.ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); st.ctx.fill();
-          }
-
-          const tilt = r.airborne ? -0.32 : slope * 0.75;
-          if (st.isMoto) drawRacerMotoPro(st.ctx, r.x, r.y, tilt, r, st.timeSec, isNight);
-          else drawRacerCarPro(st.ctx, r.x, r.y, tilt, r, st.timeSec, isNight);
+          r.dirt = surf === 2 ? Math.min(1, r.dirt + dt * 0.75) : Math.max(0.08, r.dirt - dt * 0.09);
+          r.y = groundY + Math.sin(st.timeSec * 18 + idx) * 1.3;
+          if (st.isMoto) drawRacerMotoPro(st.ctx, r.x, r.y, slope * 0.75, r, st.timeSec, isNight);
+          else drawRacerCarPro(st.ctx, r.x, r.y, slope * 0.75, r, st.timeSec, isNight);
         });
 
         if (weatherMode === "snow") {
           st.ctx.fillStyle = "rgba(255,255,255,0.88)";
           st.weatherParticles.forEach(p => {
             p.y += p.speed * dt;
-            p.x += Math.sin(st.timeSec * 2 + p.r) * 18 * dt;
-            if (p.y > st.h) { p.y = -6; p.x = Math.random() * st.w; }
+            if (p.y > st.h) p.y = -6;
             st.ctx.beginPath(); st.ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); st.ctx.fill();
           });
         }
-
-        const surfLabel = surfaceTypeAt(st.scrollX + st.w * 0.5) === 2 ? "Becek/Air" : (surfaceTypeAt(st.scrollX + st.w * 0.5) === 1 ? "Tanah" : "Aspal");
-        const badgeText = weatherMode === "snow" ? `❄️ Salju • ${surfLabel}` : (weatherMode === "storm" ? `⚡ Kilat • ${surfLabel}` : (isNight ? `🌙 Kota • ${surfLabel}` : `☀️ Safana • ${surfLabel}`));
-        st.ctx.fillStyle = "rgba(2, 6, 23, 0.72)";
-        st.ctx.fillRect(10, 10, 128, 22);
-        st.ctx.fillStyle = "#fef08a";
-        st.ctx.font = "700 11px Inter, sans-serif";
-        st.ctx.textAlign = "left";
-        st.ctx.fillText(badgeText, 17, 25);
       });
     }
 
@@ -1707,15 +1843,12 @@
         box.innerHTML = `<div class="text-xs text-slate-400 py-2">Belum ada peserta pada formasi ini.</div>`;
         return;
       }
-
       const sorted = [...items].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
-
       box.innerHTML = sorted.map((item, idx) => {
         const key = String(item.nik || item.nama);
         const raw = Number(item.nilaiAkhir || 0);
-        const col = colorPalette[idx % colorPalette.length];
+        const col = getPermanentRacerColor(key, idx);
         const showFlag = (idx === 0 && raw > 0) || boostedKeys.has(key);
-
         return `
           <div class="score-pill-row">
             <div class="truncate">
@@ -1723,23 +1856,17 @@
               <span class="text-xs font-extrabold text-white truncate">${escapeHtml(item.nama)}</span>
               ${showFlag ? '<span class="ml-1 inline-block align-middle checkered-flag"></span>' : ''}
             </div>
-            <span class="text-xs font-black text-white px-2 py-0.5 rounded-md shrink-0" style="background:${col.hex};">
-              ${formatNilai(raw)}
-            </span>
+            <span class="text-xs font-black text-white px-2 py-0.5 rounded-md shrink-0" style="background:${col.hex};">${formatNilai(raw)}</span>
           </div>
         `;
       }).join("");
     }
 
     function stepCircuitRAF(now) {
-      if (!isCircuitView || crossStages.length === 0) {
-        rafId = null;
-        return;
-      }
+      if (!isCircuitView || crossStages.length === 0) { rafId = null; return; }
       if (!lastRafTime) lastRafTime = now;
       const dt = Math.min(0.05, (now - lastRafTime) / 1000);
       lastRafTime = now;
-
       stepCrossStages(dt);
       rafId = requestAnimationFrame(stepCircuitRAF);
     }
@@ -1749,19 +1876,14 @@
       const groups = groupByJabatan(list);
       const gCar = groups[0] || { label: "Formasi 1", items: list };
       const gMoto = groups[1] || { label: groups.length > 1 ? groups[1].label : "Semua Peserta", items: groups.length > 1 ? groups[1].items : list };
-      if (groups.length > 2) {
-        groups.slice(2).forEach(extra => gMoto.items.push(...extra.items));
-      }
+      if (groups.length > 2) groups.slice(2).forEach(extra => gMoto.items.push(...extra.items));
 
       document.getElementById("titleTrackCar").textContent = `🚙 Lintasan 1 • ${gCar.label} (Mobil Cross Stage)`;
       document.getElementById("countTrackCar").textContent = `${gCar.items.length} Peserta`;
       document.getElementById("titleTrackMoto").textContent = `🏍️ Lintasan 2 • ${gMoto.label} (Motor Cross Stage)`;
       document.getElementById("countTrackMoto").textContent = `${gMoto.items.length} Peserta`;
 
-      const stCar = createCrossStage("canvasCar", gCar.items, false);
-      const stMoto = createCrossStage("canvasMoto", gMoto.items, true);
-      crossStages = [stCar, stMoto].filter(Boolean);
-
+      crossStages = [createCrossStage("canvasCar", gCar.items, false), createCrossStage("canvasMoto", gMoto.items, true)].filter(Boolean);
       renderLaneStrip("lanesCar", gCar.items);
       renderLaneStrip("lanesMoto", gMoto.items);
 
@@ -1772,7 +1894,6 @@
 
     async function loadPublicData() {
       if (!DESA_WEBAPP_URL || DESA_WEBAPP_URL.indexOf("TEMPEL_") === 0) return;
-
       try {
         const url = DESA_WEBAPP_URL + "?action=getLiveScore&_t=" + Date.now();
         const resp = await fetch(url, { cache: "no-store" });
@@ -1784,13 +1905,10 @@
         getExamTimeInfo();
 
         const bersihDesa = ambilNamaDesaBersih(json);
-        document.getElementById('judulUtamaPublik').innerText = bersihDesa
-          ? `Live Score PITUA DESA ${bersihDesa.toUpperCase()}`
-          : "Live Score PITUA DESA";
+        if (bersihDesa) currentDesaName = bersihDesa;
+        document.getElementById('judulUtamaPublik').innerText = bersihDesa ? `Live Score PITUA DESA ${bersihDesa.toUpperCase()}` : "Live Score PITUA DESA";
         document.getElementById('subKopInstansi').innerText = formatJudulSeleksiDesa(json);
-        document.getElementById('footerPublik').innerText = bersihDesa
-          ? `Live Score Publik PITUA DESA ${bersihDesa.toUpperCase()} © 2026`
-          : "Live Score Publik PITUA DESA © 2026";
+        document.getElementById('footerPublik').innerText = bersihDesa ? `Live Score Publik PITUA DESA ${bersihDesa.toUpperCase()} © 2026` : "Live Score Publik PITUA DESA © 2026";
 
         if (json.kop) {
           if (json.kop.logoUrl) document.getElementById('logoDaerahPublik').src = json.kop.logoUrl;
@@ -1798,152 +1916,89 @@
         }
 
         cachedData = Array.isArray(json.data) ? json.data : [];
-
         const hasMovement = hasAnyScoreMovement(cachedData);
-        const nextScoreMap = new Map();
-        const nextRankMap = new Map();
+        const nextScoreMap = new Map(), nextRankMap = new Map();
         const groups = groupByJabatan(cachedData);
 
-        if (!hasMovement) {
-          boostedKeys.clear();
-          pendingOvertakes = [];
-          prevComponentsByKey.clear();
-        }
+        if (!hasMovement) { boostedKeys.clear(); pendingOvertakes = []; prevComponentsByKey.clear(); }
 
         groups.forEach(g => {
           g.items.forEach((item, idx) => {
             const key = String(item.nik || item.nama);
-            const newRank = idx + 1;
-            const currVal = Number(item.nilaiAkhir || 0);
-            nextScoreMap.set(key, currVal);
-            nextRankMap.set(key, newRank);
-
-            if (hasMovement && prevScoreByKey.has(key) && currVal > prevScoreByKey.get(key)) {
-              boostedKeys.add(key);
-            }
-            if (hasMovement && prevRankByKey.has(key)) {
-              const oldRank = prevRankByKey.get(key);
-              if (newRank < oldRank && currVal > 0) {
-                pendingOvertakes.push({
-                  key,
-                  nama: String(item.nama || "Peserta").trim(),
-                  jabatan: g.label,
-                  oldRank,
-                  newRank,
-                  newScore: currVal
-                });
-              }
+            const newRank = idx + 1, currVal = Number(item.nilaiAkhir || 0);
+            nextScoreMap.set(key, currVal); nextRankMap.set(key, newRank);
+            if (hasMovement && prevScoreByKey.has(key) && currVal > prevScoreByKey.get(key)) boostedKeys.add(key);
+            if (hasMovement && prevRankByKey.has(key) && newRank < prevRankByKey.get(key) && currVal > 0) {
+              pendingOvertakes.push({ key, nama: String(item.nama || "Peserta").trim(), jabatan: g.label, oldRank: prevRankByKey.get(key), newRank, newScore: currVal });
             }
           });
         });
 
-        prevScoreByKey = nextScoreMap;
-        prevRankByKey = nextRankMap;
+        prevScoreByKey = nextScoreMap; prevRankByKey = nextRankMap;
         detectIncomingStageUpdates(cachedData, hasMovement);
 
-        const tbodyA = document.getElementById('tabelBodyA');
-        const tbodyB = document.getElementById('tabelBodyB');
-        const trackAnim = document.getElementById('liveScoringTrack');
-
+        const tbodyA = document.getElementById('tabelBodyA'), tbodyB = document.getElementById('tabelBodyB'), trackAnim = document.getElementById('liveScoringTrack');
         if (cachedData.length === 0) {
           tbodyA.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-500 text-xs">Belum ada data nilai tersedia.</td></tr>`;
-          tbodyB.innerHTML = '';
-          trackAnim.style.animation = 'none';
+          tbodyB.innerHTML = ''; trackAnim.style.animation = 'none';
           document.getElementById('lblStatusLive').innerText = '0 Peserta';
           if (isCircuitView) renderCircuitMode([]);
           return;
         }
 
         document.getElementById('lblStatusLive').innerText = `${cachedData.length} Peserta • ${hasMovement ? 'Live' : 'Menunggu Nilai'}`;
-
         const sortedForTable = [...cachedData].sort((a, b) => {
-          const jabA = (a.jabatan || "-").trim().toLowerCase();
-          const jabB = (b.jabatan || "-").trim().toLowerCase();
-          if (jabA < jabB) return -1;
-          if (jabA > jabB) return 1;
-          return Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0);
+          const jabA = (a.jabatan || "-").trim().toLowerCase(), jabB = (b.jabatan || "-").trim().toLowerCase();
+          return jabA < jabB ? -1 : jabA > jabB ? 1 : Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0);
         });
 
-        let rowsHTML = '';
-        let currentJabatan = '';
-
+        let rowsHTML = '', currentJabatan = '';
         sortedForTable.forEach(item => {
           const itemJabatan = (item.jabatan || "-").trim();
           if (itemJabatan !== currentJabatan) {
             currentJabatan = itemJabatan;
-            rowsHTML += `
-              <tr class="bg-indigo-900/60 border-y border-indigo-500/30">
-                <td colspan="6" class="py-2 px-3 sm:px-4 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-300">
-                  📋 Formasi: ${escapeHtml(currentJabatan)}
-                </td>
-              </tr>`;
+            rowsHTML += `<tr class="bg-indigo-900/60 border-y border-indigo-500/30"><td colspan="6" class="py-2 px-3 sm:px-4 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-300">📋 Formasi: ${escapeHtml(currentJabatan)}</td></tr>`;
           }
-
-          const nikTampil = escapeHtml(formatNikDepan7(item.nik));
-          const nilaiAkhirFormatted = formatNilai(item.nilaiAkhir);
-
           rowsHTML += `
             <tr class="hover:bg-slate-800/40 transition">
               <td class="py-3 px-3 sm:px-4 w-[34%] sm:w-[32%]">
                 <div class="font-bold text-white text-xs sm:text-sm truncate max-w-[140px] sm:max-w-none">${escapeHtml(item.nama)}</div>
-                <div class="flex items-center space-x-1.5 mt-0.5">
-                  <span class="text-[9px] sm:text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded font-mono border border-slate-700">NIK: ${nikTampil}</span>
-                </div>
+                <div class="flex items-center space-x-1.5 mt-0.5"><span class="text-[9px] sm:text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded font-mono border border-slate-700">NIK: ${escapeHtml(formatNikDepan7(item.nik))}</span></div>
               </td>
               <td class="py-3 px-2 text-center text-slate-300 w-[11%] sm:w-[10%] text-xs">${item.umum ?? 0}</td>
               <td class="py-3 px-2 text-center text-slate-300 w-[12%] sm:w-[13%] text-xs">${item.admin ?? 0}</td>
               <td class="py-3 px-2 text-center text-slate-300 w-[16%] sm:w-[18%] text-xs">${item.praktik ?? 0}</td>
               <td class="py-3 px-2 text-center text-slate-300 w-[12%] sm:w-[13%] text-xs">${item.wawancara ?? 0}</td>
-              <td class="py-3 px-3 sm:px-4 text-center font-extrabold text-indigo-400 text-xs sm:text-sm bg-indigo-950/40 w-[15%] sm:w-[14%]">${nilaiAkhirFormatted}</td>
+              <td class="py-3 px-3 sm:px-4 text-center font-extrabold text-indigo-400 text-xs sm:text-sm bg-indigo-950/40 w-[15%] sm:w-[14%]">${formatNilai(item.nilaiAkhir)}</td>
             </tr>`;
         });
-
-        tbodyA.innerHTML = rowsHTML;
-        tbodyB.innerHTML = rowsHTML;
+        tbodyA.innerHTML = rowsHTML; tbodyB.innerHTML = rowsHTML;
 
         const durasiDetik = Math.max(12, sortedForTable.length * 3);
-        trackAnim.style.animation = 'none';
-        void trackAnim.offsetHeight;
+        trackAnim.style.animation = 'none'; void trackAnim.offsetHeight;
         trackAnim.style.animation = `autoScrollUp ${durasiDetik}s linear infinite`;
 
         if (isCircuitView) requestAnimationFrame(() => renderCircuitMode(cachedData));
+        checkAutoWinnerCeremony(cachedData);
 
-        const sig = cachedData
-          .map(x => `${x.nik}:${x.jabatan}:${x.umum}:${x.admin}:${x.praktik}:${x.wawancara}:${formatNilai(x.nilaiAkhir)}`)
-          .join("|");
+        const sig = cachedData.map(x => `${x.nik}:${x.jabatan}:${x.umum}:${x.admin}:${x.praktik}:${x.wawancara}:${formatNilai(x.nilaiAkhir)}`).join("|");
         if (sig !== lastScoreSig) {
           lastScoreSig = sig;
-          if (!hasMovement) {
-            if (!isCircuitView) announceLiveScoreAI(false);
-          } else if (pendingOvertakes.length > 0) {
-            speakOvertakeHypeIfAny();
-          } else if (!isCircuitView && pendingStageUpdates.length > 0) {
-            announceStageActivityAI(false);
-          } else if (!isCircuitView) {
-            announcePeriodicFinalSummary(false);
-          }
+          if (!hasMovement) { if (!isCircuitView) announceLiveScoreAI(false); }
+          else if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny();
+          else if (!isCircuitView && pendingStageUpdates.length > 0) announceStageActivityAI(false);
+          else if (!isCircuitView) announcePeriodicFinalSummary(false);
         }
       } catch (e) {}
     }
 
-    window.addEventListener("resize", () => {
-      if (isCircuitView && cachedData.length > 0) {
-        requestAnimationFrame(() => renderCircuitMode(cachedData));
-      }
-    });
-
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.onvoiceschanged = () => {};
-    }
+    window.addEventListener("resize", () => { if (isCircuitView && cachedData.length > 0) requestAnimationFrame(() => renderCircuitMode(cachedData)); });
+    if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = () => {};
 
     loadPublicData();
     setInterval(loadPublicData, 10000);
     setInterval(getExamTimeInfo, 30000);
-    setInterval(() => {
-      if (!isCircuitView && aiVoiceEnabled && hasAnyScoreMovement(cachedData)) {
-        announcePeriodicFinalSummary(false);
-      }
-    }, PERIODIC_FINAL_INTERVAL_MS);
+    setInterval(() => { if (!isCircuitView && aiVoiceEnabled && hasAnyScoreMovement(cachedData)) announcePeriodicFinalSummary(false); }, PERIODIC_FINAL_INTERVAL_MS);
   </script>
 </body>
 </html>
