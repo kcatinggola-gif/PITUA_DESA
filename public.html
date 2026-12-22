@@ -170,7 +170,7 @@
 
     .circuit-layout-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 290px;
+      grid-template-columns: minmax(0, 1fr) 295px;
       gap: 14px;
       align-items: stretch;
     }
@@ -181,10 +181,10 @@
     .circuit-board {
       position: relative;
       width: 100%;
-      height: 270px;
+      height: 290px;
       border-radius: 18px;
       overflow: hidden;
-      border: 1px solid rgba(148, 163, 184, 0.3);
+      border: 1px solid rgba(148, 163, 184, 0.35);
       background: #0f172a;
     }
 
@@ -195,14 +195,14 @@
     }
 
     .lane-sidebar-box {
-      background: rgba(2, 6, 23, 0.76);
+      background: rgba(15, 23, 42, 0.86);
       border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 14px;
       padding: 10px;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 270px;
+      max-height: 290px;
       overflow-y: auto;
     }
 
@@ -211,10 +211,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(30, 41, 59, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 9px 11px;
     }
 
     @media print {
@@ -545,16 +545,15 @@
       "mocha-chrome-neon": { name: "Mocha Chrome Neon" }
     };
 
-    // Palet kontras & menyala agar tiap kendaraan mudah dibedakan
     const colorPalette = [
-      { name: "Electric Cyan",  hex: "#06b6d4", light: "#a5f3fc" },
-      { name: "Neon Lime",      hex: "#84cc16", light: "#d9f99d" },
-      { name: "Hot Pink",       hex: "#ec4899", light: "#fbcfe8" },
-      { name: "Solar Yellow",   hex: "#eab308", light: "#fef08a" },
-      { name: "Laser Violet",   hex: "#8b5cf6", light: "#ddd6fe" },
-      { name: "Vivid Orange",   hex: "#f97316", light: "#fed7aa" },
-      { name: "Bright Red",     hex: "#ef4444", light: "#fecaca" },
-      { name: "Aqua Mint",      hex: "#10b981", light: "#a7f3d0" }
+      { name: "Police Blue",    hex: "#3b82f6", light: "#bfdbfe", pillBg: "#7c3aed", pillText: "#ffffff" },
+      { name: "Neon Lime",      hex: "#84cc16", light: "#d9f99d", pillBg: "#ea580c", pillText: "#ffffff" },
+      { name: "Hot Pink",       hex: "#ec4899", light: "#fbcfe8", pillBg: "#e11d48", pillText: "#ffffff" },
+      { name: "Electric Cyan",  hex: "#06b6d4", light: "#a5f3fc", pillBg: "#0284c7", pillText: "#ffffff" },
+      { name: "Solar Yellow",   hex: "#eab308", light: "#fef08a", pillBg: "#ca8a04", pillText: "#0f172a" },
+      { name: "Laser Violet",   hex: "#8b5cf6", light: "#ddd6fe", pillBg: "#6d28d9", pillText: "#ffffff" },
+      { name: "Vivid Orange",   hex: "#f97316", light: "#fed7aa", pillBg: "#c2410c", pillText: "#ffffff" },
+      { name: "Aqua Mint",      hex: "#10b981", light: "#a7f3d0", pillBg: "#047857", pillText: "#ffffff" }
     ];
 
     const racerColorMap = new Map();
@@ -618,18 +617,13 @@
       if (!k) return colorPalette[fallbackIdx % colorPalette.length];
       if (!racerColorMap.has(k)) {
         let hash = 0;
-        for (let i = 0; i < k.length; i++) {
-          hash = (hash * 31 + k.charCodeAt(i)) >>> 0;
-        }
+        for (let i = 0; i < k.length; i++) hash = (hash * 31 + k.charCodeAt(i)) >>> 0;
         const usedHexes = new Set(Array.from(racerColorMap.values()).map(c => c.hex));
         let chosen = colorPalette[(hash + fallbackIdx) % colorPalette.length];
         if (usedHexes.size < colorPalette.length) {
           for (let offset = 0; offset < colorPalette.length; offset++) {
             const candidate = colorPalette[(hash + fallbackIdx + offset) % colorPalette.length];
-            if (!usedHexes.has(candidate.hex)) {
-              chosen = candidate;
-              break;
-            }
+            if (!usedHexes.has(candidate.hex)) { chosen = candidate; break; }
           }
         }
         racerColorMap.set(k, chosen);
@@ -644,10 +638,7 @@
         let col = getPermanentRacerColor(key, idx);
         if (used.has(col.hex)) {
           const alt = colorPalette.find(c => !used.has(c.hex));
-          if (alt) {
-            col = alt;
-            racerColorMap.set(key, col);
-          }
+          if (alt) { col = alt; racerColorMap.set(key, col); }
         }
         used.add(col.hex);
       });
@@ -659,11 +650,7 @@
     }
 
     function isParticipantExamComplete(item) {
-      const umum = Number(item.umum || 0);
-      const admin = Number(item.admin || 0);
-      const wawancara = Number(item.wawancara || 0);
-      const praktik = Number(item.praktik || 0);
-      return umum > 0 && admin > 0 && wawancara > 0 && praktik > 0;
+      return Number(item.umum || 0) > 0 && Number(item.admin || 0) > 0 && Number(item.wawancara || 0) > 0 && Number(item.praktik || 0) > 0;
     }
 
     function getCompletedFormations(list) {
@@ -694,24 +681,13 @@
 
     function hasAnyScoreMovement(list) {
       if (!Array.isArray(list) || list.length === 0) return false;
-      return list.some(item => {
-        const nilaiAkhir = Number(item.nilaiAkhir || 0);
-        const umum = Number(item.umum || 0);
-        const admin = Number(item.admin || 0);
-        const praktik = Number(item.praktik || 0);
-        const wawancara = Number(item.wawancara || 0);
-        return nilaiAkhir > 0 || umum > 0 || admin > 0 || praktik > 0 || wawancara > 0;
-      });
+      return list.some(item => Number(item.nilaiAkhir || 0) > 0 || Number(item.umum || 0) > 0 || Number(item.admin || 0) > 0 || Number(item.praktik || 0) > 0 || Number(item.wawancara || 0) > 0);
     }
 
     function translateJabatanToEnglish(jabatan) {
       const raw = String(jabatan || "").trim().toLowerCase();
-      if (raw.includes("kaur umum") || raw.includes("tata usaha")) {
-        return "Head of General Affairs and Administration";
-      }
-      if (raw.includes("kesejahteraan") || raw.includes("pelayanan")) {
-        return "Head of Welfare and Public Services";
-      }
+      if (raw.includes("kaur umum") || raw.includes("tata usaha")) return "Head of General Affairs and Administration";
+      if (raw.includes("kesejahteraan") || raw.includes("pelayanan")) return "Head of Welfare and Public Services";
       if (raw.includes("pemerintahan")) return "Head of Government Affairs";
       if (raw.includes("keuangan")) return "Head of Financial Affairs";
       if (raw.includes("kadus") || raw.includes("kewilayahan")) return "Hamlet Chief";
@@ -744,21 +720,15 @@
       const ctx = ensureAudioCtx();
       if (!ctx) return;
       const now = ctx.currentTime;
-      const tones = [392.0, 493.88];
-      const pulses = [0, 0.24];
-      pulses.forEach(offset => {
-        tones.forEach(freq => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(freq, now + offset);
+      [0, 0.24].forEach(offset => {
+        [392.0, 493.88].forEach(freq => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = "sawtooth"; osc.frequency.setValueAtTime(freq, now + offset);
           gain.gain.setValueAtTime(0.001, now + offset);
           gain.gain.linearRampToValueAtTime(0.08, now + offset + 0.03);
           gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.19);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + offset);
-          osc.stop(now + offset + 0.21);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + offset); osc.stop(now + offset + 0.21);
         });
       });
     }
@@ -766,45 +736,23 @@
     function playCrowdRoarBurst() {
       const ctx = ensureAudioCtx();
       if (!ctx) return;
-      const duration = 1.1;
-      const bufferSize = Math.floor(ctx.sampleRate * duration);
+      const duration = 1.1, bufferSize = Math.floor(ctx.sampleRate * duration);
       const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
       const data = buffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.65;
-
-      const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.frequency.setValueAtTime(780, ctx.currentTime);
-      filter.Q.value = 0.85;
-
-      const gain = ctx.createGain();
-      const now = ctx.currentTime;
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.11, now + 0.18);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-      noise.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      noise.start(now);
-      noise.stop(now + duration);
+      const noise = ctx.createBufferSource(); noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.setValueAtTime(780, ctx.currentTime); filter.Q.value = 0.85;
+      const gain = ctx.createGain(), now = ctx.currentTime;
+      gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.11, now + 0.18); gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      noise.start(now); noise.stop(now + duration);
     }
 
     function triggerHornAndLetsGo() {
-      playHornBurst();
-      playCrowdRoarBurst();
+      playHornBurst(); playCrowdRoarBurst();
       const banner = document.getElementById("mcCaptionBanner");
       if (banner) banner.textContent = "📣 BEEP-BEEP!! GOOO... LET'S GOOOO!! Penonton tribun bersorak!";
-      if (aiVoiceEnabled) {
-        speakQueue(
-          ["Gooo... let's gooooo! Full throttle!"],
-          { voiceMode: "male-en", lang: "en-US", rate: 1.25, pitch: 1.18, duckMusic: false },
-          () => {}
-        );
-      }
+      if (aiVoiceEnabled) speakQueue(["Gooo... let's gooooo! Full throttle!"], { voiceMode: "male-en", lang: "en-US", rate: 1.25, pitch: 1.18, duckMusic: false }, () => {});
     }
 
     function startChampionshipMusic() {
@@ -812,35 +760,21 @@
       if (!ctx) return;
       stopChampionshipMusic();
       champMusicActive = true;
-      champMusicGain = ctx.createGain();
-      champMusicGain.gain.value = 0.24;
-      champMusicGain.connect(ctx.destination);
-
+      champMusicGain = ctx.createGain(); champMusicGain.gain.value = 0.24; champMusicGain.connect(ctx.destination);
       const fanfare = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
       let step = 0;
-
       const playChord = () => {
         if (!champMusicActive || isSpeakingPrologue || !audioCtx || !champMusicGain) return;
-        const now = audioCtx.currentTime;
-        const root = fanfare[step % fanfare.length];
+        const now = audioCtx.currentTime, root = fanfare[step % fanfare.length];
         step++;
         [root, root * 1.25].forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const g = ctx.createGain();
-          osc.type = i === 0 ? "triangle" : "sine";
-          osc.frequency.setValueAtTime(freq, now);
-          g.gain.setValueAtTime(0.001, now);
-          g.gain.linearRampToValueAtTime(0.45, now + 0.05);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
-          osc.connect(g);
-          g.connect(champMusicGain);
-          osc.start(now);
-          osc.stop(now + 0.68);
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = i === 0 ? "triangle" : "sine"; osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.45, now + 0.05); g.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+          osc.connect(g); g.connect(champMusicGain); osc.start(now); osc.stop(now + 0.68);
         });
       };
-
-      playChord();
-      champMusicTimer = setInterval(playChord, 720);
+      playChord(); champMusicTimer = setInterval(playChord, 720);
       updateMusicLabel("Championship");
     }
 
@@ -853,40 +787,16 @@
     function startContinuousRaceEngine() {
       const ctx = ensureAudioCtx();
       if (!ctx || raceEngineActive) return;
-
       raceEngineActive = true;
-      const osc1 = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-      const filter = ctx.createBiquadFilter();
-      const gain = ctx.createGain();
-
-      osc1.type = "sawtooth";
-      osc2.type = "square";
-      osc1.frequency.value = 145;
-      osc2.frequency.value = 290;
-
-      filter.type = "bandpass";
-      filter.frequency.value = 920;
-      filter.Q.value = 1.4;
-
-      gain.gain.value = 0.085;
-
-      osc1.connect(filter);
-      osc2.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc1.start();
-      osc2.start();
-
-      raceEngineOsc1 = osc1;
-      raceEngineOsc2 = osc2;
-      raceEngineGain = gain;
-
+      const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+      osc1.type = "sawtooth"; osc2.type = "square"; osc1.frequency.value = 145; osc2.frequency.value = 290;
+      filter.type = "bandpass"; filter.frequency.value = 920; filter.Q.value = 1.4; gain.gain.value = 0.085;
+      osc1.connect(filter); osc2.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      osc1.start(); osc2.start();
+      raceEngineOsc1 = osc1; raceEngineOsc2 = osc2; raceEngineGain = gain;
       raceModTimer = setInterval(() => {
         if (!raceEngineActive || !audioCtx || !raceEngineOsc1 || !raceEngineOsc2) return;
-        const now = audioCtx.currentTime;
-        const rpm = 135 + Math.random() * 145;
+        const now = audioCtx.currentTime, rpm = 135 + Math.random() * 145;
         raceEngineOsc1.frequency.setTargetAtTime(rpm, now, 0.08);
         raceEngineOsc2.frequency.setTargetAtTime(rpm * 1.98, now, 0.08);
         filter.frequency.setTargetAtTime(750 + Math.random() * 850, now, 0.1);
@@ -898,28 +808,19 @@
       if (raceModTimer) { clearInterval(raceModTimer); raceModTimer = null; }
       try { if (raceEngineOsc1) raceEngineOsc1.stop(); } catch (e) {}
       try { if (raceEngineOsc2) raceEngineOsc2.stop(); } catch (e) {}
-      raceEngineOsc1 = null;
-      raceEngineOsc2 = null;
-      raceEngineGain = null;
+      raceEngineOsc1 = null; raceEngineOsc2 = null; raceEngineGain = null;
     }
 
     function triggerHardRevBurst(intensity = 1.45) {
       const ctx = ensureAudioCtx();
       if (!ctx) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
+      const now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
       osc.type = "sawtooth";
       osc.frequency.setValueAtTime(140 * intensity, now);
       osc.frequency.exponentialRampToValueAtTime(420 * intensity, now + 0.35);
       osc.frequency.exponentialRampToValueAtTime(210 * intensity, now + 0.75);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.11, now + 0.06);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.86);
+      gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.11, now + 0.06); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.86);
     }
 
     function updateMusicLabel(stateText) {
@@ -930,61 +831,35 @@
     function startLiveScoreMusic() {
       const ctx = ensureAudioCtx();
       if (!ctx) return;
-      if (!liveMusicGain) {
-        liveMusicGain = ctx.createGain();
-        liveMusicGain.gain.value = 0.18;
-        liveMusicGain.connect(ctx.destination);
-      }
+      if (!liveMusicGain) { liveMusicGain = ctx.createGain(); liveMusicGain.gain.value = 0.18; liveMusicGain.connect(ctx.destination); }
       liveMusicActive = true;
       if (liveMusicTimer) return;
-
       const notes = [261.63, 329.63, 392.0, 493.88, 392.0, 329.63];
       let step = 0;
-
       liveMusicTimer = setInterval(() => {
         if (!liveMusicActive || isCircuitView || isSpeakingPrologue || !audioCtx || !liveMusicGain) {
-          updateMusicLabel(isSpeakingPrologue ? "Jeda (Prolog)" : "Standby");
-          return;
+          updateMusicLabel(isSpeakingPrologue ? "Jeda (Prolog)" : "Standby"); return;
         }
         updateMusicLabel("Aktif");
-        const now = audioCtx.currentTime;
-        const osc = ctx.createOscillator();
-        const noteGain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(notes[step % notes.length], now);
-        step++;
-
-        noteGain.gain.setValueAtTime(0.001, now);
-        noteGain.gain.linearRampToValueAtTime(0.55, now + 0.08);
-        noteGain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
-
-        osc.connect(noteGain);
-        noteGain.connect(liveMusicGain);
-        osc.start(now);
-        osc.stop(now + 0.75);
+        const now = audioCtx.currentTime, osc = ctx.createOscillator(), noteGain = ctx.createGain();
+        osc.type = "sine"; osc.frequency.setValueAtTime(notes[step % notes.length], now); step++;
+        noteGain.gain.setValueAtTime(0.001, now); noteGain.gain.linearRampToValueAtTime(0.55, now + 0.08); noteGain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+        osc.connect(noteGain); noteGain.connect(liveMusicGain); osc.start(now); osc.stop(now + 0.75);
       }, 820);
     }
 
     function pauseLiveScoreMusicForPrologue() {
       isSpeakingPrologue = true;
-      if (liveMusicGain && audioCtx) {
-        liveMusicGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.05);
-      }
-      if (champMusicGain && audioCtx) {
-        champMusicGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.05);
-      }
+      if (liveMusicGain && audioCtx) liveMusicGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.05);
+      if (champMusicGain && audioCtx) champMusicGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.05);
       updateMusicLabel("Jeda (Prolog)");
     }
 
     function resumeLiveScoreMusicAfterPrologue() {
       isSpeakingPrologue = false;
       if (audioCtx) {
-        if (liveMusicGain && !isCircuitView) {
-          liveMusicGain.gain.setTargetAtTime(0.22, audioCtx.currentTime, 0.15);
-        }
-        if (champMusicGain && champMusicActive) {
-          champMusicGain.gain.setTargetAtTime(0.24, audioCtx.currentTime, 0.15);
-        }
+        if (liveMusicGain && !isCircuitView) liveMusicGain.gain.setTargetAtTime(0.22, audioCtx.currentTime, 0.15);
+        if (champMusicGain && champMusicActive) champMusicGain.gain.setTargetAtTime(0.24, audioCtx.currentTime, 0.15);
       }
       updateMusicLabel(champMusicActive ? "Championship" : (liveMusicActive && !isCircuitView ? "Aktif" : "Standby"));
     }
@@ -1002,57 +877,29 @@
       const voices = window.speechSynthesis.getVoices() || [];
       const femaleHints = /female|zira|samantha|victoria|susan|karen|moira|aria|jenny|hazel|siti|damayanti|gadiz/i;
       const maleHints = /male|david|mark|daniel|guy|ryan|alex|fred|george|jorge|thomas|arthur/i;
-
-      if (mode === "female-id") {
-        return voices.find(v => /id/i.test(v.lang) && femaleHints.test(v.name))
-          || voices.find(v => /id/i.test(v.lang))
-          || null;
-      }
-
+      if (mode === "female-id") return voices.find(v => /id/i.test(v.lang) && femaleHints.test(v.name)) || voices.find(v => /id/i.test(v.lang)) || null;
       const enVoices = voices.filter(v => /^en/i.test(v.lang));
-      if (mode === "male-en") {
-        return enVoices.find(v => maleHints.test(v.name) && !femaleHints.test(v.name))
-          || enVoices[0]
-          || null;
-      }
-      if (mode === "female-en") {
-        return enVoices.find(v => femaleHints.test(v.name))
-          || enVoices[1]
-          || enVoices[0]
-          || null;
-      }
+      if (mode === "male-en") return enVoices.find(v => maleHints.test(v.name) && !femaleHints.test(v.name)) || enVoices[0] || null;
+      if (mode === "female-en") return enVoices.find(v => femaleHints.test(v.name)) || enVoices[1] || enVoices[0] || null;
       return null;
     }
 
     function speakQueue(chunks, opts, onDone) {
       if (!("speechSynthesis" in window) || !Array.isArray(chunks) || chunks.length === 0) {
-        if (typeof onDone === "function") onDone();
-        return;
+        if (typeof onDone === "function") onDone(); return;
       }
-      speechBatchId++;
-      const batch = speechBatchId;
+      speechBatchId++; const batch = speechBatchId;
       window.speechSynthesis.cancel();
-
       const duckMusic = Boolean(opts.duckMusic);
       if (duckMusic) pauseLiveScoreMusicForPrologue();
-
       const voice = pickVoice(opts.voiceMode);
       chunks.forEach((text, i) => {
         const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = opts.lang;
-        utter.rate = opts.rate;
-        utter.pitch = opts.pitch;
+        utter.lang = opts.lang; utter.rate = opts.rate; utter.pitch = opts.pitch;
         if (voice) utter.voice = voice;
         if (i === chunks.length - 1) {
-          utter.onend = () => {
-            if (batch !== speechBatchId) return;
-            if (duckMusic) resumeLiveScoreMusicAfterPrologue();
-            if (typeof onDone === "function") onDone();
-          };
-          utter.onerror = () => {
-            if (batch !== speechBatchId) return;
-            if (duckMusic) resumeLiveScoreMusicAfterPrologue();
-          };
+          utter.onend = () => { if (batch !== speechBatchId) return; if (duckMusic) resumeLiveScoreMusicAfterPrologue(); if (typeof onDone === "function") onDone(); };
+          utter.onerror = () => { if (batch !== speechBatchId) return; if (duckMusic) resumeLiveScoreMusicAfterPrologue(); };
         }
         window.speechSynthesis.speak(utter);
       });
@@ -1060,18 +907,12 @@
 
     function spawnFireworkBurst(canvas) {
       const w = canvas.width, h = canvas.height;
-      const cx = w * (0.15 + Math.random() * 0.7);
-      const cy = h * (0.14 + Math.random() * 0.36);
+      const cx = w * (0.15 + Math.random() * 0.7), cy = h * (0.14 + Math.random() * 0.36);
       const palette = ["#fde047", "#fb7185", "#38bdf8", "#4ade80", "#f5d0fe", "#fb923c"];
       const color = palette[Math.floor(Math.random() * palette.length)];
       for (let i = 0; i < 36; i++) {
-        const angle = (Math.PI * 2 * i) / 36;
-        const speed = 1.6 + Math.random() * 4.2;
-        fireworksParticles.push({
-          x: cx, y: cy,
-          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-          alpha: 1, color, size: 2 + Math.random() * 2.5
-        });
+        const angle = (Math.PI * 2 * i) / 36, speed = 1.6 + Math.random() * 4.2;
+        fireworksParticles.push({ x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, alpha: 1, color, size: 2 + Math.random() * 2.5 });
       }
     }
 
@@ -1079,28 +920,21 @@
       const canvas = document.getElementById("ceremonyFireworksCanvas");
       if (!canvas) return;
       const parent = canvas.parentElement;
-      canvas.width = parent.clientWidth || 800;
-      canvas.height = parent.clientHeight || 520;
+      canvas.width = parent.clientWidth || 800; canvas.height = parent.clientHeight || 520;
       const ctx = canvas.getContext("2d");
-      fireworksParticles = [];
-      spawnFireworkBurst(canvas);
-      spawnFireworkBurst(canvas);
-
+      fireworksParticles = []; spawnFireworkBurst(canvas); spawnFireworkBurst(canvas);
       let frame = 0;
       const loop = () => {
-        frame++;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        frame++; ctx.clearRect(0, 0, canvas.width, canvas.height);
         if (frame % 26 === 0) spawnFireworkBurst(canvas);
         for (let i = fireworksParticles.length - 1; i >= 0; i--) {
           const p = fireworksParticles[i];
           p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.alpha -= 0.018;
           if (p.alpha <= 0) { fireworksParticles.splice(i, 1); continue; }
-          ctx.globalAlpha = Math.max(0, p.alpha);
-          ctx.fillStyle = p.color;
+          ctx.globalAlpha = Math.max(0, p.alpha); ctx.fillStyle = p.color;
           ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.globalAlpha = 1;
-        fireworksRafId = requestAnimationFrame(loop);
+        ctx.globalAlpha = 1; fireworksRafId = requestAnimationFrame(loop);
       };
       if (fireworksRafId) cancelAnimationFrame(fireworksRafId);
       fireworksRafId = requestAnimationFrame(loop);
@@ -1114,18 +948,11 @@
     function buildCeremonyCelebrationSpeech(completedGroups) {
       const desaLabel = currentDesaName ? `Desa ${currentDesaName}` : "desa kita";
       if (!completedGroups || completedGroups.length === 0) return "";
-
       if (completedGroups.length === 1) {
-        const g = completedGroups[0];
-        const top = g.items[0];
+        const g = completedGroups[0], top = g.items[0];
         return `Horeee! Gegap gempita kemenangan! Ucapan selamat yang sebesar-besarnya kepada ${top.nama}, juara satu formasi ${g.label}, atas keberhasilan mengikuti tes ujian seleksi perangkat ${desaLabel} dengan memperoleh nilai akhir ${formatNilaiSpeechId(top.nilaiAkhir)}! Bravo!`;
       }
-
-      const bagianJuara = completedGroups.map(g => {
-        const top = g.items[0];
-        return `formasi ${g.label} diraih oleh ${top.nama} dengan nilai akhir ${formatNilaiSpeechId(top.nilaiAkhir)}`;
-      }).join(", dan ");
-
+      const bagianJuara = completedGroups.map(g => `formasi ${g.label} diraih oleh ${g.items[0].nama} dengan nilai akhir ${formatNilaiSpeechId(g.items[0].nilaiAkhir)}`).join(", dan ");
       return `Wahhh, meriah sekali! Gegap gempita perayaan juara! Ucapan selamat yang luar biasa kepada para pemenang atas keberhasilan mengikuti tes ujian seleksi perangkat ${desaLabel}, di mana ${bagianJuara}! Selamat atas prestasi gemilang ini!`;
     }
 
@@ -1135,30 +962,16 @@
       const speech = buildCeremonyCelebrationSpeech(groups);
       const banner = document.getElementById("ceremonySpeechBanner");
       if (banner && speech) banner.textContent = `🎉 ${speech}`;
-
-      startChampionshipMusic();
-      startCeremonyFireworks();
-      if (speech) {
-        speakQueue(
-          [speech],
-          { voiceMode: "female-id", lang: "id-ID", rate: 1.04, pitch: 1.28, duckMusic: true },
-          () => {}
-        );
-      }
+      startChampionshipMusic(); startCeremonyFireworks();
+      if (speech) speakQueue([speech], { voiceMode: "female-id", lang: "id-ID", rate: 1.04, pitch: 1.28, duckMusic: true }, () => {});
     }
 
-    function openCeremonyModal(manual = false) {
-      const groups = groupByJabatan(cachedData);
-      const completed = getCompletedFormations(cachedData);
+    function openCeremonyModal() {
+      const groups = groupByJabatan(cachedData), completed = getCompletedFormations(cachedData);
       const choices = completed.length > 0 ? completed : groups;
       if (choices.length === 0) return;
-
       const select = document.getElementById("ceremonyFormasiSelect");
-      select.innerHTML = choices.map((g, idx) => {
-        const doneMark = completed.some(c => c.label.toLowerCase() === g.label.toLowerCase()) ? "✅ " : "";
-        return `<option value="${idx}">${doneMark}${escapeHtml(g.label)}</option>`;
-      }).join("");
-
+      select.innerHTML = choices.map((g, idx) => `<option value="${idx}">${completed.some(c => c.label.toLowerCase() === g.label.toLowerCase()) ? "✅ " : ""}${escapeHtml(g.label)}</option>`).join("");
       window.__ceremonyChoices = choices;
       renderCeremonyForSelected();
       document.getElementById("ceremonyModal").classList.remove("hidden");
@@ -1166,18 +979,13 @@
     }
 
     function closeCeremonyModal() {
-      stopCeremonyFireworks();
-      stopChampionshipMusic();
-      speechBatchId++;
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      stopCeremonyFireworks(); stopChampionshipMusic();
+      speechBatchId++; if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       resumeLiveScoreMusicAfterPrologue();
-
       const choices = window.__ceremonyChoices || [];
       const idx = Number(document.getElementById("ceremonyFormasiSelect").value || 0);
       const chosen = choices[idx];
-      if (chosen && chosen.items[0]) {
-        ceremonyDismissedSignature = `${chosen.label}:${chosen.items[0].nama}:${formatNilai(chosen.items[0].nilaiAkhir)}`;
-      }
+      if (chosen && chosen.items[0]) ceremonyDismissedSignature = `${chosen.label}:${chosen.items[0].nama}:${formatNilai(chosen.items[0].nilaiAkhir)}`;
       document.getElementById("ceremonyModal").classList.add("hidden");
     }
 
@@ -1186,49 +994,30 @@
       const idx = Number(document.getElementById("ceremonyFormasiSelect").value || 0);
       const group = choices[idx];
       if (!group || group.items.length === 0) return;
-
       const isKadus = isKadusFormation(group.label);
       document.getElementById("ceremonyFormasiTitle").textContent = `Formasi: ${group.label}`;
       document.getElementById("colHeaderPraktik").textContent = isKadus ? "PIM Kadus" : "Praktik Komputer";
-
-      const items = group.items;
-      const p1 = items[0];
-      const p2 = items[1];
-      const p3 = items[2];
-
+      const items = group.items, p1 = items[0], p2 = items[1], p3 = items[2];
       document.getElementById("winnerName").textContent = p1.nama || "-";
       document.getElementById("winnerScore").textContent = formatNilai(p1.nilaiAkhir);
-      document.getElementById("winnerCompletionBadge").textContent = isKadus
-        ? "Selesai: CAT Umum, Admin, Wawancara & PIM Kadus"
-        : "Selesai: CAT Umum, Admin, Wawancara & Praktik Komputer";
-
+      document.getElementById("winnerCompletionBadge").textContent = isKadus ? "Selesai: CAT Umum, Admin, Wawancara & PIM Kadus" : "Selesai: CAT Umum, Admin, Wawancara & Praktik Komputer";
       const setPodiumBox = (elId, item, medal, label) => {
-        const el = document.getElementById(elId);
-        if (!el) return;
-        if (!item) {
-          el.innerHTML = `<div class="text-2xl mb-1">${medal}</div><div class="text-xs font-bold text-slate-400">${label}</div><div class="text-xs text-slate-500 mt-1">Belum ada peserta</div>`;
-          return;
-        }
+        const el = document.getElementById(elId); if (!el) return;
+        if (!item) { el.innerHTML = `<div class="text-2xl mb-1">${medal}</div><div class="text-xs font-bold text-slate-400">${label}</div><div class="text-xs text-slate-500 mt-1">Belum ada peserta</div>`; return; }
         el.innerHTML = `<div class="text-2xl mb-1">${medal}</div><div class="text-xs font-bold text-slate-300">${label}</div><div class="font-extrabold text-white text-sm mt-1 truncate">${escapeHtml(item.nama)}</div><div class="text-xs text-amber-300 font-black mt-1">${formatNilai(item.nilaiAkhir)}</div>`;
       };
-      setPodiumBox("podiumRank2", p2, "🥈", "Posisi 2");
-      setPodiumBox("podiumRank3", p3, "🥉", "Posisi 3");
-
-      document.getElementById("ceremonyScoresBody").innerHTML = items.map((item, i) => {
-        const done = isParticipantExamComplete(item);
-        return `
-          <tr class="${i === 0 ? 'bg-amber-500/15 font-bold' : ''}">
-            <td class="py-2.5 px-3">${i === 0 ? '🏆 #1' : `#${i + 1}`}</td>
-            <td class="py-2.5 px-3 text-white">${escapeHtml(item.nama)}</td>
-            <td class="py-2.5 px-2 text-center">${item.umum ?? 0}</td>
-            <td class="py-2.5 px-2 text-center">${item.admin ?? 0}</td>
-            <td class="py-2.5 px-2 text-center">${item.praktik ?? 0}</td>
-            <td class="py-2.5 px-2 text-center">${item.wawancara ?? 0}</td>
-            <td class="py-2.5 px-3 text-center text-amber-300 font-black">${formatNilai(item.nilaiAkhir)}</td>
-            <td class="py-2.5 px-3 text-center">${done ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold">Selesai</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px]">Proses</span>'}</td>
-          </tr>
-        `;
-      }).join("");
+      setPodiumBox("podiumRank2", p2, "🥈", "Posisi 2"); setPodiumBox("podiumRank3", p3, "🥉", "Posisi 3");
+      document.getElementById("ceremonyScoresBody").innerHTML = items.map((item, i) => `
+        <tr class="${i === 0 ? 'bg-amber-500/15 font-bold' : ''}">
+          <td class="py-2.5 px-3">${i === 0 ? '🏆 #1' : `#${i + 1}`}</td>
+          <td class="py-2.5 px-3 text-white">${escapeHtml(item.nama)}</td>
+          <td class="py-2.5 px-2 text-center">${item.umum ?? 0}</td>
+          <td class="py-2.5 px-2 text-center">${item.admin ?? 0}</td>
+          <td class="py-2.5 px-2 text-center">${item.praktik ?? 0}</td>
+          <td class="py-2.5 px-2 text-center">${item.wawancara ?? 0}</td>
+          <td class="py-2.5 px-3 text-center text-amber-300 font-black">${formatNilai(item.nilaiAkhir)}</td>
+          <td class="py-2.5 px-3 text-center">${isParticipantExamComplete(item) ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold">Selesai</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px]">Proses</span>'}</td>
+        </tr>`).join("");
     }
 
     function checkAutoWinnerCeremony(list) {
@@ -1236,101 +1025,57 @@
       if (completed.length === 0) return;
       const sig = completed.map(g => `${g.label}:${g.items[0].nama}:${formatNilai(g.items[0].nilaiAkhir)}`).join("|");
       if (sig === ceremonyShownForSignature || sig === ceremonyDismissedSignature) return;
-      ceremonyShownForSignature = sig;
-      openCeremonyModal(false);
+      ceremonyShownForSignature = sig; openCeremonyModal();
     }
 
     function flashOvertakeBooth(text) {
-      const bar = document.getElementById("mcBoothBar");
-      const banner = document.getElementById("mcCaptionBanner");
+      const bar = document.getElementById("mcBoothBar"), banner = document.getElementById("mcCaptionBanner");
       if (banner) banner.textContent = `🔥 OVERTAKE ALERT: ${text}`;
-      if (bar) {
-        bar.classList.remove("overtake-banner");
-        void bar.offsetWidth;
-        bar.classList.add("overtake-banner");
-      }
+      if (bar) { bar.classList.remove("overtake-banner"); void bar.offsetWidth; bar.classList.add("overtake-banner"); }
     }
 
     function speakOvertakeHypeIfAny() {
       if (!pendingOvertakes.length) return;
       const ev = pendingOvertakes.shift();
       if (Number(ev.newScore || 0) <= 0) return;
-
       const enRole = translateJabatanToEnglish(ev.jabatan);
-      triggerHardRevBurst(1.55);
-      playHornBurst();
-      playCrowdRoarBurst();
-
+      triggerHardRevBurst(1.55); playHornBurst(); playCrowdRoarBurst();
       if (isCircuitView) {
-        const lines = [
-          `Gooo... let's gooo!! ${ev.nama} JUST OVERTAKEN INTO P${ev.newRank} IN ${enRole} WITH ${formatNilai(ev.newScore)} POINTS!!`,
-          `UNBELIEVABLE!! WHEEL TO WHEEL BATTLE!! CAN ANYONE STOP ${ev.nama} RIGHT NOW?!`
-        ];
+        const lines = [`Gooo... let's gooo!! ${ev.nama} JUST OVERTAKEN INTO P${ev.newRank} IN ${enRole} WITH ${formatNilai(ev.newScore)} POINTS!!`, `UNBELIEVABLE!! WHEEL TO WHEEL BATTLE!! CAN ANYONE STOP ${ev.nama} RIGHT NOW?!`];
         flashOvertakeBooth(lines[0]);
         if (aiVoiceEnabled) {
-          stopMcLoop();
-          const useMale = (mcTurn++) % 2 === 0;
-          speakQueue(
-            lines,
-            { voiceMode: useMale ? "male-en" : "female-en", lang: "en-US", rate: 1.26, pitch: useMale ? 1.12 : 1.34, duckMusic: false },
-            () => {
-              if (aiVoiceEnabled && isCircuitView) mcLoopTimer = setTimeout(runNextDualMcTurn, 900);
-            }
-          );
+          stopMcLoop(); const useMale = (mcTurn++) % 2 === 0;
+          speakQueue(lines, { voiceMode: useMale ? "male-en" : "female-en", lang: "en-US", rate: 1.26, pitch: useMale ? 1.12 : 1.34, duckMusic: false }, () => { if (aiVoiceEnabled && isCircuitView) mcLoopTimer = setTimeout(runNextDualMcTurn, 900); });
         }
       } else {
         const idLine = `WAAH!! PERUBAHAN POSISI!! ${ev.nama} berhasil menyalip ke peringkat ${ev.newRank} pada formasi ${ev.jabatan} dengan nilai sementara ${formatNilaiSpeechId(ev.newScore)}! Persaingan makin panas!`;
-        const cap = document.getElementById("aiCaptionLive");
-        if (cap) cap.textContent = `🔥 ${idLine}`;
-        if (aiVoiceEnabled) {
-          speakQueue([idLine], { voiceMode: "female-id", lang: "id-ID", rate: 1.2, pitch: 1.32, duckMusic: true }, () => {});
-        }
+        const cap = document.getElementById("aiCaptionLive"); if (cap) cap.textContent = `🔥 ${idLine}`;
+        if (aiVoiceEnabled) speakQueue([idLine], { voiceMode: "female-id", lang: "id-ID", rate: 1.2, pitch: 1.32, duckMusic: true }, () => {});
       }
     }
 
     function detectIncomingStageUpdates(list, hasMovement) {
-      const nextMap = new Map();
-      const detectedStages = new Set();
-
+      const nextMap = new Map(), detectedStages = new Set();
       (Array.isArray(list) ? list : []).forEach(item => {
         const key = String(item.nik || item.nama || "");
-        const curr = {
-          umum: Number(item.umum || 0),
-          admin: Number(item.admin || 0),
-          praktik: Number(item.praktik || 0),
-          wawancara: Number(item.wawancara || 0)
-        };
+        const curr = { umum: Number(item.umum || 0), admin: Number(item.admin || 0), praktik: Number(item.praktik || 0), wawancara: Number(item.wawancara || 0) };
         nextMap.set(key, curr);
-
         if (!hasMovement) return;
         const prev = prevComponentsByKey.get(key);
-        if (!prev) {
-          if (curr.wawancara > 0) detectedStages.add("wawancara");
-          if (curr.praktik > 0) detectedStages.add("praktik");
-          return;
-        }
+        if (!prev) { if (curr.wawancara > 0) detectedStages.add("wawancara"); if (curr.praktik > 0) detectedStages.add("praktik"); return; }
         if (curr.wawancara !== prev.wawancara && curr.wawancara > 0) detectedStages.add("wawancara");
         if (curr.praktik !== prev.praktik && curr.praktik > 0) detectedStages.add("praktik");
         if (curr.umum !== prev.umum && curr.umum > 0) detectedStages.add("umum");
         if (curr.admin !== prev.admin && curr.admin > 0) detectedStages.add("admin");
       });
-
       prevComponentsByKey = nextMap;
-      if (!hasMovement) {
-        pendingStageUpdates = [];
-        lastStageAnnouncedKey = "";
-        return;
-      }
-
-      detectedStages.forEach(st => {
-        if (!pendingStageUpdates.includes(st)) pendingStageUpdates.push(st);
-      });
+      if (!hasMovement) { pendingStageUpdates = []; lastStageAnnouncedKey = ""; return; }
+      detectedStages.forEach(st => { if (!pendingStageUpdates.includes(st)) pendingStageUpdates.push(st); });
     }
 
     function buildStageActivityNarration(stages) {
       const cleanStages = (stages || []).map(s => STAGE_LABELS[s] || s);
-      const labelGabungan = cleanStages.length > 0 ? cleanStages.join(" dan ") : "penilaian";
-      return `Saat ini ujian dan penilaian ${labelGabungan} sedang berlangsung, harap kita semua menunggu penilaian juri dengan memantau nilai peserta pada layar monitor, terima kasih.`;
+      return `Saat ini ujian dan penilaian ${cleanStages.length > 0 ? cleanStages.join(" dan ") : "penilaian"} sedang berlangsung, harap kita semua menunggu penilaian juri dengan memantau nilai peserta pada layar monitor, terima kasih.`;
     }
 
     function announceStageActivityAI(force = false) {
@@ -1339,11 +1084,8 @@
       const sig = stages.slice().sort().join("+");
       if (!force && sig === lastStageAnnouncedKey) return false;
       lastStageAnnouncedKey = sig;
-
       const text = buildStageActivityNarration(stages);
-      const cap = document.getElementById("aiCaptionLive");
-      if (cap) cap.textContent = `🎙️ AI Wanita: "${text}"`;
-
+      const cap = document.getElementById("aiCaptionLive"); if (cap) cap.textContent = `🎙️ AI Wanita: "${text}"`;
       if (!force && !aiVoiceEnabled) return false;
       speakQueue([text], { voiceMode: "female-id", lang: "id-ID", rate: 0.98, pitch: 1.18, duckMusic: true }, () => {});
       return true;
@@ -1351,9 +1093,7 @@
 
     function buildPeriodicFinalStandingsChunks(list) {
       if (!hasAnyScoreMovement(list)) return [EMPTY_EXAM_PROLOGUE];
-      const groups = groupByJabatan(list);
-      const { elapsedMin, remainingMin } = getExamTimeInfo();
-      const idxVar = variationCounter++;
+      const groups = groupByJabatan(list), { elapsedMin, remainingMin } = getExamTimeInfo(), idxVar = variationCounter++;
       const leadPhrases = [
         "Sepertinya peserta atas nama {nama} belajar dan mempersiapkan diri karena nilainya belum ada yang menandingi; apakah peserta lain akan bisa menyusul atau melampaui nilainya, kita tunggu saja.",
         "Catatan menarik untuk {nama} yang masih sulit dikejar di posisi teratas, namun dinamika ujian bisa berubah sewaktu-waktu seiring masuknya rekap berikutnya.",
@@ -1362,13 +1102,9 @@
       const chunks = ["Hadirin sekalian, kami informasikan pergerakan nilai total akhir sementara berdasarkan formasi yang dilamar."];
       let adaFormasiAktif = false;
       groups.forEach((g, gIdx) => {
-        const top = g.items[0];
-        if (!top || Number(top.nilaiAkhir || 0) <= 0) return;
+        const top = g.items[0]; if (!top || Number(top.nilaiAkhir || 0) <= 0) return;
         adaFormasiAktif = true;
-        const topNama = String(top.nama || "Peserta").trim();
-        const topSkor = formatNilaiSpeechId(top.nilaiAkhir);
-        const sisipan = leadPhrases[(idxVar + gIdx) % leadPhrases.length].replace("{nama}", topNama);
-        chunks.push(`Saat ini posisi teratas sementara pada formasi ${g.label} adalah ${topNama} dengan jumlah nilai sementara ${topSkor}. ${sisipan}`);
+        chunks.push(`Saat ini posisi teratas sementara pada formasi ${g.label} adalah ${String(top.nama || "Peserta").trim()} dengan jumlah nilai sementara ${formatNilaiSpeechId(top.nilaiAkhir)}. ${leadPhrases[(idxVar + gIdx) % leadPhrases.length].replace("{nama}", String(top.nama || "Peserta").trim())}`);
       });
       if (!adaFormasiAktif) return [EMPTY_EXAM_PROLOGUE];
       chunks.push(`Diinformasikan kepada penonton, sahabat, dan keluarga bahwa ujian sudah berlangsung selama ${elapsedMin} menit, dan perkiraan sisa waktu masih sekitar ${remainingMin} menit. Nilai dan posisi bisa saja berubah karena ujian belum selesai, harap mengikuti perkembangan sampai ujian selesai.`);
@@ -1381,8 +1117,7 @@
       if (!force && (now - lastPeriodicFinalAnnounceMs) < PERIODIC_FINAL_INTERVAL_MS) return false;
       lastPeriodicFinalAnnounceMs = now;
       const chunks = buildPeriodicFinalStandingsChunks(cachedData);
-      const cap = document.getElementById("aiCaptionLive");
-      if (cap) cap.textContent = `🎙️ Rekap Per Formasi: "${chunks.join(" ")}"`;
+      const cap = document.getElementById("aiCaptionLive"); if (cap) cap.textContent = `🎙️ Rekap Per Formasi: "${chunks.join(" ")}"`;
       if (!force && !aiVoiceEnabled) return false;
       speakQueue(chunks, { voiceMode: "female-id", lang: "id-ID", rate: 0.98, pitch: 1.18, duckMusic: true }, () => {});
       return true;
@@ -1390,9 +1125,7 @@
 
     function buildLiveScoreChunks(list) {
       if (!hasAnyScoreMovement(list)) return [EMPTY_EXAM_PROLOGUE];
-      const groups = groupByJabatan(list);
-      const { elapsedMin, remainingMin } = getExamTimeInfo();
-      const idxVar = variationCounter++;
+      const groups = groupByJabatan(list), { elapsedMin, remainingMin } = getExamTimeInfo(), idxVar = variationCounter++;
       const leadPhrases = [
         "Sepertinya peserta atas nama {nama} belajar dan mempersiapkan diri karena nilainya belum ada yang menandingi; apakah peserta lain akan bisa menyusul atau melampaui nilainya, kita tunggu saja.",
         "Catatan menarik untuk {nama} yang masih sulit dikejar di posisi teratas, namun dinamika ujian bisa berubah sewaktu-waktu seiring masuknya rekap berikutnya.",
@@ -1400,93 +1133,51 @@
       ];
       const chunks = ["Hadirin sekalian, kami informasikan bahwa perolehan nilai telah diperbarui."];
       groups.forEach((g, gIdx) => {
-        const top = g.items[0];
-        if (!top || Number(top.nilaiAkhir || 0) <= 0) return;
-        const topNama = String(top.nama || "Peserta").trim();
-        const topSkor = formatNilaiSpeechId(top.nilaiAkhir);
-        const sisipan = leadPhrases[(idxVar + gIdx) % leadPhrases.length].replace("{nama}", topNama);
-        chunks.push(`Saat ini posisi teratas sementara pada formasi ${g.label} adalah ${topNama} dengan jumlah nilai sementara ${topSkor}. ${sisipan}`);
+        const top = g.items[0]; if (!top || Number(top.nilaiAkhir || 0) <= 0) return;
+        chunks.push(`Saat ini posisi teratas sementara pada formasi ${g.label} adalah ${String(top.nama || "Peserta").trim()} dengan jumlah nilai sementara ${formatNilaiSpeechId(top.nilaiAkhir)}. ${leadPhrases[(idxVar + gIdx) % leadPhrases.length].replace("{nama}", String(top.nama || "Peserta").trim())}`);
       });
       chunks.push(`Diinformasikan kepada penonton, sahabat, dan keluarga bahwa ujian sudah berlangsung selama ${elapsedMin} menit, dan perkiraan sisa waktu masih sekitar ${remainingMin} menit. Nilai dan posisi bisa saja berubah karena ujian belum selesai, harap mengikuti perkembangan sampai ujian selesai.`);
       return chunks;
     }
 
     function announceLiveScoreAI(force, opts = {}) {
-      const hasMovement = hasAnyScoreMovement(cachedData);
-      const chunks = buildLiveScoreChunks(cachedData);
-      const cap = document.getElementById("aiCaptionLive");
-      if (cap) cap.textContent = `🎙️ AI Wanita: "${chunks.join(" ")}"`;
-      if (!hasMovement) {
-        if (!force && hasAnnouncedEmptyStart) return;
-        hasAnnouncedEmptyStart = true;
-      } else {
-        hasAnnouncedEmptyStart = false;
-      }
+      const hasMovement = hasAnyScoreMovement(cachedData), chunks = buildLiveScoreChunks(cachedData);
+      const cap = document.getElementById("aiCaptionLive"); if (cap) cap.textContent = `🎙️ AI Wanita: "${chunks.join(" ")}"`;
+      if (!hasMovement) { if (!force && hasAnnouncedEmptyStart) return; hasAnnouncedEmptyStart = true; } else hasAnnouncedEmptyStart = false;
       if (!force && !aiVoiceEnabled) return;
       speakQueue(chunks, { voiceMode: "female-id", lang: "id-ID", rate: 0.98, pitch: 1.18, duckMusic: true }, opts.onDone);
     }
 
     function buildDualGenderMcChunks(list, speakerIndex) {
-      if (!hasAnyScoreMovement(list)) {
-        return [
-          speakerIndex === 0
-            ? "Gooo... let's gooo! Exam has just started and both circuits are running in opposite weather!"
-            : "Tribune crowd is cheering at the hill climb—standings will update as each stage score arrives!"
-        ];
-      }
+      if (!hasAnyScoreMovement(list)) return [speakerIndex === 0 ? "Gooo... let's gooo! Exam has just started and both circuits are running in opposite weather!" : "Tribune crowd is cheering at the hill climb—standings will update as each stage score arrives!"];
       const groups = groupByJabatan(list).filter(g => g.items[0] && Number(g.items[0].nilaiAkhir || 0) > 0);
       if (groups.length === 0) return ["Gooo... let's gooo! Waiting for active scores."];
-      const g = groups[variationCounter % groups.length];
-      variationCounter++;
-      const enRole = translateJabatanToEnglish(g.label);
-      const top = g.items[0];
-      const topCol = getPermanentRacerColor(String(top.nik || top.nama), 0);
-      const topNama = String(top.nama || "Rider").trim();
-      const topVal = formatNilai(top.nilaiAkhir);
-      if (speakerIndex === 0) {
-        return [`Gooo... let's gooo! ${topNama} leads ${enRole} on the ${topCol.name} machine at ${topVal} points across the long climb!`];
-      }
-      return [`Hear that horn and crowd roar! ${topNama} powers through the asphalt, dirt, and turf waves!`];
+      const g = groups[variationCounter % groups.length]; variationCounter++;
+      const top = g.items[0], topCol = getPermanentRacerColor(String(top.nik || top.nama), 0);
+      return speakerIndex === 0
+        ? [`Gooo... let's gooo! ${String(top.nama || "Rider").trim()} leads ${translateJabatanToEnglish(g.label)} on the ${topCol.name} machine at ${formatNilai(top.nilaiAkhir)} points across the long climb!`]
+        : [`Hear that horn and crowd roar! ${String(top.nama || "Rider").trim()} powers through the asphalt, dirt, and turf waves!`];
     }
 
     function runNextDualMcTurn() {
       if (!aiVoiceEnabled || !isCircuitView) return;
-      const speakerIndex = mcTurn % 2;
-      const chunks = buildDualGenderMcChunks(cachedData, speakerIndex);
+      const speakerIndex = mcTurn % 2, chunks = buildDualGenderMcChunks(cachedData, speakerIndex);
       const banner = document.getElementById("mcCaptionBanner");
       if (banner) banner.textContent = `🎙️ ${speakerIndex === 0 ? "MC Pria (Male)" : "MC Wanita (Female)"}: "${chunks[0]}"`;
-      speakQueue(
-        chunks,
-        { voiceMode: speakerIndex === 0 ? "male-en" : "female-en", lang: "en-US", rate: speakerIndex === 0 ? 1.12 : 1.08, pitch: speakerIndex === 0 ? 0.92 : 1.2, duckMusic: false },
-        () => {
-          mcTurn++;
-          if (aiVoiceEnabled && isCircuitView) mcLoopTimer = setTimeout(runNextDualMcTurn, 1200);
-        }
-      );
+      speakQueue(chunks, { voiceMode: speakerIndex === 0 ? "male-en" : "female-en", lang: "en-US", rate: speakerIndex === 0 ? 1.12 : 1.08, pitch: speakerIndex === 0 ? 0.92 : 1.2, duckMusic: false }, () => { mcTurn++; if (aiVoiceEnabled && isCircuitView) mcLoopTimer = setTimeout(runNextDualMcTurn, 1200); });
     }
 
-    function startDualGenderMcLoop(force) {
-      if (mcLoopTimer) { clearTimeout(mcLoopTimer); mcLoopTimer = null; }
-      if (!force && !aiVoiceEnabled) return;
-      runNextDualMcTurn();
-    }
-
-    function stopMcLoop() {
-      if (mcLoopTimer) { clearTimeout(mcLoopTimer); mcLoopTimer = null; }
-    }
+    function startDualGenderMcLoop(force) { if (mcLoopTimer) { clearTimeout(mcLoopTimer); mcLoopTimer = null; } if (!force && !aiVoiceEnabled) return; runNextDualMcTurn(); }
+    function stopMcLoop() { if (mcLoopTimer) { clearTimeout(mcLoopTimer); mcLoopTimer = null; } }
 
     function updateAiUi() {
       const status = aiVoiceEnabled ? "ON" : "OFF";
-      const lblHeader = document.getElementById("lblAiHeader");
-      const lblBanner = document.getElementById("lblAiStatusBanner");
-      const btnBar = document.getElementById("btnToggleAiBar");
+      const lblHeader = document.getElementById("lblAiHeader"), lblBanner = document.getElementById("lblAiStatusBanner"), btnBar = document.getElementById("btnToggleAiBar");
       if (lblHeader) lblHeader.textContent = `Suara AI: ${status}`;
       if (lblBanner) lblBanner.textContent = `🎙️ AI Wanita (Live) & Pria+Wanita MC (Race) — ${status}`;
       if (btnBar) {
         btnBar.textContent = `🎙️ Suara AI: ${status}`;
-        btnBar.className = aiVoiceEnabled
-          ? "px-3 py-1.5 rounded-lg text-[11px] font-extrabold border border-emerald-200 bg-emerald-500 text-slate-950 shadow transition"
-          : "px-3 py-1.5 rounded-lg text-[11px] font-extrabold border border-emerald-400/50 bg-emerald-950/70 text-emerald-200 transition";
+        btnBar.className = aiVoiceEnabled ? "px-3 py-1.5 rounded-lg text-[11px] font-extrabold border border-emerald-200 bg-emerald-500 text-slate-950 shadow transition" : "px-3 py-1.5 rounded-lg text-[11px] font-extrabold border border-emerald-400/50 bg-emerald-950/70 text-emerald-200 transition";
       }
     }
 
@@ -1495,37 +1186,21 @@
       try { localStorage.setItem(AI_VOICE_STORAGE_KEY, aiVoiceEnabled ? "on" : "off"); } catch (e) {}
       updateAiUi();
       if (aiVoiceEnabled) {
-        if (isCircuitView) {
-          startContinuousRaceEngine();
-          triggerHornAndLetsGo();
-          if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny();
-          else startDualGenderMcLoop(true);
-        } else {
-          startLiveScoreMusic();
-          if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny();
-          else if (pendingStageUpdates.length > 0) announceStageActivityAI(true);
-          else announceLiveScoreAI(true);
-        }
+        if (isCircuitView) { startContinuousRaceEngine(); triggerHardRevBurst(1.35); playHornBurst(); if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny(); else startDualGenderMcLoop(true); }
+        else { startLiveScoreMusic(); if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny(); else if (pendingStageUpdates.length > 0) announceStageActivityAI(true); else announceLiveScoreAI(true); }
       } else {
-        stopMcLoop();
-        stopContinuousRaceEngine();
-        stopChampionshipMusic();
-        resumeLiveScoreMusicAfterPrologue();
-        speechBatchId++;
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        stopMcLoop(); stopContinuousRaceEngine(); stopChampionshipMusic(); resumeLiveScoreMusicAfterPrologue();
+        speechBatchId++; if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       }
     }
 
     function applyTheme(themeName) {
       const chosen = Object.prototype.hasOwnProperty.call(THEMES, themeName) ? themeName : "solaris-obsidian";
-      currentTheme = chosen;
-      document.body.setAttribute("data-theme", chosen);
+      currentTheme = chosen; document.body.setAttribute("data-theme", chosen);
       try { localStorage.setItem(THEME_STORAGE_KEY, chosen); } catch (e) {}
       document.querySelectorAll("[data-theme-btn]").forEach(btn => {
         const active = btn.getAttribute("data-theme-btn") === chosen;
-        btn.className = active
-          ? "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border border-amber-300 bg-amber-400 text-slate-950 shadow transition"
-          : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-white/20 bg-black/25 hover:bg-black/40 transition";
+        btn.className = active ? "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border border-amber-300 bg-amber-400 text-slate-950 shadow transition" : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-white/20 bg-black/25 hover:bg-black/40 transition";
       });
     }
 
@@ -1535,100 +1210,60 @@
         savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "solaris-obsidian";
         aiVoiceEnabled = localStorage.getItem(AI_VOICE_STORAGE_KEY) === "on";
         const savedStart = Number(localStorage.getItem(EXAM_START_STORAGE_KEY) || 0);
-        if (savedStart > 0) examStartMs = savedStart;
-        else localStorage.setItem(EXAM_START_STORAGE_KEY, String(examStartMs));
+        if (savedStart > 0) examStartMs = savedStart; else localStorage.setItem(EXAM_START_STORAGE_KEY, String(examStartMs));
       } catch (e) {}
-      applyTheme(savedTheme);
-      updateAiUi();
-      getExamTimeInfo();
+      applyTheme(savedTheme); updateAiUi(); getExamTimeInfo();
     })();
 
     function toggleCircuitMode() {
       isCircuitView = !isCircuitView;
-      const secLive = document.getElementById('sectionLiveScore');
-      const secCircuit = document.getElementById('sectionCircuitMode');
-      const btn = document.getElementById('btnCircuitMode');
-      const lbl = document.getElementById('lblCircuitMode');
-
+      const secLive = document.getElementById('sectionLiveScore'), secCircuit = document.getElementById('sectionCircuitMode'), btn = document.getElementById('btnCircuitMode'), lbl = document.getElementById('lblCircuitMode');
       if (isCircuitView) {
-        secLive.classList.add('hidden');
-        secCircuit.classList.remove('hidden');
+        secLive.classList.add('hidden'); secCircuit.classList.remove('hidden');
         btn.className = "bg-indigo-600 hover:bg-indigo-500 text-white p-2 sm:px-3 sm:py-2 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5 border border-indigo-400/40 font-extrabold";
-        btn.title = "Kembali ke Live Score";
-        if (lbl) lbl.innerText = "Live Score";
-        startContinuousRaceEngine();
-        triggerHardRevBurst(1.35);
-        playHornBurst();
-        revBurstTimer = setInterval(() => {
-          if (isCircuitView) triggerHardRevBurst(1.1 + Math.random() * 0.35);
-        }, 6500);
-        hornCrowdTimer = setInterval(() => {
-          if (isCircuitView && aiVoiceEnabled) {
-            playHornBurst();
-            playCrowdRoarBurst();
-          }
-        }, 16000);
-        requestAnimationFrame(() => {
-          renderCircuitMode(cachedData);
-          if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny();
-          else if (aiVoiceEnabled) startDualGenderMcLoop(true);
-        });
+        btn.title = "Kembali ke Live Score"; if (lbl) lbl.innerText = "Live Score";
+        startContinuousRaceEngine(); triggerHardRevBurst(1.35); playHornBurst();
+        revBurstTimer = setInterval(() => { if (isCircuitView) triggerHardRevBurst(1.1 + Math.random() * 0.35); }, 6500);
+        hornCrowdTimer = setInterval(() => { if (isCircuitView && aiVoiceEnabled) { playHornBurst(); playCrowdRoarBurst(); } }, 16000);
+        requestAnimationFrame(() => { renderCircuitMode(cachedData); if (pendingOvertakes.length > 0) speakOvertakeHypeIfAny(); else if (aiVoiceEnabled) startDualGenderMcLoop(true); });
       } else {
         if (revBurstTimer) { clearInterval(revBurstTimer); revBurstTimer = null; }
         if (hornCrowdTimer) { clearInterval(hornCrowdTimer); hornCrowdTimer = null; }
-        stopMcLoop();
-        stopContinuousRaceEngine();
-        secCircuit.classList.add('hidden');
-        secLive.classList.remove('hidden');
+        stopMcLoop(); stopContinuousRaceEngine();
+        secCircuit.classList.add('hidden'); secLive.classList.remove('hidden');
         btn.className = "bg-amber-500 hover:bg-amber-400 text-slate-950 p-2 sm:px-3 sm:py-2 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5 border border-amber-300/40 font-extrabold";
-        btn.title = "Pindah ke Circuit Mode";
-        if (lbl) lbl.innerText = "Circuit Mode";
+        btn.title = "Pindah ke Circuit Mode"; if (lbl) lbl.innerText = "Circuit Mode";
         if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-        if (aiVoiceEnabled) {
-          startLiveScoreMusic();
-          if (pendingStageUpdates.length > 0) announceStageActivityAI(true);
-          else announceLiveScoreAI(true);
-        }
+        if (aiVoiceEnabled) { startLiveScoreMusic(); if (pendingStageUpdates.length > 0) announceStageActivityAI(true); else announceLiveScoreAI(true); }
       }
     }
 
     function toggleFullScreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else {
-        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
-      }
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
     }
 
     function formatNikDepan7(nik) {
       if (!nik || nik === "-") return "***";
-      const digitsOnly = String(nik).replace(/\D+/g, "");
-      const sumber = digitsOnly || String(nik).trim();
+      const digitsOnly = String(nik).replace(/\D+/g, ""), sumber = digitsOnly || String(nik).trim();
       if (!sumber) return "***";
-      if (sumber.length <= 7) return sumber + "***";
-      return sumber.slice(0, 7) + "***";
+      return sumber.length <= 7 ? sumber + "***" : sumber.slice(0, 7) + "***";
     }
 
     function ambilNamaDesaBersih(json) {
       const kop = (json && json.kop) || {};
-      const raw = String(
-        kop.namaDesa || kop.nama_desa || kop.desa || (json && (json.namaDesa || json.desa)) || ""
-      ).trim();
+      const raw = String(kop.namaDesa || kop.nama_desa || kop.desa || (json && (json.namaDesa || json.desa)) || "").trim();
       if (!raw || /^pemerintah desa$/i.test(raw)) return "";
       return raw.replace(/^pemerintah\s+desa\s+/i, "").replace(/^desa\s+/i, "").trim();
     }
 
     function formatJudulSeleksiDesa(json) {
       const bersih = ambilNamaDesaBersih(json);
-      if (!bersih) return "UJIAN SELEKSI PERANGKAT DESA";
-      return `UJIAN SELEKSI PERANGKAT DESA ${bersih.toUpperCase()}`;
+      return bersih ? `UJIAN SELEKSI PERANGKAT DESA ${bersih.toUpperCase()}` : "UJIAN SELEKSI PERANGKAT DESA";
     }
 
     function terrainHeight(worldX, h, isMoto) {
-      const baseY = h * 0.81;
-      const longClimb = Math.sin(worldX * 0.0038) * 28;
-      const gentleWave = Math.sin(worldX * 0.009 + (isMoto ? 1.4 : 0)) * 9;
-      return baseY + longClimb + gentleWave;
+      return h * 0.81 + Math.sin(worldX * 0.0038) * 24 + Math.sin(worldX * 0.009 + (isMoto ? 1.4 : 0)) * 7;
     }
 
     function surfaceTypeAt(worldX) {
@@ -1637,96 +1272,80 @@
 
     function getCircuitEnvironment(timeSec, sIdx) {
       const phase = (timeSec + (sIdx === 0 ? 0 : 21)) % 42;
-      if (phase < 13) return { isNight: false, weatherMode: "clear", label: "Siang Cerah", icon: "☀️" };
-      if (phase < 21) return { isNight: true, weatherMode: "rain", label: "Malam Hujan", icon: "🌧️" };
-      if (phase < 32) return { isNight: true, weatherMode: "clear", label: "Malam", icon: "🌙" };
+      if (phase < 15) return { isNight: false, weatherMode: "clear", label: "Siang Cerah", icon: "☀️" };
+      if (phase < 22) return { isNight: true, weatherMode: "rain", label: "Malam Hujan", icon: "🌧️" };
+      if (phase < 34) return { isNight: true, weatherMode: "clear", label: "Malam", icon: "🌙" };
       return { isNight: false, weatherMode: "snow", label: "Salju", icon: "❄️" };
     }
 
     function drawWeatherBadge(ctx, env) {
       ctx.save();
-      ctx.fillStyle = env.isNight ? "rgba(2, 6, 23, 0.84)" : "rgba(15, 23, 42, 0.72)";
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.roundRect(12, 12, 114, 26, 8);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "700 11px Inter, sans-serif";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.fillText(`${env.icon} ${env.label}`, 20, 25);
+      ctx.fillStyle = env.isNight ? "rgba(15, 23, 42, 0.88)" : "rgba(255, 255, 255, 0.92)";
+      ctx.strokeStyle = env.isNight ? "rgba(148, 163, 184, 0.45)" : "rgba(15, 23, 42, 0.2)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(12, 12, 118, 28, 9); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = env.isNight ? "#f8fafc" : "#0f172a";
+      ctx.font = "800 11px Inter, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText(`${env.icon} ${env.label}`, 20, 26);
       ctx.restore();
     }
 
     function drawSkyDayNight(ctx, w, h, timeSec, env) {
       const sky = ctx.createLinearGradient(0, 0, 0, h * 0.82);
       if (!env.isNight) {
-        sky.addColorStop(0, "#0284c7"); sky.addColorStop(0.55, "#38bdf8"); sky.addColorStop(1, "#fde68a");
+        sky.addColorStop(0, "#7dd3fc"); sky.addColorStop(0.55, "#bae6fd"); sky.addColorStop(1, "#fef9c3");
       } else if (env.weatherMode === "rain") {
         sky.addColorStop(0, "#020617"); sky.addColorStop(0.55, "#0f172a"); sky.addColorStop(1, "#1e293b");
       } else {
-        sky.addColorStop(0, "#020617"); sky.addColorStop(0.62, "#0f172a"); sky.addColorStop(1, "#1e1b4b");
+        sky.addColorStop(0, "#020617"); sky.addColorStop(0.58, "#0f172a"); sky.addColorStop(1, "#1e1b4b");
       }
       ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
 
       if (env.isNight) {
-        for (let i = 0; i < 36; i++) {
-          const sx = ((i * 97 + timeSec * 5) % w);
-          const sy = ((i * 31) % (h * 0.48));
+        for (let i = 0; i < 42; i++) {
+          const sx = ((i * 97 + timeSec * 5) % w), sy = ((i * 31) % (h * 0.48));
           const blink = 0.35 + 0.65 * Math.abs(Math.sin(timeSec * 2.8 + i));
           ctx.fillStyle = `rgba(255,255,255,${blink.toFixed(2)})`; ctx.fillRect(sx, sy, 2.2, 2.2);
         }
-        const moonX = w * 0.8, moonY = h * 0.19;
-        ctx.fillStyle = "#fef9c3"; ctx.beginPath(); ctx.arc(moonX, moonY, 17, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.arc(moonX + 6, moonY - 3, 14, 0, Math.PI * 2); ctx.fill();
+        const moonX = w * 0.72, moonY = h * 0.21;
+        ctx.fillStyle = "#fef9c3"; ctx.beginPath(); ctx.arc(moonX, moonY, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.arc(moonX + 7, moonY - 3, 15, 0, Math.PI * 2); ctx.fill();
       } else {
-        const sunX = w * (0.18 + ((timeSec * 0.014) % 0.65)), sunY = h * 0.19;
-        ctx.fillStyle = "rgba(253, 224, 71, 0.28)"; ctx.beginPath(); ctx.arc(sunX, sunY, 28, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(sunX, sunY, 18, 0, Math.PI * 2); ctx.fill();
+        const sunX = w * 0.2, sunY = h * 0.21;
+        ctx.fillStyle = "rgba(253, 224, 71, 0.34)"; ctx.beginPath(); ctx.arc(sunX, sunY, 32, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(sunX, sunY, 20, 0, Math.PI * 2); ctx.fill();
+        // Awan lembut
+        [0.42, 0.78].forEach((ratio, idx) => {
+          const cx = ((w * ratio - timeSec * (10 + idx * 4)) % (w + 120) + (w + 120)) % (w + 120) - 60;
+          const cy = 48 + idx * 18;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+          ctx.beginPath(); ctx.arc(cx, cy, 16, 0, Math.PI * 2); ctx.arc(cx + 15, cy - 4, 20, 0, Math.PI * 2); ctx.arc(cx + 32, cy, 15, 0, Math.PI * 2); ctx.fill();
+        });
       }
     }
 
     function drawBirds(ctx, w, timeSec, env) {
       if (env.isNight || env.weatherMode === "snow") return;
-      ctx.save();
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 1.9;
-      for (let i = 0; i < 7; i++) {
-        const bx = ((timeSec * 64 + i * 105) % (w + 90)) - 45;
-        const by = 36 + (i % 3) * 18 + Math.sin(timeSec * 3.2 + i) * 4;
-        const flap = Math.sin(timeSec * 12 + i) * 5.5;
-        ctx.beginPath();
-        ctx.moveTo(bx - 8, by + flap);
-        ctx.quadraticCurveTo(bx - 3.5, by - 4, bx, by);
-        ctx.quadraticCurveTo(bx + 3.5, by - 4, bx + 8, by + flap);
-        ctx.stroke();
+      ctx.save(); ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.8;
+      for (let i = 0; i < 6; i++) {
+        const bx = ((timeSec * 58 + i * 95) % (w + 90)) - 45, by = 44 + (i % 3) * 16 + Math.sin(timeSec * 3.2 + i) * 4;
+        const flap = Math.sin(timeSec * 12 + i) * 5;
+        ctx.beginPath(); ctx.moveTo(bx - 7, by + flap); ctx.quadraticCurveTo(bx - 3, by - 4, bx, by); ctx.quadraticCurveTo(bx + 3, by - 4, bx + 7, by + flap); ctx.stroke();
       }
       ctx.restore();
     }
 
     function drawNightCityBuildings(ctx, w, h, scrollX, env) {
       if (!env.isNight) return;
-      const span = 72;
-      const startIdx = Math.floor((scrollX * 0.38) / span) - 1;
-      const count = Math.ceil(w / span) + 3;
+      const span = 68, startIdx = Math.floor((scrollX * 0.35) / span) - 1, count = Math.ceil(w / span) + 3;
       ctx.save();
       for (let i = startIdx; i < startIdx + count; i++) {
-        const bx = i * span - (scrollX * 0.38);
-        const bh = 46 + (Math.abs(i * 41) % 66);
-        const bw = 54;
-        const by = h * 0.66 - bh;
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(bx, by, bw, bh);
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(bx, by, bw, bh);
-
-        for (let wy = by + 8; wy < h * 0.64; wy += 12) {
+        const bx = i * span - (scrollX * 0.35), bh = 54 + (Math.abs(i * 41) % 72), bw = 52, by = h * 0.65 - bh;
+        ctx.fillStyle = "#1e293b"; ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.3)"; ctx.lineWidth = 1; ctx.strokeRect(bx, by, bw, bh);
+        for (let wy = by + 8; wy < h * 0.63; wy += 12) {
           for (let wx = bx + 8; wx < bx + bw - 10; wx += 12) {
-            const lit = ((i * 19 + Math.floor(wy) + Math.floor(wx)) % 3) !== 0;
-            ctx.fillStyle = lit ? "#fde047" : "#1e293b";
+            ctx.fillStyle = ((i * 19 + Math.floor(wy) + Math.floor(wx)) % 3) !== 0 ? "#fde047" : "#0f172a";
             ctx.fillRect(wx, wy, 5, 6);
           }
         }
@@ -1734,86 +1353,46 @@
       ctx.restore();
     }
 
-    function drawHillsAndBigTrees(ctx, w, h, scrollX, timeSec, env) {
-      ctx.fillStyle = env.isNight ? "#3f2e18" : "#d97706";
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      for (let x = 0; x <= w; x += 20) {
-        const y = h * 0.56 + Math.sin((x + scrollX * 0.22) * 0.0065) * 20;
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(w, h);
-      ctx.closePath();
-      ctx.fill();
+    function drawHillsAndBigTrees(ctx, w, h, scrollX, env) {
+      ctx.fillStyle = env.isNight ? "#14532d" : "#86efac";
+      ctx.beginPath(); ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 20) ctx.lineTo(x, h * 0.61 + Math.sin((x + scrollX * 0.18) * 0.0065) * 18);
+      ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
 
-      const treeSpan = 175;
-      const startIdx = Math.floor((scrollX * 0.35) / treeSpan) - 1;
-      const count = Math.ceil(w / treeSpan) + 3;
+      ctx.fillStyle = env.isNight ? "#166534" : "#4ade80";
+      ctx.beginPath(); ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 20) ctx.lineTo(x, h * 0.69 + Math.cos((x + scrollX * 0.32) * 0.0085) * 14);
+      ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+
+      const treeSpan = 165, startIdx = Math.floor((scrollX * 0.35) / treeSpan) - 1, count = Math.ceil(w / treeSpan) + 3;
       for (let i = startIdx; i < startIdx + count; i++) {
         const tx = i * treeSpan - (scrollX * 0.35);
-        const hillY = h * 0.56 + Math.sin((tx + scrollX * 0.22) * 0.0065) * 20;
-        const scale = 0.85 + (Math.abs(i * 17) % 5) * 0.12;
-
-        ctx.save();
-        ctx.translate(tx, hillY + 4);
-        ctx.scale(scale, scale);
-        ctx.fillStyle = env.isNight ? "#1c1917" : "#451a03";
-        ctx.fillRect(-5, -36, 10, 36);
-        ctx.fillStyle = env.isNight ? "#064e3b" : "#15803d";
-        ctx.beginPath();
-        ctx.arc(0, -48, 22, 0, Math.PI * 2);
-        ctx.arc(-16, -38, 15, 0, Math.PI * 2);
-        ctx.arc(16, -38, 15, 0, Math.PI * 2);
-        ctx.fill();
+        const hillY = h * 0.66 + Math.cos((tx + scrollX * 0.32) * 0.0085) * 14;
+        const scale = 0.8 + (Math.abs(i * 17) % 5) * 0.1;
+        ctx.save(); ctx.translate(tx, hillY + 4); ctx.scale(scale, scale);
+        ctx.fillStyle = env.isNight ? "#292524" : "#78350f"; ctx.fillRect(-4.5, -32, 9, 32);
+        ctx.fillStyle = env.isNight ? "#065f46" : "#16a34a";
+        ctx.beginPath(); ctx.arc(0, -44, 21, 0, Math.PI * 2); ctx.arc(-15, -34, 14, 0, Math.PI * 2); ctx.arc(15, -34, 14, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
     }
 
     function drawTieredCrowdZone(ctx, w, h, scrollX, timeSec, env) {
-      const zonePeriod = 1200;
-      const zonePos = ((scrollX * 0.72) % zonePeriod + zonePeriod) % zonePeriod;
-      const zoneX = w - zonePos;
+      const zonePeriod = 1100, zonePos = ((scrollX * 0.72) % zonePeriod + zonePeriod) % zonePeriod, zoneX = w - zonePos;
       if (zoneX < -220 || zoneX > w + 220) return;
-
-      const baseGround = terrainHeight(zoneX + scrollX, h, false) - 12;
-
+      const baseGround = terrainHeight(zoneX + scrollX, h, false) - 10;
       ctx.save();
-      ctx.fillStyle = env.isNight ? "#1e293b" : "#78350f";
-      ctx.beginPath();
-      ctx.moveTo(zoneX - 110, baseGround + 8);
-      ctx.lineTo(zoneX - 110, baseGround - 34);
-      ctx.lineTo(zoneX + 110, baseGround - 34);
-      ctx.lineTo(zoneX + 110, baseGround + 8);
-      ctx.closePath();
-      ctx.fill();
-
-      const tiers = [
-        { dy: -26, count: 7 },
-        { dy: -16, count: 8 },
-        { dy: -6,  count: 9 }
-      ];
-
-      tiers.forEach((tier, tIdx) => {
+      ctx.fillStyle = env.isNight ? "#334155" : "#a16207";
+      ctx.fillRect(zoneX - 104, baseGround - 36, 208, 36);
+      ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.5; ctx.strokeRect(zoneX - 104, baseGround - 36, 208, 36);
+      [{ dy: -26, count: 8 }, { dy: -16, count: 9 }, { dy: -6, count: 10 }].forEach((tier, tIdx) => {
         for (let i = 0; i < tier.count; i++) {
-          const px = zoneX - 92 + i * 23 + (tIdx % 2) * 5;
-          const py = baseGround + tier.dy;
+          const px = zoneX - 92 + i * 21 + (tIdx % 2) * 4, py = baseGround + tier.dy;
           const cheer = Math.sin(timeSec * 10 + i + tIdx) > 0.2 ? -6 : -2;
-          const isMale = (i + tIdx) % 2 === 0;
-
-          if (isMale) {
-            ctx.fillStyle = "#f8fafc";
-            ctx.fillRect(px - 3.5, py - 8, 7, 8);
-            ctx.fillStyle = "#ffffff";
-            ctx.beginPath(); ctx.arc(px, py - 11, 3.6, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 1.2;
-            ctx.beginPath(); ctx.moveTo(px - 3.5, py - 11); ctx.lineTo(px + 3.5, py - 11); ctx.stroke();
-          } else {
-            ctx.fillStyle = "#1e1b4b";
-            ctx.fillRect(px - 3.5, py - 8, 7, 8);
-            ctx.fillStyle = "#312e81";
-            ctx.beginPath(); ctx.arc(px, py - 11, 3.7, 0, Math.PI * 2); ctx.fill();
-          }
-          ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 1.5;
+          ctx.fillStyle = (i + tIdx) % 2 === 0 ? "#f8fafc" : "#1e1b4b";
+          ctx.fillRect(px - 3.5, py - 8, 7, 8);
+          ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(px, py - 11, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.4;
           ctx.beginPath(); ctx.moveTo(px + 3, py - 6); ctx.lineTo(px + 6, py - 6 + cheer); ctx.stroke();
         }
       });
@@ -1822,50 +1401,33 @@
 
     function drawSurfaceTrack(ctx, w, h, scrollX, isMoto, env) {
       const step = 12;
+      ctx.beginPath(); ctx.moveTo(0, h);
+      for (let x = 0; x <= w + step; x += step) ctx.lineTo(x, terrainHeight(x + scrollX, h, isMoto) + 14);
+      ctx.lineTo(w, h); ctx.closePath();
+      const lowerGrad = ctx.createLinearGradient(0, h * 0.65, 0, h);
+      if (env.weatherMode === "snow") { lowerGrad.addColorStop(0, "#e2e8f0"); lowerGrad.addColorStop(1, "#94a3b8"); }
+      else { lowerGrad.addColorStop(0, "#b45309"); lowerGrad.addColorStop(1, "#78350f"); }
+      ctx.fillStyle = lowerGrad; ctx.fill();
+
+      ctx.beginPath(); ctx.moveTo(0, h);
+      for (let x = 0; x <= w + step; x += step) ctx.lineTo(x, terrainHeight(x + scrollX, h, isMoto));
+      ctx.lineTo(w, h); ctx.closePath();
+      const roadGrad = ctx.createLinearGradient(0, h * 0.62, 0, h * 0.96);
+      if (env.weatherMode === "snow") { roadGrad.addColorStop(0, "#f8fafc"); roadGrad.addColorStop(1, "#cbd5e1"); }
+      else if (isMoto) { roadGrad.addColorStop(0, "#a16207"); roadGrad.addColorStop(1, "#78350f"); }
+      else { roadGrad.addColorStop(0, "#d6d3d1"); roadGrad.addColorStop(1, "#78716c"); }
+      ctx.fillStyle = roadGrad; ctx.fill();
+
+      // Garis tengah lintasan
+      ctx.save();
+      ctx.strokeStyle = env.weatherMode === "snow" ? "#64748b" : "#fef3c7";
+      ctx.lineWidth = 2; ctx.setLineDash([12, 12]); ctx.lineDashOffset = scrollX * 0.8;
       ctx.beginPath();
-      ctx.moveTo(0, h);
       for (let x = 0; x <= w + step; x += step) {
         const y = terrainHeight(x + scrollX, h, isMoto) + 12;
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(w, h);
-      ctx.closePath();
-      const lowerGrad = ctx.createLinearGradient(0, h * 0.65, 0, h);
-      if (env.weatherMode === "snow") {
-        lowerGrad.addColorStop(0, "#e2e8f0"); lowerGrad.addColorStop(1, "#94a3b8");
-      } else {
-        lowerGrad.addColorStop(0, "#d97706"); lowerGrad.addColorStop(1, "#78350f");
-      }
-      ctx.fillStyle = lowerGrad;
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      for (let x = 0; x <= w + step; x += step) {
-        const y = terrainHeight(x + scrollX, h, isMoto);
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(w, h);
-      ctx.closePath();
-      const surfaceGrad = ctx.createLinearGradient(0, h * 0.55, 0, h * 0.96);
-      if (env.weatherMode === "snow") {
-        surfaceGrad.addColorStop(0, "#f8fafc"); surfaceGrad.addColorStop(1, "#cbd5e1");
-      } else if (isMoto) {
-        surfaceGrad.addColorStop(0, "#16a34a"); surfaceGrad.addColorStop(0.55, "#15803d"); surfaceGrad.addColorStop(1, "#b45309");
-      } else {
-        surfaceGrad.addColorStop(0, "#475569"); surfaceGrad.addColorStop(0.6, "#334155"); surfaceGrad.addColorStop(1, "#1e293b");
-      }
-      ctx.fillStyle = surfaceGrad;
-      ctx.fill();
-
-      ctx.strokeStyle = env.weatherMode === "snow" ? "#ffffff" : "rgba(254, 240, 138, 0.35)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let x = 0; x <= w + step; x += step) {
-        const y = terrainHeight(x + scrollX, h, isMoto);
         if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
-      ctx.stroke();
+      ctx.stroke(); ctx.restore();
     }
 
     function drawWindBurstParticles(ctx, st, env) {
@@ -1873,22 +1435,12 @@
       if (burstCycle > 3.2) return;
       const strength = Math.sin((burstCycle / 3.2) * Math.PI);
       ctx.save();
-      if (env.weatherMode === "snow") {
-        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.55 * strength).toFixed(2)})`;
-        ctx.lineWidth = 1.6;
-        for (let i = 0; i < 16; i++) {
-          const wx = st.w - (((st.timeSec * 340 + i * 73) % (st.w + 80)) - 40);
-          const wy = ((i * 29 + Math.sin(st.timeSec * 5 + i) * 14) % (st.h * 0.85)) + 16;
-          ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx - 22, wy + 5); ctx.stroke();
-        }
-      } else {
-        ctx.strokeStyle = `rgba(217, 119, 6, ${(0.42 * strength).toFixed(2)})`;
-        ctx.lineWidth = 1.5;
-        for (let i = 0; i < 14; i++) {
-          const wx = st.w - (((st.timeSec * 390 + i * 81) % (st.w + 80)) - 40);
-          const wy = terrainHeight(wx + st.scrollX, st.h, st.isMoto) - 10 - (i % 4) * 12;
-          ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx - 28, wy - 2); ctx.stroke();
-        }
+      ctx.strokeStyle = env.weatherMode === "snow" ? `rgba(255,255,255,${(0.6 * strength).toFixed(2)})` : `rgba(254,240,138,${(0.42 * strength).toFixed(2)})`;
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 14; i++) {
+        const wx = st.w - (((st.timeSec * 390 + i * 81) % (st.w + 80)) - 40);
+        const wy = terrainHeight(wx + st.scrollX, st.h, st.isMoto) - 10 - (i % 4) * 12;
+        ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx - 28, wy - 2); ctx.stroke();
       }
       ctx.restore();
     }
@@ -1896,21 +1448,14 @@
     function drawExhaustAndSmoke(ctx, x, y, angle, r, timeSec) {
       for (let i = 0; i < 4; i++) {
         const t = (timeSec * 3.4 + i * 0.25) % 1;
-        const px = x - Math.cos(angle) * (28 + t * 34) - i * 4;
-        const py = y - Math.sin(angle) * (28 + t * 34) - 8 - t * 14;
-        const rad = 3.5 + t * 7.5;
-        ctx.fillStyle = r.dirt > 0.45
-          ? `rgba(120, 72, 36, ${(0.42 * (1 - t)).toFixed(2)})`
-          : `rgba(226, 232, 240, ${(0.34 * (1 - t)).toFixed(2)})`;
-        ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
+        const px = x - Math.cos(angle) * (28 + t * 34) - i * 4, py = y - Math.sin(angle) * (28 + t * 34) - 8 - t * 14;
+        ctx.fillStyle = r.dirt > 0.45 ? `rgba(146, 64, 14, ${(0.42 * (1 - t)).toFixed(2)})` : `rgba(226, 232, 240, ${(0.36 * (1 - t)).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(px, py, 3.5 + t * 7, 0, Math.PI * 2); ctx.fill();
       }
       if (r.boosted) {
         const flameLen = 14 + Math.sin(timeSec * 36) * 6;
-        ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
-        ctx.fillStyle = "#f97316";
-        ctx.beginPath(); ctx.moveTo(-26, -8); ctx.lineTo(-26 - flameLen, -11); ctx.lineTo(-26, -14); ctx.closePath();
-        ctx.fill();
-        ctx.restore();
+        ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.fillStyle = "#f97316";
+        ctx.beginPath(); ctx.moveTo(-26, -8); ctx.lineTo(-26 - flameLen, -11); ctx.lineTo(-26, -14); ctx.closePath(); ctx.fill(); ctx.restore();
       }
     }
 
@@ -1918,11 +1463,9 @@
       if (!env.isNight && env.weatherMode !== "rain") return;
       ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
       const grad = ctx.createLinearGradient(24, -10, 128, -10);
-      grad.addColorStop(0, "rgba(254, 240, 138, 0.42)");
-      grad.addColorStop(1, "rgba(254, 240, 138, 0)");
+      grad.addColorStop(0, "rgba(254, 240, 138, 0.45)"); grad.addColorStop(1, "rgba(254, 240, 138, 0)");
       ctx.fillStyle = grad;
-      ctx.beginPath(); ctx.moveTo(24, -13); ctx.lineTo(128, -32); ctx.lineTo(128, 12); ctx.lineTo(24, -6); ctx.closePath();
-      ctx.fill(); ctx.restore();
+      ctx.beginPath(); ctx.moveTo(24, -13); ctx.lineTo(128, -32); ctx.lineTo(128, 12); ctx.lineTo(24, -6); ctx.closePath(); ctx.fill(); ctx.restore();
     }
 
     function drawSpokedWheel(ctx, wx, wy, radius, spin) {
@@ -1939,32 +1482,40 @@
       drawHeadlightBeam(ctx, x, y, angle, env);
 
       ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
-
-      ctx.fillStyle = r.col.hex; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2;
+      const isPoliceLead = r.rank === 1 && r.score > 0;
+      ctx.fillStyle = isPoliceLead ? "#2563eb" : r.col.hex;
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.moveTo(-27, -6); ctx.lineTo(-23, -17); ctx.lineTo(-7, -23); ctx.lineTo(11, -22); ctx.lineTo(27, -11); ctx.lineTo(27, -2); ctx.lineTo(-27, -2);
+      ctx.moveTo(-30, -6); ctx.lineTo(-26, -18); ctx.lineTo(-10, -24); ctx.lineTo(12, -23); ctx.lineTo(30, -11); ctx.lineTo(30, -2); ctx.lineTo(-30, -2);
       ctx.closePath(); ctx.fill(); ctx.stroke();
 
-      // Garis stripe neon kontras di bodi mobil
-      ctx.strokeStyle = r.col.light; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(-22, -9); ctx.lineTo(23, -9); ctx.stroke();
+      if (isPoliceLead) {
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(-16, -12, 34, 8);
+        ctx.fillStyle = "#1e3a8a"; ctx.font = "900 7px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText("POLICE", 1, -5.5);
+        // Strobo merah-biru di atap
+        const strobeRed = Math.sin(timeSec * 18) > 0;
+        ctx.fillStyle = strobeRed ? "#ef4444" : "#38bdf8"; ctx.fillRect(-6, -28, 7, 4);
+        ctx.fillStyle = strobeRed ? "#38bdf8" : "#ef4444"; ctx.fillRect(1, -28, 7, 4);
+      } else {
+        ctx.strokeStyle = r.col.light; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-24, -9); ctx.lineTo(25, -9); ctx.stroke();
+      }
 
-      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.moveTo(-12, -23); ctx.lineTo(11, -22); ctx.stroke();
+      ctx.fillStyle = "#e0f2fe"; ctx.fillRect(-6, -20, 15, 7);
+      ctx.fillStyle = "#ef4444"; ctx.fillRect(-31, -15, 4, 6);
+      ctx.fillStyle = "#fef08a"; ctx.fillRect(27, -12, 4, 5);
 
-      ctx.fillStyle = "#e0f2fe"; ctx.fillRect(-5, -19, 13, 7);
-      ctx.fillStyle = "#ef4444"; ctx.fillRect(-28, -15, 4, 6);
-      ctx.fillStyle = "#fef08a"; ctx.fillRect(24, -12, 4, 5);
-
-      drawSpokedWheel(ctx, -15, 1, 9, timeSec * 14);
-      drawSpokedWheel(ctx, 15, 1, 9, timeSec * 14);
+      drawSpokedWheel(ctx, -17, 1, 9.5, timeSec * 14);
+      drawSpokedWheel(ctx, 17, 1, 9.5, timeSec * 14);
       ctx.restore();
 
-      ctx.font = "900 10px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = r.col.light;
-      ctx.fillText(`#${r.rank} ${r.initials}`, x, y - 37);
+      ctx.font = "900 10.5px Inter, sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "#0f172a"; ctx.fillText(`#${r.rank} ${r.initials}`, x + 1, y - 39);
+      ctx.fillStyle = env.isNight ? "#fef08a" : "#0f172a";
+      ctx.fillText(`#${r.rank} ${r.initials}`, x, y - 40);
       if (r.isLeader) {
-        ctx.fillStyle = "#ffffff"; ctx.fillRect(x + 18, y - 46, 12, 8);
-        ctx.fillStyle = "#0f172a"; ctx.fillRect(x + 18, y - 46, 6, 4); ctx.fillRect(x + 24, y - 42, 6, 4);
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(x + 22, y - 48, 13, 8);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(x + 22, y - 48, 6.5, 4); ctx.fillRect(x + 28.5, y - 44, 6.5, 4);
       }
     }
 
@@ -1977,10 +1528,8 @@
       drawSpokedWheel(ctx, 16, 0, 9, timeSec * 16);
 
       ctx.fillStyle = r.col.hex; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(-20, -12); ctx.lineTo(4, -17); ctx.lineTo(21, -11); ctx.lineTo(7, -5); ctx.closePath();
-      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-20, -12); ctx.lineTo(4, -17); ctx.lineTo(21, -11); ctx.lineTo(7, -5); ctx.closePath(); ctx.fill(); ctx.stroke();
 
-      // Pembalap + helm standar pemotor + visor dengan warna kontras
       ctx.fillStyle = "#0f172a"; ctx.fillRect(-7, -23, 12, 10);
       ctx.fillStyle = r.col.hex; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.arc(-1, -28, 7.2, Math.PI * 0.95, Math.PI * 2.05); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -1990,19 +1539,19 @@
       ctx.fillStyle = "#ef4444"; ctx.fillRect(-23, -14, 3, 4);
       ctx.restore();
 
-      ctx.font = "900 10px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = r.col.light;
-      ctx.fillText(`#${r.rank} ${r.initials}`, x, y - 43);
+      ctx.font = "900 10.5px Inter, sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = env.isNight ? "#fef08a" : "#0f172a";
+      ctx.fillText(`#${r.rank} ${r.initials}`, x, y - 44);
       if (r.isLeader) {
-        ctx.fillStyle = "#ffffff"; ctx.fillRect(x + 16, y - 51, 12, 8);
-        ctx.fillStyle = "#0f172a"; ctx.fillRect(x + 16, y - 51, 6, 4); ctx.fillRect(x + 22, y - 47, 6, 4);
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(x + 18, y - 52, 13, 8);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(x + 18, y - 52, 6.5, 4); ctx.fillRect(x + 24.5, y - 48, 6.5, 4);
       }
     }
 
     function createCrossStage(canvasId, items, isMoto) {
       const canvas = document.getElementById(canvasId);
       if (!canvas) return null;
-      const parent = canvas.parentElement;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const parent = canvas.parentElement, dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(300, parent.clientWidth), h = Math.max(200, parent.clientHeight);
       canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
       const ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2012,21 +1561,13 @@
       const maxScore = Math.max(...sorted.map(x => Number(x.nilaiAkhir || 0)), 1);
 
       const racers = sorted.map((item, idx) => {
-        const key = String(item.nik || item.nama);
-        const score = Number(item.nilaiAkhir || 0);
-        const ratio = score > 0 ? score / maxScore : 0;
+        const key = String(item.nik || item.nama), score = Number(item.nilaiAkhir || 0), ratio = score > 0 ? score / maxScore : 0;
         const col = getPermanentRacerColor(key, idx);
-        const laneX = Math.min(w - 90, Math.max(80, w * (0.24 + ratio * 0.52) - idx * 28));
-        return {
-          key, initials: getInitials(item.nama), rank: idx + 1, score,
-          isLeader: idx === 0 && score > 0, boosted: boostedKeys.has(key), col,
-          x: laneX, targetX: laneX, y: terrainHeight(laneX, h, isMoto), dirt: 0.2
-        };
+        const laneX = Math.min(w - 95, Math.max(85, w * (0.24 + ratio * 0.52) - idx * 34));
+        return { key, initials: getInitials(item.nama), rank: idx + 1, score, isLeader: idx === 0 && score > 0, boosted: boostedKeys.has(key), col, x: laneX, targetX: laneX, y: terrainHeight(laneX, h, isMoto), dirt: 0.2 };
       });
 
-      const weatherParticles = Array.from({ length: 44 }, () => ({
-        x: Math.random() * w, y: Math.random() * h, speed: 95 + Math.random() * 140, r: 1.5 + Math.random() * 2.2
-      }));
+      const weatherParticles = Array.from({ length: 44 }, () => ({ x: Math.random() * w, y: Math.random() * h, speed: 95 + Math.random() * 140, r: 1.5 + Math.random() * 2.2 }));
       return { canvas, ctx, w, h, isMoto, scrollX: 0, timeSec: 0, racers, weatherParticles };
     }
 
@@ -2035,54 +1576,35 @@
         if (!st || !st.ctx) return;
         st.timeSec += dt;
         const env = getCircuitEnvironment(st.timeSec, sIdx);
-        const anyScore = st.racers.some(r => r.score > 0);
-        st.scrollX += (anyScore ? 185 : 70) * dt;
+        st.scrollX += (st.racers.some(r => r.score > 0) ? 185 : 70) * dt;
 
         drawSkyDayNight(st.ctx, st.w, st.h, st.timeSec, env);
         drawBirds(st.ctx, st.w, st.timeSec, env);
         drawNightCityBuildings(st.ctx, st.w, st.h, st.scrollX, env);
-        drawHillsAndBigTrees(st.ctx, st.w, st.h, st.scrollX, st.timeSec, env);
+        drawHillsAndBigTrees(st.ctx, st.w, st.h, st.scrollX, env);
         drawTieredCrowdZone(st.ctx, st.w, st.h, st.scrollX, st.timeSec, env);
         drawSurfaceTrack(st.ctx, st.w, st.h, st.scrollX, st.isMoto, env);
         drawWindBurstParticles(st.ctx, st, env);
 
         st.racers.forEach((r, idx) => {
           r.x += (r.targetX - r.x) * Math.min(1, dt * 4);
-          const worldPos = r.x + st.scrollX;
-          const surf = surfaceTypeAt(worldPos);
-          const groundY = terrainHeight(worldPos, st.h, st.isMoto);
-          const prevGround = terrainHeight(worldPos - 10, st.h, st.isMoto);
+          const worldPos = r.x + st.scrollX, surf = surfaceTypeAt(worldPos);
+          const groundY = terrainHeight(worldPos, st.h, st.isMoto), prevGround = terrainHeight(worldPos - 10, st.h, st.isMoto);
           const slope = Math.atan2(groundY - prevGround, 10);
           r.dirt = surf === 2 ? Math.min(1, r.dirt + dt * 0.75) : Math.max(0.08, r.dirt - dt * 0.09);
           r.y = groundY + Math.sin(st.timeSec * 18 + idx) * 1.1;
-
           if (st.isMoto) drawRacerMotoPro(st.ctx, r.x, r.y, slope * 0.75, r, st.timeSec, env);
           else drawRacerCarPro(st.ctx, r.x, r.y, slope * 0.75, r, st.timeSec, env);
         });
 
-        if (env.isNight) {
-          st.ctx.fillStyle = env.weatherMode === "rain" ? "rgba(2, 6, 23, 0.36)" : "rgba(2, 6, 23, 0.24)";
-          st.ctx.fillRect(0, 0, st.w, st.h);
-        }
-
+        if (env.isNight) { st.ctx.fillStyle = env.weatherMode === "rain" ? "rgba(2, 6, 23, 0.34)" : "rgba(2, 6, 23, 0.22)"; st.ctx.fillRect(0, 0, st.w, st.h); }
         if (env.weatherMode === "rain") {
-          st.ctx.strokeStyle = "rgba(186, 230, 253, 0.58)";
-          st.ctx.lineWidth = 1.2;
-          st.weatherParticles.forEach(p => {
-            p.x -= p.speed * 0.35 * dt;
-            p.y += p.speed * 2.2 * dt;
-            if (p.y > st.h) { p.y = -12; p.x = Math.random() * st.w; }
-            st.ctx.beginPath(); st.ctx.moveTo(p.x, p.y); st.ctx.lineTo(p.x - 4, p.y + 12); st.ctx.stroke();
-          });
+          st.ctx.strokeStyle = "rgba(186, 230, 253, 0.58)"; st.ctx.lineWidth = 1.2;
+          st.weatherParticles.forEach(p => { p.x -= p.speed * 0.35 * dt; p.y += p.speed * 2.2 * dt; if (p.y > st.h) { p.y = -12; p.x = Math.random() * st.w; } st.ctx.beginPath(); st.ctx.moveTo(p.x, p.y); st.ctx.lineTo(p.x - 4, p.y + 12); st.ctx.stroke(); });
         } else if (env.weatherMode === "snow") {
           st.ctx.fillStyle = "rgba(255,255,255,0.88)";
-          st.weatherParticles.forEach(p => {
-            p.y += p.speed * 0.55 * dt;
-            if (p.y > st.h) p.y = -6;
-            st.ctx.beginPath(); st.ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); st.ctx.fill();
-          });
+          st.weatherParticles.forEach(p => { p.y += p.speed * 0.55 * dt; if (p.y > st.h) p.y = -6; st.ctx.beginPath(); st.ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); st.ctx.fill(); });
         }
-
         drawWeatherBadge(st.ctx, env);
       });
     }
@@ -2090,16 +1612,11 @@
     function renderLaneStrip(containerId, items) {
       const box = document.getElementById(containerId);
       if (!box) return;
-      if (!items || items.length === 0) {
-        box.innerHTML = `<div class="text-xs text-slate-400 py-2">Belum ada peserta pada formasi ini.</div>`;
-        return;
-      }
+      if (!items || items.length === 0) { box.innerHTML = `<div class="text-xs text-slate-400 py-2">Belum ada peserta pada formasi ini.</div>`; return; }
       const sorted = [...items].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
       assignUniqueColorsForGroup(sorted);
       box.innerHTML = sorted.map((item, idx) => {
-        const key = String(item.nik || item.nama);
-        const raw = Number(item.nilaiAkhir || 0);
-        const col = getPermanentRacerColor(key, idx);
+        const key = String(item.nik || item.nama), raw = Number(item.nilaiAkhir || 0), col = getPermanentRacerColor(key, idx);
         const showFlag = (idx === 0 && raw > 0) || boostedKeys.has(key);
         return `
           <div class="score-pill-row">
@@ -2108,47 +1625,36 @@
               <span class="text-xs font-extrabold text-white truncate">${escapeHtml(item.nama)}</span>
               ${showFlag ? '<span class="ml-1 inline-block align-middle checkered-flag"></span>' : ''}
             </div>
-            <span class="text-xs font-black text-slate-950 px-2 py-0.5 rounded-md shrink-0" style="background:${col.light};">${formatNilai(raw)}</span>
-          </div>
-        `;
+            <span class="text-xs font-black px-2.5 py-0.5 rounded-md shrink-0" style="background:${col.pillBg};color:${col.pillText};">${formatNilai(raw)}</span>
+          </div>`;
       }).join("");
     }
 
     function stepCircuitRAF(now) {
       if (!isCircuitView || crossStages.length === 0) { rafId = null; return; }
       if (!lastRafTime) lastRafTime = now;
-      const dt = Math.min(0.05, (now - lastRafTime) / 1000);
-      lastRafTime = now;
-      stepCrossStages(dt);
-      rafId = requestAnimationFrame(stepCircuitRAF);
+      const dt = Math.min(0.05, (now - lastRafTime) / 1000); lastRafTime = now;
+      stepCrossStages(dt); rafId = requestAnimationFrame(stepCircuitRAF);
     }
 
     function renderCircuitMode(dataList) {
-      const list = Array.isArray(dataList) ? dataList : [];
-      const groups = groupByJabatan(list);
+      const list = Array.isArray(dataList) ? dataList : [], groups = groupByJabatan(list);
       const gCar = groups[0] || { label: "Formasi 1", items: list };
       const gMoto = groups[1] || { label: groups.length > 1 ? groups[1].label : "Semua Peserta", items: groups.length > 1 ? groups[1].items : list };
       if (groups.length > 2) groups.slice(2).forEach(extra => gMoto.items.push(...extra.items));
-
       document.getElementById("titleTrackCar").textContent = `🚙 Lintasan 1 • ${gCar.label} (Mobil Cross Stage)`;
       document.getElementById("countTrackCar").textContent = `${gCar.items.length} Peserta`;
       document.getElementById("titleTrackMoto").textContent = `🏍️ Lintasan 2 • ${gMoto.label} (Motor Cross Stage)`;
       document.getElementById("countTrackMoto").textContent = `${gMoto.items.length} Peserta`;
-
       crossStages = [createCrossStage("canvasCar", gCar.items, false), createCrossStage("canvasMoto", gMoto.items, true)].filter(Boolean);
-      renderLaneStrip("lanesCar", gCar.items);
-      renderLaneStrip("lanesMoto", gMoto.items);
-
-      if (rafId) cancelAnimationFrame(rafId);
-      lastRafTime = 0;
-      rafId = requestAnimationFrame(stepCircuitRAF);
+      renderLaneStrip("lanesCar", gCar.items); renderLaneStrip("lanesMoto", gMoto.items);
+      if (rafId) cancelAnimationFrame(rafId); lastRafTime = 0; rafId = requestAnimationFrame(stepCircuitRAF);
     }
 
     async function loadPublicData() {
       if (!DESA_WEBAPP_URL || DESA_WEBAPP_URL.indexOf("TEMPEL_") === 0) return;
       try {
-        const url = DESA_WEBAPP_URL + "?action=getLiveScore&_t=" + Date.now();
-        const resp = await fetch(url, { cache: "no-store" });
+        const resp = await fetch(DESA_WEBAPP_URL + "?action=getLiveScore&_t=" + Date.now(), { cache: "no-store" });
         if (!resp.ok) return;
         const json = await resp.json();
         if (!json || !json.success) return;
@@ -2168,16 +1674,12 @@
         }
 
         cachedData = Array.isArray(json.data) ? json.data : [];
-        const hasMovement = hasAnyScoreMovement(cachedData);
-        const nextScoreMap = new Map(), nextRankMap = new Map();
-        const groups = groupByJabatan(cachedData);
-
+        const hasMovement = hasAnyScoreMovement(cachedData), nextScoreMap = new Map(), nextRankMap = new Map(), groups = groupByJabatan(cachedData);
         if (!hasMovement) { boostedKeys.clear(); pendingOvertakes = []; prevComponentsByKey.clear(); }
 
         groups.forEach(g => {
           g.items.forEach((item, idx) => {
-            const key = String(item.nik || item.nama);
-            const newRank = idx + 1, currVal = Number(item.nilaiAkhir || 0);
+            const key = String(item.nik || item.nama), newRank = idx + 1, currVal = Number(item.nilaiAkhir || 0);
             nextScoreMap.set(key, currVal); nextRankMap.set(key, newRank);
             if (hasMovement && prevScoreByKey.has(key) && currVal > prevScoreByKey.get(key)) boostedKeys.add(key);
             if (hasMovement && prevRankByKey.has(key) && newRank < prevRankByKey.get(key) && currVal > 0) {
@@ -2194,8 +1696,7 @@
           tbodyA.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-500 text-xs">Belum ada data nilai tersedia.</td></tr>`;
           tbodyB.innerHTML = ''; trackAnim.style.animation = 'none';
           document.getElementById('lblStatusLive').innerText = '0 Peserta';
-          if (isCircuitView) renderCircuitMode([]);
-          return;
+          if (isCircuitView) renderCircuitMode([]); return;
         }
 
         document.getElementById('lblStatusLive').innerText = `${cachedData.length} Peserta • ${hasMovement ? 'Live' : 'Menunggu Nilai'}`;
