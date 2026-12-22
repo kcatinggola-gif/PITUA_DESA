@@ -143,85 +143,6 @@
     }
     .overtake-banner { animation: overtakePulse 0.65s ease-in-out 4; }
 
-    @keyframes exhaustPuff {
-      0%   { opacity: 0.9; transform: translate(0, 0) scale(0.5); }
-      100% { opacity: 0; transform: translate(-22px, -9px) scale(1.85); }
-    }
-
-    @keyframes orbSpin {
-      0%   { transform: rotate(0deg) translateX(22px) rotate(0deg); }
-      100% { transform: rotate(360deg) translateX(22px) rotate(-360deg); }
-    }
-
-    @keyframes beamPulse {
-      0%, 100% { opacity: 0.72; }
-      50%      { opacity: 1; }
-    }
-
-    .circuit-layout-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 290px;
-      gap: 14px;
-      align-items: stretch;
-    }
-    @media (max-width: 1024px) {
-      .circuit-layout-grid { grid-template-columns: 1fr; }
-    }
-
-    .circuit-board {
-      position: relative;
-      width: 100%;
-      min-height: 270px;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #050811 100%);
-      padding: 12px;
-    }
-
-    .circuit-svg-canvas {
-      width: 100%;
-      height: 244px;
-      display: block;
-    }
-
-    .racer-node {
-      position: absolute;
-      top: 0;
-      left: 0;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      z-index: 15;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-
-    .racer-rank-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      margin-bottom: -3px;
-      z-index: 4;
-    }
-
-    .racer-rank-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 900;
-      color: #0f172a;
-      background: #fef08a;
-      border: 1px solid #ffffff;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
-    }
-
     .checkered-flag {
       display: inline-block;
       width: 18px;
@@ -241,92 +162,30 @@
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
     }
 
-    .racer-vehicle-wrap {
+    .circuit-layout-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 14px;
+      align-items: stretch;
+    }
+    @media (max-width: 1024px) {
+      .circuit-layout-grid { grid-template-columns: 1fr; }
+    }
+
+    .circuit-board {
       position: relative;
-      display: inline-flex;
-      align-items: center;
-      background: transparent;
-      border: none;
-      box-shadow: none;
-      padding: 0;
+      width: 100%;
+      height: 260px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: #0f172a;
     }
 
-    .racer-vehicle {
-      display: inline-block;
-      font-size: 26px;
-      transform-origin: center;
-      will-change: transform;
-      transition: font-size 0.35s ease;
-      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.95)) contrast(1.35);
-      position: relative;
-      z-index: 3;
-    }
-
-    .racer-beam {
-      position: absolute;
-      right: -24px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 28px;
-      height: 12px;
-      border-radius: 0 999px 999px 0;
-      background: linear-gradient(90deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0));
-      filter: blur(1px);
-      animation: beamPulse 0.6s ease-in-out infinite;
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .racer-exhaust {
-      position: absolute;
-      left: -12px;
-      top: 10px;
-      width: 10px;
-      height: 10px;
-      border-radius: 999px;
-      background: rgba(226, 232, 240, 0.88);
-      animation: exhaustPuff 0.72s ease-out infinite;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .racer-spin-orb {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 7px;
-      height: 7px;
-      margin-top: -3.5px;
-      margin-left: -3.5px;
-      border-radius: 999px;
-      background: #ffffff;
-      box-shadow: 0 0 8px #ffffff, 0 0 14px #e2e8f0;
-      animation: orbSpin 1.35s linear infinite;
-      pointer-events: none;
-      z-index: 4;
-    }
-
-    .racer-pointer {
-      position: absolute;
-      top: 0;
-      left: 0;
-      font-size: 11px;
-      color: #fde047;
-      text-shadow: 0 0 6px rgba(0, 0, 0, 0.95);
-      pointer-events: none;
-      z-index: 16;
-      transform-origin: center;
-    }
-
-    .racer-badge {
-      padding: 1px 6px;
-      border-radius: 999px;
-      font-size: 9px;
-      font-weight: 900;
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
-      white-space: nowrap;
+    .cross-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
     .lane-sidebar-box {
@@ -337,7 +196,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 270px;
+      max-height: 260px;
       overflow-y: auto;
     }
 
@@ -525,51 +384,36 @@
           </div>
         </div>
 
+        <!-- LINTASAN 1: MOBIL CROSS (SIDE-SCROLL RALLY / BUGGY) -->
         <div class="glass-card rounded-2xl p-4 sm:p-5 glow-effect space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2 border-b border-white/10 pb-2.5">
             <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm" id="titleTrackCar">
-              🏎️ Lintasan 1 • Mobil Racing Circuit
+              🚙 Lintasan 1 • Mobil Cross Stage
             </h3>
             <span class="text-[10px] sm:text-xs text-slate-200 bg-slate-800 px-3 py-0.5 rounded-full border border-slate-500/40 font-semibold" id="countTrackCar">0 Peserta</span>
           </div>
 
           <div class="circuit-layout-grid">
             <div class="circuit-board" id="boardCar">
-              <svg class="circuit-svg-canvas" id="svgCar" viewBox="0 0 1000 244" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M 160,36 L 775,36 C 925,36 945,122 825,166 L 640,206 L 245,206 C 85,206 65,122 185,78 Z"
-                  fill="none" stroke="#1e293b" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
-                <path id="pathCarInner" d="M 178,62 L 760,62 C 892,62 908,122 805,154 L 630,184 L 260,184 C 120,184 105,122 202,94 Z"
-                  fill="none" stroke="#64748b" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
-                <path d="M 178,62 L 760,62 C 892,62 908,122 805,154 L 630,184 L 260,184 C 120,184 105,122 202,94 Z"
-                  fill="none" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="14 14" opacity="0.92" />
-              </svg>
-              <div id="layerCar"></div>
+              <canvas id="canvasCar" class="cross-canvas"></canvas>
             </div>
-
             <div class="lane-sidebar-box" id="lanesCar"></div>
           </div>
         </div>
 
+        <!-- LINTASAN 2: MOTOR CROSS (SIDE-SCROLL TRAIL / NITRO JUMP) -->
         <div class="glass-card rounded-2xl p-4 sm:p-5 glow-effect space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2 border-b border-white/10 pb-2.5">
             <h3 class="font-display-theme font-bold text-white text-xs sm:text-sm" id="titleTrackMoto">
-              🏍️ Lintasan 2 • MotoGP Circuit
+              🏍️ Lintasan 2 • Motor Cross Stage
             </h3>
             <span class="text-[10px] sm:text-xs text-slate-200 bg-slate-800 px-3 py-0.5 rounded-full border border-slate-500/40 font-semibold" id="countTrackMoto">0 Peserta</span>
           </div>
 
           <div class="circuit-layout-grid">
             <div class="circuit-board" id="boardMoto">
-              <svg class="circuit-svg-canvas" id="svgMoto" viewBox="0 0 1000 244" preserveAspectRatio="none" aria-hidden="true">
-                <path id="pathMotoGP"
-                  d="M 130,206 Q 490,218 845,204 C 930,200 930,148 855,138 Q 815,132 835,104 C 915,88 910,40 815,42 Q 765,43 735,52 Q 715,90 670,110 Q 645,132 625,148 Q 505,132 390,150 Q 360,122 335,154 Q 315,178 275,170 Q 245,144 215,114 Q 165,104 125,114 C 75,128 82,180 140,186 Z"
-                  fill="none" stroke="#64748b" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M 130,206 Q 490,218 845,204 C 930,200 930,148 855,138 Q 815,132 835,104 C 915,88 910,40 815,42 Q 765,43 735,52 Q 715,90 670,110 Q 645,132 625,148 Q 505,132 390,150 Q 360,122 335,154 Q 315,178 275,170 Q 245,144 215,114 Q 165,104 125,114 C 75,128 82,180 140,186 Z"
-                  fill="none" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="14 14" opacity="0.92" />
-              </svg>
-              <div id="layerMoto"></div>
+              <canvas id="canvasMoto" class="cross-canvas"></canvas>
             </div>
-
             <div class="lane-sidebar-box" id="lanesMoto"></div>
           </div>
         </div>
@@ -610,12 +454,12 @@
     };
 
     const colorPalette = [
-      { name: "Crimson",  hex: "#dc2626", filter: "hue-rotate(335deg) drop-shadow(0 0 8px #ef4444) saturate(2.4) brightness(1.15)" },
-      { name: "Amber",    hex: "#d97706", filter: "hue-rotate(38deg) drop-shadow(0 0 8px #f59e0b) saturate(2.4) brightness(1.18)" },
-      { name: "Emerald",  hex: "#059669", filter: "hue-rotate(135deg) drop-shadow(0 0 8px #10b981) saturate(2.3) brightness(1.15)" },
-      { name: "Magenta",  hex: "#c026d3", filter: "hue-rotate(290deg) drop-shadow(0 0 8px #e879f9) saturate(2.3) brightness(1.18)" },
-      { name: "Gold",     hex: "#ca8a04", filter: "hue-rotate(52deg) drop-shadow(0 0 8px #fde047) saturate(2.2) brightness(1.2)" },
-      { name: "Coral",    hex: "#ea580c", filter: "hue-rotate(16deg) drop-shadow(0 0 8px #fb923c) saturate(2.4) brightness(1.16)" }
+      { name: "Crimson",  hex: "#dc2626", light: "#fca5a5" },
+      { name: "Amber",    hex: "#d97706", light: "#fde68a" },
+      { name: "Emerald",  hex: "#059669", light: "#6ee7b7" },
+      { name: "Magenta",  hex: "#c026d3", light: "#f5d0fe" },
+      { name: "Gold",     hex: "#ca8a04", light: "#fef08a" },
+      { name: "Coral",    hex: "#ea580c", light: "#fed7aa" }
     ];
 
     let cachedData = [];
@@ -653,7 +497,7 @@
 
     let rafId = null;
     let lastRafTime = 0;
-    let trackEngines = [];
+    let crossStages = [];
 
     function escapeHtml(val) {
       return String(val ?? "").replace(/[&<>"']/g, m => ({
@@ -1093,7 +937,7 @@
       }
 
       chunks.push(
-        `Diinformasikan kepada penonton, sahabat, dan keluarga bahwa ujian sementara berlangsung, Nilai dan posisi bisa saja berubah karena ujian belum selesai, harap mengikuti perkembangan sampai ujian selesai.`
+        `Diinformasikan kepada penonton, sahabat, dan keluarga bahwa ujian sudah berlangsung selama ${elapsedMin} menit, dan perkiraan sisa waktu masih sekitar ${remainingMin} menit. Nilai dan posisi bisa saja berubah karena ujian belum selesai, harap mengikuti perkembangan sampai ujian selesai.`
       );
       return chunks;
     }
@@ -1206,7 +1050,7 @@
         ];
       }
       return [
-        `Love that energy in the ${enRole} battle! Watch ${topNama}'s machine grow bigger and bolder with every point gained—one corner can flip the whole grid!`
+        `Love that energy in the ${enRole} battle! Watch ${topNama}'s machine boost over the dunes with every point gained!`
       ];
     }
 
@@ -1385,74 +1229,280 @@
       return `UJIAN SELEKSI PERANGKAT DESA ${bersih.toUpperCase()}`;
     }
 
-    function mountSvgTrack(boardId, svgId, pathId, layerId, items, emoji, isMoto) {
-      const board = document.getElementById(boardId);
-      const svg = document.getElementById(svgId);
-      const pathEl = document.getElementById(pathId);
-      const layer = document.getElementById(layerId);
-      if (!board || !svg || !pathEl || !layer) return null;
-
-      if (!items || items.length === 0) {
-        layer.innerHTML = "";
-        return null;
+    // --- SIDE-SCROLL CROSS ENGINE (MOBIL CROSS & MOTOR CROSS) ---
+    function terrainHeight(worldX, h, isMoto) {
+      const baseY = h * 0.76;
+      if (isMoto) {
+        const d1 = Math.sin(worldX * 0.011) * 20;
+        const d2 = Math.sin(worldX * 0.025 + 1.2) * 10;
+        const ramp = Math.exp(-Math.pow(((worldX % 520) - 260) / 48, 2)) * -34;
+        return baseY + d1 + d2 + ramp;
       }
+      const c1 = Math.sin(worldX * 0.009) * 14;
+      const bump = Math.exp(-Math.pow(((worldX % 460) - 230) / 55, 2)) * -22;
+      return baseY + c1 + bump;
+    }
 
-      const rect = board.getBoundingClientRect();
-      const svgRect = svg.getBoundingClientRect();
-      const scaleX = svgRect.width / 1000;
-      const scaleY = svgRect.height / 244;
-      const offsetX = svgRect.left - rect.left;
-      const offsetY = svgRect.top - rect.top;
+    function drawCrossBackdrop(ctx, w, h, scrollX, isMoto) {
+      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.75);
+      if (isMoto) {
+        sky.addColorStop(0, "#1d4ed8");
+        sky.addColorStop(0.55, "#38bdf8");
+        sky.addColorStop(1, "#fde68a");
+      } else {
+        sky.addColorStop(0, "#0f172a");
+        sky.addColorStop(0.55, "#ea580c");
+        sky.addColorStop(1, "#facc15");
+      }
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
 
-      const totalLen = pathEl.getTotalLength();
-      const sorted = [...items].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
-      const rankMap = new Map(sorted.map((x, i) => [String(x.nik || x.nama), i + 1]));
-      const maxScore = Math.max(...items.map(x => Number(x.nilaiAkhir || 0)), 1);
+      // Retro stadium / hills parallax
+      ctx.fillStyle = isMoto ? "#16a34a" : "#7c2d12";
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 24) {
+        const wx = x + scrollX * 0.35;
+        const hy = h * 0.56 + Math.sin(wx * 0.008) * 16;
+        ctx.lineTo(x, hy);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
 
-      layer.innerHTML = items.map((item, idx) => {
+      // Track dirt body
+      ctx.fillStyle = isMoto ? "#d97706" : "#475569";
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 12) {
+        ctx.lineTo(x, terrainHeight(x + scrollX, h, isMoto));
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Top rim highlight
+      ctx.strokeStyle = isMoto ? "#fef08a" : "#e2e8f0";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 12) {
+        const y = terrainHeight(x + scrollX, h, isMoto);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    function drawMotoCrossVehicle(ctx, x, y, angle, col, isLeader, initials, rank) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      // Roda belakang & depan
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(-15, 0, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(15, 0, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Frame & bodi motor cross
+      ctx.strokeStyle = col.hex;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-15, 0);
+      ctx.lineTo(-2, -10);
+      ctx.lineTo(13, -3);
+      ctx.stroke();
+
+      ctx.fillStyle = col.hex;
+      ctx.beginPath();
+      ctx.moveTo(-18, -12);
+      ctx.lineTo(4, -14);
+      ctx.lineTo(16, -9);
+      ctx.lineTo(2, -5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Rider
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(-3, -21, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = col.light;
+      ctx.fillRect(-8, -16, 9, 7);
+
+      ctx.restore();
+
+      // Badge & Rank di atas kendaraan
+      ctx.font = "900 10px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fef08a";
+      ctx.fillText(`#${rank} ${initials}`, x, y - 34);
+
+      if (isLeader) {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(x + 14, y - 42, 12, 8);
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(x + 14, y - 42, 6, 4);
+        ctx.fillRect(x + 20, y - 38, 6, 4);
+      }
+    }
+
+    function drawCarCrossVehicle(ctx, x, y, angle, col, isLeader, initials, rank) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      // Bodi buggy / rally cross
+      ctx.fillStyle = col.hex;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-22, -4);
+      ctx.lineTo(-14, -17);
+      ctx.lineTo(8, -17);
+      ctx.lineTo(22, -7);
+      ctx.lineTo(22, 0);
+      ctx.lineTo(-22, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Kaca / cockpit
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(-8, -14, 14, 6);
+
+      // Roda off-road
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(-13, 2, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(13, 2, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.restore();
+
+      ctx.font = "900 10px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fef08a";
+      ctx.fillText(`#${rank} ${initials}`, x, y - 28);
+
+      if (isLeader) {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(x + 16, y - 36, 12, 8);
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(x + 16, y - 36, 6, 4);
+        ctx.fillRect(x + 22, y - 32, 6, 4);
+      }
+    }
+
+    function createCrossStage(canvasId, items, isMoto) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return null;
+      const parent = canvas.parentElement;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(300, parent.clientWidth);
+      const h = Math.max(200, parent.clientHeight);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const sorted = [...(items || [])].sort((a, b) => Number(b.nilaiAkhir || 0) - Number(a.nilaiAkhir || 0));
+      const maxScore = Math.max(...sorted.map(x => Number(x.nilaiAkhir || 0)), 1);
+
+      const racers = sorted.map((item, idx) => {
         const key = String(item.nik || item.nama);
-        const rank = rankMap.get(key) || (idx + 1);
-        const score = Number(item.nilaiAkhir || 0);
-        const col = colorPalette[idx % colorPalette.length];
-        const showFlag = (rank === 1 && score > 0) || boostedKeys.has(key);
-        const sizePx = Math.round(24 + Math.min(14, (score / 100) * 14));
-
-        return `
-          <div class="racer-pointer" data-ptr="${idx}">➤</div>
-          <div class="racer-node" data-racer="${idx}">
-            <div class="racer-rank-row">
-              <span class="racer-rank-pill">${rank}</span>
-              ${showFlag ? '<span class="checkered-flag" title="Checkered Flag"></span>' : ''}
-            </div>
-            <div class="racer-vehicle-wrap">
-              <span class="racer-spin-orb" style="animation-delay:${(idx * 0.22).toFixed(2)}s;"></span>
-              <span class="racer-exhaust" style="animation-delay:${(idx * 0.14).toFixed(2)}s;"></span>
-              <span class="racer-vehicle" data-veh="${idx}" style="font-size:${sizePx}px; filter:${col.filter};">${emoji}</span>
-              <span class="racer-beam" data-beam="${idx}"></span>
-            </div>
-            <span class="racer-badge" style="background: ${col.hex};">
-              ${escapeHtml(getInitials(item.nama))}
-            </span>
-          </div>
-        `;
-      }).join("");
-
-      const racers = items.map((item, idx) => {
         const score = Number(item.nilaiAkhir || 0);
         const ratio = score > 0 ? score / maxScore : 0;
-        const speedMult = score <= 0 ? 0.6 : (1.1 + ratio * 1.15);
-        const dist = (((idx / Math.max(1, items.length)) + ratio * 0.12) % 1) * totalLen;
+        const col = colorPalette[idx % colorPalette.length];
+        const laneX = Math.min(w - 75, Math.max(75, w * (0.22 + ratio * 0.56) - idx * 24));
         return {
-          el: layer.querySelector(`[data-racer="${idx}"]`),
-          vehEl: layer.querySelector(`[data-veh="${idx}"]`),
-          beamEl: layer.querySelector(`[data-beam="${idx}"]`),
-          ptrEl: layer.querySelector(`[data-ptr="${idx}"]`),
-          dist,
-          speedMult
+          key,
+          initials: getInitials(item.nama),
+          rank: idx + 1,
+          score,
+          isLeader: idx === 0 && score > 0,
+          boosted: boostedKeys.has(key),
+          col,
+          x: laneX,
+          targetX: laneX,
+          y: terrainHeight(laneX, h, isMoto),
+          vy: 0,
+          airborne: false,
+          smoke: []
         };
       });
 
-      return { pathEl, totalLen, scaleX, scaleY, offsetX, offsetY, racers, isMoto };
+      return { canvas, ctx, w, h, isMoto, scrollX: 0, racers };
+    }
+
+    function stepCrossStages(dt) {
+      crossStages.forEach(st => {
+        if (!st || !st.ctx) return;
+        const hasActive = st.racers.some(r => r.score > 0);
+        const baseScroll = hasActive ? 175 : 55;
+        st.scrollX += baseScroll * dt;
+
+        drawCrossBackdrop(st.ctx, st.w, st.h, st.scrollX, st.isMoto);
+
+        st.racers.forEach((r, idx) => {
+          r.x += (r.targetX - r.x) * Math.min(1, dt * 4);
+          const groundY = terrainHeight(r.x + st.scrollX, st.h, st.isMoto);
+          const prevGround = terrainHeight(r.x - 10 + st.scrollX, st.h, st.isMoto);
+          const slope = Math.atan2(groundY - prevGround, 10);
+
+          // Lompatan saat melewati puncak gundukan di motor cross
+          if (!r.airborne && st.isMoto && slope < -0.34 && r.score > 0 && (idx % 2 === 0)) {
+            r.airborne = true;
+            r.vy = -175;
+          }
+
+          if (r.airborne) {
+            r.y += r.vy * dt;
+            r.vy += 430 * dt;
+            if (r.y >= groundY) {
+              r.y = groundY;
+              r.vy = 0;
+              r.airborne = false;
+            }
+          } else {
+            r.y = groundY;
+          }
+
+          // Jejak asap putih / nitro (inspirasi gambar 2)
+          if (r.score > 0 && Math.random() < (r.boosted || r.airborne ? 0.85 : 0.35)) {
+            r.smoke.push({
+              x: r.x - 18,
+              y: r.y - (st.isMoto ? 8 : 5),
+              vx: -70 - Math.random() * 45,
+              vy: -12 - Math.random() * 18,
+              radius: r.boosted ? 7 : 4.5,
+              alpha: 0.78
+            });
+          }
+
+          for (let i = r.smoke.length - 1; i >= 0; i--) {
+            const p = r.smoke[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.radius += 10 * dt;
+            p.alpha -= 1.25 * dt;
+            if (p.alpha <= 0) {
+              r.smoke.splice(i, 1);
+              continue;
+            }
+            st.ctx.fillStyle = `rgba(248, 250, 252, ${p.alpha.toFixed(2)})`;
+            st.ctx.beginPath();
+            st.ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            st.ctx.fill();
+          }
+
+          const tilt = r.airborne ? -0.32 : slope * 0.75;
+          if (st.isMoto) {
+            drawMotoCrossVehicle(st.ctx, r.x, r.y, tilt, r.col, r.isLeader, r.initials, r.rank);
+          } else {
+            drawCarCrossVehicle(st.ctx, r.x, r.y, tilt, r.col, r.isLeader, r.initials, r.rank);
+          }
+        });
+      });
     }
 
     function renderLaneStrip(containerId, items) {
@@ -1487,7 +1537,7 @@
     }
 
     function stepCircuitRAF(now) {
-      if (!isCircuitView || trackEngines.length === 0) {
+      if (!isCircuitView || crossStages.length === 0) {
         rafId = null;
         return;
       }
@@ -1495,49 +1545,7 @@
       const dt = Math.min(0.05, (now - lastRafTime) / 1000);
       lastRafTime = now;
 
-      trackEngines.forEach(eng => {
-        if (!eng || !eng.totalLen) return;
-        const baseSpeed = eng.totalLen / 22;
-
-        eng.racers.forEach(r => {
-          r.dist = (r.dist + baseSpeed * r.speedMult * dt) % eng.totalLen;
-          const p1 = eng.pathEl.getPointAtLength(r.dist);
-          const p2 = eng.pathEl.getPointAtLength((r.dist + 12) % eng.totalLen);
-
-          const dx = (p2.x - p1.x) * eng.scaleX;
-          const dy = (p2.y - p1.y) * eng.scaleY;
-          const x = eng.offsetX + p1.x * eng.scaleX;
-          const y = eng.offsetY + p1.y * eng.scaleY;
-          const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
-
-          if (r.el) {
-            r.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
-          }
-
-          if (r.ptrEl) {
-            const len = Math.hypot(dx, dy) || 1;
-            const px = x + (dx / len) * 24;
-            const py = y + (dy / len) * 24;
-            r.ptrEl.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${angleDeg.toFixed(1)}deg)`;
-          }
-
-          if (r.vehEl) {
-            const pitch = Math.max(-18, Math.min(18, angleDeg > 90 || angleDeg < -90 ? 0 : angleDeg));
-            if (eng.isMoto) {
-              r.vehEl.style.transform = `scaleX(-1) rotate(${(-pitch).toFixed(1)}deg)`;
-            } else {
-              r.vehEl.style.transform = `scaleX(1) rotate(${pitch.toFixed(1)}deg)`;
-            }
-          }
-
-          if (r.beamEl) {
-            r.beamEl.style.transform = eng.isMoto
-              ? "translateY(-50%) scaleX(-1)"
-              : "translateY(-50%) scaleX(1)";
-          }
-        });
-      });
-
+      stepCrossStages(dt);
       rafId = requestAnimationFrame(stepCircuitRAF);
     }
 
@@ -1550,14 +1558,14 @@
         groups.slice(2).forEach(extra => gMoto.items.push(...extra.items));
       }
 
-      document.getElementById("titleTrackCar").textContent = `🏎️ Lintasan 1 • ${gCar.label} (Mobil Racing)`;
+      document.getElementById("titleTrackCar").textContent = `🚙 Lintasan 1 • ${gCar.label} (Mobil Cross Stage)`;
       document.getElementById("countTrackCar").textContent = `${gCar.items.length} Peserta`;
-      document.getElementById("titleTrackMoto").textContent = `🏍️ Lintasan 2 • ${gMoto.label} (MotoGP Circuit)`;
+      document.getElementById("titleTrackMoto").textContent = `🏍️ Lintasan 2 • ${gMoto.label} (Motor Cross Stage)`;
       document.getElementById("countTrackMoto").textContent = `${gMoto.items.length} Peserta`;
 
-      const engCar = mountSvgTrack("boardCar", "svgCar", "pathCarInner", "layerCar", gCar.items, "🏎️", false);
-      const engMoto = mountSvgTrack("boardMoto", "svgMoto", "pathMotoGP", "layerMoto", gMoto.items, "🏍️", true);
-      trackEngines = [engCar, engMoto].filter(Boolean);
+      const stCar = createCrossStage("canvasCar", gCar.items, false);
+      const stMoto = createCrossStage("canvasMoto", gMoto.items, true);
+      crossStages = [stCar, stMoto].filter(Boolean);
 
       renderLaneStrip("lanesCar", gCar.items);
       renderLaneStrip("lanesMoto", gMoto.items);
