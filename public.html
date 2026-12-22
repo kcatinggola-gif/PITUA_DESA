@@ -1345,10 +1345,11 @@
     }
 
     function getCircuitEnvironment(timeSec, sIdx) {
-      const phase = (timeSec + (sIdx === 0 ? 0 : 21)) % 42;
-      if (phase < 15) return { isNight: false, weatherMode: "clear", label: "Siang Cerah", icon: "☀️" };
-      if (phase < 22) return { isNight: true, weatherMode: "rain", label: "Malam Hujan", icon: "🌧️" };
-      if (phase < 34) return { isNight: true, weatherMode: "clear", label: "Malam", icon: "🌙" };
+      // Siklus 28 detik agar perubahan Siang, Malam, Hujan & Salju bergantian lebih terasa di kedua lintasan
+      const phase = (timeSec + (sIdx === 0 ? 0 : 14)) % 28;
+      if (phase < 8)  return { isNight: false, weatherMode: "clear", label: "Siang Cerah", icon: "☀️" };
+      if (phase < 15) return { isNight: true,  weatherMode: "clear", label: "Malam", icon: "🌙" };
+      if (phase < 22) return { isNight: true,  weatherMode: "rain",  label: "Malam Hujan", icon: "🌧️" };
       return { isNight: false, weatherMode: "snow", label: "Salju", icon: "❄️" };
     }
 
@@ -1517,17 +1518,55 @@
       ctx.restore();
     }
 
-    function drawExhaustAndSmoke(ctx, x, y, angle, r, timeSec) {
+    function drawExhaustAndSmoke(ctx, x, y, angle, r, timeSec, isMoto = false) {
+      const nosActive = r.boosted || r.isChasing;
+
       for (let i = 0; i < 4; i++) {
-        const t = (timeSec * 3.4 + i * 0.25) % 1;
-        const px = x - Math.cos(angle) * (28 + t * 34) - i * 4, py = y - Math.sin(angle) * (28 + t * 34) - 8 - t * 14;
-        ctx.fillStyle = r.dirt > 0.45 ? `rgba(146, 64, 14, ${(0.42 * (1 - t)).toFixed(2)})` : `rgba(226, 232, 240, ${(0.36 * (1 - t)).toFixed(2)})`;
-        ctx.beginPath(); ctx.arc(px, py, 3.5 + t * 7, 0, Math.PI * 2); ctx.fill();
+        const t = (timeSec * 3.6 + i * 0.25) % 1;
+        const backDist = (isMoto ? 24 : 30) + t * 32;
+        const px = x - Math.cos(angle) * backDist - i * 3;
+        const py = y - Math.sin(angle) * backDist - (isMoto ? 11 : 8) - t * 12;
+        ctx.fillStyle = r.dirt > 0.45
+          ? `rgba(146, 64, 14, ${(0.4 * (1 - t)).toFixed(2)})`
+          : `rgba(226, 232, 240, ${(0.34 * (1 - t)).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, 3 + t * 6.5, 0, Math.PI * 2);
+        ctx.fill();
       }
-      if (r.boosted) {
-        const flameLen = 14 + Math.sin(timeSec * 36) * 6;
-        ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.fillStyle = "#f97316";
-        ctx.beginPath(); ctx.moveTo(-26, -8); ctx.lineTo(-26 - flameLen, -11); ctx.lineTo(-26, -14); ctx.closePath(); ctx.fill(); ctx.restore();
+
+      if (nosActive) {
+        const flicker = Math.sin(timeSec * 42 + r.rank) * 5;
+        const flameLen = (isMoto ? 22 : 26) + flicker;
+        const nozX = isMoto ? -22 : -30;
+        const nozY = isMoto ? -12 : -9;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+
+        const grad = ctx.createLinearGradient(nozX, nozY, nozX - flameLen, nozY);
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(0.28, "#38bdf8");
+        grad.addColorStop(0.65, "#0ea5e9");
+        grad.addColorStop(1, "rgba(249, 115, 22, 0)");
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(nozX, nozY - 4.5);
+        ctx.lineTo(nozX - flameLen, nozY);
+        ctx.lineTo(nozX, nozY + 4.5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.moveTo(nozX, nozY - 2);
+        ctx.lineTo(nozX - flameLen * 0.52, nozY);
+        ctx.lineTo(nozX, nozY + 2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
       }
     }
 
@@ -1550,14 +1589,13 @@
     }
 
     function drawRacerCarPro(ctx, x, y, angle, r, timeSec, env) {
-      drawExhaustAndSmoke(ctx, x, y, angle, r, timeSec);
+      drawExhaustAndSmoke(ctx, x, y, angle, r, timeSec, false);
       drawHeadlightBeam(ctx, x, y, angle, env);
 
       ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
       const isPoliceLead = r.rank === 1 && r.score > 0;
 
       if (isPoliceLead) {
-        // Sedan polisi dengan warna utama mengikuti warna peserta (r.col.hex)
         ctx.fillStyle = r.col.hex;
         ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2;
         ctx.beginPath();
@@ -1575,14 +1613,12 @@
         drawSpokedWheel(ctx, -17, 1, 9.5, timeSec * 14);
         drawSpokedWheel(ctx, 17, 1, 9.5, timeSec * 14);
       } else {
-        // Jip / Rubicon off-road dengan warna mengikuti r.col.hex
         ctx.fillStyle = r.col.hex;
         ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.moveTo(-29, -5); ctx.lineTo(-29, -27); ctx.lineTo(12, -27); ctx.lineTo(17, -16); ctx.lineTo(30, -14); ctx.lineTo(30, -5);
         ctx.closePath(); ctx.fill(); ctx.stroke();
 
-        // Roof rack & grille depan
         ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.moveTo(-27, -29.5); ctx.lineTo(11, -29.5); ctx.stroke();
         ctx.fillStyle = "#0f172a";
@@ -1609,31 +1645,57 @@
     }
 
     function drawRacerMotoPro(ctx, x, y, angle, r, timeSec, env) {
-      drawExhaustAndSmoke(ctx, x, y, angle, r, timeSec);
+      drawExhaustAndSmoke(ctx, x, y, angle, r, timeSec, true);
       drawHeadlightBeam(ctx, x, y, angle, env);
 
       ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
-      drawSpokedWheel(ctx, -16, 0, 9, timeSec * 16);
-      drawSpokedWheel(ctx, 16, 0, 9, timeSec * 16);
 
-      ctx.fillStyle = r.col.hex; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(-20, -12); ctx.lineTo(4, -17); ctx.lineTo(21, -11); ctx.lineTo(7, -5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      drawSpokedWheel(ctx, -16, 1, 9.5, timeSec * 19);
+      drawSpokedWheel(ctx, 17, 1, 9.5, timeSec * 19);
 
-      ctx.fillStyle = "#0f172a"; ctx.fillRect(-7, -23, 12, 10);
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(-6, -5); ctx.lineTo(-22, -12); ctx.stroke();
+
+      ctx.fillStyle = "#1e293b"; ctx.fillRect(-15, -7, 26, 6);
+
+      ctx.fillStyle = r.col.hex; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(-22, -13); ctx.lineTo(-8, -15); ctx.lineTo(3, -21); ctx.lineTo(15, -18);
+      ctx.lineTo(25, -10); ctx.lineTo(14, -4); ctx.lineTo(-6, -6);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = "rgba(224, 242, 254, 0.85)";
+      ctx.beginPath(); ctx.moveTo(10, -19); ctx.lineTo(19, -21); ctx.lineTo(18, -15); ctx.closePath(); ctx.fill();
+
+      ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-12, -11); ctx.lineTo(14, -12); ctx.stroke();
+
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 4.2; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-6, -15); ctx.lineTo(-3, -8); ctx.lineTo(-9, -4); ctx.stroke();
+
+      ctx.strokeStyle = r.col.hex; ctx.lineWidth = 6.5;
+      ctx.beginPath(); ctx.moveTo(-8, -18); ctx.quadraticCurveTo(-1, -28, 8, -23); ctx.stroke();
+
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(5, -22); ctx.lineTo(13, -16); ctx.stroke();
+
       ctx.fillStyle = r.col.hex; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(-1, -28, 7.2, Math.PI * 0.95, Math.PI * 2.05); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#0f172a"; ctx.fillRect(1, -30, 5.5, 3.5);
+      ctx.beginPath(); ctx.arc(9, -27, 6.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = "#fef08a"; ctx.fillRect(20, -13, 4, 4);
-      ctx.fillStyle = "#ef4444"; ctx.fillRect(-23, -14, 3, 4);
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath(); ctx.roundRect(10.5, -29.5, 5.6, 3.8, 1.5); ctx.fill();
+
+      ctx.fillStyle = "#fef08a"; ctx.fillRect(22, -12, 4, 3.5);
+      ctx.fillStyle = "#ef4444"; ctx.fillRect(-23, -14, 3.2, 3.2);
       ctx.restore();
 
       ctx.font = "900 10.5px Inter, sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "#0f172a"; ctx.fillText(`#${r.rank} ${r.initials}`, x + 1, y - 43);
       ctx.fillStyle = env.isNight ? "#fef08a" : "#0f172a";
       ctx.fillText(`#${r.rank} ${r.initials}`, x, y - 44);
       if (r.isLeader) {
-        ctx.fillStyle = "#ffffff"; ctx.fillRect(x + 18, y - 52, 13, 8);
-        ctx.fillStyle = "#0f172a"; ctx.fillRect(x + 18, y - 52, 6.5, 4); ctx.fillRect(x + 24.5, y - 48, 6.5, 4);
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(x + 20, y - 52, 13, 8);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(x + 20, y - 52, 6.5, 4); ctx.fillRect(x + 26.5, y - 48, 6.5, 4);
       }
     }
 
@@ -1653,7 +1715,7 @@
         const key = String(item.nik || item.nama), score = Number(item.nilaiAkhir || 0), ratio = score > 0 ? score / maxScore : 0;
         const col = getPermanentRacerColor(key, idx);
         const laneX = Math.min(w - 95, Math.max(85, w * (0.24 + ratio * 0.52) - idx * 34));
-        return { key, initials: getInitials(item.nama), rank: idx + 1, score, isLeader: idx === 0 && score > 0, boosted: boostedKeys.has(key), col, x: laneX, targetX: laneX, y: terrainHeight(laneX, h, isMoto), dirt: 0.2 };
+        return { key, initials: getInitials(item.nama), rank: idx + 1, score, isLeader: idx === 0 && score > 0, boosted: boostedKeys.has(key), isChasing: false, col, x: laneX, targetX: laneX, y: terrainHeight(laneX, h, isMoto), dirt: 0.2 };
       });
 
       const weatherParticles = Array.from({ length: 44 }, () => ({ x: Math.random() * w, y: Math.random() * h, speed: 95 + Math.random() * 140, r: 1.5 + Math.random() * 2.2 }));
@@ -1675,13 +1737,27 @@
         drawSurfaceTrack(st.ctx, st.w, st.h, st.scrollX, st.isMoto, env);
         drawWindBurstParticles(st.ctx, st, env);
 
+        const gapMin = st.isMoto ? 58 : 72;
         st.racers.forEach((r, idx) => {
-          r.x += (r.targetX - r.x) * Math.min(1, dt * 4);
+          const surgeWave = Math.sin(st.timeSec * (1.1 + idx * 0.27) + idx * 2.1 + sIdx);
+          const chaseOffset = surgeWave > 0.35 ? (surgeWave - 0.35) * 34 : 0;
+          r.isChasing = surgeWave > 0.42 || (idx === 0 && r.score > 0 && Math.sin(st.timeSec * 1.4) > 0.25);
+
+          let desiredX = r.targetX + chaseOffset;
+          if (idx > 0) {
+            const ahead = st.racers[idx - 1];
+            desiredX = Math.min(desiredX, ahead.x - gapMin);
+          }
+
+          desiredX = Math.max(55, Math.min(st.w - 75, desiredX));
+          r.x += (desiredX - r.x) * Math.min(1, dt * 4.5);
+
           const worldPos = r.x + st.scrollX, surf = surfaceTypeAt(worldPos);
           const groundY = terrainHeight(worldPos, st.h, st.isMoto), prevGround = terrainHeight(worldPos - 10, st.h, st.isMoto);
           const slope = Math.atan2(groundY - prevGround, 10);
           r.dirt = surf === 2 ? Math.min(1, r.dirt + dt * 0.75) : Math.max(0.08, r.dirt - dt * 0.09);
           r.y = groundY + Math.sin(st.timeSec * 18 + idx) * 1.1;
+
           if (st.isMoto) drawRacerMotoPro(st.ctx, r.x, r.y, slope * 0.75, r, st.timeSec, env);
           else drawRacerCarPro(st.ctx, r.x, r.y, slope * 0.75, r, st.timeSec, env);
         });
