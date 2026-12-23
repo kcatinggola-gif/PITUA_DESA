@@ -547,7 +547,7 @@
               </div>
               <div class="bg-black/25 border border-white/15 rounded-xl p-3.5">
                 <div style="color: var(--panel-muted);" class="text-[11px] font-semibold">Durasi &amp; Penilaian</div>
-                <div class="font-display-theme text-lg font-extrabold mt-0.5">60 Menit</div>
+                <div class="font-display-theme text-lg font-extrabold mt-0.5">90 Menit</div>
                 <div style="color: var(--panel-muted);" class="text-[11px]">Benar +2 • Salah 0</div>
               </div>
             </div>
@@ -671,7 +671,7 @@
           </button>
           <div class="flex items-center space-x-1.5 text-rose-600 font-extrabold bg-rose-50 px-3 py-1 rounded-full border border-rose-200 text-xs sm:text-sm">
             <span>⏱</span>
-            <span id="timerDisplay">01:00:00</span>
+            <span id="timerDisplay">01:30:00</span>
           </div>
         </div>
       </div>
@@ -964,16 +964,16 @@
     </div>
   </div>
 
-  <!-- OVERLAY KUNCI HALAMAN -->
+  <!-- OVERLAY KUNCI HALAMAN (NONAKTIF / TIDAK DIGUNAKAN) -->
   <div id="lockOverlay" class="hidden fixed inset-0 bg-slate-950/95 text-white z-[999] flex items-center justify-center p-4">
     <div class="max-w-md w-full bg-slate-900 border border-rose-500/50 rounded-2xl p-6 text-center shadow-2xl space-y-4">
       <div class="w-14 h-14 bg-rose-600/20 text-rose-400 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">🔒</div>
       <h2 class="text-xl font-bold text-rose-400">Halaman Ujian Dikunci</h2>
       <p id="lockReasonText" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-        Anda terdeteksi berpindah tab atau meninggalkan jendela ujian. Demi keamanan, halaman ujian dikunci dan tidak dapat dibuka kembali pada sesi ini.
+        Proteksi penguncian halaman telah dinonaktifkan.
       </p>
       <p class="text-xs text-slate-400">
-        Timer 60 menit tetap berjalan. Hubungi pengawas/panitia bila perlu tindak lanjut pada sesi ini.
+        Timer 90 menit tetap berjalan.
       </p>
       <button type="button" onclick="keluarSesi()"
         class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl text-sm transition">
@@ -985,7 +985,7 @@
   <script>
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
 
-    const DURASI_DETIK = 60 * 60;
+    const DURASI_DETIK = 90 * 60;
     const UKURAN_BLOK = 5;
     const THEME_STORAGE_KEY = "PITUA_LOGIN_THEME";
     const JUMLAH_BOX_PIM = 10;
@@ -1144,6 +1144,7 @@
     let lastSentAnswers = {};
     let batchCounter = 0;
     let timerInterval = null;
+    let activeDurationSec = DURASI_DETIK;
     let timeLeft = DURASI_DETIK;
     let isExamActive = false;
     let isLocked = false;
@@ -2002,7 +2003,7 @@
       const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
       if (!isFs) {
         await masukFullscreen();
-      } else if (!isExamActive || isSubmitting) {
+      } else {
         await keluarFullscreen();
       }
     }
@@ -2076,20 +2077,20 @@
     }
 
     async function mulaiUjianPeserta() {
+      document.getElementById('lockOverlay').classList.add('hidden');
+      sessionStorage.removeItem("PITUA_LOCKED");
+
       document.getElementById('examWrapper').classList.remove('hidden');
       document.getElementById('stickyNamaNik').innerText = (sesiAktif.nama || "-") + " (" + (sesiAktif.nik || "-") + ")";
       document.getElementById('stickyJabatan').innerText = "Jabatan yang dilamar: " + (sesiAktif.jabatan || "-");
       setModeUjianAktif(true);
 
-      const savedTime = Number(sessionStorage.getItem("PITUA_TIME_LEFT"));
-      timeLeft = (savedTime > 0 && savedTime <= DURASI_DETIK) ? savedTime : DURASI_DETIK;
-      startTimer();
+      const durasiServerMenit = Number(sesiAktif.durasiMenit || 0);
+      activeDurationSec = (durasiServerMenit > 0) ? (durasiServerMenit * 60) : DURASI_DETIK;
 
-      if (sessionStorage.getItem("PITUA_LOCKED") === "1") {
-        isExamActive = true;
-        kunciHalaman("Sesi ujian ini telah dikunci karena terdeteksi berpindah tab/jendela atau keluar layar penuh.");
-        return;
-      }
+      const savedTime = Number(sessionStorage.getItem("PITUA_TIME_LEFT"));
+      timeLeft = (savedTime > 0 && savedTime <= activeDurationSec) ? savedTime : activeDurationSec;
+      startTimer();
 
       try {
         const res = await postDesa({ action: "getSoalUjian", pin: sesiAktif.pin });
@@ -2097,6 +2098,18 @@
           setModeUjianAktif(false);
           alert(res && res.message ? res.message : "Soal ujian belum tersedia.");
           return;
+        }
+
+        const durasiSoalMenit = Number(res.durasiMenit || 0);
+        if (durasiSoalMenit > 0) {
+          const durasiBaru = durasiSoalMenit * 60;
+          if (durasiBaru !== activeDurationSec) {
+            activeDurationSec = durasiBaru;
+            if (!savedTime || savedTime > activeDurationSec) {
+              timeLeft = activeDurationSec;
+              startTimer();
+            }
+          }
         }
 
         const data = res.soal.slice(0, 100);
@@ -2127,48 +2140,27 @@
       if (securityBound) return;
       securityBound = true;
 
-      document.addEventListener('visibilitychange', function () {
-        if (isExamActive && !isSubmitting && document.hidden) {
-          kunciHalaman("Anda terdeteksi berpindah tab, membuka aplikasi lain, atau meminimalkan jendela ujian.");
-        }
-      });
-
-      window.addEventListener('blur', function () {
-        if (isExamActive && !isSubmitting) {
-          kunciHalaman("Anda terdeteksi keluar dari jendela ujian.");
-        }
-      });
-
-      document.addEventListener('fullscreenchange', function () {
-        updateHeaderFullscreenLabel();
-        const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-        if (isExamActive && !isSubmitting && !isFs) {
-          kunciHalaman("Anda terdeteksi keluar dari mode layar penuh (fullscreen) saat ujian berlangsung.");
-        }
-      });
-
+      // Proteksi pindah tab / blur / keluar fullscreen dinonaktifkan
+      document.addEventListener('fullscreenchange', updateHeaderFullscreenLabel);
       document.addEventListener('webkitfullscreenchange', updateHeaderFullscreenLabel);
     }
 
     function kunciHalaman(alasan) {
-      if (!isExamActive || isSubmitting) return;
-      isLocked = true;
-      sessionStorage.setItem("PITUA_LOCKED", "1");
-      document.getElementById('lockReasonText').innerText = alasan;
-      document.getElementById('pertanyaanText').innerText = "";
-      document.getElementById('opsiContainer').innerHTML = "";
-      document.getElementById('lockOverlay').classList.remove('hidden');
+      // Dinonaktifkan agar peserta tidak terkunci saat keluar aplikasi atau layar penuh
+      return;
     }
 
     function startTimer() {
       if (timerInterval) clearInterval(timerInterval);
       renderTimerText();
 
+      const menitLabel = Math.round(activeDurationSec / 60);
+
       timerInterval = setInterval(async () => {
         if (timeLeft <= 0) {
           clearInterval(timerInterval);
           isExamActive = false;
-          await kirimJawabanTertunda(true, "Waktu 60 menit telah habis.");
+          await kirimJawabanTertunda(true, `Waktu ${menitLabel} menit telah habis.`);
           return;
         }
         timeLeft--;
@@ -2488,28 +2480,11 @@
 
     (function restoreSessionOnLoad() {
       try {
+        sessionStorage.removeItem("PITUA_LOCKED");
         const raw = sessionStorage.getItem("PITUA_SESI");
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (!parsed || !parsed.peran) return;
-        const peranNorm = normalisasiPeran(parsed.peran);
-        const wasLocked = sessionStorage.getItem("PITUA_LOCKED") === "1";
-        if ((peranNorm === "PESERTA" || peranNorm.includes("PESERTA")) && wasLocked) {
-          sesiAktif = parsed;
-          isExamActive = true;
-          document.getElementById('headerRoleBadge').innerText = formatLabelPeran(parsed.peran);
-          document.getElementById('userInfoHeader').classList.remove('hidden');
-          document.getElementById('loginSection').classList.add('hidden');
-          document.getElementById('examWrapper').classList.remove('hidden');
-          document.getElementById('stickyNamaNik').innerText = (parsed.nama || "-") + " (" + (parsed.nik || "-") + ")";
-          document.getElementById('stickyJabatan').innerText = "Jabatan yang dilamar: " + (parsed.jabatan || "-");
-          setModeUjianAktif(true);
-          const savedTime = Number(sessionStorage.getItem("PITUA_TIME_LEFT"));
-          timeLeft = (savedTime > 0 && savedTime <= DURASI_DETIK) ? savedTime : DURASI_DETIK;
-          startTimer();
-          kunciHalaman("Sesi ujian ini telah dikunci karena terdeteksi berpindah tab/jendela atau keluar layar penuh.");
-          return;
-        }
         aktifkanSesiDariObjek(parsed, true);
       } catch (e) {}
     })();
