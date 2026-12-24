@@ -918,6 +918,35 @@
       `;
     }
 
+    function renderTtdPengujiTerpisah_(daftarNama, judulDefault) {
+      const list = (Array.isArray(daftarNama) ? daftarNama : [])
+        .map(n => String(n || "").trim())
+        .filter(n => n && n !== "-");
+
+      const pengujiList = list.length > 0 ? list : [judulDefault || "Tim Penguji"];
+
+      return `
+        <div class="w-full space-y-6">
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:24px 32px; text-align:center;">
+            ${pengujiList.map((nama, idx) => `
+              <div style="flex:0 1 190px; min-width:150px;">
+                <p>Atinggola, 2026</p>
+                <p class="font-bold">${escapeHtml(judulDefault || "Penguji")} ${pengujiList.length > 1 ? idx + 1 : ""}</p>
+                <div style="height:48px;"></div>
+                <p class="border-b border-slate-900 px-2 pb-0.5 font-bold">${escapeHtml(nama)}</p>
+              </div>
+            `).join("")}
+          </div>
+          <div class="text-center pt-2">
+            <p>Mengetahui,</p>
+            <p class="font-bold">Panitia Seleksi</p>
+            <div style="height:48px;"></div>
+            <p class="border-b border-slate-900 w-44 mx-auto"></p>
+          </div>
+        </div>
+      `;
+    }
+
     function toggleFullScreen() {
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {});
@@ -1370,38 +1399,63 @@
       return { slots: slotsNormalized, allIndikator };
     }
 
+    function pisahSkorDariTeks_(teksRaw) {
+      let teks = String(teksRaw || "").trim();
+      let nilai = "-";
+      const mKurung = teks.match(/\((\d{1,3}(?:[.,]\d+)?)\)\s*$/);
+      if (mKurung) {
+        nilai = mKurung[1].replace(",", ".");
+        teks = teks.replace(/\s*\(\d{1,3}(?:[.,]\d+)?\)\s*$/, "").trim();
+      } else {
+        const mSkor = teks.match(/(?:skor|nilai)\s*[:=]\s*(\d{1,3}(?:[.,]\d+)?)\s*$/i);
+        if (mSkor) {
+          nilai = mSkor[1].replace(",", ".");
+          teks = teks.replace(/\s*(?:skor|nilai)\s*[:=]\s*\d{1,3}(?:[.,]\d+)?\s*$/i, "").trim();
+        }
+      }
+      return { teks, nilai };
+    }
+
     function ekstrakItemWawancaraLengkap_(peserta) {
-      const det = (peserta && peserta.detailWawancara) || {};
+      const det = (peserta && (peserta.wawancaraDetail || peserta.detailWawancara)) || {};
       const list = [];
 
-      const rawDetails = parseArrayAman(det.details);
-      if (rawDetails.length > 0) {
-        rawDetails.forEach((it, idx) => {
+      const rawScores = parseArrayAman(peserta.wawancaraScores).length > 0
+        ? parseArrayAman(peserta.wawancaraScores)
+        : parseArrayAman(det.scores);
+
+      if (rawScores.length > 0) {
+        rawScores.forEach((it, idx) => {
           const obj = it && typeof it === "object" ? it : {};
+          const qClean = pisahSkorDariTeks_(obj.question || obj.pertanyaan || obj.aspek || `Pertanyaan ${idx + 1}`);
+          const aClean = pisahSkorDariTeks_(obj.answer || obj.jawaban || "-");
+          const scoreVal = (obj.score !== undefined && obj.score !== null && obj.score !== "")
+            ? obj.score
+            : (obj.nilai !== undefined && obj.nilai !== null && obj.nilai !== ""
+              ? obj.nilai
+              : (aClean.nilai !== "-" ? aClean.nilai : qClean.nilai));
+
           list.push({
-            no: idx + 1,
-            pertanyaan: String(obj.pertanyaan || obj.soal || obj.tanya || `Pertanyaan ${idx + 1}`).trim(),
-            jawaban: String(obj.jawaban || obj.jawab || "-").trim(),
-            nilai: obj.nilai ?? obj.skor ?? "-",
-            pewawancara: String(obj.namaPewawancara || det.namaPewawancara || "").trim()
+            no: obj.no ?? (idx + 1),
+            pertanyaan: qClean.teks || `Pertanyaan ${idx + 1}`,
+            jawaban: aClean.teks || "-",
+            nilai: scoreVal !== "" && scoreVal !== undefined && scoreVal !== null ? scoreVal : "-",
+            pewawancara: String(obj.penguji || obj.namaPewawancara || "").trim()
           });
         });
       }
 
-      const slotsWawancara = parseArrayAman(det.slots);
-      if (list.length === 0 && slotsWawancara.length > 0) {
-        slotsWawancara.forEach(sl => {
-          const sObj = sl && typeof sl === "object" ? sl : {};
-          const slotDetails = parseArrayAman(sObj.details);
-          slotDetails.forEach(it => {
-            const obj = it && typeof it === "object" ? it : {};
-            list.push({
-              no: list.length + 1,
-              pertanyaan: String(obj.pertanyaan || obj.soal || `Pertanyaan ${list.length + 1}`).trim(),
-              jawaban: String(obj.jawaban || obj.jawab || "-").trim(),
-              nilai: obj.nilai ?? obj.skor ?? "-",
-              pewawancara: String(sObj.namaPewawancara || sObj.namaJuri || "").trim()
-            });
+      const rawDetails = parseArrayAman(det.details);
+      if (list.length === 0 && rawDetails.length > 0) {
+        rawDetails.forEach((it, idx) => {
+          const obj = it && typeof it === "object" ? it : {};
+          const aClean = pisahSkorDariTeks_(obj.jawaban || obj.jawab || "-");
+          list.push({
+            no: idx + 1,
+            pertanyaan: String(obj.pertanyaan || obj.soal || obj.tanya || `Pertanyaan ${idx + 1}`).trim(),
+            jawaban: aClean.teks || "-",
+            nilai: obj.nilai ?? obj.skor ?? aClean.nilai ?? "-",
+            pewawancara: String(obj.namaPewawancara || det.namaPewawancara || "").trim()
           });
         });
       }
@@ -1415,19 +1469,30 @@
         potongan.forEach((seg, idx) => {
           const m = seg.match(/^(?:Q\d+\s*[:.)-]?\s*)?(.+?)\s*(?:->|=>|\bA\s*:)\s*(.+)$/i);
           if (m) {
-            list.push({ no: idx + 1, pertanyaan: m[1].trim(), jawaban: m[2].trim(), nilai: "-", pewawancara: "" });
+            const aClean = pisahSkorDariTeks_(m[2]);
+            list.push({ no: idx + 1, pertanyaan: m[1].trim(), jawaban: aClean.teks, nilai: aClean.nilai, pewawancara: "" });
           } else {
-            list.push({ no: idx + 1, pertanyaan: `Catatan / Tanya Jawab ${idx + 1}`, jawaban: seg, nilai: "-", pewawancara: "" });
+            const sClean = pisahSkorDariTeks_(seg);
+            list.push({ no: idx + 1, pertanyaan: `Catatan / Tanya Jawab ${idx + 1}`, jawaban: sClean.teks, nilai: sClean.nilai, pewawancara: "" });
           }
         });
       }
 
       const rata = toNum(det.rataRata !== undefined ? det.rataRata : (peserta.nilaiWawancara ?? peserta.wawancara), 0);
-      const pewawancara = String(
-        det.namaPewawancara || det.namaJuri || (peserta.wawancaraDetail && peserta.wawancaraDetail.pewawancara) || cachedKop.slotWawancara1 || "Tim Pewawancara"
-      ).trim();
+      const daftarPewawancara = Array.isArray(peserta.daftarPewawancara) && peserta.daftarPewawancara.length > 0
+        ? peserta.daftarPewawancara
+        : String(det.pewawancara || peserta.pewawancara || cachedKop.slotWawancara1 || "Tim Pewawancara")
+            .split(/\s*,\s*(?=(?:Slot\s*\d+\s*-|[A-Z][a-z]+\s+[A-Z]))/)
+            .map(s => s.trim())
+            .filter(Boolean);
 
-      return { items: list, catatan: rawTeks || "Telah Mengikuti Wawancara", rataRata: rata, pewawancara };
+      return {
+        items: list,
+        catatan: rawTeks || "Telah Mengikuti Wawancara",
+        rataRata: rata,
+        pewawancara: daftarPewawancara.join(", ") || "Tim Pewawancara",
+        daftarPewawancara
+      };
     }
 
     function ekstrakRubrikKomputerDanKadus_(peserta) {
@@ -1435,13 +1500,18 @@
       const detKadus = (peserta && peserta.detailKadus) || {};
 
       const rubrikKomputer = [];
-      const kompArr = parseArrayAman(detKomp.komponen).length > 0 ? parseArrayAman(detKomp.komponen) : parseArrayAman(detKomp.details);
+      const kompArr = parseArrayAman(detKomp.komponen).length > 0
+        ? parseArrayAman(detKomp.komponen)
+        : (parseArrayAman(detKomp.details).length > 0
+            ? parseArrayAman(detKomp.details)
+            : parseArrayAman(peserta && peserta.rubrikPraktik));
+
       kompArr.forEach((k, idx) => {
         const obj = k && typeof k === "object" ? k : {};
         rubrikKomputer.push({
           aspek: String(obj.aspek || obj.nama || obj.indikator || obj.pertanyaan || `Rubrik Komputer ${idx + 1}`).trim(),
           skor: obj.nilai ?? obj.skor ?? "-",
-          keterangan: String(obj.keterangan || obj.predikat || obj.catatan || "").trim()
+          keterangan: String(obj.keterangan || obj.predikat || obj.catatan || obj.panduan || "").trim()
         });
       });
 
@@ -1459,7 +1529,9 @@
       const kadusData = ekstrakSlotKadusLengkap_(peserta, detKadus);
       const indikatorKadus = kadusData.allIndikator;
 
-      const pengujiKomp = String(detKomp.namaPenguji || detKomp.namaJuri || (peserta.praktikDetail && peserta.praktikDetail.penguji) || "").trim();
+      const pengujiKomp = String(
+        detKomp.namaPenguji || detKomp.namaJuri || peserta.pengujiKomputer || (peserta.praktikDetail && peserta.praktikDetail.penguji) || ""
+      ).trim();
       const pengujiKadus = kadusData.slots
         .map(s => s.namaPenguji ? `${s.namaPenguji}${s.unsurPenguji ? ` (${s.unsurPenguji})` : ""}` : "")
         .filter(Boolean)
@@ -1701,10 +1773,7 @@
             <b>Catatan:</b> ${escapeHtml(det.catatan || peserta.catatanWawancara || "-")}
           </div>
         `;
-        document.getElementById("lembarTandaTangan").innerHTML = `
-          <div class="text-center"><p>Mengetahui,</p><p class="font-bold">Panitia Seleksi</p><br><br><p class="border-b border-slate-900 w-36 mx-auto"></p></div>
-          <div class="text-center"><p>Atinggola, 2026</p><p class="font-bold">${escapeHtml(slotLabel)}</p><br><br><p class="border-b border-slate-900 w-36 mx-auto font-bold">${escapeHtml(namaPenguji)}</p></div>
-        `;
+        document.getElementById("lembarTandaTangan").innerHTML = renderTtdPengujiTerpisah_(waw.daftarPewawancara, "Pewawancara");
         return;
       }
 
@@ -1875,20 +1944,21 @@
             </div>
           `;
         } else {
-          document.getElementById("lembarTandaTangan").innerHTML = `
-            <div class="text-center"><p>Mengetahui,</p><p class="font-bold">Panitia Seleksi</p><br><br><p class="border-b border-slate-900 w-36 mx-auto"></p></div>
-            <div class="text-center"><p>Atinggola, 2026</p><p class="font-bold">${escapeHtml(slotLabelHeader)}</p><br><br><p class="border-b border-slate-900 w-36 mx-auto font-bold">${escapeHtml(namaPengujiHeader)}</p></div>
-          `;
+          document.getElementById("lembarTandaTangan").innerHTML = renderTtdPengujiTerpisah_([namaPengujiHeader], slotLabelHeader);
         }
         return;
       }
 
       if (jenis === "KOMPUTER") {
         const det = peserta.detailKomputer || peserta.detailPraktik || {};
-        const listSkor = Array.isArray(det.komponen) ? det.komponen : (Array.isArray(det.details) ? det.details : []);
+        const listSkor = (Array.isArray(det.komponen) && det.komponen.length > 0)
+          ? det.komponen
+          : ((Array.isArray(det.details) && det.details.length > 0)
+              ? det.details
+              : (Array.isArray(peserta.rubrikPraktik) ? peserta.rubrikPraktik : []));
         const rawNilai = det.rataRata !== undefined ? det.rataRata : (peserta.nilaiKomputer ?? peserta.praktik ?? 0);
         const nilaiAngka = toNum(rawNilai, 0);
-        const namaPenguji = det.namaPenguji || det.namaJuri || (peserta.praktikDetail && peserta.praktikDetail.penguji) || cachedKop.slot1 || "-";
+        const namaPenguji = det.namaPenguji || det.namaJuri || peserta.pengujiKomputer || (peserta.praktikDetail && peserta.praktikDetail.penguji) || cachedKop.slot1 || "-";
         const unsurPenguji = det.unsurPenguji || det.unsurJuri || "-";
 
         document.getElementById("lembarJudul").innerText = "LEMBAR HASIL PENILAIAN KOMPUTER";
@@ -1913,8 +1983,11 @@
               ${listSkor.length ? listSkor.map((k, i) => `
                 <tr>
                   <td class="border border-slate-400 p-2 text-center font-bold">${i + 1}</td>
-                  <td class="border border-slate-400 p-2">${escapeHtml(k.aspek || k.nama || k.pertanyaan || `Komponen ${i + 1}`)}</td>
-                  <td class="border border-slate-400 p-2 text-center font-black">${escapeHtml(k.nilai ?? k.skor ?? "-")}</td>
+                  <td class="border border-slate-400 p-2">
+                    <div class="font-semibold">${escapeHtml(k.aspek || k.nama || k.pertanyaan || `Komponen ${i + 1}`)}</div>
+                    ${k.panduan ? `<div class="text-[10px] text-slate-600">${escapeHtml(k.panduan)}${k.bobot ? ` (Bobot: ${escapeHtml(k.bobot)}%)` : ""}</div>` : ""}
+                  </td>
+                  <td class="border border-slate-400 p-2 text-center font-black">${escapeHtml(k.nilai ?? k.skor ?? (listSkor.length === 1 ? nilaiAngka.toFixed(2) : "-"))}</td>
                 </tr>
               `).join("") : `
                 <tr>
@@ -1933,10 +2006,8 @@
           </table>
           <div class="border border-slate-300 rounded-xl p-3 bg-slate-50"><b>Catatan:</b> ${escapeHtml(det.catatan || "-")}</div>
         `;
-        document.getElementById("lembarTandaTangan").innerHTML = `
-          <div class="text-center"><p>Mengetahui,</p><p class="font-bold">Panitia Seleksi</p><br><br><p class="border-b border-slate-900 w-36 mx-auto"></p></div>
-          <div class="text-center"><p>Atinggola, 2026</p><p class="font-bold">Penguji</p><br><br><p class="border-b border-slate-900 w-36 mx-auto font-bold">${escapeHtml(namaPenguji)}</p></div>
-        `;
+        const daftarPengujiKomp = String(namaPenguji || "").split(/\s*\|\s*|\s*,\s*(?=[A-Z])/).map(s => s.trim()).filter(Boolean);
+        document.getElementById("lembarTandaTangan").innerHTML = renderTtdPengujiTerpisah_(daftarPengujiKomp, "Penguji Komputer");
         return;
       }
 
@@ -1957,28 +2028,34 @@
       const soalArr = await ambilReviewSoalDariBackend(peserta);
 
       if (soalArr.length > 0) {
-        const totalBenar = soalArr.filter(s => s.benar).length;
-        const totalSalah = soalArr.length - totalBenar;
+        const adaKunci = soalArr.some(s => s.kunciJawaban && s.kunciJawaban !== "-");
+        const totalBenar = adaKunci ? soalArr.filter(s => s.benar).length : 0;
+        const totalSalah = adaKunci ? (soalArr.length - totalBenar) : 0;
 
         document.getElementById("lembarKontenUtama").innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-semibold">
             <span>Total Soal Ditampilkan: <b>${soalArr.length}</b></span>
-            <span class="text-emerald-700">Benar: <b>${totalBenar}</b></span>
-            <span class="text-rose-700">Salah: <b>${totalSalah}</b></span>
+            ${adaKunci
+              ? `<span class="text-emerald-700">Benar: <b>${totalBenar}</b></span>
+                 <span class="text-rose-700">Salah: <b>${totalSalah}</b></span>`
+              : `<span class="text-amber-700">Kunci jawaban belum tersedia dari bank soal (Nilai rekap tersimpan: Umum <b>${umum}</b> • Admin <b>${adminNilai}</b>)</span>`
+            }
           </div>
           ${soalArr.map((s) => {
             const poin = toNum(s.poin, 0);
             const benar = s.benar === true;
-            const badgeStatus = benar
-              ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold">✔ Benar • ${poin} Poin</span>`
-              : `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-300 font-bold">✘ Salah • ${poin} Poin</span>`;
+            const badgeStatus = !adaKunci
+              ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-300 font-bold">Menunggu Kunci</span>`
+              : (benar
+                  ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold">✔ Benar • ${poin} Poin</span>`
+                  : `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-300 font-bold">✘ Salah • ${poin} Poin</span>`);
 
             const labelJawaban = s.jawabanTeks && s.jawabanTeks !== s.jawabanPeserta ? s.jawabanTeks : s.jawabanPeserta;
             const labelKunci = s.kunciTeks && s.kunciTeks !== s.kunciJawaban ? s.kunciTeks : s.kunciJawaban;
 
-            const boxJawabanPeserta = benar
+            const boxJawabanPeserta = (adaKunci && benar)
               ? `<div class="mt-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-emerald-900"><span class="font-semibold">Jawaban Peserta:</span> <b class="text-emerald-700">${escapeHtml(labelJawaban)}</b></div>`
-              : `<div class="mt-2 rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-rose-900"><span class="font-semibold">Jawaban Peserta:</span> <b class="text-rose-700">${escapeHtml(labelJawaban)}</b></div>`;
+              : `<div class="mt-2 rounded-lg border ${adaKunci ? 'border-rose-300 bg-rose-50 text-rose-900' : 'border-slate-300 bg-slate-50 text-slate-900'} px-3 py-2"><span class="font-semibold">Jawaban Peserta:</span> <b class="${adaKunci ? 'text-rose-700' : 'text-slate-900'}">${escapeHtml(labelJawaban)}</b></div>`;
 
             const opsiHTML = s.opsi ? `
               <div class="grid grid-cols-1 gap-1 pt-1">
@@ -1987,7 +2064,8 @@
                   const isKunci = s.kunciJawaban === k;
                   let cls = "border-slate-200 bg-slate-50 text-slate-700";
                   if (isKunci) cls = "border-emerald-400 bg-emerald-50 text-emerald-900 font-semibold";
-                  else if (isPeserta && !s.benar) cls = "border-rose-400 bg-rose-50 text-rose-900 font-semibold";
+                  else if (isPeserta && adaKunci && !s.benar) cls = "border-rose-400 bg-rose-50 text-rose-900 font-semibold";
+                  else if (isPeserta) cls = "border-indigo-300 bg-indigo-50 text-indigo-900 font-semibold";
                   return `
                     <div class="rounded-lg border px-2.5 py-1.5 text-xs ${cls}">
                       <b>${k}.</b> ${escapeHtml(s.opsi[k])}
@@ -2136,36 +2214,31 @@
     }
 
     async function ambilDataLaporanTersinkron_() {
-      let kop = Object.assign({}, cachedKop);
-      let pesertaList = [...cachedData];
-      let extraTtd = { panitia: cachedPanitia, namaKades: cachedKop.namaKepalaDesa };
+      const kop = Object.assign({}, cachedKop);
+      const pesertaList = (cachedData && cachedData.length > 0)
+        ? cachedData.map(normalisasiItemPeserta_)
+        : [];
+      const extraTtd = {
+        panitia: cachedPanitia.length > 0 ? cachedPanitia : ekstrakPanitiaDariObjek(kop),
+        namaKades: kop.namaKepalaDesa || kop.kepalaDesa || ""
+      };
 
-      if (panitiaPin) {
+      if (pesertaList.length === 0 && panitiaPin) {
         try {
           const detailMap = await ambilRekapAdminLengkapJikaAdaPin(panitiaPin);
-          const dash = await callDesaPost({ action: "getDashboardPanitia", pin: panitiaPin });
-          if (dash && dash.success && dash.laporan) {
-            kop = Object.assign({}, kop, dash.laporan.kop || {});
-            const dashRows = Array.isArray(dash.laporan.data) ? dash.laporan.data : cachedData;
-            pesertaList = dashRows.map(row => {
-              const det = (detailMap && detailMap[String(row.nik).trim()]) || {};
-              return normalisasiItemPeserta_(Object.assign({}, det, row, {
-                detailWawancara: row.detailWawancara || det.detailWawancara,
-                detailKomputer: row.detailKomputer || det.detailKomputer,
-                detailPraktik: row.detailPraktik || det.detailPraktik,
-                detailKadus: row.detailKadus || det.detailKadus
-              }));
-            });
-            const panitiaDash = ekstrakPanitiaDariObjek(dash.laporan);
-            extraTtd = {
-              panitia: panitiaDash.length > 0 ? panitiaDash : ekstrakPanitiaDariObjek(kop),
-              namaKades: dash.laporan.namaKepalaDesa || dash.laporan.namakepaladesa || dash.laporan.namaKades || dash.laporan.kepalaDesa || kop.namaKepalaDesa || ""
+          if (detailMap) {
+            return {
+              kop: Object.assign({}, cachedKop),
+              pesertaList: Object.values(detailMap).map(normalisasiItemPeserta_),
+              extraTtd: {
+                panitia: cachedPanitia.length > 0 ? cachedPanitia : ekstrakPanitiaDariObjek(cachedKop),
+                namaKades: cachedKop.namaKepalaDesa || cachedKop.kepalaDesa || ""
+              }
             };
-          } else if (detailMap) {
-            pesertaList = cachedData.map(normalisasiItemPeserta_);
           }
         } catch (e) {}
       }
+
       return { kop, pesertaList, extraTtd };
     }
 
