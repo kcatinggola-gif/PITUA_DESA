@@ -1397,9 +1397,24 @@
 
     async function kirimDataPraktikKeServer(nik, nama, jabatanPeserta, nFile, nWord, nExcel, rincianAspek, grandTotal, cat, fileData) {
       const btnSimpan = document.getElementById('btnSimpan');
+      const namaInput = (document.getElementById('namaPengujiInput')?.value || "").trim();
+      const unsurInput = (document.getElementById('unsurInput')?.value || "").trim();
       const parts = activePenguji.split(' (');
-      const namaPengujiMurni = parts[0] || activePenguji;
-      const unsurPengujiMurni = parts[1] ? parts[1].replace(/\)$/, '') : "";
+      const namaPengujiMurni = namaInput || (parts[0] || activePenguji);
+      const unsurPengujiMurni = unsurInput || (parts[1] ? parts[1].replace(/\)$/, '') : "");
+      const rubrikJudul = (document.getElementById('subJudulJabatan')?.innerText || activeRubrik?.namaSoal || "").trim();
+
+      const detailKomputer = {
+        namaPenguji: namaPengujiMurni,
+        unsurPenguji: unsurPengujiMurni,
+        rubrikJudul: rubrikJudul,
+        nFile: nFile,
+        nWord: nWord,
+        nExcel: nExcel,
+        rataRata: grandTotal,
+        rincianAspek: rincianAspek,
+        catatan: cat
+      };
 
       try {
         const res = await callDesaApi({
@@ -1408,6 +1423,8 @@
           nik: nik,
           nama: nama,
           jabatan: jabatanPeserta,
+          namaPenguji: namaPengujiMurni,
+          unsurPenguji: unsurPengujiMurni,
           namaJuri: namaPengujiMurni,
           unsurJuri: unsurPengujiMurni,
           nFile: nFile,
@@ -1416,6 +1433,7 @@
           praktik: grandTotal,
           rataRata: grandTotal,
           rincianAspek: rincianAspek,
+          detailKomputer: detailKomputer,
           catatan: cat,
           fileData: fileData
         });
