@@ -823,6 +823,13 @@
       return Number.isFinite(n) ? n : fallback;
     }
 
+    function bersihkanLabelSlotNama_(namaRaw) {
+      return String(namaRaw || "")
+        .replace(/^\s*slot\s*\d+\s*[-–—:]\s*/i, "")
+        .replace(/\s*\(\s*slot\s*\d+\s*\)\s*$/i, "")
+        .trim();
+    }
+
     function normalisasiItemPeserta_(item) {
       const obj = item && typeof item === "object" ? item : {};
       const umum = toNum(obj.umum ?? obj.nilaiUmum, 0);
@@ -996,11 +1003,11 @@
         return obj.panitia
           .map((item, i) => {
             if (typeof item === "string") {
-              const nm = item.trim();
+              const nm = bersihkanLabelSlotNama_(item);
               return nm ? { nomor: i + 1, nama: nm, jabatan: "PANITIA" } : null;
             }
             if (item && typeof item === "object") {
-              const nm = String(item.nama || item.namaLengkap || item.namaPanitia || item.pejabat || "").trim();
+              const nm = bersihkanLabelSlotNama_(item.nama || item.namaLengkap || item.namaPanitia || item.pejabat || "");
               const jb = String(item.jabatan || item.peran || item.posisi || "PANITIA").trim();
               return nm ? { nomor: i + 1, nama: nm, jabatan: jb } : null;
             }
@@ -1011,7 +1018,7 @@
 
       const hasil = [];
       for (let i = 1; i <= 15; i++) {
-        const nama = String(obj[`panitia_nama_${i}`] || obj[`panitiaNama${i}`] || "").trim();
+        const nama = bersihkanLabelSlotNama_(obj[`panitia_nama_${i}`] || obj[`panitiaNama${i}`] || "");
         const jabatan = String(obj[`panitia_jabatan_${i}`] || obj[`panitiaJabatan${i}`] || "").trim();
         if (nama) {
           hasil.push({ nomor: i, nama, jabatan: jabatan || "PANITIA" });
@@ -1077,7 +1084,7 @@
                 <div class="panitia-box">
                   <p style="font-weight: 600;">${escapeHtml(labelJabatan)}</p>
                   <div class="ttd-space"></div>
-                  <span class="ttd-nama">${escapeHtml(p.nama)}</span>
+                  <span class="ttd-nama">${escapeHtml(bersihkanLabelSlotNama_(p.nama))}</span>
                 </div>
               `;
             }).join("")}
@@ -1117,7 +1124,7 @@
 
     function renderTtdPengujiTerpisah_(daftarNama, judulDefault) {
       const list = (Array.isArray(daftarNama) ? daftarNama : [])
-        .map(n => String(n || "").trim())
+        .map(n => bersihkanLabelSlotNama_(n))
         .filter(n => n && n !== "-");
 
       const pengujiList = list.length > 0 ? list : [judulDefault || "Tim Penguji"];
@@ -1523,7 +1530,7 @@
 
         return {
           slotNum: String(obj.slotNum || meta.slotNum || ""),
-          namaPenguji: String(obj.namaPenguji || meta.namaPenguji || ""),
+          namaPenguji: bersihkanLabelSlotNama_(obj.namaPenguji || meta.namaPenguji || ""),
           unsurPenguji: String(obj.unsurPenguji || meta.unsurPenguji || ""),
           indikator: String(obj.indikator || obj.aspek || obj.nama || obj.pertanyaan || judulStandar[idx] || `Aspek ${idx + 1}`).trim(),
           predikat: predikat || "-",
@@ -1538,7 +1545,7 @@
       const slotsNormalized = slotsRaw.map((sl, idx) => {
         const s = sl && typeof sl === "object" ? sl : {};
         const slotNum = String(s.slotNum || (idx + 1));
-        const namaPenguji = String(s.namaPenguji || s.namaJuri || "").trim();
+        const namaPenguji = bersihkanLabelSlotNama_(s.namaPenguji || s.namaJuri || "");
         const unsurPenguji = String(s.unsurPenguji || s.unsurJuri || "PIM Kadus").trim();
         const rincianRaw = parseArrayAman(s.rincianIndikator);
         const scoresRaw = parseArrayAman(s.scores);
@@ -1619,7 +1626,7 @@
       const hasil = [];
       raw.split(/\s*---\s*/).filter(Boolean).forEach(blok => {
         const slotMatch = blok.match(/^\[([^\]]+)\]\s*(.*)$/s);
-        const pewawancara = slotMatch ? slotMatch[1].trim() : "";
+        const pewawancara = slotMatch ? bersihkanLabelSlotNama_(slotMatch[1]) : "";
         const isi = slotMatch ? slotMatch[2].trim() : blok;
         isi.split(/\s*\|\s*(?=Q\d+\s*:)/i).filter(Boolean).forEach((seg, idx) => {
           const m = seg.match(/^(Q\d+\s*:\s*.+?)\s*(?:->|=>)\s*A\s*:\s*(.+)$/is);
@@ -1661,20 +1668,22 @@
             pertanyaan: qClean.teks || `Pertanyaan ${idx + 1}`,
             jawaban: (aClean.teks && aClean.teks !== "-") ? aClean.teks : (cat.jawaban || "-"),
             nilai: scoreVal !== "" && scoreVal !== undefined && scoreVal !== null ? scoreVal : "-",
-            pewawancara: String(obj.penguji || obj.namaPewawancara || cat.pewawancara || "").trim()
+            pewawancara: bersihkanLabelSlotNama_(obj.penguji || obj.namaPewawancara || cat.pewawancara || "")
           });
         });
       } else if (parsedCatatan.length > 0) {
-        list.push(...parsedCatatan);
+        list.push(...parsedCatatan.map(c => Object.assign({}, c, { pewawancara: bersihkanLabelSlotNama_(c.pewawancara) })));
       }
 
       const rata = toNum(det.rataRata !== undefined ? det.rataRata : (peserta.nilaiWawancara ?? peserta.wawancara), 0);
-      const daftarPewawancara = Array.isArray(peserta.daftarPewawancara) && peserta.daftarPewawancara.length > 0
+      const rawPewawancara = Array.isArray(peserta.daftarPewawancara) && peserta.daftarPewawancara.length > 0
         ? peserta.daftarPewawancara
         : String(det.pewawancara || peserta.pewawancara || cachedKop.slotWawancara1 || "Tim Pewawancara")
             .split(/\s*,\s*(?=(?:Slot\s*\d+\s*-|[A-Z][a-z]+\s+[A-Z]))/)
-            .map(s => s.trim())
+            .map(s => bersihkanLabelSlotNama_(s))
             .filter(Boolean);
+
+      const daftarPewawancara = Array.from(new Set(rawPewawancara));
 
       return {
         items: list,
@@ -1708,56 +1717,62 @@
 
       const rows = [];
       kelompok.forEach(grp => {
-        const adaRincian = grp.items.some(it => rincianMap[it.label] !== undefined && rincianMap[it.label] !== "");
-        if (adaRincian) {
-          grp.items.forEach(it => {
-            rows.push({
-              aspek: `${grp.nama} — ${it.label}`,
-              nilai: rincianMap[it.label] ?? "-",
-              panduan: `Bobot Maks: ${it.max}`,
-              isGroup: false
-            });
-          });
-        } else {
+        const subtotalStr = (grp.subtotal !== undefined && grp.subtotal !== "" && grp.subtotal !== null)
+          ? `${grp.subtotal} / ${grp.max}`
+          : `- / ${grp.max}`;
+
+        rows.push({
+          aspek: `${grp.nama} (Bobot Maks: ${grp.max})`,
+          nilai: subtotalStr,
+          panduan: `${grp.items.length} aspek dinilai • ${rubrik.judul}`,
+          isGroup: true
+        });
+
+        grp.items.forEach(it => {
+          const val = rincianMap[it.label];
+          const hasVal = val !== undefined && val !== "" && val !== null;
           rows.push({
-            aspek: grp.nama,
-            nilai: grp.subtotal !== undefined && grp.subtotal !== "" ? grp.subtotal : "-",
-            panduan: `${grp.items.length} aspek rubrik (${rubrik.judul})`,
-            isGroup: true
+            aspek: `• ${it.label}`,
+            nilai: hasVal ? `${val} / ${it.max}` : `- / ${it.max}`,
+            panduan: `Bobot Maks: ${it.max}`,
+            isGroup: false
           });
-        }
+        });
       });
-      return { judul: rubrik.judul, rows };
+
+      return { judul: rubrik.judul, rows, kelompok };
     }
 
     function ekstrakRubrikKomputerDanKadus_(peserta) {
       const detKomp = (peserta && (peserta.detailKomputer || peserta.detailPraktik)) || {};
       const detKadus = (peserta && peserta.detailKadus) || {};
 
-      const rubrikKomputer = bangunRubrikKomputerDariPeserta_(peserta).rows.map(r => ({
+      const rubrikKompObj = bangunRubrikKomputerDariPeserta_(peserta);
+      const rubrikKomputer = rubrikKompObj.rows.map(r => ({
         aspek: r.aspek,
         skor: r.nilai,
-        keterangan: r.panduan
+        keterangan: r.panduan,
+        isGroup: r.isGroup
       }));
 
       const rincianText = String((peserta.praktikDetail && peserta.praktikDetail.rincian) || detKomp.rincian || "").trim();
       const kadusData = ekstrakSlotKadusLengkap_(peserta, detKadus);
       const indikatorKadus = kadusData.allIndikator;
 
-      const pengujiKomp = String(
+      const pengujiKomp = bersihkanLabelSlotNama_(
         detKomp.namaPenguji || detKomp.namaJuri || peserta.pengujiKomputer || (peserta.praktikDetail && peserta.praktikDetail.penguji) || ""
-      ).trim();
+      );
       const pengujiKadus = kadusData.slots
         .map(s => s.namaPenguji ? `${s.namaPenguji}${s.unsurPenguji ? ` (${s.unsurPenguji})` : ""}` : "")
         .filter(Boolean)
-        .join(", ") || String(detKadus.namaPenguji || detKadus.namaJuri || "").trim();
+        .join(", ") || bersihkanLabelSlotNama_(detKadus.namaPenguji || detKadus.namaJuri || "");
 
       const pengujiGabungan = [pengujiKomp, pengujiKadus]
         .filter((v, idx, arr) => v && arr.indexOf(v) === idx)
         .join(" | ") || cachedKop.slot1 || "Tim Penguji";
 
       return {
-        rubrikKomputer, indikatorKadus, slotsKadus: kadusData.slots,
+        rubrikKomputer, kelompokKomputer: rubrikKompObj.kelompok, indikatorKadus, slotsKadus: kadusData.slots,
         catatanKomputer: String(detKomp.catatan || "").trim(),
         catatanKadus: String(detKadus.catatan || peserta.catatanKadus || "").trim(),
         rincianFallback: rincianText, penguji: pengujiGabungan
@@ -1956,11 +1971,42 @@
         if (!slice.length) return;
         const html = slice.map(s => {
           const benar = s.benar === true;
+          const skorSoal = toNum(s.poin ?? s.skor ?? s.nilai, 0);
           const badge = !adaKunci
-            ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-300 font-bold">Menunggu Kunci</span>`
+            ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-300 font-bold">Menunggu Kunci • Skor: ${skorSoal}</span>`
             : (benar
-                ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold">✔ Benar • ${toNum(s.poin, 0)} Poin</span>`
-                : `<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-300 font-bold">✘ Salah • ${toNum(s.poin, 0)} Poin</span>`);
+                ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold">✔ Benar • Skor: ${skorSoal}</span>`
+                : `<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-300 font-bold">✘ Salah • Skor: ${skorSoal}</span>`);
+
+          const opsiEntries = s.opsi ? ["A", "B", "C", "D", "E"].filter(k => s.opsi[k]) : [];
+          const opsiHTML = opsiEntries.length > 0 ? `
+            <div class="space-y-1 mt-1.5">
+              ${opsiEntries.map(huruf => {
+                const isPeserta = s.jawabanPeserta === huruf;
+                const isKunci = adaKunci && s.kunciJawaban === huruf;
+                let cls = "border-slate-200 bg-slate-50 text-slate-800";
+                let tag = "";
+                if (isKunci && isPeserta) {
+                  cls = "border-emerald-400 bg-emerald-50 text-emerald-950 font-semibold";
+                  tag = `<span class="ml-1.5 text-[10px] font-extrabold text-emerald-700">(Kunci &amp; Pilihan Peserta)</span>`;
+                } else if (isKunci) {
+                  cls = "border-emerald-400 bg-emerald-50 text-emerald-950 font-semibold";
+                  tag = `<span class="ml-1.5 text-[10px] font-extrabold text-emerald-700">(Kunci Benar)</span>`;
+                } else if (isPeserta) {
+                  cls = adaKunci
+                    ? "border-rose-400 bg-rose-50 text-rose-950 font-semibold"
+                    : "border-indigo-300 bg-indigo-50 text-indigo-950 font-semibold";
+                  tag = `<span class="ml-1.5 text-[10px] font-extrabold ${adaKunci ? 'text-rose-700' : 'text-indigo-700'}">(Pilihan Peserta)</span>`;
+                }
+                return `<div class="rounded-lg border px-3 py-1.5 ${cls}"><b>${huruf}.</b> ${escapeHtml(s.opsi[huruf])}${tag}</div>`;
+              }).join("")}
+            </div>
+          ` : `
+            <div class="rounded-lg border px-3 py-1.5 ${adaKunci ? (benar ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-rose-300 bg-rose-50 text-rose-900') : 'border-slate-300 bg-slate-50'}">
+              <b>Jawaban Peserta:</b> ${escapeHtml(s.jawabanTeks || s.jawabanPeserta)}
+            </div>
+          `;
+
           return `
             <div class="border border-slate-300 rounded-xl p-3 bg-white space-y-1.5">
               <div class="flex flex-wrap items-center justify-between gap-2 font-bold text-slate-900">
@@ -1968,10 +2014,12 @@
                 ${badge}
               </div>
               <p class="font-medium text-slate-800">${escapeHtml(s.pertanyaan)}</p>
-              <div class="rounded-lg border px-3 py-1.5 ${adaKunci ? (benar ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-rose-300 bg-rose-50 text-rose-900') : 'border-slate-300 bg-slate-50'}">
-                <b>Jawaban Peserta:</b> ${escapeHtml(s.jawabanTeks || s.jawabanPeserta)}
+              ${opsiHTML}
+              <div class="text-slate-700 pt-0.5">
+                <b>Jawaban Peserta:</b> ${escapeHtml(s.jawabanTeks || s.jawabanPeserta)} &bull;
+                <b>Kunci Jawaban:</b> ${escapeHtml(s.kunciTeks || s.kunciJawaban)} &bull;
+                <b>Skor:</b> ${skorSoal}
               </div>
-              <div class="text-slate-700"><b>Kunci Jawaban:</b> ${escapeHtml(s.kunciTeks || s.kunciJawaban)}</div>
             </div>
           `;
         }).join("");
@@ -2216,7 +2264,7 @@
                     <p>Atinggola, 2026</p>
                     <p class="font-bold">Juri Slot ${escapeHtml(s.slotNum)}</p>
                     <br><br>
-                    <p class="border-b border-slate-900 w-40 mx-auto font-bold">${escapeHtml(s.namaPenguji || "-")}</p>
+                    <p class="border-b border-slate-900 w-40 mx-auto font-bold">${escapeHtml(bersihkanLabelSlotNama_(s.namaPenguji) || "-")}</p>
                   </div>
                 `).join("")}
               </div>
@@ -2237,7 +2285,7 @@
         const listSkor = rubrikKomp.rows;
         const rawNilai = det.rataRata !== undefined ? det.rataRata : (peserta.nilaiKomputer ?? peserta.praktik ?? 0);
         const nilaiAngka = toNum(rawNilai, 0);
-        const namaPenguji = det.namaPenguji || det.namaJuri || peserta.pengujiKomputer || (peserta.praktikDetail && peserta.praktikDetail.penguji) || cachedKop.slot1 || "-";
+        const namaPenguji = bersihkanLabelSlotNama_(det.namaPenguji || det.namaJuri || peserta.pengujiKomputer || (peserta.praktikDetail && peserta.praktikDetail.penguji) || cachedKop.slot1 || "-");
         const unsurPenguji = det.unsurPenguji || det.unsurJuri || "-";
 
         document.getElementById("lembarJudul").innerText = "LEMBAR HASIL PENILAIAN KOMPUTER";
@@ -2255,18 +2303,18 @@
               <tr class="bg-slate-200">
                 <th class="border border-slate-400 p-2 text-center w-10">No</th>
                 <th class="border border-slate-400 p-2 text-left">Aspek / Komponen Penilaian</th>
-                <th class="border border-slate-400 p-2 text-center w-24">Nilai</th>
+                <th class="border border-slate-400 p-2 text-center w-28">Bobot / Nilai</th>
               </tr>
             </thead>
             <tbody>
               ${listSkor.map((k, i) => `
-                <tr class="${k.isGroup ? 'bg-slate-50 font-bold' : ''}">
-                  <td class="border border-slate-400 p-2 text-center font-bold">${i + 1}</td>
+                <tr class="${k.isGroup ? 'bg-slate-100 font-bold' : ''}">
+                  <td class="border border-slate-400 p-2 text-center font-bold">${k.isGroup ? (i + 1) : ''}</td>
                   <td class="border border-slate-400 p-2">
-                    <div class="font-semibold">${escapeHtml(k.aspek)}</div>
-                    ${k.panduan ? `<div class="text-[10px] text-slate-600">${escapeHtml(k.panduan)}</div>` : ""}
+                    <div class="${k.isGroup ? 'font-extrabold text-slate-900' : 'font-medium text-slate-800 pl-2'}">${escapeHtml(k.aspek)}</div>
+                    ${k.panduan ? `<div class="text-[10px] text-slate-600 ${k.isGroup ? '' : 'pl-2'}">${escapeHtml(k.panduan)}</div>` : ""}
                   </td>
-                  <td class="border border-slate-400 p-2 text-center font-black">${escapeHtml(k.nilai)}</td>
+                  <td class="border border-slate-400 p-2 text-center ${k.isGroup ? 'font-black text-indigo-900' : 'font-semibold text-slate-700'}">${escapeHtml(k.nilai)}</td>
                 </tr>
               `).join("")}
             </tbody>
@@ -2279,7 +2327,7 @@
           </table>
           <div class="border border-slate-300 rounded-xl p-3 bg-slate-50"><b>Catatan:</b> ${escapeHtml(det.catatan || "-")}</div>
         `;
-        const daftarPengujiKomp = String(namaPenguji || "").split(/\s*\|\s*|\s*,\s*(?=[A-Z])/).map(s => s.trim()).filter(Boolean);
+        const daftarPengujiKomp = String(namaPenguji || "").split(/\s*\|\s*|\s*,\s*(?=[A-Z])/).map(s => bersihkanLabelSlotNama_(s)).filter(Boolean);
         document.getElementById("lembarTandaTangan").innerHTML = renderTtdPengujiTerpisah_(daftarPengujiKomp, "Penguji Komputer");
         return;
       }
@@ -2489,6 +2537,8 @@
             .badge-komp { display: inline-block; background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; font-weight: bold; font-size: 8.5px; padding: 1px 5px; border-radius: 3px; text-transform: uppercase; margin-bottom: 3px; }
             .rincian-list { margin: 3px 0 4px 14px; padding: 0; }
             .rincian-list li { margin-bottom: 2px; }
+            .rubrik-grp { font-weight: bold; margin-top: 4px; color: #0f172a; }
+            .rubrik-sub { margin: 1px 0 3px 14px; padding: 0; font-size: 9px; color: #334155; }
           </style>
         </head>
         <body>
@@ -2549,15 +2599,24 @@
           pengujiPraktikText = praktikInfo.penguji;
           const bagianHTML = [];
 
-          if (praktikInfo.rubrikKomputer.length > 0) {
+          if (praktikInfo.kelompokKomputer && praktikInfo.kelompokKomputer.length > 0) {
+            const grpHTML = praktikInfo.kelompokKomputer.map(grp => {
+              const subText = (grp.subtotal !== undefined && grp.subtotal !== "" && grp.subtotal !== null)
+                ? `${grp.subtotal} / ${grp.max}`
+                : `- / ${grp.max}`;
+              const itemsHTML = (grp.items || []).map(it =>
+                `<li>${escapeHtml(it.label)} <b>(Bobot Maks: ${escapeHtml(it.max)})</b></li>`
+              ).join("");
+              return `
+                <div class="rubrik-grp">${escapeHtml(grp.nama)} — Nilai: ${escapeHtml(subText)}</div>
+                <ul class="rubrik-sub">${itemsHTML}</ul>
+              `;
+            }).join("");
+
             bagianHTML.push(`
               <div style="margin-bottom: 5px;">
                 <span class="badge-komp">RUBRIK PENILAIAN KOMPUTER</span>
-                <ol class="rincian-list">
-                  ${praktikInfo.rubrikKomputer.map(rk => `
-                    <li><b>${escapeHtml(rk.aspek)}:</b> Skor <b>${escapeHtml(rk.skor)}</b>${rk.keterangan ? ` (${escapeHtml(rk.keterangan)})` : ""}</li>
-                  `).join("")}
-                </ol>
+                ${grpHTML}
                 ${praktikInfo.catatanKomputer ? `<div style="font-size:9px; color:#334155;"><i>Catatan Komputer: ${escapeHtml(praktikInfo.catatanKomputer)}</i></div>` : ""}
               </div>
             `);
