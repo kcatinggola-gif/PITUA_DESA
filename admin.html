@@ -283,6 +283,11 @@
             Gerbang Utama
           </a>
 
+          <a href="./review-peserta.html"
+            class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-extrabold border border-amber-300 transition">
+            Review Peserta &amp; CAT
+          </a>
+
           <button type="button" onclick="loadData(true)"
             class="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg shadow-indigo-600/30 transition transform active:scale-95 flex items-center space-x-1.5 border border-indigo-400/30">
             <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -519,7 +524,7 @@
             <th class="py-3.5 px-2 text-center font-semibold w-[10%]" id="headerPraktik">KOMPUTER (30%)</th>
             <th class="py-3.5 px-2 text-center font-semibold w-[10%]">WAWANCARA (15%)</th>
             <th class="py-3.5 px-2 text-center font-bold text-amber-300 w-[10%]">NILAI AKHIR TOTAL</th>
-            <th class="py-3.5 px-3 text-center font-bold text-amber-300 w-[24%]">LEMBAR CETAK &amp; REVIEW</th>
+            <th class="py-3.5 px-3 text-center font-bold text-amber-300 w-[24%]">LEMBAR CETAK</th>
           </tr>
         </thead>
       </table>
@@ -574,6 +579,7 @@
     const DESA_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxcyJOvDp7RgPQukCq88JDpHaD4yeEArJVW0kSKBYrMiNpAjf6KF9pwLHqgTgiu6nGGtA/exec";
     const DESA_SPREADSHEET_ID = "1P-QtaKkFVenETom_8d4c2V2yd2NoplSeSQJiAiQ44TQ";
     const DESA_SPREADSHEET_URL = `https://docs.google.com/spreadsheets/d/${DESA_SPREADSHEET_ID}/edit?gid=1751266440#gid=1751266440`;
+    const REVIEW_PESERTA_URL = "./review-peserta.html";
     const THEME_STORAGE_KEY = "PITUA_LOGIN_THEME";
     const ADMIN_CACHE_KEY = "PITUA_ADMIN_CACHE_V1";
 
@@ -597,9 +603,6 @@
     let isScrollPaused = false;
     let sudahCobaBacaSheetKonfig = false;
     let isLoadingData = false;
-
-    const REVIEW_SOAL_CACHE_ = new Map();
-    let KUNCI_SOAL_GVIZ_CACHE_ = null;
 
     const BANK_RUBRIK_KOMPUTER_ADMIN_ = {
       sekdes: {
@@ -878,6 +881,26 @@
 
     function tutupLembarModal() {
       document.getElementById("lembarModal").classList.add("hidden");
+    }
+
+    function bukaHalamanReviewPeserta(peserta) {
+      const params = new URLSearchParams();
+      if (peserta && peserta.nik) params.set("nik", String(peserta.nik).trim());
+      if (peserta && peserta.nama) params.set("nama", String(peserta.nama).trim());
+      if (peserta && peserta.jabatan) params.set("jabatan", String(peserta.jabatan).trim());
+      params.set("mode", "review");
+
+      try {
+        sessionStorage.setItem("PITUA_REVIEW_TARGET", JSON.stringify({
+          nik: peserta?.nik || "",
+          nama: peserta?.nama || "",
+          jabatan: peserta?.jabatan || "",
+          ts: Date.now()
+        }));
+      } catch (e) {}
+
+      const targetUrl = `${REVIEW_PESERTA_URL}?${params.toString()}`;
+      window.open(targetUrl, "_blank", "noopener");
     }
 
     function hitungSalahFallback_(rawSalah, benar, totalSoalBlok) {
@@ -1374,12 +1397,8 @@
                   ${isKadusRow ? 'PIM Kadus' : 'Komputer'}
                 </button>
                 <button type="button" onclick="bukaLembarKomponen('${encodedNik}', '${isKadusRow ? 'KOMPUTER' : 'KADUS'}')"
-                  class="bg-slate-700 hover:bg-slate-600 text-slate-100 text-[11px] font-semibold px-2 py-1 rounded-lg transition border border-white/10 truncate">
+                  class="col-span-2 bg-slate-700 hover:bg-slate-600 text-slate-100 text-[11px] font-semibold px-2 py-1 rounded-lg transition border border-white/10 truncate">
                   ${isKadusRow ? 'Komputer' : 'PIM Kadus'}
-                </button>
-                <button type="button" onclick="bukaLembarKomponen('${encodedNik}', 'JAWABAN_UJIAN')"
-                  class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold px-2 py-1 rounded-lg transition shadow truncate">
-                  Review Soal
                 </button>
               </div>
             </td>
@@ -1413,8 +1432,6 @@
       if (isManual) {
         try {
           sessionStorage.removeItem(ADMIN_CACHE_KEY);
-          REVIEW_SOAL_CACHE_.clear();
-          KUNCI_SOAL_GVIZ_CACHE_ = null;
         } catch (e) {}
       }
 
@@ -1989,235 +2006,6 @@
       `;
     }
 
-    async function muatKunciSoalDariSheetGviz_() {
-      if (KUNCI_SOAL_GVIZ_CACHE_) return KUNCI_SOAL_GVIZ_CACHE_;
-      const map = new Map();
-      for (const sheetName of ["Soal", "Bank_Soal", "Soal_Ujian"]) {
-        try {
-          const url = `https://docs.google.com/spreadsheets/d/${DESA_SPREADSHEET_ID}/gviz/tq?sheet=${encodeURIComponent(sheetName)}&tqx=out:json&_=${Date.now()}`;
-          const res = await fetch(url, { cache: "no-store" });
-          if (!res.ok) continue;
-          const txt = await res.text();
-          const m = txt.match(/google\.visualization\.Query\.setResponse\((.*)\);?\s*$/s);
-          if (!m) continue;
-          const table = JSON.parse(m[1]).table;
-          const cols = (table.cols || []).map(c => String(c.label || "").toLowerCase().trim());
-          const idxId = cols.findIndex(c => c.includes("id") || c.includes("kode") || c.includes("no"));
-          const idxKat = cols.findIndex(c => c.includes("kategori") || c.includes("jenis") || c.includes("mapel"));
-          const idxKunci = cols.findIndex(c => c.includes("kunci") || c.includes("jawaban_benar") || c.includes("key"));
-          if (idxKunci === -1) continue;
-          (table.rows || []).forEach(r => {
-            const c = r.c || [];
-            const kunci = String((c[idxKunci] && c[idxKunci].v) ?? "").trim().toUpperCase();
-            if (!kunci) return;
-            const kat = idxKat >= 0 ? String((c[idxKat] && c[idxKat].v) ?? "").trim().toLowerCase() : "";
-            const no = idxId >= 0 ? String((c[idxId] && c[idxId].v) ?? "").trim() : "";
-            if (no) {
-              map.set(`${kat}|${no}`, kunci);
-              map.set(no, kunci);
-            }
-          });
-          if (map.size > 0) break;
-        } catch (e) {}
-      }
-      KUNCI_SOAL_GVIZ_CACHE_ = map;
-      return map;
-    }
-
-    function normalisasiReviewSoal(raw) {
-      let data = raw;
-      if (typeof data === "string") {
-        const trimmed = data.trim();
-        if (!trimmed) return [];
-        try { data = JSON.parse(trimmed); } catch (e) { return []; }
-      }
-
-      if (data && typeof data === "object" && !Array.isArray(data)) {
-        const umumList = parseArrayAman(data.umum ?? data.tesUmum ?? data.soalUmum ?? []);
-        const adminList = parseArrayAman(data.admin ?? data.administrasi ?? data.soalAdmin ?? []);
-        data = [
-          ...umumList.map((x, idx) => Object.assign({ kategori: "Tes Umum", nomor: idx + 1 }, x)),
-          ...adminList.map((x, idx) => Object.assign({ kategori: "Administrasi", nomor: 50 + idx + 1 }, x))
-        ];
-      }
-      if (!Array.isArray(data)) return [];
-
-      const ambilTeks = (...vals) => {
-        for (const v of vals) {
-          const s = String(v ?? "").trim();
-          if (s && s !== "null" && s !== "undefined") return s;
-        }
-        return "";
-      };
-
-      const mapped = data.map((s, idx) => {
-        const item = s && typeof s === "object" ? s : {};
-        const rawNo = toNum(item.nomor ?? item.no, idx + 1);
-        const katRaw = ambilTeks(item.kategori, item.jenisTes, item.mapel, "");
-        const isAdmin = /admin/i.test(katRaw) || (!katRaw && rawNo > 50);
-        const kategori = katRaw || (isAdmin ? "Administrasi" : "Tes Umum");
-
-        const jawabanPeserta = ambilTeks(item.jawabanPeserta, item.jawaban_peserta, item.jawaban, item.pilihanPeserta, item.jawabanUser, "-").toUpperCase();
-        const kunciJawaban = ambilTeks(item.kunciJawaban, item.kunci_jawaban, item.kunci, item.kunci_benar, item.jawabanBenar, item.jawaban_benar, item.kunciBenar, item.key, "-").toUpperCase();
-        const pertanyaan = ambilTeks(item.pertanyaan, item.soal, item.teksSoal, item.teks_soal, item.teks, item.uraian, item.question, "-");
-
-        const opsiRaw = item.opsi || item.pilihan || null;
-        const opsi = {
-          A: ambilTeks(opsiRaw?.A, opsiRaw?.a, item.opsiA, item.opsi_a, item.pilihanA, item.a),
-          B: ambilTeks(opsiRaw?.B, opsiRaw?.b, item.opsiB, item.opsi_b, item.pilihanB, item.b),
-          C: ambilTeks(opsiRaw?.C, opsiRaw?.c, item.opsiC, item.opsi_c, item.pilihanC, item.c),
-          D: ambilTeks(opsiRaw?.D, opsiRaw?.d, item.opsiD, item.opsi_d, item.pilihanD, item.d),
-          E: ambilTeks(opsiRaw?.E, opsiRaw?.e, item.opsiE, item.opsi_e, item.pilihanE, item.e)
-        };
-        const adaOpsi = Object.values(opsi).some(Boolean);
-
-        const poin = toNum(item.poin ?? item.skor ?? item.nilai, 0);
-        const benar = typeof item.benar === "boolean"
-          ? item.benar
-          : (jawabanPeserta !== "-" && kunciJawaban !== "-" ? jawabanPeserta === kunciJawaban : poin > 0);
-
-        return {
-          nomor: rawNo,
-          _groupOrder: isAdmin ? 2 : 1,
-          kategori,
-          pertanyaan,
-          opsi: adaOpsi ? opsi : null,
-          jawabanPeserta,
-          jawabanTeks: ambilTeks(item.jawabanTeks, item.jawaban_teks, (adaOpsi && opsi[jawabanPeserta]) ? `${jawabanPeserta}. ${opsi[jawabanPeserta]}` : "", jawabanPeserta),
-          kunciJawaban,
-          kunciTeks: ambilTeks(item.kunciTeks, item.kunci_teks, (adaOpsi && opsi[kunciJawaban]) ? `${kunciJawaban}. ${opsi[kunciJawaban]}` : "", kunciJawaban),
-          poin,
-          benar
-        };
-      });
-
-      return mapped.sort((a, b) => (a._groupOrder - b._groupOrder) || (a.nomor - b.nomor));
-    }
-
-    async function ambilReviewSoalDariBackend(peserta) {
-      const cacheKey = String(peserta.nik || peserta.nama || "").trim();
-      if (cacheKey && REVIEW_SOAL_CACHE_.has(cacheKey)) return REVIEW_SOAL_CACHE_.get(cacheKey);
-
-      let hasil = [];
-      for (const val of [peserta.reviewSoal, peserta.detailJawaban, peserta.jawabanDetail, peserta.soalReview, peserta.detailSoal, peserta.rincianJawaban, peserta.jawabanUmumAdmin]) {
-        const parsed = normalisasiReviewSoal(val);
-        if (parsed.length > 0) { hasil = parsed; break; }
-      }
-
-      if (hasil.length === 0 && DESA_WEBAPP_URL && DESA_WEBAPP_URL.indexOf("TEMPEL_") !== 0) {
-        const nik = encodeURIComponent(String(peserta.nik || "").trim());
-        const nama = encodeURIComponent(String(peserta.nama || "").trim());
-        for (const act of ["getReviewPeserta", "getReviewJawaban", "getDetailJawaban", "getJawabanPeserta"]) {
-          try {
-            const resp = await fetch(`${DESA_WEBAPP_URL}?action=${act}&nik=${nik}&nama=${nama}&_t=${Date.now()}`, { cache: "no-store" });
-            if (!resp.ok) continue;
-            const json = await resp.json();
-            const sumber = json?.reviewSoal ?? json?.items ?? json?.detailJawaban ?? json?.jawabanDetail ?? json?.soalReview ?? json?.data ?? json;
-            const parsed = normalisasiReviewSoal(sumber);
-            if (parsed.length > 0) { hasil = parsed; break; }
-          } catch (e) {}
-        }
-      }
-
-      if (hasil.length > 0 && hasil.every(s => !s.kunciJawaban || s.kunciJawaban === "-")) {
-        const kunciMap = await muatKunciSoalDariSheetGviz_();
-        hasil = hasil.map(s => {
-          const katKey = `${String(s.kategori || "").toLowerCase()}|${s.nomor}`;
-          const kunci = kunciMap.get(katKey) || kunciMap.get(String(s.nomor)) || "-";
-          const kunciTeks = (s.opsi && kunci !== "-" && s.opsi[kunci]) ? `${kunci}. ${s.opsi[kunci]}` : kunci;
-          const benar = kunci !== "-" && s.jawabanPeserta !== "-" ? s.jawabanPeserta === kunci : s.benar;
-          return Object.assign({}, s, { kunciJawaban: kunci, kunciTeks, benar });
-        });
-      }
-
-      if (cacheKey && hasil.length > 0) REVIEW_SOAL_CACHE_.set(cacheKey, hasil);
-      return hasil;
-    }
-
-    function renderReviewSoalBertahap_(container, soalArr, umum, adminNilai) {
-      const adaKunci = soalArr.some(s => s.kunciJawaban && s.kunciJawaban !== "-");
-      const totalBenar = adaKunci ? soalArr.filter(s => s.benar).length : 0;
-      const totalSalah = adaKunci ? (soalArr.length - totalBenar) : 0;
-
-      container.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-semibold">
-          <span>Total Soal Ditampilkan: <b>${soalArr.length}</b></span>
-          ${adaKunci
-            ? `<span class="text-emerald-700">Benar: <b>${totalBenar}</b></span><span class="text-rose-700">Salah: <b>${totalSalah}</b></span>`
-            : `<span class="text-amber-700">Kunci jawaban belum tersedia dari bank soal (Nilai rekap tersimpan: Umum <b>${umum}</b> • Admin <b>${adminNilai}</b>)</span>`
-          }
-        </div>
-        <div id="reviewSoalListChunk" class="space-y-2.5"></div>
-      `;
-
-      const listEl = document.getElementById("reviewSoalListChunk");
-      let idx = 0;
-      const chunkSize = 25;
-
-      function renderChunk() {
-        const slice = soalArr.slice(idx, idx + chunkSize);
-        if (!slice.length) return;
-        const html = slice.map(s => {
-          const benar = s.benar === true;
-          const skorSoal = toNum(s.poin ?? s.skor ?? s.nilai, 0);
-          const badge = !adaKunci
-            ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-300 font-bold">Menunggu Kunci • Skor: ${skorSoal}</span>`
-            : (benar
-                ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold">✔ Benar • Skor: ${skorSoal}</span>`
-                : `<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-300 font-bold">✘ Salah • Skor: ${skorSoal}</span>`);
-
-          const opsiEntries = s.opsi ? ["A", "B", "C", "D", "E"].filter(k => s.opsi[k]) : [];
-          const opsiHTML = opsiEntries.length > 0 ? `
-            <div class="space-y-1 mt-1.5">
-              ${opsiEntries.map(huruf => {
-                const isPeserta = s.jawabanPeserta === huruf;
-                const isKunci = adaKunci && s.kunciJawaban === huruf;
-                let cls = "border-slate-200 bg-slate-50 text-slate-800";
-                let tag = "";
-                if (isKunci && isPeserta) {
-                  cls = "border-emerald-400 bg-emerald-50 text-emerald-950 font-semibold";
-                  tag = `<span class="ml-1.5 text-[10px] font-extrabold text-emerald-700">(Kunci &amp; Pilihan Peserta)</span>`;
-                } else if (isKunci) {
-                  cls = "border-emerald-400 bg-emerald-50 text-emerald-950 font-semibold";
-                  tag = `<span class="ml-1.5 text-[10px] font-extrabold text-emerald-700">(Kunci Benar)</span>`;
-                } else if (isPeserta) {
-                  cls = adaKunci
-                    ? "border-rose-400 bg-rose-50 text-rose-950 font-semibold"
-                    : "border-indigo-300 bg-indigo-50 text-indigo-950 font-semibold";
-                  tag = `<span class="ml-1.5 text-[10px] font-extrabold ${adaKunci ? 'text-rose-700' : 'text-indigo-700'}">(Pilihan Peserta)</span>`;
-                }
-                return `<div class="rounded-lg border px-3 py-1.5 ${cls}"><b>${huruf}.</b> ${escapeHtml(s.opsi[huruf])}${tag}</div>`;
-              }).join("")}
-            </div>
-          ` : `
-            <div class="rounded-lg border px-3 py-1.5 ${adaKunci ? (benar ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-rose-300 bg-rose-50 text-rose-900') : 'border-slate-300 bg-slate-50'}">
-              <b>Jawaban Peserta:</b> ${escapeHtml(s.jawabanTeks || s.jawabanPeserta)}
-            </div>
-          `;
-
-          return `
-            <div class="border border-slate-300 rounded-xl p-3 bg-white space-y-1.5">
-              <div class="flex flex-wrap items-center justify-between gap-2 font-bold text-slate-900">
-                <span>No. ${escapeHtml(s.nomor)} • <span class="text-indigo-700">${escapeHtml(s.kategori)}</span></span>
-                ${badge}
-              </div>
-              <p class="font-medium text-slate-800">${escapeHtml(s.pertanyaan)}</p>
-              ${opsiHTML}
-              <div class="text-slate-700 pt-0.5">
-                <b>Jawaban Peserta:</b> ${escapeHtml(s.jawabanTeks || s.jawabanPeserta)} &bull;
-                <b>Kunci Jawaban:</b> ${escapeHtml(s.kunciTeks || s.kunciJawaban)} &bull;
-                <b>Skor:</b> ${skorSoal}
-              </div>
-            </div>
-          `;
-        }).join("");
-        listEl.insertAdjacentHTML("beforeend", html);
-        idx += chunkSize;
-        if (idx < soalArr.length) requestAnimationFrame(renderChunk);
-      }
-      requestAnimationFrame(renderChunk);
-    }
-
     async function bukaLembarKomponen(encodedKey, jenis) {
       await muatKonfigurasiSheetLangsungJikaPerlu();
       sinkronLogoKop();
@@ -2235,6 +2023,11 @@
       }
 
       if (!peserta) return;
+
+      if (jenis === "JAWABAN_UJIAN") {
+        bukaHalamanReviewPeserta(peserta);
+        return;
+      }
 
       const tglCetak = new Date().toLocaleDateString("id-ID");
       const namaDesa = String(cachedKop.desa || "PEMERINTAH DESA").trim().toUpperCase();
@@ -2517,34 +2310,6 @@
           <div class="border border-slate-300 rounded-xl p-3 bg-slate-50"><b>Catatan:</b> ${escapeHtml(det.catatan || peserta.catatanKomputer || "-")}</div>
         `;
         document.getElementById("lembarTandaTangan").innerHTML = renderTtdPengujiTerpisah_(pengujiInfo.daftar, "Penguji Komputer");
-        return;
-      }
-
-      const umum = toNum(peserta.nilaiUmum ?? peserta.umum, 0);
-      const adminNilai = toNum(peserta.nilaiAdmin ?? peserta.admin, 0);
-
-      document.getElementById("lembarJudul").innerText = "LEMBAR REVIEW JAWABAN TES UMUM & ADMINISTRASI";
-      document.getElementById("lembarSubJudul").innerText = `Nilai Tes Umum: ${umum} • Nilai Administrasi: ${adminNilai}`;
-      document.getElementById("lembarIdentitas").innerHTML = `
-        <div><b>Nama Peserta:</b> ${escapeHtml(peserta.nama || "-")}</div>
-        <div><b>NIK:</b> ${escapeHtml(peserta.nik || "-")}</div>
-        <div><b>Jabatan:</b> ${escapeHtml(peserta.jabatan || "-")}</div>
-        <div><b>Tanggal Cetak:</b> ${escapeHtml(tglCetak)}</div>
-      `;
-      const kontenEl = document.getElementById("lembarKontenUtama");
-      kontenEl.innerHTML = `<div class="border border-slate-300 rounded-xl p-3 bg-slate-50 text-slate-600">Memuat rincian jawaban soal...</div>`;
-      document.getElementById("lembarTandaTangan").innerHTML = "";
-
-      const soalArr = await ambilReviewSoalDariBackend(peserta);
-      if (soalArr.length > 0) {
-        renderReviewSoalBertahap_(kontenEl, soalArr, umum, adminNilai);
-      } else {
-        kontenEl.innerHTML = `
-          <div class="border border-slate-300 rounded-xl p-3 bg-slate-50 space-y-1">
-            <div class="font-semibold text-slate-800">Rincian jawaban soal belum tersedia untuk peserta ini.</div>
-            <div class="text-slate-600">Ringkasan skor tersimpan: Tes Umum = <b>${umum}</b>, Administrasi = <b>${adminNilai}</b>.</div>
-          </div>
-        `;
       }
     }
 
@@ -2648,7 +2413,7 @@
           preserveIdentityAndToken: true
         });
         if (res && res.success) {
-          try { sessionStorage.removeItem(ADMIN_CACHE_KEY); REVIEW_SOAL_CACHE_.clear(); } catch (e) {}
+          try { sessionStorage.removeItem(ADMIN_CACHE_KEY); } catch (e) {}
           alert(res.message);
           await loadData(true);
         } else {
