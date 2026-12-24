@@ -830,6 +830,31 @@
         .trim();
     }
 
+    function parseObjekAman_(raw) {
+      if (!raw) return {};
+      if (typeof raw === "object" && !Array.isArray(raw)) return raw;
+      if (typeof raw === "string") {
+        const s = raw.trim();
+        if (!s) return {};
+        try {
+          const p = JSON.parse(s);
+          return (p && typeof p === "object" && !Array.isArray(p)) ? p : {};
+        } catch (e) {
+          return {};
+        }
+      }
+      return {};
+    }
+
+    function normalisasiKunciAspek_(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/^\d+[\).\s-]*/, "")
+        .replace(/\(bobot.*?\)/gi, "")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+
     function normalisasiItemPeserta_(item) {
       const obj = item && typeof item === "object" ? item : {};
       const umum = toNum(obj.umum ?? obj.nilaiUmum, 0);
@@ -1704,37 +1729,165 @@
       return BANK_RUBRIK_KOMPUTER_ADMIN_.pemerintahan;
     }
 
+    function ekstrakNamaPengujiKomputer_(peserta) {
+      const p = peserta || {};
+      const detKomp = parseObjekAman_(p.detailKomputer);
+      const detPrak = parseObjekAman_(p.detailPraktik);
+      const prakDet = parseObjekAman_(p.praktikDetail);
+      const detKadus = parseObjekAman_(p.detailKadus);
+
+      const kandidat = [
+        detKomp.namaPenguji, detKomp.penguji, detKomp.timPenguji, detKomp.namaJuri, detKomp.loginPenguji, detKomp.userPenguji, detKomp.evaluator,
+        detPrak.namaPenguji, detPrak.penguji, detPrak.timPenguji, detPrak.namaJuri,
+        prakDet.penguji, prakDet.namaPenguji, prakDet.timPenguji,
+        p.pengujiKomputer, p.timPengujiKomputer, p.namaPengujiKomputer, p.penguji, p.namaPenguji, p.namaJuri, p.timPenguji,
+        detKadus.namaPenguji, detKadus.namaJuri
+      ];
+
+      const list = [];
+      kandidat.forEach(raw => {
+        if (Array.isArray(raw)) {
+          raw.forEach(v => {
+            const nm = bersihkanLabelSlotNama_(typeof v === "object" ? (v.nama || v.namaPenguji || "") : v);
+            if (nm && nm !== "-" && !list.includes(nm)) list.push(nm);
+          });
+        } else {
+          String(raw || "")
+            .split(/\s*\|\s*|\s*;\s*|\s*,\s*(?=[A-Z])/)
+            .map(s => bersihkanLabelSlotNama_(s))
+            .filter(Boolean)
+            .forEach(nm => {
+              if (nm !== "-" && !list.includes(nm)) list.push(nm);
+            });
+        }
+      });
+
+      return {
+        teks: list.length > 0 ? list.join(", ") : "Tim Penguji",
+        daftar: list
+      };
+    }
+
+    function ambilRincianAspekKomputer_(peserta) {
+      const p = peserta || {};
+      const detKomp = parseObjekAman_(p.detailKomputer);
+      const detPrak = parseObjekAman_(p.detailPraktik);
+      const prakDet = parseObjekAman_(p.praktikDetail);
+
+      const mapHasil = {};
+      const sumberMap = [
+        p.rincianAspek, p.nilaiAspek, p.skorAspek, p.rubrikAspek, p.detailAspek,
+        detKomp.rincianAspek, detKomp.nilaiAspek, detKomp.skorAspek, detKomp.rubrik, detKomp.aspek,
+        detPrak.rincianAspek, detPrak.nilaiAspek, detPrak.skorAspek, detPrak.rubrik,
+        prakDet.rincianAspek, prakDet.nilaiAspek, prakDet.skorAspek
+      ];
+
+      sumberMap.forEach(src => {
+        const obj = parseObjekAman_(src);
+        Object.entries(obj).forEach(([k, v]) => {
+          if (v === undefined || v === null || v === "") return;
+          const skor = (typeof v === "object") ? (v.skor ?? v.nilai ?? v.poin) : v;
+          if (skor === undefined || skor === null || skor === "") return;
+          mapHasil[k] = skor;
+          mapHasil[normalisasiKunciAspek_(k)] = skor;
+        });
+      });
+
+      const sumberArr = [
+        ...parseArrayAman(p.rincianKomputer),
+        ...parseArrayAman(detKomp.rincian),
+        ...parseArrayAman(detKomp.items),
+        ...parseArrayAman(detPrak.rincian),
+        ...parseArrayAman(detPrak.items)
+      ];
+
+      sumberArr.forEach(it => {
+        if (!it || typeof it !== "object") return;
+        const label = it.label || it.aspek || it.nama || it.indikator || "";
+        const skor = it.skor ?? it.nilai ?? it.poin;
+        if (label && skor !== undefined && skor !== null && skor !== "") {
+          mapHasil[label] = skor;
+          mapHasil[normalisasiKunciAspek_(label)] = skor;
+        }
+      });
+
+      return mapHasil;
+    }
+
+    function cariSkorAspek_(mapHasil, labelAspek) {
+      if (!mapHasil) return null;
+      if (mapHasil[labelAspek] !== undefined) return mapHasil[labelAspek];
+      const normTarget = normalisasiKunciAspek_(labelAspek);
+      if (mapHasil[normTarget] !== undefined) return mapHasil[normTarget];
+
+      for (const [k, v] of Object.entries(mapHasil)) {
+        const nk = normalisasiKunciAspek_(k);
+        if (!nk) continue;
+        if (nk === normTarget || nk.includes(normTarget) || normTarget.includes(nk)) {
+          return v;
+        }
+      }
+      return null;
+    }
+
     function bangunRubrikKomputerDariPeserta_(peserta) {
-      const det = (peserta && (peserta.detailKomputer || peserta.detailPraktik)) || {};
-      const rincianMap = det.rincianAspek || peserta.rincianAspek || {};
-      const rubrik = getBankRubrikKomputerByJabatan_(peserta && peserta.jabatan);
+      const p = peserta || {};
+      const detKomp = parseObjekAman_(p.detailKomputer);
+      const detPrak = parseObjekAman_(p.detailPraktik);
+      const prakDet = parseObjekAman_(p.praktikDetail);
+      const rincianMap = ambilRincianAspekKomputer_(p);
+      const rubrik = getBankRubrikKomputerByJabatan_(p.jabatan);
+
+      const ambilSub = (...vals) => {
+        for (const v of vals) {
+          if (v !== undefined && v !== null && v !== "" && Number.isFinite(Number(v))) return Number(v);
+        }
+        return null;
+      };
 
       const kelompok = [
-        { nama: "1. Pengelolaan File & Waktu", max: 20, items: rubrik.group1, subtotal: det.nFile ?? peserta.nFile },
-        { nama: "2. Komputer Microsoft Word", max: 40, items: rubrik.group2, subtotal: det.nWord ?? peserta.nWord },
-        { nama: "3. Komputer Microsoft Excel", max: 40, items: rubrik.group3, subtotal: det.nExcel ?? peserta.nExcel }
+        {
+          nama: "1. Pengelolaan File & Waktu",
+          max: 20,
+          items: rubrik.group1,
+          subtotal: ambilSub(p.nFile, detKomp.nFile, detPrak.nFile, prakDet.nFile, detKomp.nilaiFile)
+        },
+        {
+          nama: "2. Komputer Microsoft Word",
+          max: 40,
+          items: rubrik.group2,
+          subtotal: ambilSub(p.nWord, detKomp.nWord, detPrak.nWord, prakDet.nWord, detKomp.nilaiWord)
+        },
+        {
+          nama: "3. Komputer Microsoft Excel",
+          max: 40,
+          items: rubrik.group3,
+          subtotal: ambilSub(p.nExcel, detKomp.nExcel, detPrak.nExcel, prakDet.nExcel, detKomp.nilaiExcel)
+        }
       ];
 
       const rows = [];
       kelompok.forEach(grp => {
-        const subtotalStr = (grp.subtotal !== undefined && grp.subtotal !== "" && grp.subtotal !== null)
-          ? `${grp.subtotal} / ${grp.max}`
-          : `- / ${grp.max}`;
+        const subtotalStr = grp.subtotal !== null ? `${grp.subtotal} / ${grp.max}` : `- / ${grp.max}`;
 
         rows.push({
           aspek: `${grp.nama} (Bobot Maks: ${grp.max})`,
           nilai: subtotalStr,
+          skorAngka: grp.subtotal,
+          maxAngka: grp.max,
           panduan: `${grp.items.length} aspek dinilai • ${rubrik.judul}`,
           isGroup: true
         });
 
         grp.items.forEach(it => {
-          const val = rincianMap[it.label];
-          const hasVal = val !== undefined && val !== "" && val !== null;
+          const val = cariSkorAspek_(rincianMap, it.label);
+          const hasVal = val !== null && val !== undefined && val !== "";
           rows.push({
             aspek: `• ${it.label}`,
             nilai: hasVal ? `${val} / ${it.max}` : `- / ${it.max}`,
-            panduan: `Bobot Maks: ${it.max}`,
+            skorAngka: hasVal ? toNum(val, 0) : null,
+            maxAngka: it.max,
+            panduan: hasVal ? `Diperoleh: ${val} dari Bobot Maks: ${it.max}` : `Bobot Maks: ${it.max} (belum terinci di sheet)`,
             isGroup: false
           });
         });
@@ -1744,8 +1897,8 @@
     }
 
     function ekstrakRubrikKomputerDanKadus_(peserta) {
-      const detKomp = (peserta && (peserta.detailKomputer || peserta.detailPraktik)) || {};
-      const detKadus = (peserta && peserta.detailKadus) || {};
+      const detKomp = parseObjekAman_(peserta && peserta.detailKomputer);
+      const detKadus = parseObjekAman_(peserta && peserta.detailKadus);
 
       const rubrikKompObj = bangunRubrikKomputerDariPeserta_(peserta);
       const rubrikKomputer = rubrikKompObj.rows.map(r => ({
@@ -1759,23 +1912,27 @@
       const kadusData = ekstrakSlotKadusLengkap_(peserta, detKadus);
       const indikatorKadus = kadusData.allIndikator;
 
-      const pengujiKomp = bersihkanLabelSlotNama_(
-        detKomp.namaPenguji || detKomp.namaJuri || peserta.pengujiKomputer || (peserta.praktikDetail && peserta.praktikDetail.penguji) || ""
-      );
+      const pengujiKompInfo = ekstrakNamaPengujiKomputer_(peserta);
+      const pengujiKomp = pengujiKompInfo.teks;
       const pengujiKadus = kadusData.slots
         .map(s => s.namaPenguji ? `${s.namaPenguji}${s.unsurPenguji ? ` (${s.unsurPenguji})` : ""}` : "")
         .filter(Boolean)
         .join(", ") || bersihkanLabelSlotNama_(detKadus.namaPenguji || detKadus.namaJuri || "");
 
-      const pengujiGabungan = [pengujiKomp, pengujiKadus]
-        .filter((v, idx, arr) => v && arr.indexOf(v) === idx)
-        .join(" | ") || cachedKop.slot1 || "Tim Penguji";
+      const pengujiGabungan = pengujiKomp && pengujiKomp !== "Tim Penguji"
+        ? [pengujiKomp, pengujiKadus].filter((v, idx, arr) => v && arr.indexOf(v) === idx).join(" | ")
+        : (pengujiKadus || cachedKop.slot1 || "Tim Penguji");
 
       return {
-        rubrikKomputer, kelompokKomputer: rubrikKompObj.kelompok, indikatorKadus, slotsKadus: kadusData.slots,
+        rubrikKomputer,
+        kelompokKomputer: rubrikKompObj.kelompok,
+        indikatorKadus,
+        slotsKadus: kadusData.slots,
         catatanKomputer: String(detKomp.catatan || "").trim(),
         catatanKadus: String(detKadus.catatan || peserta.catatanKadus || "").trim(),
-        rincianFallback: rincianText, penguji: pengujiGabungan
+        rincianFallback: rincianText,
+        penguji: pengujiGabungan,
+        daftarPengujiKomputer: pengujiKompInfo.daftar
       };
     }
 
@@ -2054,7 +2211,7 @@
       document.getElementById("lembarModal").classList.remove("hidden");
 
       if (jenis === "WAWANCARA") {
-        const det = peserta.detailWawancara || {};
+        const det = parseObjekAman_(peserta.detailWawancara);
         const waw = ekstrakItemWawancaraLengkap_(peserta);
         const items = waw.items;
         const rata = waw.rataRata;
@@ -2108,7 +2265,7 @@
       }
 
       if (jenis === "KADUS") {
-        const det = peserta.detailKadus || {};
+        const det = parseObjekAman_(peserta.detailKadus);
         const { slots, allIndikator } = ekstrakSlotKadusLengkap_(peserta, det);
         const rataKadus = toNum(det.rataRata ?? peserta.rataRataKadus ?? peserta.nilaiKadus ?? peserta.praktik, 0);
 
@@ -2280,12 +2437,13 @@
       }
 
       if (jenis === "KOMPUTER") {
-        const det = peserta.detailKomputer || peserta.detailPraktik || {};
+        const det = parseObjekAman_(peserta.detailKomputer || peserta.detailPraktik);
         const rubrikKomp = bangunRubrikKomputerDariPeserta_(peserta);
         const listSkor = rubrikKomp.rows;
         const rawNilai = det.rataRata !== undefined ? det.rataRata : (peserta.nilaiKomputer ?? peserta.praktik ?? 0);
         const nilaiAngka = toNum(rawNilai, 0);
-        const namaPenguji = bersihkanLabelSlotNama_(det.namaPenguji || det.namaJuri || peserta.pengujiKomputer || (peserta.praktikDetail && peserta.praktikDetail.penguji) || cachedKop.slot1 || "-");
+        const pengujiInfo = ekstrakNamaPengujiKomputer_(peserta);
+        const namaPenguji = pengujiInfo.teks;
         const unsurPenguji = det.unsurPenguji || det.unsurJuri || "-";
 
         document.getElementById("lembarJudul").innerText = "LEMBAR HASIL PENILAIAN KOMPUTER";
@@ -2303,7 +2461,7 @@
               <tr class="bg-slate-200">
                 <th class="border border-slate-400 p-2 text-center w-10">No</th>
                 <th class="border border-slate-400 p-2 text-left">Aspek / Komponen Penilaian</th>
-                <th class="border border-slate-400 p-2 text-center w-28">Bobot / Nilai</th>
+                <th class="border border-slate-400 p-2 text-center w-28">Nilai / Bobot</th>
               </tr>
             </thead>
             <tbody>
@@ -2327,8 +2485,7 @@
           </table>
           <div class="border border-slate-300 rounded-xl p-3 bg-slate-50"><b>Catatan:</b> ${escapeHtml(det.catatan || "-")}</div>
         `;
-        const daftarPengujiKomp = String(namaPenguji || "").split(/\s*\|\s*|\s*,\s*(?=[A-Z])/).map(s => bersihkanLabelSlotNama_(s)).filter(Boolean);
-        document.getElementById("lembarTandaTangan").innerHTML = renderTtdPengujiTerpisah_(daftarPengujiKomp, "Penguji Komputer");
+        document.getElementById("lembarTandaTangan").innerHTML = renderTtdPengujiTerpisah_(pengujiInfo.daftar, "Penguji Komputer");
         return;
       }
 
@@ -2601,12 +2758,15 @@
 
           if (praktikInfo.kelompokKomputer && praktikInfo.kelompokKomputer.length > 0) {
             const grpHTML = praktikInfo.kelompokKomputer.map(grp => {
-              const subText = (grp.subtotal !== undefined && grp.subtotal !== "" && grp.subtotal !== null)
-                ? `${grp.subtotal} / ${grp.max}`
-                : `- / ${grp.max}`;
-              const itemsHTML = (grp.items || []).map(it =>
-                `<li>${escapeHtml(it.label)} <b>(Bobot Maks: ${escapeHtml(it.max)})</b></li>`
-              ).join("");
+              const subText = grp.subtotal !== null ? `${grp.subtotal} / ${grp.max}` : `- / ${grp.max}`;
+              const itemsHTML = (grp.items || []).map(it => {
+                const rincianMap = ambilRincianAspekKomputer_(item);
+                const val = cariSkorAspek_(rincianMap, it.label);
+                const skorText = (val !== null && val !== undefined && val !== "")
+                  ? `<b>Nilai: ${escapeHtml(val)} / ${escapeHtml(it.max)}</b>`
+                  : `<span>Nilai: - / ${escapeHtml(it.max)}</span>`;
+                return `<li>${escapeHtml(it.label)} — ${skorText}</li>`;
+              }).join("");
               return `
                 <div class="rubrik-grp">${escapeHtml(grp.nama)} — Nilai: ${escapeHtml(subText)}</div>
                 <ul class="rubrik-sub">${itemsHTML}</ul>
