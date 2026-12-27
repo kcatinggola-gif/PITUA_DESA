@@ -407,6 +407,13 @@
       height: 100vh;
       overflow-y: auto;
     }
+
+    @media print {
+      body * { visibility: hidden; }
+      #modalReviewUjian, #modalReviewUjian * { visibility: visible; }
+      #modalReviewUjian { position: absolute; inset: 0; background: #fff !important; padding: 0 !important; }
+      .no-print-review { display: none !important; }
+    }
   </style>
 </head>
 <body data-theme="midnight-command" class="text-slate-800 min-h-screen flex flex-col justify-between select-none" oncontextmenu="return false;">
@@ -747,10 +754,16 @@
         Nilai Administrasi: <span id="scoreAdmin" class="font-semibold text-white">0</span>
       </p>
 
-      <button type="button" onclick="keluarSesi()"
-        class="theme-accent-btn w-full font-bold py-3 rounded-xl text-xs sm:text-sm transition shadow-lg">
-        Keluar Sesi
-      </button>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button type="button" id="btnReviewUjianPeserta" onclick="bukaReviewUjianPeserta()"
+          class="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3 px-4 rounded-xl text-xs sm:text-sm transition shadow-lg">
+          Review Ujian
+        </button>
+        <button type="button" onclick="keluarSesi()"
+          class="flex-1 theme-accent-btn font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition shadow-lg">
+          Keluar Sesi
+        </button>
+      </div>
     </div>
 
     <!-- 4. MENU AKSES PERAN PENGUJI, PEWAWANCARA & PANITIA DESA -->
@@ -779,6 +792,61 @@
     </div>
 
   </main>
+
+  <!-- MODAL REVIEW UJIAN PESERTA (DI DALAM INDEX.HTML) -->
+  <div id="modalReviewUjian" onclick="if(event.target===this) tutupReviewUjianPeserta()"
+    class="hidden fixed inset-0 z-[948] bg-slate-950/90 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+    <div class="max-w-3xl mx-auto bg-slate-900 text-slate-100 border border-amber-400/40 rounded-2xl shadow-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-amber-300">Review Jawaban Ujian CAT</h3>
+          <p id="reviewSubInfo" class="text-xs text-slate-400">Ringkasan jawaban peserta</p>
+        </div>
+        <div class="flex items-center gap-2 no-print-review">
+          <button type="button" onclick="window.print()"
+            class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+            Cetak / PDF
+          </button>
+          <button type="button" onclick="tutupReviewUjianPeserta()"
+            class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+            Tutup
+          </button>
+        </div>
+      </div>
+
+      <div id="reviewSummaryBar" class="grid grid-cols-3 gap-2 text-center text-xs">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+          <div class="text-slate-400">Total Soal</div>
+          <div id="revCountTotal" class="font-extrabold text-white text-sm mt-0.5">0</div>
+        </div>
+        <div class="bg-slate-950/80 border border-emerald-500/30 rounded-xl p-2.5">
+          <div class="text-emerald-300">Terjawab</div>
+          <div id="revCountAnswered" class="font-extrabold text-emerald-400 text-sm mt-0.5">0</div>
+        </div>
+        <div class="bg-slate-950/80 border border-rose-500/30 rounded-xl p-2.5">
+          <div class="text-rose-300">Kosong</div>
+          <div id="revCountEmpty" class="font-extrabold text-rose-400 text-sm mt-0.5">0</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 no-print-review">
+        <button type="button" data-rev-filter="all" onclick="setFilterReviewPeserta('all')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 transition">
+          Semua
+        </button>
+        <button type="button" data-rev-filter="answered" onclick="setFilterReviewPeserta('answered')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700 transition">
+          Terjawab
+        </button>
+        <button type="button" data-rev-filter="empty" onclick="setFilterReviewPeserta('empty')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700 transition">
+          Kosong
+        </button>
+      </div>
+
+      <div id="reviewKontenList" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1 text-sm"></div>
+    </div>
+  </div>
 
   <!-- MODAL MATERI PIM KADUS -->
   <div id="modalMateriPimKadus" onclick="if(event.target===this) tutupModalMateriPimKadus()"
@@ -1152,6 +1220,9 @@
     let selectedDevice = 'mobile';
     let securityBound = false;
 
+    let filterReviewAktif = "all";
+    window.hasilUjianTerakhir = null;
+
     let daftarKotakPim = [];
     let nomorKotakAktif = null;
     let cachedServerBoxesPim = [];
@@ -1186,6 +1257,106 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function setFilterReviewPeserta(filterKey) {
+      filterReviewAktif = filterKey || "all";
+      document.querySelectorAll("[data-rev-filter]").forEach(btn => {
+        const active = btn.getAttribute("data-rev-filter") === filterReviewAktif;
+        btn.className = active
+          ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 transition"
+          : "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700 transition";
+      });
+      renderKontenReviewPeserta_();
+    }
+
+    function renderKontenReviewPeserta_() {
+      const listEl = document.getElementById("reviewKontenList");
+      if (!listEl) return;
+
+      const data = window.hasilUjianTerakhir || null;
+      const allItems = Array.isArray(data?.items) ? data.items : [];
+      const answeredCount = allItems.filter(it => Boolean(it.kodeJawaban)).length;
+      const emptyCount = Math.max(0, allItems.length - answeredCount);
+
+      const elTotal = document.getElementById("revCountTotal");
+      const elAns = document.getElementById("revCountAnswered");
+      const elEmpty = document.getElementById("revCountEmpty");
+      if (elTotal) elTotal.textContent = allItems.length;
+      if (elAns) elAns.textContent = answeredCount;
+      if (elEmpty) elEmpty.textContent = emptyCount;
+
+      const filtered = allItems.filter(it => {
+        if (filterReviewAktif === "answered") return Boolean(it.kodeJawaban);
+        if (filterReviewAktif === "empty") return !it.kodeJawaban;
+        return true;
+      });
+
+      if (allItems.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 text-slate-300 text-xs sm:text-sm">
+            Rincian butir soal belum tersedia pada sesi ini.
+          </div>`;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 text-slate-400 text-xs sm:text-sm text-center">
+            Tidak ada soal pada filter ini.
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((it, idx) => {
+        const badgeStatus = it.benar === true
+          ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold text-[11px]">Benar</span>`
+          : it.benar === false
+            ? `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/40 font-bold text-[11px]">Salah</span>`
+            : (it.kodeJawaban
+              ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 font-bold text-[11px]">Terjawab</span>`
+              : `<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-400/30 font-bold text-[11px]">Kosong</span>`);
+
+        const kategoriBadge = it.kategori === "Administrasi"
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-400/30">Administrasi</span>`
+          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">Umum</span>`;
+
+        return `
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-amber-300">Soal #${escapeHtml(it.no ?? idx + 1)}</span>
+                ${kategoriBadge}
+              </div>
+              ${badgeStatus}
+            </div>
+            <div class="text-slate-100 text-xs sm:text-sm leading-relaxed font-medium">${escapeHtml(it.soal || "-")}</div>
+            <div class="text-xs pt-1 ${it.kodeJawaban ? 'text-cyan-300' : 'text-rose-300'}">
+              Jawaban Anda: <b>${escapeHtml(it.kodeJawaban ? `${it.kodeJawaban}. ${it.teksJawaban || ""}`.trim() : "Belum dijawab")}</b>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function bukaReviewUjianPeserta() {
+      const modal = document.getElementById("modalReviewUjian");
+      const subEl = document.getElementById("reviewSubInfo");
+      if (!modal) return;
+
+      const data = window.hasilUjianTerakhir || null;
+      if (subEl) {
+        const nama = data?.nama ? data.nama : (sesiAktif?.nama || "-");
+        const nik = data?.nik ? ` (NIK: ${data.nik})` : (sesiAktif?.nik ? ` (NIK: ${sesiAktif.nik})` : "");
+        subEl.textContent = `${nama}${nik} • Nilai Umum: ${data?.nilaiUmum ?? 0} | Administrasi: ${data?.nilaiAdmin ?? 0}`;
+      }
+
+      filterReviewAktif = "all";
+      setFilterReviewPeserta("all");
+      modal.classList.remove("hidden");
+    }
+
+    function tutupReviewUjianPeserta() {
+      document.getElementById("modalReviewUjian")?.classList.add("hidden");
     }
 
     function hentikanMusikLoopSaja_() {
@@ -2014,6 +2185,7 @@
       document.getElementById('themeBarWrapper').classList.toggle('hidden', aktif);
       tutupModalPiagam();
       tutupModalMateriPimKadus();
+      tutupReviewUjianPeserta();
     }
 
     async function postDesa(payload) {
@@ -2126,6 +2298,7 @@
         batchCounter = 0;
         isExamActive = true;
         isLocked = false;
+        window.hasilUjianTerakhir = null;
 
         initSecurityListeners();
         renderSoal();
@@ -2382,6 +2555,36 @@
           clearInterval(timerInterval);
           sessionStorage.removeItem("PITUA_LOCKED");
           sessionStorage.removeItem("PITUA_TIME_LEFT");
+
+          const detailMapServer = {};
+          const serverItems = Array.isArray(res.review) ? res.review : (Array.isArray(res.detailJawaban) ? res.detailJawaban : []);
+          serverItems.forEach(it => {
+            if (it && it.id !== undefined) detailMapServer[String(it.id)] = it;
+          });
+
+          window.hasilUjianTerakhir = {
+            nama: sesiAktif?.nama || "-",
+            nik: sesiAktif?.nik || "-",
+            jabatan: sesiAktif?.jabatan || "-",
+            totalAkhir: res.totalSementara ?? 0,
+            nilaiUmum: res.nilaiUmum ?? 0,
+            nilaiAdmin: res.nilaiAdmin ?? 0,
+            items: soalList.map((s, idx) => {
+              const kode = userAnswers[s.id] || "";
+              const teks = kode ? (s["opsi" + kode] || "") : "";
+              const srv = detailMapServer[String(s.id)] || {};
+              return {
+                no: idx + 1,
+                id: s.id,
+                kategori: formatLabelJenisSoal(s.kategori),
+                soal: s.pertanyaan || "",
+                kodeJawaban: kode,
+                teksJawaban: teks,
+                benar: typeof srv.benar === "boolean" ? srv.benar : null
+              };
+            })
+          };
+
           setModeUjianAktif(false);
           await keluarFullscreen();
           document.getElementById('examWrapper').classList.add('hidden');
@@ -2451,9 +2654,11 @@
 
     function keluarSesi() {
       hentikanSemuaSuaraPim();
+      tutupReviewUjianPeserta();
       isExamActive = false;
       isLocked = false;
       isSubmitting = false;
+      window.hasilUjianTerakhir = null;
       if (timerInterval) clearInterval(timerInterval);
       sessionStorage.removeItem("PITUA_SESI");
       sessionStorage.removeItem("PITUA_LOCKED");
