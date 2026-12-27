@@ -408,11 +408,6 @@
       overflow-y: auto;
     }
 
-    /* Blokir cetak langsung pada mode peserta (cetak resmi hanya dari dashboard panitia) */
-    body.peserta-no-print #modalReviewUjian,
-    body.peserta-no-print #modalReviewUjian * {
-      display: none !important;
-    }
     @media print {
       body.peserta-no-print * {
         visibility: hidden !important;
