@@ -408,11 +408,25 @@
       overflow-y: auto;
     }
 
+    /* Blokir cetak langsung pada mode peserta (cetak resmi hanya dari dashboard panitia) */
+    body.peserta-no-print #modalReviewUjian,
+    body.peserta-no-print #modalReviewUjian * {
+      display: none !important;
+    }
     @media print {
-      body * { visibility: hidden; }
-      #modalReviewUjian, #modalReviewUjian * { visibility: visible; }
-      #modalReviewUjian { position: absolute; inset: 0; background: #fff !important; padding: 0 !important; }
-      .no-print-review { display: none !important; }
+      body.peserta-no-print * {
+        visibility: hidden !important;
+      }
+      body.peserta-no-print::after {
+        content: "Pencetakan langsung dinonaktifkan. Cetak resmi hanya melalui Dashboard Panitia.";
+        visibility: visible !important;
+        position: fixed;
+        inset: 2rem;
+        font-family: Inter, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #0f172a;
+      }
     }
   </style>
 </head>
@@ -739,7 +753,7 @@
       </div>
     </div>
 
-    <!-- 3. HALAMAN HASIL RINGKAS -->
+    <!-- 3. HALAMAN HASIL RINGKAS (TOMBOL KELUAR SESI TETAP SENDIRI) -->
     <div id="resultSection" class="hidden max-w-md mx-auto theme-panel-card rounded-2xl shadow-2xl p-6 sm:p-8 text-center mt-6">
       <div class="w-16 h-16 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">✓</div>
       <h2 class="font-display-theme text-xl sm:text-2xl font-bold mb-1">Ujian Selesai!</h2>
@@ -754,16 +768,10 @@
         Nilai Administrasi: <span id="scoreAdmin" class="font-semibold text-white">0</span>
       </p>
 
-      <div class="flex flex-col sm:flex-row gap-2.5">
-        <button type="button" id="btnReviewUjianPeserta" onclick="bukaReviewUjianPeserta()"
-          class="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3 px-4 rounded-xl text-xs sm:text-sm transition shadow-lg">
-          Review Ujian
-        </button>
-        <button type="button" onclick="keluarSesi()"
-          class="flex-1 theme-accent-btn font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition shadow-lg">
-          Keluar Sesi
-        </button>
-      </div>
+      <button type="button" onclick="keluarSesi()"
+        class="w-full theme-accent-btn font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition shadow-lg">
+        Keluar Sesi
+      </button>
     </div>
 
     <!-- 4. MENU AKSES PERAN PENGUJI, PEWAWANCARA & PANITIA DESA -->
@@ -793,7 +801,14 @@
 
   </main>
 
-  <!-- MODAL REVIEW UJIAN PESERTA (DI DALAM INDEX.HTML) -->
+  <!-- TOMBOL MENGAMBANG REVIEW HASIL UJIAN DI SUDUT KANAN BAWAH -->
+  <button type="button" id="btnFloatingReviewUjian" onclick="bukaReviewUjianPeserta()"
+    class="hidden fixed bottom-5 right-5 z-[930] bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-2xl border border-amber-200 transition flex items-center gap-2">
+    <span>📋</span>
+    <span>Review Hasil Ujian</span>
+  </button>
+
+  <!-- MODAL REVIEW UJIAN PESERTA (KIRIM KE DASHBOARD PANITIA, TANPA CETAK LANGSUNG) -->
   <div id="modalReviewUjian" onclick="if(event.target===this) tutupReviewUjianPeserta()"
     class="hidden fixed inset-0 z-[948] bg-slate-950/90 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
     <div class="max-w-3xl mx-auto bg-slate-900 text-slate-100 border border-amber-400/40 rounded-2xl shadow-2xl p-5 sm:p-6 space-y-4">
@@ -802,10 +817,11 @@
           <h3 class="text-base sm:text-lg font-extrabold text-amber-300">Review Jawaban Ujian CAT</h3>
           <p id="reviewSubInfo" class="text-xs text-slate-400">Ringkasan jawaban peserta</p>
         </div>
-        <div class="flex items-center gap-2 no-print-review">
-          <button type="button" onclick="window.print()"
-            class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
-            Cetak / PDF
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="btnKirimDashboardPanitia" onclick="kirimHasilKeDashboardPanitia()"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow">
+            <span>📤</span>
+            <span>Kirim ke Dashboard Panitia</span>
           </button>
           <button type="button" onclick="tutupReviewUjianPeserta()"
             class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
@@ -814,25 +830,39 @@
         </div>
       </div>
 
-      <div id="reviewSummaryBar" class="grid grid-cols-3 gap-2 text-center text-xs">
+      <div id="statusKirimPanitia" class="hidden text-xs rounded-xl px-3.5 py-2.5 border"></div>
+
+      <div id="reviewSummaryBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
         <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
           <div class="text-slate-400">Total Soal</div>
           <div id="revCountTotal" class="font-extrabold text-white text-sm mt-0.5">0</div>
         </div>
         <div class="bg-slate-950/80 border border-emerald-500/30 rounded-xl p-2.5">
-          <div class="text-emerald-300">Terjawab</div>
-          <div id="revCountAnswered" class="font-extrabold text-emerald-400 text-sm mt-0.5">0</div>
+          <div class="text-emerald-300">Benar</div>
+          <div id="revCountCorrect" class="font-extrabold text-emerald-400 text-sm mt-0.5">0</div>
         </div>
         <div class="bg-slate-950/80 border border-rose-500/30 rounded-xl p-2.5">
-          <div class="text-rose-300">Kosong</div>
-          <div id="revCountEmpty" class="font-extrabold text-rose-400 text-sm mt-0.5">0</div>
+          <div class="text-rose-300">Salah</div>
+          <div id="revCountWrong" class="font-extrabold text-rose-400 text-sm mt-0.5">0</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-700 rounded-xl p-2.5">
+          <div class="text-slate-300">Kosong</div>
+          <div id="revCountEmpty" class="font-extrabold text-amber-300 text-sm mt-0.5">0</div>
         </div>
       </div>
 
-      <div class="flex flex-wrap gap-2 no-print-review">
+      <div class="flex flex-wrap gap-2">
         <button type="button" data-rev-filter="all" onclick="setFilterReviewPeserta('all')"
           class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 transition">
           Semua
+        </button>
+        <button type="button" data-rev-filter="correct" onclick="setFilterReviewPeserta('correct')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700 transition">
+          Benar
+        </button>
+        <button type="button" data-rev-filter="wrong" onclick="setFilterReviewPeserta('wrong')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700 transition">
+          Salah
         </button>
         <button type="button" data-rev-filter="answered" onclick="setFilterReviewPeserta('answered')"
           class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700 transition">
@@ -844,7 +874,7 @@
         </button>
       </div>
 
-      <div id="reviewKontenList" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1 text-sm"></div>
+      <div id="reviewKontenList" class="space-y-3 max-h-[58vh] overflow-y-auto pr-1 text-sm"></div>
     </div>
   </div>
 
@@ -897,7 +927,6 @@
       class="hidden fixed inset-0 z-[945] overflow-y-auto px-3 sm:px-6 pt-5 pb-10 flex items-start sm:items-center justify-center closeup-stage-anim">
       <div class="max-w-4xl w-full mx-auto rounded-3xl bg-slate-950/88 backdrop-blur-md border border-white/25 p-5 sm:p-8 text-white shadow-2xl space-y-5 my-auto">
 
-        <!-- BAR ATAS NAVIGASI & KONTROL -->
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-4">
           <div class="flex items-center gap-2.5 flex-wrap">
             <span id="badgeNomorCloseUp"
@@ -930,7 +959,6 @@
           </div>
         </div>
 
-        <!-- TIMER MUNDUR BESAR 7 MENIT (5 MENIT PAPARAN + 2 MENIT AUDIENS/JURI) -->
         <div id="panelTimerPim"
           class="rounded-2xl bg-black/45 border border-white/20 p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
           <div class="text-center md:text-left space-y-1">
@@ -965,7 +993,6 @@
           </div>
         </div>
 
-        <!-- JUDUL MATERI & STUDI KASUS KEPALA DUSUN -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-5 rounded-2xl bg-white/10 border border-white/15 p-4 sm:p-5 flex flex-col justify-between space-y-3">
             <div>
@@ -999,7 +1026,6 @@
           </div>
         </div>
 
-        <!-- 6 INDIKATOR PENILAIAN JURI -->
         <div class="space-y-2">
           <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
             6 Indikator Penilaian Juri
@@ -1058,35 +1084,16 @@
     const THEME_STORAGE_KEY = "PITUA_LOGIN_THEME";
     const JUMLAH_BOX_PIM = 10;
 
-    const DURASI_PIM_DETIK = 7 * 60;          // Total 7 menit (420 detik)
-    const BATAS_AUDIENS_DETIK = 2 * 60;      // Sisa 2 menit terakhir (120 detik) untuk audiens & dewan juri
+    const DURASI_PIM_DETIK = 7 * 60;
+    const BATAS_AUDIENS_DETIK = 2 * 60;
 
-    // 6 Indikator Penilaian Juri sesuai tabel acuan
     const LIMA_ASPEK_PENILAIAN = [
-      {
-        nama: "Penampilan Calon Kadus",
-        uraian: "Kerapian berpakaian, sikap tubuh (postur), ketenangan, wibawa, sopan santun, dan kesiapan mental di hadapan juri."
-      },
-      {
-        nama: "Penguasaan Materi yang Dibawakan",
-        uraian: "Ketajaman memahami inti persoalan pada box yang dipilih, keruntutan alur solusi, dan ketepatan langkah kerja lapangan."
-      },
-      {
-        nama: "Penguasaan Kondisi Desa Saat Ini",
-        uraian: "Kepekaan terhadap situasi nyata masyarakat dusun/desa, potensi wilayah, serta kesesuaian solusi dengan kemampuan dan aturan desa."
-      },
-      {
-        nama: "Komitmen Pengabdian sebagai Aparat Desa",
-        uraian: "Ketulusan niat melayani warga, kesiapan bekerja sama dengan Kepala Desa dan perangkat lainnya, serta tanggung jawab moral."
-      },
-      {
-        nama: "Kemampuan Public Speaking",
-        uraian: "Kejelasan suara, intonasi, pilihan bahasa yang santun dan mudah dipahami warga, kontak mata, serta ketepatan menjawab pertanyaan juri."
-      },
-      {
-        nama: "Kemampuan Kepemimpinan dan Manajemen Konflik",
-        uraian: "Ketegasan mengambil keputusan di lapangan, kemampuan meredam serta menyelesaikan perselisihan atau perbedaan pendapat antarwarga secara adil dan bijaksana, serta mengarahkan solusi sesuai aturan desa."
-      }
+      { nama: "Penampilan Calon Kadus", uraian: "Kerapian berpakaian, sikap tubuh (postur), ketenangan, wibawa, sopan santun, dan kesiapan mental di hadapan juri." },
+      { nama: "Penguasaan Materi yang Dibawakan", uraian: "Ketajaman memahami inti persoalan pada box yang dipilih, keruntutan alur solusi, dan ketepatan langkah kerja lapangan." },
+      { nama: "Penguasaan Kondisi Desa Saat Ini", uraian: "Kepekaan terhadap situasi nyata masyarakat dusun/desa, potensi wilayah, serta kesesuaian solusi dengan kemampuan dan aturan desa." },
+      { nama: "Komitmen Pengabdian sebagai Aparat Desa", uraian: "Ketulusan niat melayani warga, kesiapan bekerja sama dengan Kepala Desa dan perangkat lainnya, serta tanggung jawab moral." },
+      { nama: "Kemampuan Public Speaking", uraian: "Kejelasan suara, intonasi, pilihan bahasa yang santun dan mudah dipahami warga, kontak mata, serta ketepatan menjawab pertanyaan juri." },
+      { nama: "Kemampuan Kepemimpinan dan Manajemen Konflik", uraian: "Ketegasan mengambil keputusan di lapangan, kemampuan meredam serta menyelesaikan perselisihan atau perbedaan pendapat antarwarga secara adil dan bijaksana, serta mengarahkan solusi sesuai aturan desa." }
     ];
 
     const TEMA_KOTAK_CLOSEUP = [
@@ -1115,78 +1122,17 @@
       "from-orange-500 to-red-600 border-orange-200/80 text-white shadow-orange-900/40"
     ];
 
-    // 10 Box sinkron antara Judul Materi, Situasi Lapangan, dan Tugas Peserta
     const MATERI_DAN_STUDI_KASUS_PIM = [
-      {
-        no: 1,
-        kataKunci: ["sumber daya alam", "sumber daya manusia", "sda", "sdm", "potensi", "wilayah"],
-        judul: "Pemetaan Wilayah, Batas Dusun & Potensi Unggulan",
-        situasi: "Untuk memanfaatkan potensi sumber daya alam dan sumber daya manusia di dusun Anda, perlu adanya langkah-langkah yang perlu dilakukan.",
-        tugas: "Sebagai seorang kepala dusun yang baru, paparkan strategi apa yang akan Anda lakukan?"
-      },
-      {
-        no: 2,
-        kataKunci: ["batas lahan", "batas pagar", "kebun", "pagar rumah", "perdebatan", "pengadilan", "gugatan", "perselisihan"],
-        judul: "Pencegahan & Mediasi Konflik Sosial Kemasyarakatan",
-        situasi: "Apabila di dusun Anda ada perdebatan warga masyarakat tentang batas lahan kebun atau batas pagar rumah, yang sering kali memicu perselisihan bahkan gugatan ke pengadilan.",
-        tugas: "Sebagai seorang kepala dusun, paparkan bagaimana Anda menyelesaikannya."
-      },
-      {
-        no: 3,
-        kataKunci: ["gotong royong", "partisipasi", "pembangunan", "saluran", "jalan"],
-        judul: "Penggerak Gotong Royong & Partisipasi Pembangunan Dusun",
-        situasi: "Apabila di dusun Anda partisipasi warga pada kegiatan gotong royong pembersihan saluran air dan pemeliharaan jalan lingkungan mulai menurun karena kesibukan ekonomi keluarga, sehingga saluran tersumbat saat hujan turun.",
-        tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons keluhan warga tersebut, menyelaraskan jadwal dan bentuk partisipasi warga dengan kondisi keseharian mereka, serta menggerakkan kembali gotong royong bersama pemerintah desa."
-      },
-      {
-        no: 4,
-        kataKunci: ["data", "kependudukan", "bantuan sosial", "bansos", "pendataan", "warga"],
-        judul: "Pemutakhiran Data Warga, Kependudukan & Bantuan Sosial",
-        situasi: "Apabila di dusun Anda warga mengeluhkan adanya warga kurang mampu yang belum terdata atau data kependudukan dan penerima bantuan sosial yang belum diperbarui sesuai kondisi terbaru di lapangan.",
-        tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons keluhan warga tersebut, melakukan pendataan faktual dan objektif di lapangan, serta berkoordinasi dengan pemerintah desa agar penyaluran bantuan tepat sasaran."
-      },
-      {
-        no: 5,
-        kataKunci: ["bencana", "banjir", "longsor", "lingkungan", "peringatan dini"],
-        judul: "Kesiapsiagaan Bencana Lokal & Kelestarian Lingkungan",
-        situasi: "Apabila di dusun Anda berada di kawasan yang rawan banjir luapan atau longsor saat hujan deras, sementara warga belum memiliki kesepakatan jalur evakuasi, sistem peringatan dini, dan penjagaan lingkungan sekitar lereng atau aliran air.",
-        tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons keluhan dan kekhawatiran warga tersebut, menyusun kesiapsiagaan dini bersama warga, serta menjaga kelestarian lingkungan dusun secara berkelanjutan."
-      },
-      {
-        no: 6,
-        kataKunci: ["kamtibmas", "ketertiban", "keamanan", "remaja", "malam"],
-        judul: "Pembinaan Kamtibmas & Ketertiban Lingkungan Dusun",
-        situasi: "Apabila di dusun Anda warga mengeluhkan kebisingan larut malam, aktivitas remaja yang kurang terarah, serta kekhawatiran keamanan lingkungan pada malam hari yang mengganggu waktu istirahat warga.",
-        tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons keluhan warga tersebut, melakukan pendekatan pembinaan yang persuasif namun tegas, serta memperkuat keamanan dan ketertiban lingkungan dusun."
-      },
-      {
-        no: 7,
-        kataKunci: ["posyandu", "kesehatan", "keluarga", "stunting", "balita", "kader"],
-        judul: "Dukungan Kesehatan Keluarga, Posyandu & Cegah Stunting",
-        situasi: "Apabila di dusun Anda kehadiran ibu hamil, balita, dan remaja ke kegiatan posyandu masih fluktuatif, sementara kader posyandu membutuhkan dukungan aktif agar upaya pencegahan stunting dan kesehatan keluarga berjalan optimal.",
-        tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons keluhan dan hambatan warga tersebut, mendorong partisipasi keluarga ke posyandu, serta bersinergi dengan kader dan petugas kesehatan desa."
-      },
-      {
-        no: 8,
-        kataKunci: ["kantibmas", "respon cepat", "miras", "narkoba", "perkelahian", "luar desa"],
-        judul: "Pelayanan Respon Cepat pelayanan Kantibmas Desa",
-        situasi: "Perilaku masyarakat kita masih ada sebagian yang mengonsumsi miras, yang sering kali memicu perkelahian antarwarga desa bahkan dari luar desa, termasuk mencegah peredaran narkoba yang akhir-akhir ini meresahkan warga.",
-        tugas: "Sebagai seorang kepala dusun, paparkan strategi Anda untuk mewujudkan desa bebas miras dan narkoba serta strategi penanganan masalah di atas untuk desa Anda."
-      },
-      {
-        no: 9,
-        kataKunci: ["pemuda", "karang taruna", "ekonomi", "usaha", "produktif"],
-        judul: "Pemberdayaan Pemuda, Karang Taruna & Ekonomi Lokal",
-        situasi: "Apabila di dusun Anda banyak pemuda dan kelompok usaha kecil yang memiliki potensi keterampilan serta produk lokal, namun belum terwadahi dalam kegiatan produktif, pelatihan, atau pengembangan usaha bersama.",
-        tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons aspirasi warga tersebut, menghidupkan peran pemuda dan karang taruna, serta mendorong kegiatan ekonomi produktif yang sesuai potensi dusun."
-      },
-      {
-        no: 10,
-        kataKunci: ["kantor desa", "rekan kerja", "dominan", "pimpinan", "internal", "koordinasi", "etika", "integritas"],
-        judul: "Etika Kerja Internal Kantor Desa & Soliditas Tim",
-        situasi: "Dalam pelaksanaan tugas sehari-hari di lingkungan kantor desa, ada rekan kerja yang kurang menyukai pribadi Anda karena merasa tersaingi atau menilai Anda terlalu dominan di hadapan pimpinan akibat kelebihan dan kecepatan kerja Anda, sehingga memicu sikap dingin, kurang komunikasi, atau gesekan kecil dalam koordinasi kerja tim.",
-        tugas: "Sebagai calon perangkat desa yang menjunjung profesionalitas dan kerukunan kerja, paparkan langkah nyata Anda untuk menjaga etika dan sikap rendah hati di hadapan pimpinan maupun rekan kerja, memperbaiki komunikasi dan kerja sama tim agar pelayanan administrasi serta pemerintahan desa tetap berjalan solid, serta menyelesaikan ketegangan internal tersebut secara dewasa dan proporsional."
-      }
+      { no: 1, judul: "Pemetaan Wilayah, Batas Dusun & Potensi Unggulan", situasi: "Untuk memanfaatkan potensi sumber daya alam dan sumber daya manusia di dusun Anda, perlu adanya langkah-langkah yang perlu dilakukan.", tugas: "Sebagai seorang kepala dusun yang baru, paparkan strategi apa yang akan Anda lakukan?" },
+      { no: 2, judul: "Pencegahan & Mediasi Konflik Sosial Kemasyarakatan", situasi: "Apabila di dusun Anda ada perdebatan warga masyarakat tentang batas lahan kebun atau batas pagar rumah, yang sering kali memicu perselisihan bahkan gugatan ke pengadilan.", tugas: "Sebagai seorang kepala dusun, paparkan bagaimana Anda menyelesaikannya." },
+      { no: 3, judul: "Penggerak Gotong Royong & Partisipasi Pembangunan Dusun", situasi: "Apabila di dusun Anda partisipasi warga pada kegiatan gotong royong pembersihan saluran air dan pemeliharaan jalan lingkungan mulai menurun karena kesibukan ekonomi keluarga, sehingga saluran tersumbat saat hujan turun.", tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons keluhan warga tersebut, menyelaraskan jadwal dan bentuk partisipasi warga dengan kondisi keseharian mereka, serta menggerakkan kembali gotong royong bersama pemerintah desa." },
+      { no: 4, judul: "Pemutakhiran Data Warga, Kependudukan & Bantuan Sosial", situasi: "Apabila di dusun Anda warga mengeluhkan adanya warga kurang mampu yang belum terdata atau data kependudukan dan penerima bantuan sosial yang belum diperbarui sesuai kondisi terbaru di lapangan.", tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons keluhan warga tersebut, melakukan pendataan faktual dan objektif di lapangan, serta berkoordinasi dengan pemerintah desa agar penyaluran bantuan tepat sasaran." },
+      { no: 5, judul: "Kesiapsiagaan Bencana Lokal & Kelestarian Lingkungan", situasi: "Apabila di dusun Anda berada di kawasan yang rawan banjir luapan atau longsor saat hujan deras, sementara warga belum memiliki kesepakatan jalur evakuasi, sistem peringatan dini, dan penjagaan lingkungan sekitar lereng atau aliran air.", tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons keluhan dan kekhawatiran warga tersebut, menyusun kesiapsiagaan dini bersama warga, serta menjaga kelestarian lingkungan dusun secara berkelanjutan." },
+      { no: 6, judul: "Pembinaan Kamtibmas & Ketertiban Lingkungan Dusun", situasi: "Apabila di dusun Anda warga mengeluhkan kebisingan larut malam, aktivitas remaja yang kurang terarah, serta kekhawatiran keamanan lingkungan pada malam hari yang mengganggu waktu istirahat warga.", tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons keluhan warga tersebut, melakukan pendekatan pembinaan yang persuasif namun tegas, serta memperkuat keamanan dan ketertiban lingkungan dusun." },
+      { no: 7, judul: "Dukungan Kesehatan Keluarga, Posyandu & Cegah Stunting", situasi: "Apabila di dusun Anda kehadiran ibu hamil, balita, dan remaja ke kegiatan posyandu masih fluktuatif, sementara kader posyandu membutuhkan dukungan aktif agar upaya pencegahan stunting dan kesehatan keluarga berjalan optimal.", tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons keluhan dan hambatan warga tersebut, mendorong partisipasi keluarga ke posyandu, serta bersinergi dengan kader dan petugas kesehatan desa." },
+      { no: 8, judul: "Pelayanan Respon Cepat pelayanan Kantibmas Desa", situasi: "Perilaku masyarakat kita masih ada sebagian yang mengonsumsi miras, yang sering kali memicu perkelahian antarwarga desa bahkan dari luar desa, termasuk mencegah peredaran narkoba yang akhir-akhir ini meresahkan warga.", tugas: "Sebagai seorang kepala dusun, paparkan strategi Anda untuk mewujudkan desa bebas miras dan narkoba serta strategi penanganan masalah di atas untuk desa Anda." },
+      { no: 9, judul: "Pemberdayaan Pemuda, Karang Taruna & Ekonomi Lokal", situasi: "Apabila di dusun Anda banyak pemuda dan kelompok usaha kecil yang memiliki potensi keterampilan serta produk lokal, namun belum terwadahi dalam kegiatan produktif, pelatihan, atau pengembangan usaha bersama.", tugas: "Sebagai calon Kepala Dusun, paparkan bagaimana langkah Anda merespons aspirasi warga tersebut, menghidupkan peran pemuda dan karang taruna, serta mendorong kegiatan ekonomi produktif yang sesuai potensi dusun." },
+      { no: 10, judul: "Etika Kerja Internal Kantor Desa & Soliditas Tim", situasi: "Dalam pelaksanaan tugas sehari-hari di lingkungan kantor desa, ada rekan kerja yang kurang menyukai pribadi Anda karena merasa tersaingi atau menilai Anda terlalu dominan di hadapan pimpinan akibat kelebihan dan kecepatan kerja Anda, sehingga memicu sikap dingin, kurang komunikasi, atau gesekan kecil dalam koordinasi kerja tim.", tugas: "Sebagai calon perangkat desa yang menjunjung profesionalitas dan kerukunan kerja, paparkan langkah nyata Anda untuk menjaga etika dan sikap rendah hati di hadapan pimpinan maupun rekan kerja, memperbaiki komunikasi dan kerja sama tim agar pelayanan administrasi serta pemerintahan desa tetap berjalan solid, serta menyelesaikan ketegangan internal tersebut secara dewasa dan proporsional." }
     ];
 
     function susunTeksStudiKasusLengkap_(item) {
@@ -1195,12 +1141,8 @@
 
     function renderHtmlStudiKasus_(item) {
       return `
-        <p class="leading-relaxed">
-          <b class="text-amber-300">Situasi Lapangan:</b> ${escapeHtml(item.situasi)}
-        </p>
-        <p class="leading-relaxed">
-          <b class="text-emerald-300">Tugas Peserta:</b> ${escapeHtml(item.tugas)}
-        </p>
+        <p class="leading-relaxed"><b class="text-amber-300">Situasi Lapangan:</b> ${escapeHtml(item.situasi)}</p>
+        <p class="leading-relaxed"><b class="text-emerald-300">Tugas Peserta:</b> ${escapeHtml(item.tugas)}</p>
       `;
     }
 
@@ -1222,18 +1164,34 @@
 
     let filterReviewAktif = "all";
     window.hasilUjianTerakhir = null;
+    let izinkanCetakPeserta = false;
+
+    const _nativePrint = window.print.bind(window);
+    window.print = function () {
+      const peranNorm = normalisasiPeran(sesiAktif?.peran);
+      const isPeserta = peranNorm.includes("PESERTA");
+      if (isPeserta && !izinkanCetakPeserta) {
+        alert("Cetak/simpan langsung dinonaktifkan untuk peserta. Gunakan 'Kirim ke Dashboard Panitia'; cetak resmi hanya atas izin panitia.");
+        return;
+      }
+      _nativePrint();
+    };
+
+    function sinkronkanProteksiCetakPeserta_() {
+      const peranNorm = normalisasiPeran(sesiAktif?.peran);
+      const isPeserta = peranNorm.includes("PESERTA");
+      document.body.classList.toggle("peserta-no-print", isPeserta && !izinkanCetakPeserta);
+    }
 
     let daftarKotakPim = [];
     let nomorKotakAktif = null;
     let cachedServerBoxesPim = [];
 
-    // State Audio & Narasi PIM
     let audioCtxKuis = null;
     let musikLoopTimerId = null;
     let isMusikOpeningAktif = false;
     let isNarasiAktif = false;
 
-    // State Timer 7 Menit PIM + Deteksi Vokal
     let pimTimerInterval = null;
     let pimTimeLeft = DURASI_PIM_DETIK;
     let pimTimerBerjalan = false;
@@ -1259,6 +1217,12 @@
         .replace(/'/g, "&#39;");
     }
 
+    function setTombolReviewMengambang_(tampil) {
+      const btn = document.getElementById("btnFloatingReviewUjian");
+      if (!btn) return;
+      btn.classList.toggle("hidden", !tampil);
+    }
+
     function setFilterReviewPeserta(filterKey) {
       filterReviewAktif = filterKey || "all";
       document.querySelectorAll("[data-rev-filter]").forEach(btn => {
@@ -1276,64 +1240,77 @@
 
       const data = window.hasilUjianTerakhir || null;
       const allItems = Array.isArray(data?.items) ? data.items : [];
+      const allowKey = Boolean(data?.allowAnswerKey);
+
       const answeredCount = allItems.filter(it => Boolean(it.kodeJawaban)).length;
+      const correctCount = allItems.filter(it => it.benar === true).length;
+      const wrongCount = allItems.filter(it => Boolean(it.kodeJawaban) && it.benar === false).length;
       const emptyCount = Math.max(0, allItems.length - answeredCount);
 
       const elTotal = document.getElementById("revCountTotal");
-      const elAns = document.getElementById("revCountAnswered");
+      const elCorrect = document.getElementById("revCountCorrect");
+      const elWrong = document.getElementById("revCountWrong");
       const elEmpty = document.getElementById("revCountEmpty");
       if (elTotal) elTotal.textContent = allItems.length;
-      if (elAns) elAns.textContent = answeredCount;
+      if (elCorrect) elCorrect.textContent = correctCount;
+      if (elWrong) elWrong.textContent = wrongCount;
       if (elEmpty) elEmpty.textContent = emptyCount;
 
       const filtered = allItems.filter(it => {
+        if (filterReviewAktif === "correct") return it.benar === true;
+        if (filterReviewAktif === "wrong") return Boolean(it.kodeJawaban) && it.benar === false;
         if (filterReviewAktif === "answered") return Boolean(it.kodeJawaban);
         if (filterReviewAktif === "empty") return !it.kodeJawaban;
         return true;
       });
 
       if (allItems.length === 0) {
-        listEl.innerHTML = `
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 text-slate-300 text-xs sm:text-sm">
-            Rincian butir soal belum tersedia pada sesi ini.
-          </div>`;
+        listEl.innerHTML = `<div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 text-slate-300 text-xs sm:text-sm">Rincian butir soal belum tersedia pada sesi ini.</div>`;
         return;
       }
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 text-slate-400 text-xs sm:text-sm text-center">
-            Tidak ada soal pada filter ini.
-          </div>`;
+        listEl.innerHTML = `<div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 text-slate-400 text-xs sm:text-sm text-center">Tidak ada soal pada filter ini.</div>`;
         return;
       }
 
       listEl.innerHTML = filtered.map((it, idx) => {
-        const badgeStatus = it.benar === true
-          ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold text-[11px]">Benar</span>`
-          : it.benar === false
-            ? `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/40 font-bold text-[11px]">Salah</span>`
-            : (it.kodeJawaban
-              ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 font-bold text-[11px]">Terjawab</span>`
-              : `<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-400/30 font-bold text-[11px]">Kosong</span>`);
+        const poinSoal = typeof it.poin === "number" ? it.poin : (it.benar === true ? 2 : 0);
+        let statusBadge = `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600 font-bold text-[11px]">Kosong (0 poin)</span>`;
+        if (it.benar === true) {
+          statusBadge = `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold text-[11px]">Benar (+${poinSoal} poin)</span>`;
+        } else if (it.benar === false) {
+          statusBadge = `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/40 font-bold text-[11px]">Salah (0 poin)</span>`;
+        } else if (it.kodeJawaban) {
+          statusBadge = `<span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/40 font-bold text-[11px]">Terjawab (Menunggu verifikasi)</span>`;
+        }
 
         const kategoriBadge = it.kategori === "Administrasi"
           ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-400/30">Administrasi</span>`
           : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">Umum</span>`;
 
+        const pilihanText = it.kodeJawaban
+          ? `${it.kodeJawaban}. ${it.teksJawaban || ""}`.trim()
+          : "Belum dijawab";
+
+        const kunciHtml = (allowKey && it.kunciJawaban)
+          ? `<div class="text-xs text-emerald-300">Kunci Jawaban Resmi: <b>${escapeHtml(it.kunciJawaban)}${it.teksKunci ? ` — ${escapeHtml(it.teksKunci)}` : ""}</b> (Poin benar: +2)</div>`
+          : `<div class="text-xs text-slate-400">Kunci Jawaban: <b>Terkunci (ditampilkan hanya atas izin/akses panitia di dashboard)</b></div>`;
+
         return `
-          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+          <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div class="flex items-center gap-2">
                 <span class="font-extrabold text-amber-300">Soal #${escapeHtml(it.no ?? idx + 1)}</span>
                 ${kategoriBadge}
               </div>
-              ${badgeStatus}
+              ${statusBadge}
             </div>
             <div class="text-slate-100 text-xs sm:text-sm leading-relaxed font-medium">${escapeHtml(it.soal || "-")}</div>
-            <div class="text-xs pt-1 ${it.kodeJawaban ? 'text-cyan-300' : 'text-rose-300'}">
-              Jawaban Anda: <b>${escapeHtml(it.kodeJawaban ? `${it.kodeJawaban}. ${it.teksJawaban || ""}`.trim() : "Belum dijawab")}</b>
+            <div class="text-xs pt-1 ${it.benar === true ? 'text-emerald-300' : (it.kodeJawaban ? 'text-rose-300' : 'text-amber-200')}">
+              Pilihan Peserta: <b>${escapeHtml(pilihanText)}</b>
             </div>
+            ${kunciHtml}
           </div>`;
       }).join("");
     }
@@ -1347,7 +1324,14 @@
       if (subEl) {
         const nama = data?.nama ? data.nama : (sesiAktif?.nama || "-");
         const nik = data?.nik ? ` (NIK: ${data.nik})` : (sesiAktif?.nik ? ` (NIK: ${sesiAktif.nik})` : "");
-        subEl.textContent = `${nama}${nik} • Nilai Umum: ${data?.nilaiUmum ?? 0} | Administrasi: ${data?.nilaiAdmin ?? 0}`;
+        subEl.textContent = `${nama}${nik} • Total: ${data?.totalAkhir ?? 0} • Umum: ${data?.nilaiUmum ?? 0} | Administrasi: ${data?.nilaiAdmin ?? 0}`;
+      }
+
+      const statusEl = document.getElementById("statusKirimPanitia");
+      if (statusEl) {
+        statusEl.classList.remove("hidden");
+        statusEl.className = "text-xs rounded-xl px-3.5 py-2.5 border bg-amber-400/10 text-amber-200 border-amber-400/35";
+        statusEl.textContent = "Mode peserta: hasil tidak dapat dicetak/disimpan langsung di perangkat. Klik 'Kirim ke Dashboard Panitia' untuk antrean verifikasi & cetak resmi.";
       }
 
       filterReviewAktif = "all";
@@ -1357,6 +1341,82 @@
 
     function tutupReviewUjianPeserta() {
       document.getElementById("modalReviewUjian")?.classList.add("hidden");
+    }
+
+    async function kirimHasilKeDashboardPanitia() {
+      const btn = document.getElementById("btnKirimDashboardPanitia");
+      const statusEl = document.getElementById("statusKirimPanitia");
+      const data = window.hasilUjianTerakhir;
+
+      if (!data || !sesiAktif) {
+        alert("Data hasil ujian belum tersedia.");
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>⏳</span><span>Mengirim...</span>';
+      }
+
+      try {
+        const res = await postDesa({
+          action: "kirimReviewKePanitia",
+          pin: sesiAktif.pin,
+          nik: data.nik,
+          nama: data.nama,
+          jabatan: data.jabatan,
+          totalAkhir: data.totalAkhir,
+          nilaiUmum: data.nilaiUmum,
+          nilaiAdmin: data.nilaiAdmin,
+          items: (data.items || []).map(x => ({
+            no: x.no,
+            id: x.id,
+            kategori: x.kategori,
+            kodeJawaban: x.kodeJawaban,
+            benar: x.benar,
+            poin: typeof x.poin === "number" ? x.poin : (x.benar === true ? 2 : 0)
+          }))
+        });
+
+        if (!res || !res.success) {
+          throw new Error(res?.message || "Server menolak pengiriman hasil.");
+        }
+
+        if (typeof res.allowAnswerKey === "boolean") {
+          data.allowAnswerKey = res.allowAnswerKey;
+          if (Array.isArray(res.review)) {
+            const mapKey = {};
+            res.review.forEach(r => { if (r && r.id !== undefined) mapKey[String(r.id)] = r; });
+            data.items.forEach(it => {
+              const srv = mapKey[String(it.id)];
+              if (srv) {
+                if (typeof srv.benar === "boolean") it.benar = srv.benar;
+                if (typeof srv.poin === "number") it.poin = srv.poin;
+                if (res.allowAnswerKey && srv.kunciJawaban) it.kunciJawaban = srv.kunciJawaban;
+                if (res.allowAnswerKey && srv.teksKunci) it.teksKunci = srv.teksKunci;
+              }
+            });
+          }
+          renderKontenReviewPeserta_();
+        }
+
+        if (statusEl) {
+          statusEl.classList.remove("hidden");
+          statusEl.className = "text-xs rounded-xl px-3.5 py-2.5 border bg-emerald-500/15 text-emerald-300 border-emerald-400/40";
+          statusEl.textContent = "✓ Hasil berhasil dikirim ke Dashboard Panitia. Pencetakan/ekspor resmi hanya dapat dilakukan oleh panitia.";
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.classList.remove("hidden");
+          statusEl.className = "text-xs rounded-xl px-3.5 py-2.5 border bg-rose-500/15 text-rose-300 border-rose-400/40";
+          statusEl.textContent = "Gagal mengirim ke Dashboard Panitia: " + err.message;
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>📤</span><span>Kirim ke Dashboard Panitia</span>';
+        }
+      }
     }
 
     function hentikanMusikLoopSaja_() {
@@ -1373,9 +1433,7 @@
         micMonitorId = null;
       }
       if (micStream) {
-        try {
-          micStream.getTracks().forEach(t => t.stop());
-        } catch (e) {}
+        try { micStream.getTracks().forEach(t => t.stop()); } catch (e) {}
         micStream = null;
       }
       micAnalyser = null;
@@ -1396,9 +1454,7 @@
       hentikanDeteksiMikrofon_();
       isNarasiAktif = false;
       try {
-        if ("speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-        }
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       } catch (e) {}
     }
 
@@ -1453,9 +1509,7 @@
       const ctx = pastikanAudioContext_();
       if (!ctx) return;
       const now = ctx.currentTime + 0.01;
-      const freq = isSisaAudiens ? 987.77 : 783.99;
-      const peak = isSisaAudiens ? 0.045 : 0.032;
-      bunyikanSuaraBerita_(ctx, freq, now, 0.055, peak, 0, "triangle");
+      bunyikanSuaraBerita_(ctx, isSisaAudiens ? 987.77 : 783.99, now, 0.055, isSisaAudiens ? 0.045 : 0.032, 0, "triangle");
     }
 
     function mainkanPengantarBerita_(ctx, startTime) {
@@ -1472,17 +1526,13 @@
         { f: 440.00, t: 1.48, d: 0.18, g: 0.030, p: 0.2 },
         { f: 392.00, t: 1.72, d: 0.42, g: 0.036, p: 0.0 }
       ];
-
-      motifBerita.forEach(n => {
-        bunyikanSuaraBerita_(ctx, n.f, startTime + n.t, n.d, n.g, n.p, "triangle");
-      });
+      motifBerita.forEach(n => bunyikanSuaraBerita_(ctx, n.f, startTime + n.t, n.d, n.g, n.p, "triangle"));
     }
 
     function mulaiMusikPengantarBerita_() {
       const ctx = pastikanAudioContext_();
       if (!ctx) return;
       isMusikOpeningAktif = true;
-
       const putarSiklus = () => {
         if (!isMusikOpeningAktif) return;
         const c = pastikanAudioContext_();
@@ -1495,19 +1545,14 @@
 
     function pilihSuaraPerempuan_(voices) {
       if (!Array.isArray(voices) || voices.length === 0) return null;
-
       const polaWanita = /(female|woman|wanita|perempuan|siti|ayu|dewi|ratna|sri|putri|lestari|indah|maya|ani|nina|clara|zira|samantha|victoria|google indonesia|damayanti)/i;
       const polaPriaJelas = /\b(male|man|pria|laki|daniel|thomas|david|arthur|george|alex|fred|james|john)\b/i;
-
       const indoVoices = voices.filter(v => /^id(-|_|$)/i.test(v.lang));
       const poolUtama = indoVoices.length > 0 ? indoVoices : voices;
-
       const wanitaIndo = poolUtama.find(v => polaWanita.test(v.name) && !polaPriaJelas.test(v.name));
       if (wanitaIndo) return { voice: wanitaIndo, pitch: 1.06 };
-
       const wanitaManaSaja = voices.find(v => polaWanita.test(v.name) && !polaPriaJelas.test(v.name));
       if (wanitaManaSaja) return { voice: wanitaManaSaja, pitch: 1.06 };
-
       return { voice: poolUtama[0], pitch: 1.08 };
     }
 
@@ -1520,62 +1565,45 @@
             utter.lang = "id-ID";
             utter.rate = 0.96;
             utter.volume = 1.0;
-
-            const voices = window.speechSynthesis.getVoices();
-            const pilihan = pilihSuaraPerempuan_(voices);
-            if (pilihan && pilihan.voice) {
+            const pilihan = pilihSuaraPerempuan_(window.speechSynthesis.getVoices());
+            if (pilihan?.voice) {
               utter.voice = pilihan.voice;
               utter.pitch = pilihan.pitch;
             } else {
               utter.pitch = 1.08;
             }
-
             let selesaiDipanggil = false;
             const selesaiSekali = () => {
               if (selesaiDipanggil) return;
               selesaiDipanggil = true;
               if (typeof onSelesai === "function") onSelesai();
             };
-
             utter.onend = selesaiSekali;
             utter.onerror = selesaiSekali;
-
             window.speechSynthesis.speak(utter);
-
-            const estimasiMs = Math.max(4500, teksNarasi.length * 78);
             setTimeout(() => {
-              if (!window.speechSynthesis.speaking) {
-                selesaiSekali();
-              }
-            }, estimasiMs);
+              if (!window.speechSynthesis.speaking) selesaiSekali();
+            }, Math.max(4500, teksNarasi.length * 78));
             return true;
           }
         } catch (e) {}
         return false;
       };
-
       if ("speechSynthesis" in window && window.speechSynthesis.getVoices().length === 0) {
         window.speechSynthesis.onvoiceschanged = () => {
           window.speechSynthesis.onvoiceschanged = null;
           jalankanSpeech();
         };
       }
-
       if (!jalankanSpeech()) {
-        setTimeout(() => {
-          if (typeof onSelesai === "function") onSelesai();
-        }, 4500);
+        setTimeout(() => { if (typeof onSelesai === "function") onSelesai(); }, 4500);
       }
     }
 
     function putarOpeningHostPim() {
       hentikanSemuaSuaraPim();
       isNarasiAktif = true;
-
-      const teksOpening =
-        "Selamat datang pada sesi penilaian kompetensi calon Kepala Dusun. " +
-        "Silakan peserta memilih satu nomor box yang telah disiapkan. Terima kasih.";
-
+      const teksOpening = "Selamat datang pada sesi penilaian kompetensi calon Kepala Dusun. Silakan peserta memilih satu nomor box yang telah disiapkan. Terima kasih.";
       const ikon = document.getElementById("ikonOpeningHost");
       const label = document.getElementById("teksOpeningHost");
       if (ikon) ikon.textContent = "🗞️";
@@ -1583,7 +1611,6 @@
         label.textContent = "Pengantar dibuka. Silakan peserta memilih nomor box.";
         label.className = "font-semibold text-amber-200";
       }
-
       mulaiMusikPengantarBerita_();
       ucapkanDenganHostPerempuan_(teksOpening, () => {
         hentikanMusikLoopSaja_();
@@ -1597,9 +1624,7 @@
 
     function formatMenitDetik_(totalDetik) {
       const aman = Math.max(0, Number(totalDetik || 0));
-      const m = Math.floor(aman / 60);
-      const s = aman % 60;
-      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      return `${String(Math.floor(aman / 60)).padStart(2, "0")}:${String(aman % 60).padStart(2, "0")}`;
     }
 
     function updateTampilanTimerPim_() {
@@ -1609,10 +1634,7 @@
       const elTahap = document.getElementById("badgeSesiTahap");
       const elPanel = document.getElementById("panelTimerPim");
 
-      if (elTimer) {
-        elTimer.textContent = formatMenitDetik_(pimTimeLeft);
-      }
-
+      if (elTimer) elTimer.textContent = formatMenitDetik_(pimTimeLeft);
       const sedangFaseAudiens = pimTimeLeft <= BATAS_AUDIENS_DETIK && pimTimeLeft > 0;
 
       if (pimTimeLeft <= 0) {
@@ -1639,11 +1661,7 @@
       } else {
         if (elTimer) elTimer.className = "font-timer-num text-4xl sm:text-6xl font-black tracking-wider text-amber-300 leading-none";
         if (elLabelFase) elLabelFase.textContent = "Sesi Paparan Peserta (Menit 1–5) • Sisa 2 Menit Audiens / Dewan Juri";
-        if (elPanduan) {
-          elPanduan.textContent = pimTimerPausedManual
-            ? "Timer sedang dijeda."
-            : "Paparkan jawaban studi kasus Anda. Sisa 2 menit terakhir untuk audiens & dewan juri.";
-        }
+        if (elPanduan) elPanduan.textContent = pimTimerPausedManual ? "Timer sedang dijeda." : "Paparkan jawaban studi kasus Anda. Sisa 2 menit terakhir untuk audiens & dewan juri.";
         if (elTahap) {
           elTahap.textContent = pimTimerPausedManual ? "Timer Dijeda" : "Tahap Paparan (5 Menit)";
           elTahap.className = "inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-400/20 text-emerald-300 border border-emerald-300/40";
@@ -1657,24 +1675,19 @@
       const sekarang = Date.now();
       if (sekarang - terakhirPengingatDiamMs < 32000) return;
       terakhirPengingatDiamMs = sekarang;
-
       const elIndikator = document.getElementById("indikatorSuaraVokal");
       if (elIndikator) {
         elIndikator.textContent = "💡 Mengingatkan: Waktu masih cukup";
         elIndikator.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950";
       }
-
       ucapkanDenganHostPerempuan_("Waktu Anda masih cukup, silakan lanjutkan pemaparan Anda.");
     }
 
     function umumkanSisaDuaMenitAudiens_() {
       if (sudahUmumkanAudiens) return;
       sudahUmumkanAudiens = true;
-
       updateTampilanTimerPim_();
-      ucapkanDenganHostPerempuan_(
-        "Waktu pemaparan telah berjalan lima menit. Kepada dewan juri, disilakan untuk menggunakan sisa waktu dua menit ini untuk audiensi singkat."
-      );
+      ucapkanDenganHostPerempuan_("Waktu pemaparan telah berjalan lima menit. Kepada dewan juri, disilakan untuk menggunakan sisa waktu dua menit ini untuk audiensi singkat.");
     }
 
     async function mulaiDeteksiVokalPeserta_() {
@@ -1682,7 +1695,6 @@
       pesertaSudahPernahBicara = false;
       terakhirTerdeteksiBicaraMs = 0;
       terakhirPengingatDiamMs = 0;
-
       const elIndikator = document.getElementById("indikatorSuaraVokal");
       if (!micDeteksiAktif) {
         if (elIndikator) {
@@ -1691,91 +1703,43 @@
         }
         return;
       }
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        if (elIndikator) {
-          elIndikator.textContent = "🎤 Mic tidak didukung";
-          elIndikator.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-slate-300";
-        }
-        return;
-      }
-
+      if (!navigator.mediaDevices?.getUserMedia) return;
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true
-          },
-          video: false
-        });
-
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
         if (!nomorKotakAktif || !pimTimerBerjalan) {
           stream.getTracks().forEach(t => t.stop());
           return;
         }
-
         const ctx = pastikanAudioContext_();
-        if (!ctx) {
-          stream.getTracks().forEach(t => t.stop());
-          return;
-        }
-
+        if (!ctx) return;
         micStream = stream;
         const source = ctx.createMediaStreamSource(stream);
         micAnalyser = ctx.createAnalyser();
         micAnalyser.fftSize = 512;
         micAnalyser.smoothingTimeConstant = 0.75;
         source.connect(micAnalyser);
-
         micDataArray = new Uint8Array(micAnalyser.frequencyBinCount);
-
         const pantauSuara = () => {
           if (!micAnalyser || !micDataArray || !pimTimerBerjalan || !micDeteksiAktif) return;
-
           micAnalyser.getByteFrequencyData(micDataArray);
           let sum = 0;
-          for (let i = 0; i < micDataArray.length; i++) {
-            sum += micDataArray[i];
-          }
+          for (let i = 0; i < micDataArray.length; i++) sum += micDataArray[i];
           const rataVolume = sum / micDataArray.length;
           const sekarang = Date.now();
-          const sedangBicara = rataVolume > 16;
-
-          if (sedangBicara) {
+          if (rataVolume > 16) {
             pesertaSudahPernahBicara = true;
             terakhirTerdeteksiBicaraMs = sekarang;
             if (elIndikator && pimTimeLeft > BATAS_AUDIENS_DETIK) {
               elIndikator.textContent = "🗣️ Suara Peserta Terdeteksi";
               elIndikator.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-400/25 text-emerald-200 border border-emerald-300/40";
             }
-          } else {
-            const jedaDiamMs = sekarang - terakhirTerdeteksiBicaraMs;
-            if (
-              pesertaSudahPernahBicara &&
-              terakhirTerdeteksiBicaraMs > 0 &&
-              jedaDiamMs >= 4200 &&
-              pimTimeLeft > BATAS_AUDIENS_DETIK
-            ) {
-              ingatkanWaktuMasihCukup_();
-            } else if (elIndikator && pimTimeLeft > BATAS_AUDIENS_DETIK) {
-              elIndikator.textContent = pesertaSudahPernahBicara
-                ? "⏸ Jeda Bicara Terpantau"
-                : "🎤 Menunggu Paparan Peserta";
-              elIndikator.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-black/35 text-slate-200";
-            }
+          } else if (pesertaSudahPernahBicara && terakhirTerdeteksiBicaraMs > 0 && (sekarang - terakhirTerdeteksiBicaraMs) >= 4200 && pimTimeLeft > BATAS_AUDIENS_DETIK) {
+            ingatkanWaktuMasihCukup_();
           }
-
           micMonitorId = requestAnimationFrame(pantauSuara);
         };
-
         micMonitorId = requestAnimationFrame(pantauSuara);
-      } catch (err) {
-        if (elIndikator) {
-          elIndikator.textContent = "🎤 Izin Mic Tidak Aktif (Timer Tetap Jalan)";
-          elIndikator.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-slate-200";
-        }
-      }
+      } catch (e) {}
     }
 
     function jalankanTimerTujuhMenitPim_() {
@@ -1784,24 +1748,16 @@
       pimTimerBerjalan = true;
       updateTampilanTimerPim_();
       mulaiDeteksiVokalPeserta_();
-
       const btnPause = document.getElementById("btnPauseResumeTimer");
       if (btnPause) btnPause.textContent = "⏸ Jeda Timer";
-
       pimTimerInterval = setInterval(() => {
         if (!pimTimerBerjalan || pimTimerPausedManual) return;
-
         if (pimTimeLeft > 0) {
           pimTimeLeft--;
-          const sedangAudiens = pimTimeLeft <= BATAS_AUDIENS_DETIK && pimTimeLeft > 0;
-          bunyikanTickDetik_(sedangAudiens);
+          bunyikanTickDetik_(pimTimeLeft <= BATAS_AUDIENS_DETIK && pimTimeLeft > 0);
           updateTampilanTimerPim_();
-
-          if (pimTimeLeft === BATAS_AUDIENS_DETIK) {
-            umumkanSisaDuaMenitAudiens_();
-          }
+          if (pimTimeLeft === BATAS_AUDIENS_DETIK) umumkanSisaDuaMenitAudiens_();
         }
-
         if (pimTimeLeft <= 0) {
           hentikanTimerPim_();
           hentikanDeteksiMikrofon_();
@@ -1814,13 +1770,11 @@
     function togglePauseResumeTimerPim() {
       if (pimTimeLeft <= 0) return;
       const btnPause = document.getElementById("btnPauseResumeTimer");
-
       if (!pimTimerBerjalan) {
         pimTimerPausedManual = false;
         jalankanTimerTujuhMenitPim_();
         return;
       }
-
       pimTimerPausedManual = !pimTimerPausedManual;
       if (pimTimerPausedManual) {
         hentikanDeteksiMikrofon_();
@@ -1835,60 +1789,30 @@
     function toggleSuaraDetikPim() {
       suaraDetikAktif = !suaraDetikAktif;
       const btn = document.getElementById("btnToggleSuaraDetik");
-      if (btn) {
-        btn.textContent = suaraDetikAktif ? "⏱ Suara Detik: ON" : "⏱ Suara Detik: OFF";
-      }
+      if (btn) btn.textContent = suaraDetikAktif ? "⏱ Suara Detik: ON" : "⏱ Suara Detik: OFF";
       if (suaraDetikAktif) pastikanAudioContext_();
     }
 
     function toggleMicDeteksiPim() {
       micDeteksiAktif = !micDeteksiAktif;
       const btn = document.getElementById("btnToggleMicDeteksi");
-      if (btn) {
-        btn.textContent = micDeteksiAktif ? "🎤 Deteksi Vokal: ON" : "🎤 Deteksi Vokal: OFF";
-      }
-      if (micDeteksiAktif && pimTimerBerjalan && !pimTimerPausedManual) {
-        mulaiDeteksiVokalPeserta_();
-      } else {
-        hentikanDeteksiMikrofon_();
-        const elIndikator = document.getElementById("indikatorSuaraVokal");
-        if (elIndikator) {
-          elIndikator.textContent = "🎤 Deteksi Vokal: OFF";
-          elIndikator.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-slate-300";
-        }
-      }
+      if (btn) btn.textContent = micDeteksiAktif ? "🎤 Deteksi Vokal: ON" : "🎤 Deteksi Vokal: OFF";
+      if (micDeteksiAktif && pimTimerBerjalan && !pimTimerPausedManual) mulaiDeteksiVokalPeserta_();
+      else hentikanDeteksiMikrofon_();
     }
 
     function mulaiSesiPenjelasanDanTimerBox_(item) {
       if (!item) return;
       hentikanSemuaSuaraPim();
-
       pimTimeLeft = DURASI_PIM_DETIK;
       sudahUmumkanAudiens = false;
       pimTimerPausedManual = false;
       updateTampilanTimerPim_();
-
-      const elTahap = document.getElementById("badgeSesiTahap");
-      if (elTahap) {
-        elTahap.textContent = "Membacakan Materi & Studi Kasus...";
-        elTahap.className = "inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-amber-400/25 text-amber-200 border border-amber-300/40";
-      }
-
       isNarasiAktif = true;
-      const narasiSituasi = item.situasiNarasi || item.situasi;
-      const narasiTugas = item.tugasNarasi || item.tugas;
-      const teksPenjelasan =
-        `Box nomor ${item.no}, judul materi: ${item.judulMateri}. ` +
-        `Situasi lapangan: ${narasiSituasi} ` +
-        `Tugas peserta: ${narasiTugas} ` +
-        `Waktu total tujuh menit: lima menit pemaparan dan dua menit sisa untuk audiens bersama dewan juri. ` +
-        `Timer dimulai sekarang.`;
-
+      const teksPenjelasan = `Box nomor ${item.no}, judul materi: ${item.judulMateri}. Situasi lapangan: ${item.situasi} Tugas peserta: ${item.tugas} Waktu total tujuh menit: lima menit pemaparan dan dua menit sisa untuk audiens bersama dewan juri. Timer dimulai sekarang.`;
       ucapkanDenganHostPerempuan_(teksPenjelasan, () => {
         isNarasiAktif = false;
-        if (nomorKotakAktif === item.no) {
-          jalankanTimerTujuhMenitPim_();
-        }
+        if (nomorKotakAktif === item.no) jalankanTimerTujuhMenitPim_();
       });
     }
 
@@ -1907,56 +1831,29 @@
 
     async function toggleBoxFullscreen() {
       const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-      if (!isFs) {
-        await masukFullscreen();
-      } else {
-        await keluarFullscreen();
-      }
+      if (!isFs) await masukFullscreen();
+      else await keluarFullscreen();
       updateBoxFullscreenLabels_();
     }
 
-    function keluarSesiDariBox() {
-      keluarSesi();
-    }
-
-    function bukaModalPiagam() {
-      const m = document.getElementById("modalPiagam");
-      if (m) m.classList.remove("hidden");
-    }
-
-    function tutupModalPiagam() {
-      const m = document.getElementById("modalPiagam");
-      if (m) m.classList.add("hidden");
-    }
+    function keluarSesiDariBox() { keluarSesi(); }
+    function bukaModalPiagam() { document.getElementById("modalPiagam")?.classList.remove("hidden"); }
+    function tutupModalPiagam() { document.getElementById("modalPiagam")?.classList.add("hidden"); }
 
     function bangunDaftarKotakPim_(dataServerBoxes) {
       const serverArr = Array.isArray(dataServerBoxes) ? dataServerBoxes : [];
       const hasil = [];
-
       for (let i = 1; i <= JUMLAH_BOX_PIM; i++) {
         const defItem = MATERI_DAN_STUDI_KASUS_PIM[i - 1];
         const boxNoStr = "BOX-" + String(i).padStart(2, "0");
-        const srv = serverArr.find(
-          x => Number(x.boxIndex || x.nomor || 0) === i || String(x.boxNo || "").toUpperCase() === boxNoStr
-        ) || {};
-
-        const situasiFinal = String(srv.situasi || "").trim() || defItem.situasi;
-        const tugasFinal = String(srv.tugas || "").trim() || defItem.tugas;
-        const judulFinal = defItem.judul;
-
+        const srv = serverArr.find(x => Number(x.boxIndex || x.nomor || 0) === i || String(x.boxNo || "").toUpperCase() === boxNoStr) || {};
         const itemGabungan = {
           no: i,
-          judulMateri: judulFinal,
-          situasi: situasiFinal,
-          tugas: tugasFinal,
-          situasiNarasi: situasiFinal,
-          tugasNarasi: tugasFinal
+          judulMateri: defItem.judul,
+          situasi: String(srv.situasi || "").trim() || defItem.situasi,
+          tugas: String(srv.tugas || "").trim() || defItem.tugas
         };
-
-        hasil.push({
-          ...itemGabungan,
-          studiKasusTeks: susunTeksStudiKasusLengkap_(itemGabungan)
-        });
+        hasil.push({ ...itemGabungan, studiKasusTeks: susunTeksStudiKasusLengkap_(itemGabungan) });
       }
       return hasil;
     }
@@ -1964,22 +1861,13 @@
     function renderGridKotakNomorPim_() {
       const grid = document.getElementById("gridKotakNomorPim");
       if (!grid) return;
-
-      grid.className = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5";
       grid.innerHTML = "";
-
       daftarKotakPim.forEach((item, idx) => {
         const warna = PALET_WARNA_KOTAK[idx % PALET_WARNA_KOTAK.length];
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `group relative rounded-2xl bg-gradient-to-br ${warna} border-2 p-5 shadow-xl transition transform hover:-translate-y-1 hover:scale-[1.02] active:scale-95 text-center flex flex-col items-center justify-center min-h-[126px]`;
-        btn.innerHTML = `
-          <span class="text-[11px] font-extrabold uppercase tracking-widest opacity-85 mb-1">Nomor Box</span>
-          <span class="text-4xl sm:text-5xl font-black leading-none tracking-tight">${item.no}</span>
-          <span class="mt-2.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-black/25 backdrop-blur-sm">
-            Pilih Box
-          </span>
-        `;
+        btn.className = `group relative rounded-2xl bg-gradient-to-br ${warna} border-2 p-5 shadow-xl transition transform hover:-translate-y-1 text-center flex flex-col items-center justify-center min-h-[126px]`;
+        btn.innerHTML = `<span class="text-[11px] font-extrabold uppercase tracking-widest opacity-85 mb-1">Nomor Box</span><span class="text-4xl sm:text-5xl font-black leading-none tracking-tight">${item.no}</span><span class="mt-2.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-black/25">Pilih Box</span>`;
         btn.onclick = () => pilihNomorKotakPim(item.no);
         grid.appendChild(btn);
       });
@@ -1995,33 +1883,22 @@
             <span class="font-extrabold text-xs text-white leading-snug">${escapeHtml(aspek.nama)}</span>
           </div>
           <p class="text-[11px] text-white/85 mt-1.5 leading-relaxed">${escapeHtml(aspek.uraian)}</p>
-        </div>
-      `).join("");
+        </div>`).join("");
     }
 
     function pilihNomorKotakPim(no) {
       hentikanSemuaSuaraPim();
       nomorKotakAktif = no;
-
       const item = daftarKotakPim.find(x => x.no === no);
       const closeUp = document.getElementById("halamanCloseUpMateriPim");
       const wadahPilihan = document.getElementById("wadahPilihanKotakPim");
       if (!item || !closeUp) return;
-
-      const temaWarna = TEMA_KOTAK_CLOSEUP[(no - 1) % TEMA_KOTAK_CLOSEUP.length];
-      closeUp.style.background = temaWarna.bg;
-
+      closeUp.style.background = TEMA_KOTAK_CLOSEUP[(no - 1) % TEMA_KOTAK_CLOSEUP.length].bg;
       if (wadahPilihan) wadahPilihan.classList.add("hidden");
       closeUp.classList.remove("hidden");
-      closeUp.classList.remove("closeup-stage-anim");
-      void closeUp.offsetWidth;
-      closeUp.classList.add("closeup-stage-anim");
-      closeUp.scrollTop = 0;
-
       document.getElementById("badgeNomorCloseUp").textContent = `Box #${item.no}`;
       document.getElementById("judulMateriCloseUp").textContent = item.judulMateri || "-";
       document.getElementById("studiKasusCloseUp").innerHTML = renderHtmlStudiKasus_(item);
-
       updateBoxFullscreenLabels_();
       renderLimaAspekBox_();
       mulaiSesiPenjelasanDanTimerBox_(item);
@@ -2030,22 +1907,15 @@
     function kembaliKePilihanNomor() {
       hentikanSemuaSuaraPim();
       nomorKotakAktif = null;
-
-      const closeUp = document.getElementById("halamanCloseUpMateriPim");
-      const wadahPilihan = document.getElementById("wadahPilihanKotakPim");
-      if (closeUp) closeUp.classList.add("hidden");
-      if (wadahPilihan) wadahPilihan.classList.remove("hidden");
-
-      updateBoxFullscreenLabels_();
+      document.getElementById("halamanCloseUpMateriPim")?.classList.add("hidden");
+      document.getElementById("wadahPilihanKotakPim")?.classList.remove("hidden");
       renderGridKotakNomorPim_();
     }
 
     async function muatUlangDataBoxDariServer() {
       try {
         const res = await postDesa({ action: "getStatusBoxKadus" });
-        if (res && res.success && Array.isArray(res.boxes) && res.boxes.length > 0) {
-          cachedServerBoxesPim = res.boxes;
-        }
+        if (res?.success && Array.isArray(res.boxes) && res.boxes.length > 0) cachedServerBoxesPim = res.boxes;
       } catch (e) {}
       daftarKotakPim = bangunDaftarKotakPim_(cachedServerBoxesPim);
       renderGridKotakNomorPim_();
@@ -2054,14 +1924,10 @@
     function bukaModalMateriPimKadus() {
       hentikanSemuaSuaraPim();
       nomorKotakAktif = null;
-      const closeUp = document.getElementById("halamanCloseUpMateriPim");
-      const wadahPilihan = document.getElementById("wadahPilihanKotakPim");
-      if (closeUp) closeUp.classList.add("hidden");
-      if (wadahPilihan) wadahPilihan.classList.remove("hidden");
-
+      document.getElementById("halamanCloseUpMateriPim")?.classList.add("hidden");
+      document.getElementById("wadahPilihanKotakPim")?.classList.remove("hidden");
       daftarKotakPim = bangunDaftarKotakPim_(cachedServerBoxesPim);
       renderGridKotakNomorPim_();
-      updateBoxFullscreenLabels_();
       document.getElementById("modalMateriPimKadus").classList.remove("hidden");
       putarOpeningHostPim();
       muatUlangDataBoxDariServer();
@@ -2070,44 +1936,25 @@
     function tutupModalMateriPimKadus() {
       hentikanSemuaSuaraPim();
       nomorKotakAktif = null;
-      const closeUp = document.getElementById("halamanCloseUpMateriPim");
-      const wadahPilihan = document.getElementById("wadahPilihanKotakPim");
-      if (closeUp) closeUp.classList.add("hidden");
-      if (wadahPilihan) wadahPilihan.classList.remove("hidden");
+      document.getElementById("halamanCloseUpMateriPim")?.classList.add("hidden");
+      document.getElementById("wadahPilihanKotakPim")?.classList.remove("hidden");
       document.getElementById("modalMateriPimKadus").classList.add("hidden");
     }
 
     function normalisasiPeran(rawPeran) {
-      return String(rawPeran || "")
-        .replace(/[_-]+/g, " ")
-        .replace(/\s+/g, " ")
-        .trim()
-        .toUpperCase();
+      return String(rawPeran || "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().toUpperCase();
     }
 
     function formatLabelPeran(rawPeran) {
-      const bersih = String(rawPeran || "")
-        .replace(/[_-]+/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-      if (!bersih) return "SESI AKTIF";
-      return bersih.toUpperCase();
+      const bersih = String(rawPeran || "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+      return bersih ? bersih.toUpperCase() : "SESI AKTIF";
     }
 
     function applyTheme(themeName) {
-      const validThemes = [
-        "midnight-command",
-        "solaris-obsidian",
-        "crimson-heritage",
-        "emerald-cascade",
-        "mocha-chrome-neon"
-      ];
+      const validThemes = ["midnight-command", "solaris-obsidian", "crimson-heritage", "emerald-cascade", "mocha-chrome-neon"];
       const chosen = validThemes.includes(themeName) ? themeName : "midnight-command";
       document.body.setAttribute("data-theme", chosen);
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, chosen);
-      } catch (e) {}
-
+      try { localStorage.setItem(THEME_STORAGE_KEY, chosen); } catch (e) {}
       document.querySelectorAll("[data-theme-btn]").forEach(btn => {
         const active = btn.getAttribute("data-theme-btn") === chosen;
         btn.className = active
@@ -2118,9 +1965,7 @@
 
     (function initSavedTheme() {
       let saved = "midnight-command";
-      try {
-        saved = localStorage.getItem(THEME_STORAGE_KEY) || "midnight-command";
-      } catch (e) {}
+      try { saved = localStorage.getItem(THEME_STORAGE_KEY) || "midnight-command"; } catch (e) {}
       applyTheme(saved);
     })();
 
@@ -2149,11 +1994,8 @@
       try {
         const el = document.documentElement;
         if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-          if (el.requestFullscreen) {
-            await el.requestFullscreen({ navigationUI: "hide" }).catch(() => el.requestFullscreen());
-          } else if (el.webkitRequestFullscreen) {
-            await el.webkitRequestFullscreen();
-          }
+          if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: "hide" }).catch(() => el.requestFullscreen());
+          else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
         }
       } catch (e) {}
       updateHeaderFullscreenLabel();
@@ -2161,28 +2003,23 @@
 
     async function keluarFullscreen() {
       try {
-        if (document.fullscreenElement && document.exitFullscreen) {
-          await document.exitFullscreen();
-        } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
-          await document.webkitExitFullscreen();
-        }
+        if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitFullscreenElement && document.webkitExitFullscreen) await document.webkitExitFullscreen();
       } catch (e) {}
       updateHeaderFullscreenLabel();
     }
 
     async function toggleHeaderFullscreen() {
       const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-      if (!isFs) {
-        await masukFullscreen();
-      } else {
-        await keluarFullscreen();
-      }
+      if (!isFs) await masukFullscreen();
+      else await keluarFullscreen();
     }
 
     function setModeUjianAktif(aktif) {
       document.getElementById('btnKeluarHeader').classList.toggle('hidden', aktif);
       document.getElementById('runningTextBar').classList.remove('hidden');
       document.getElementById('themeBarWrapper').classList.toggle('hidden', aktif);
+      if (aktif) setTombolReviewMengambang_(false);
       tutupModalPiagam();
       tutupModalMateriPimKadus();
       tutupReviewUjianPeserta();
@@ -2200,15 +2037,16 @@
 
     async function aktifkanSesiDariObjek(sesiObj, dariPemulihan = false) {
       sesiAktif = sesiObj;
+      izinkanCetakPeserta = Boolean(sesiObj?.allowPrintPeserta);
+      sinkronkanProteksiCetakPeserta_();
+
       const peranNorm = normalisasiPeran(sesiAktif.peran);
       document.getElementById('headerRoleBadge').innerText = formatLabelPeran(sesiAktif.peran);
       document.getElementById('userInfoHeader').classList.remove('hidden');
       document.getElementById('loginSection').classList.add('hidden');
 
       if (peranNorm === "PESERTA" || peranNorm.includes("PESERTA")) {
-        if (!dariPemulihan) {
-          await masukFullscreen();
-        }
+        if (!dariPemulihan) await masukFullscreen();
         await mulaiUjianPeserta();
       } else {
         tampilkanMenuPeran(sesiAktif);
@@ -2219,26 +2057,19 @@
       e.preventDefault();
       const pin = document.getElementById('pinInput').value.trim();
       if (!pin) return;
-
       const btn = document.getElementById('btnLogin');
       btn.disabled = true;
       btn.innerText = "Memeriksa...";
-
       try {
-        const res = await postDesa({ action: "loginPin", pin: pin });
-        if (!res || !res.success) {
-          alert(res ? res.message : "PIN / Token tidak valid.");
+        const res = await postDesa({ action: "loginPin", pin });
+        if (!res?.success) {
+          alert(res?.message || "PIN / Token tidak valid.");
           return;
         }
-
-        const sesiBaru = {
-          ...res,
-          pin: res.pin || pin
-        };
+        const sesiBaru = { ...res, pin: res.pin || pin };
         sessionStorage.setItem("PITUA_SESI", JSON.stringify(sesiBaru));
         sessionStorage.removeItem("PITUA_LOCKED");
         sessionStorage.removeItem("PITUA_TIME_LEFT");
-
         await aktifkanSesiDariObjek(sesiBaru, false);
       } catch (err) {
         alert("Gagal terhubung ke server Desa: " + err.message);
@@ -2249,47 +2080,32 @@
     }
 
     async function mulaiUjianPeserta() {
+      setTombolReviewMengambang_(false);
       document.getElementById('lockOverlay').classList.add('hidden');
       sessionStorage.removeItem("PITUA_LOCKED");
-
       document.getElementById('examWrapper').classList.remove('hidden');
       document.getElementById('stickyNamaNik').innerText = (sesiAktif.nama || "-") + " (" + (sesiAktif.nik || "-") + ")";
       document.getElementById('stickyJabatan').innerText = "Jabatan yang dilamar: " + (sesiAktif.jabatan || "-");
       setModeUjianAktif(true);
 
       const durasiServerMenit = Number(sesiAktif.durasiMenit || 0);
-      activeDurationSec = (durasiServerMenit > 0) ? (durasiServerMenit * 60) : DURASI_DETIK;
-
+      activeDurationSec = durasiServerMenit > 0 ? durasiServerMenit * 60 : DURASI_DETIK;
       const savedTime = Number(sessionStorage.getItem("PITUA_TIME_LEFT"));
       timeLeft = (savedTime > 0 && savedTime <= activeDurationSec) ? savedTime : activeDurationSec;
       startTimer();
 
       try {
         const res = await postDesa({ action: "getSoalUjian", pin: sesiAktif.pin });
-        if (!res || !res.success || !Array.isArray(res.soal) || res.soal.length === 0) {
+        if (!res?.success || !Array.isArray(res.soal) || res.soal.length === 0) {
           setModeUjianAktif(false);
-          alert(res && res.message ? res.message : "Soal ujian belum tersedia.");
+          alert(res?.message || "Soal ujian belum tersedia.");
           return;
         }
-
-        const durasiSoalMenit = Number(res.durasiMenit || 0);
-        if (durasiSoalMenit > 0) {
-          const durasiBaru = durasiSoalMenit * 60;
-          if (durasiBaru !== activeDurationSec) {
-            activeDurationSec = durasiBaru;
-            if (!savedTime || savedTime > activeDurationSec) {
-              timeLeft = activeDurationSec;
-              startTimer();
-            }
-          }
-        }
-
         const data = res.soal.slice(0, 100);
         for (let i = data.length - 1; i > 0; i--) {
-          let j = Math.floor(Math.random() * (i + 1));
+          const j = Math.floor(Math.random() * (i + 1));
           [data[i], data[j]] = [data[j], data[i]];
         }
-
         soalList = data;
         currentIndex = 0;
         userAnswers = {};
@@ -2299,7 +2115,6 @@
         isExamActive = true;
         isLocked = false;
         window.hasilUjianTerakhir = null;
-
         initSecurityListeners();
         renderSoal();
         renderGridNavigasi();
@@ -2312,23 +2127,16 @@
     function initSecurityListeners() {
       if (securityBound) return;
       securityBound = true;
-
-      // Proteksi pindah tab / blur / keluar fullscreen dinonaktifkan
       document.addEventListener('fullscreenchange', updateHeaderFullscreenLabel);
       document.addEventListener('webkitfullscreenchange', updateHeaderFullscreenLabel);
     }
 
-    function kunciHalaman(alasan) {
-      // Dinonaktifkan agar peserta tidak terkunci saat keluar aplikasi atau layar penuh
-      return;
-    }
+    function kunciHalaman() {}
 
     function startTimer() {
       if (timerInterval) clearInterval(timerInterval);
       renderTimerText();
-
       const menitLabel = Math.round(activeDurationSec / 60);
-
       timerInterval = setInterval(async () => {
         if (timeLeft <= 0) {
           clearInterval(timerInterval);
@@ -2343,11 +2151,10 @@
     }
 
     function renderTimerText() {
-      let h = Math.floor(Math.max(0, timeLeft) / 3600);
-      let m = Math.floor((Math.max(0, timeLeft) % 3600) / 60);
-      let s = Math.max(0, timeLeft) % 60;
-      document.getElementById('timerDisplay').innerText =
-        String(h).padStart(2, '0') + ":" + String(m).padStart(2, '0') + ":" + String(s).padStart(2, '0');
+      const h = Math.floor(Math.max(0, timeLeft) / 3600);
+      const m = Math.floor((Math.max(0, timeLeft) % 3600) / 60);
+      const s = Math.max(0, timeLeft) % 60;
+      document.getElementById('timerDisplay').innerText = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
 
     function formatLabelJenisSoal(kategori) {
@@ -2359,28 +2166,19 @@
 
     function renderSoal() {
       if (isLocked || soalList.length === 0) return;
-
       const s = soalList[currentIndex];
       const jenisSoal = formatLabelJenisSoal(s.kategori);
-
       document.getElementById('soalCounter').innerText = `Soal ke-${currentIndex + 1} dari ${soalList.length}`;
-
       const badge = document.getElementById('kategoriBadge');
       badge.innerText = `Jenis Soal: ${jenisSoal}`;
       badge.className = jenisSoal === "Administrasi"
         ? "text-xs font-bold text-violet-700 bg-violet-50 border border-violet-200 px-3 py-1 rounded-full"
         : "text-xs font-bold text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full";
-
       document.getElementById('pertanyaanText').innerText = s.pertanyaan || "";
-
-      const btnNext = document.getElementById('btnSelanjutnya');
-      btnNext.innerText = (currentIndex >= soalList.length - 1)
-        ? "Selesai & Kumpulkan"
-        : "Selanjutnya";
+      document.getElementById('btnSelanjutnya').innerText = (currentIndex >= soalList.length - 1) ? "Selesai & Kumpulkan" : "Selanjutnya";
 
       const container = document.getElementById('opsiContainer');
       container.innerHTML = '';
-
       ['A', 'B', 'C', 'D', 'E'].forEach(opt => {
         if (!s['opsi' + opt]) return;
         const isChecked = userAnswers[s.id] === opt;
@@ -2388,22 +2186,17 @@
         const label = document.createElement('label');
         label.className = `opsi-glossy flex items-center p-3 sm:p-4 rounded-xl cursor-pointer text-xs sm:text-sm ${isChecked ? 'opsi-glossy-selected' : ''}`;
         label.innerHTML = `
-          <input type="radio" name="pilihanSoal" value="${opt}" ${isChecked ? 'checked' : ''}
-            onchange="pilihJawaban('${safeId}', '${opt}')" class="relative z-10 w-4 h-4 text-emerald-700 accent-emerald-600 shrink-0">
+          <input type="radio" name="pilihanSoal" value="${opt}" ${isChecked ? 'checked' : ''} onchange="pilihJawaban('${safeId}', '${opt}')" class="relative z-10 w-4 h-4 text-emerald-700 accent-emerald-600 shrink-0">
           <span class="relative z-10 ml-3 font-extrabold ${isChecked ? 'text-emerald-900' : 'text-sky-700'} w-6 shrink-0">${opt}.</span>
-          <span class="relative z-10 font-medium ${isChecked ? 'text-emerald-950' : 'text-slate-800'}">${escapeHtml(s['opsi' + opt])}</span>
-        `;
+          <span class="relative z-10 font-medium ${isChecked ? 'text-emerald-950' : 'text-slate-800'}">${escapeHtml(s['opsi' + opt])}</span>`;
         container.appendChild(label);
       });
 
       const btnRagu = document.getElementById('btnRagu');
-      if (userFlags[s.id]) {
-        btnRagu.className = "glossy-btn btn-glossy-red-silver w-full sm:w-auto px-4 py-2.5 rounded-xl font-extrabold ring-2 ring-slate-300 text-xs sm:text-sm";
-        btnRagu.innerText = "Batalkan Ragu";
-      } else {
-        btnRagu.className = "glossy-btn btn-glossy-red-silver w-full sm:w-auto px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm";
-        btnRagu.innerText = "Ragu-ragu";
-      }
+      btnRagu.className = userFlags[s.id]
+        ? "glossy-btn btn-glossy-red-silver w-full sm:w-auto px-4 py-2.5 rounded-xl font-extrabold ring-2 ring-slate-300 text-xs sm:text-sm"
+        : "glossy-btn btn-glossy-red-silver w-full sm:w-auto px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm";
+      btnRagu.innerText = userFlags[s.id] ? "Batalkan Ragu" : "Ragu-ragu";
     }
 
     function pilihJawaban(id, opt) {
@@ -2441,7 +2234,6 @@
     function renderGridNavigasi() {
       const grid = document.getElementById('gridNavigasi');
       grid.innerHTML = '';
-
       for (let i = 0; i < soalList.length; i++) {
         const s = soalList[i];
         let cls = "w-full h-9 rounded-lg font-bold text-xs flex items-center justify-center transition ";
@@ -2449,7 +2241,6 @@
         else if (userAnswers[s.id]) cls += "nav-glossy-answered";
         else cls += "bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200";
         if (currentIndex === i) cls += " ring-4 ring-offset-1 ring-sky-400";
-
         const btn = document.createElement('button');
         btn.type = "button";
         btn.className = cls;
@@ -2466,7 +2257,7 @@
         const ans = userAnswers[s.id];
         if (ans && lastSentAnswers[s.id] !== ans) {
           paket[s.id] = ans;
-          entries.push({ id: s.id, ans: ans });
+          entries.push({ id: s.id, ans });
         }
       });
       return { paket, entries };
@@ -2474,10 +2265,8 @@
 
     async function handleSelanjutnya() {
       if (isSubmitting || !sesiAktif) return;
-
       const { paket, entries } = getPerubahanBelumTerkirim();
       const diSoalTerakhir = currentIndex >= soalList.length - 1;
-
       if (entries.length >= UKURAN_BLOK || (diSoalTerakhir && entries.length > 0)) {
         await kirimPaketKeServer(paket, entries, diSoalTerakhir, diSoalTerakhir ? "Ujian telah selesai dikerjakan." : "");
         if (!diSoalTerakhir) {
@@ -2487,12 +2276,10 @@
         }
         return;
       }
-
       if (diSoalTerakhir) {
         await kirimJawabanTertunda(true, "Ujian telah selesai dikerjakan.");
         return;
       }
-
       currentIndex++;
       renderSoal();
       renderGridNavigasi();
@@ -2500,15 +2287,11 @@
 
     function konfirmasiSelesai() {
       let belum = 0;
-      soalList.forEach(s => {
-        if (!userAnswers[s.id]) belum++;
-      });
+      soalList.forEach(s => { if (!userAnswers[s.id]) belum++; });
       const pesan = belum > 0
         ? `Masih ada ${belum} soal yang belum dijawab. Yakin mengumpulkan ujian sekarang?`
         : "Yakin ingin mengumpulkan ujian sekarang?";
-      if (confirm(pesan)) {
-        kirimJawabanTertunda(true, "Ujian diselesaikan oleh peserta.");
-      }
+      if (confirm(pesan)) kirimJawabanTertunda(true, "Ujian diselesaikan oleh peserta.");
     }
 
     async function kirimJawabanTertunda(isFinal, alasan = "") {
@@ -2521,7 +2304,6 @@
       isSubmitting = true;
       const btnNext = document.getElementById('btnSelanjutnya');
       btnNext.disabled = true;
-
       try {
         batchCounter++;
         const res = await postDesa({
@@ -2530,37 +2312,29 @@
           blokKe: batchCounter,
           userAnswers: paket,
           allAnswers: userAnswers,
-          isFinal: isFinal
+          isFinal
         });
-
-        if (!res || !res.success) {
-          tampilkanStatusBlok(res && res.message ? res.message : "Gagal mengirim jawaban ke server.", true);
+        if (!res?.success) {
+          tampilkanStatusBlok(res?.message || "Gagal mengirim jawaban ke server.", true);
           return;
         }
-
-        entries.forEach(item => {
-          lastSentAnswers[item.id] = item.ans;
-        });
-
+        entries.forEach(item => { lastSentAnswers[item.id] = item.ans; });
         if (typeof res.totalSementara !== "undefined") {
           document.getElementById('skorBlokBadge').innerText = "Skor Terkirim: " + res.totalSementara;
         }
-
         if (entries.length > 0 && !isFinal) {
           tampilkanStatusBlok(`${entries.length} jawaban/perubahan berhasil dikirim & nilai diperbarui.`, false);
         }
-
         if (isFinal) {
           isExamActive = false;
           clearInterval(timerInterval);
           sessionStorage.removeItem("PITUA_LOCKED");
           sessionStorage.removeItem("PITUA_TIME_LEFT");
 
+          const allowKey = Boolean(res.allowAnswerKey);
           const detailMapServer = {};
           const serverItems = Array.isArray(res.review) ? res.review : (Array.isArray(res.detailJawaban) ? res.detailJawaban : []);
-          serverItems.forEach(it => {
-            if (it && it.id !== undefined) detailMapServer[String(it.id)] = it;
-          });
+          serverItems.forEach(it => { if (it && it.id !== undefined) detailMapServer[String(it.id)] = it; });
 
           window.hasilUjianTerakhir = {
             nama: sesiAktif?.nama || "-",
@@ -2569,10 +2343,12 @@
             totalAkhir: res.totalSementara ?? 0,
             nilaiUmum: res.nilaiUmum ?? 0,
             nilaiAdmin: res.nilaiAdmin ?? 0,
+            allowAnswerKey: allowKey,
             items: soalList.map((s, idx) => {
               const kode = userAnswers[s.id] || "";
               const teks = kode ? (s["opsi" + kode] || "") : "";
               const srv = detailMapServer[String(s.id)] || {};
+              const benarFlag = typeof srv.benar === "boolean" ? srv.benar : null;
               return {
                 no: idx + 1,
                 id: s.id,
@@ -2580,7 +2356,10 @@
                 soal: s.pertanyaan || "",
                 kodeJawaban: kode,
                 teksJawaban: teks,
-                benar: typeof srv.benar === "boolean" ? srv.benar : null
+                benar: benarFlag,
+                poin: typeof srv.poin === "number" ? srv.poin : (benarFlag === true ? 2 : 0),
+                kunciJawaban: allowKey ? (srv.kunciJawaban || "") : "",
+                teksKunci: allowKey ? (srv.teksKunci || "") : ""
               };
             })
           };
@@ -2597,6 +2376,7 @@
           document.getElementById('scoreUmum').innerText = res.nilaiUmum ?? 0;
           document.getElementById('scoreAdmin').innerText = res.nilaiAdmin ?? 0;
           document.getElementById('resultSection').classList.remove('hidden');
+          setTombolReviewMengambang_(true);
         }
       } catch (err) {
         tampilkanStatusBlok("Gagal mengirim jawaban: " + err.message, true);
@@ -2616,64 +2396,54 @@
     }
 
     function tampilkanMenuPeran(sesi) {
+      setTombolReviewMengambang_(false);
       document.getElementById('roleMenuSection').classList.remove('hidden');
       const labelPeran = formatLabelPeran(sesi.peran);
       const peranNorm = normalisasiPeran(sesi.peran);
-
       document.getElementById('roleMenuTitle').innerText = `Panel ${labelPeran} — ${sesi.nama || "-"}`;
       document.getElementById('roleMenuSub').innerText = `Unsur / Jabatan: ${sesi.jabatan || sesi.unsur || "-"}`;
-
       const box = document.getElementById('roleMenuButtons');
       if (peranNorm.includes("PEWAWANCARA")) {
-        box.innerHTML = `
-          <a href="./wawancara.html" class="col-span-full theme-accent-btn font-bold py-3.5 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Buka Panel Penilaian Wawancara</a>
-        `;
+        box.innerHTML = `<a href="./wawancara.html" class="col-span-full theme-accent-btn font-bold py-3.5 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Buka Panel Penilaian Wawancara</a>`;
       } else if (peranNorm.includes("PENGUJI") || peranNorm.includes("JURI") || peranNorm.includes("KOMPUTER") || peranNorm.includes("KADUS")) {
         box.innerHTML = `
           <a href="./wawancara.html" class="theme-accent-btn font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Penilaian Wawancara</a>
           <a href="./praktik.html" class="theme-accent-btn font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Penilaian Komputer</a>
-          <a href="./panelkadus.html" class="theme-accent-btn font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Penilaian PIM (Kadus)</a>
-        `;
+          <a href="./panelkadus.html" class="theme-accent-btn font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Penilaian PIM (Kadus)</a>`;
       } else if (peranNorm.includes("PANITIA") || peranNorm.includes("ADMIN")) {
         box.innerHTML = `
           <a href="./admin.html" class="theme-accent-btn font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Panel Admin & Rekap</a>
           <a href="./public.html" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow transition">Live Scoring Luar Ruangan</a>
           <button type="button" onclick="bukaModalMateriPimKadus()" class="col-span-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3 px-4 rounded-xl text-center text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-2">
-            <span>📦</span>
-            <span>Materi PIM Kadus</span>
-          </button>
-        `;
+            <span>📦</span><span>Materi PIM Kadus</span>
+          </button>`;
       } else {
-        box.innerHTML = `
-          <div class="col-span-full text-xs sm:text-sm text-amber-200 bg-black/30 border border-amber-400/30 rounded-xl p-3 text-center">
-            Peran <b>${escapeHtml(labelPeran)}</b> belum memiliki daftar menu khusus. Hubungi panitia.
-          </div>
-        `;
+        box.innerHTML = `<div class="col-span-full text-xs sm:text-sm text-amber-200 bg-black/30 border border-amber-400/30 rounded-xl p-3 text-center">Peran <b>${escapeHtml(labelPeran)}</b> belum memiliki daftar menu khusus. Hubungi panitia.</div>`;
       }
     }
 
     function keluarSesi() {
       hentikanSemuaSuaraPim();
       tutupReviewUjianPeserta();
+      setTombolReviewMengambang_(false);
       isExamActive = false;
       isLocked = false;
       isSubmitting = false;
+      izinkanCetakPeserta = false;
       window.hasilUjianTerakhir = null;
       if (timerInterval) clearInterval(timerInterval);
       sessionStorage.removeItem("PITUA_SESI");
       sessionStorage.removeItem("PITUA_LOCKED");
       sessionStorage.removeItem("PITUA_TIME_LEFT");
-
       sesiAktif = null;
       soalList = [];
       userAnswers = {};
       userFlags = {};
       lastSentAnswers = {};
       batchCounter = 0;
-
+      sinkronkanProteksiCetakPeserta_();
       setModeUjianAktif(false);
       keluarFullscreen();
-
       document.getElementById('lockOverlay').classList.add('hidden');
       document.getElementById('examWrapper').classList.add('hidden');
       document.getElementById('resultSection').classList.add('hidden');
@@ -2689,7 +2459,7 @@
         const raw = sessionStorage.getItem("PITUA_SESI");
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (!parsed || !parsed.peran) return;
+        if (!parsed?.peran) return;
         aktifkanSesiDariObjek(parsed, true);
       } catch (e) {}
     })();
